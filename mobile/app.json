@@ -45,7 +45,15 @@
           "imageWidth": 240
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Morena uses your photos so you can attach pictures and videos to property inspections.",
+          "cameraPermission": "Morena uses the camera to photograph and film the property during inspections.",
+          "microphonePermission": "Morena records sound with inspection videos."
+        }
+      ]
     ],
     "extra": {
       "apiUrl": "https://app.morenagroup.co.za",

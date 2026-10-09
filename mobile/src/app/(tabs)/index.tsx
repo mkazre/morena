@@ -44,6 +44,7 @@ export default function Today() {
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Button title="Task" icon="add" small variant="secondary" onPress={() => router.push('/task/new')} style={{ flex: 1 }} />
           <Button title="Appointment" icon="calendar-outline" small variant="secondary" onPress={() => router.push('/appointment/new')} style={{ flex: 1 }} />
+          <Button title="Inspection" icon="clipboard-outline" small variant="secondary" onPress={() => router.push('/inspections')} style={{ flex: 1 }} />
         </View>
         {loading ? <Loading /> : error ? <ErrorBox message={error} onRetry={reload} /> : data ? (
           <>

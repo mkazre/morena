@@ -46,6 +46,19 @@ export function setUnauthorizedHandler(fn: () => void) {
   onUnauthorized = fn;
 }
 
+/** Multipart POST (file uploads). React Native's FormData accepts { uri, name, type } file parts. */
+export async function apiForm<T = any>(path: string, form: FormData): Promise<T> {
+  const res = await fetch(API + path, { method: 'POST', headers: { Accept: 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: form })
+    .catch(() => { throw new ApiError(0, 'No connection. Check your mobile data or Wi-Fi and try again.'); });
+  if (res.status === 401) { onUnauthorized?.(); throw new ApiError(401, 'Your session has ended. Please sign in again.'); }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const first = data?.errors ? (Object.values(data.errors)[0] as string[])?.[0] : null;
+    throw new ApiError(res.status, first || data?.message || 'Upload failed (' + res.status + ')', data?.errors, data);
+  }
+  return data as T;
+}
+
 type Options = { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; auth?: boolean };
 
 export async function api<T = any>(path: string, { method = 'GET', body, auth = true }: Options = {}): Promise<T> {

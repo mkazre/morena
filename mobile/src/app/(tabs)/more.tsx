@@ -29,6 +29,7 @@ export default function More() {
       </Card>
 
       <Card style={{ paddingVertical: 4 }}>
+        <Row title="Inspections" subtitle="Move-in and move-out condition reports" left={<Icon name="clipboard-outline" />} onPress={() => router.push('/inspections')} />
         <Row title="Calendar" subtitle="Viewings, valuations and meetings" left={<Icon name="calendar-outline" />} onPress={() => router.push('/calendar')} />
         <Row title="Notifications" left={<Icon name="notifications-outline" />} onPress={() => router.push('/notifications')} />
         <Row title="Calculators" subtitle="Transfer duty and bond repayments" left={<Icon name="calculator-outline" />} onPress={() => router.push('/calculators')} last />
