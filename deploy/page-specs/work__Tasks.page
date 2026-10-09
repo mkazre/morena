@@ -1,0 +1,110 @@
+@@crumb
+Workspace / Tasks
+@@actions
+<button class="btn btn-primary" onClick="{{ onNew }}">+ New task</button>
+@@body
+<div class="page-head">
+  <div><h1>Tasks &amp; follow-ups</h1><p>Your to-do list. Tasks with a due date also appear in your phone calendar once you subscribe (Calendar page).</p></div>
+</div>
+<div class="grid grid-4" style="margin-bottom:18px">
+  <div class="kpi"><div class="kpi-label">Overdue</div><div class="kpi-value" style="color:#b42318">{{ kOverdue }}</div></div>
+  <div class="kpi"><div class="kpi-label">Due today</div><div class="kpi-value">{{ kToday }}</div></div>
+  <div class="kpi"><div class="kpi-label">Upcoming</div><div class="kpi-value">{{ kLater }}</div></div>
+  <div class="kpi"><div class="kpi-label">Done (last 300)</div><div class="kpi-value" style="color:#2f7d5a">{{ kDone }}</div></div>
+</div>
+<div class="toolbar">
+  <sc-for list="{{ filters }}" as="f"><span class="{{ f.cls }}" onClick="{{ f.onClick }}">{{ f.label }}</span></sc-for>
+  <sc-if value="{{ canTeam }}"><select class="sel" value="{{ scope }}" onChange="{{ onScope }}"><option value="mine">My tasks</option><option value="team">{{ teamLabel }}</option></select></sc-if>
+</div>
+<div class="card">
+  <sc-if value="{{ empty }}"><div class="empty">Nothing here. Add a task with “+ New task” or press Ctrl K → New task from any page.</div></sc-if>
+  <sc-for list="{{ rows }}" as="t" hint-placeholder-count="6">
+    <div class="list-row">
+      <span class="{{ t.checkCls }}" onClick="{{ t.onToggle }}">{{ t.tick }}</span>
+      <div class="grow">
+        <div class="{{ t.titleCls }}" style="font-weight:600;font-size:13.5px">{{ t.title }}</div>
+        <div class="muted small">{{ t.meta }}<sc-if value="{{ t.related }}"> · <a class="link small" href="{{ t.relatedUrl }}">{{ t.related }}</a></sc-if></div>
+        <sc-if value="{{ t.notes }}"><div class="small" style="margin-top:4px;color:#6b6660;white-space:pre-wrap">{{ t.notes }}</div></sc-if>
+      </div>
+      <span class="{{ t.dueCls }}">{{ t.due }}</span>
+      <span class="{{ t.prioCls }}">{{ t.priority }}</span>
+      <a class="link small" onClick="{{ t.onEdit }}">Edit</a>
+      <a class="link small" style="color:#b42318" onClick="{{ t.onDelete }}">Delete</a>
+    </div>
+  </sc-for>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], rows: [], filter: 'open', scope: 'mine', loaded: false };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    // Header Export menu (CSV / Excel / PDF) — this page shows cards, so hand over the data itself.
+    import('../assets/export.js').then((xp) => { window.__morenaExport = () => [xp.records('Tasks', this.state.rows)]; });
+    this.x = await import('../assets/extras.js');
+    const s = await this.app.shell('tasks', ['admin', 'branch_manager', 'hr', 'finance', 'agent']);
+    this.setState({ ...s, role: s.me.role });
+    this.load();
+  }
+
+  load = async () => {
+    const res = await this.app.run(() => this.app.api('/tasks?scope=' + this.state.scope));
+    if (res) this.setState({ rows: res.data, loaded: true });
+  };
+
+  onNew = async () => { if (this.x && await this.x.quickTask()) this.load(); };
+  onScope = (e) => this.setState({ scope: e.target.value }, this.load);
+
+  edit = async (t) => {
+    const { app } = this;
+    const local = (v) => { if (!v) return ''; const d = new Date(v); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+    const out = await app.form({
+      title: 'Edit task', submitLabel: 'Save',
+      fields: [
+        { name: 'title', label: 'Task', value: t.title, required: true },
+        { name: 'due_at', label: 'Due', type: 'datetime-local', value: local(t.due_at) },
+        { name: 'priority', label: 'Priority', type: 'select', value: t.priority, options: [{ value: 'low', label: 'Low' }, { value: 'normal', label: 'Normal' }, { value: 'high', label: 'High' }] },
+        { name: 'notes', label: 'Notes', type: 'textarea', rows: 3, value: t.notes || '' },
+      ],
+      onSubmit: (v) => app.api('/tasks/' + t.id, { method: 'PUT', body: { ...v, due_at: v.due_at ? new Date(v.due_at).toISOString() : null } }),
+    });
+    if (out) { app.toast('Task saved'); this.load(); }
+  };
+
+  toggle = async (t) => {
+    const out = await this.app.run(() => this.app.api('/tasks/' + t.id + '/toggle', { method: 'POST' }));
+    if (out) this.setState({ rows: this.state.rows.map((r) => (r.id === t.id ? out : r)) });
+  };
+
+  remove = async (t) => {
+    if (!confirm('Delete "' + t.title + '"?')) return;
+    if (await this.app.run(() => this.app.api('/tasks/' + t.id, { method: 'DELETE' }), 'Task deleted') !== undefined) this.load();
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const end = new Date(); end.setHours(23, 59, 59, 999);
+    const bucket = (t) => (t.done ? 'done' : t.overdue ? 'overdue' : t.due_at && new Date(t.due_at) <= end ? 'today' : 'later');
+    const count = (b) => s.rows.filter((t) => bucket(t) === b).length;
+    const show = s.rows.filter((t) => s.filter === 'all' || (s.filter === 'open' ? !t.done : bucket(t) === s.filter));
+    const filters = [['open', 'Open'], ['overdue', 'Overdue'], ['today', 'Today'], ['later', 'Upcoming'], ['done', 'Done'], ['all', 'All']];
+    const prio = { high: 'badge b-danger', normal: 'badge', low: 'badge b-info' };
+    return {
+      ...(app ? app.shellVals(s) : {}), onNew: this.onNew, onScope: this.onScope, scope: s.scope,
+      canTeam: ['admin', 'branch_manager', 'hr'].includes(s.role), teamLabel: s.role === 'branch_manager' ? 'My branch' : 'Everyone',
+      kOverdue: count('overdue'), kToday: count('today'), kLater: count('later'), kDone: count('done'),
+      empty: s.loaded && !show.length,
+      filters: filters.map(([k, label]) => ({ label, cls: 'chip' + (s.filter === k ? ' on' : ''), onClick: () => this.setState({ filter: k }) })),
+      rows: app ? show.map((t) => ({
+        title: t.title, notes: t.notes || '', titleCls: t.done ? 'done-txt' : '',
+        checkCls: 'check' + (t.done ? ' on' : ''), tick: t.done ? '✓' : '',
+        meta: s.scope === 'mine' ? (t.done ? 'Completed ' + app.ago(t.completed_at) : 'Open') : 'Assigned to ' + (t.assignee || '—'),
+        related: t.related ? t.related.label : '', relatedUrl: t.related ? t.related.url : '',
+        due: t.due_at ? app.due(t.due_at) : 'No due date', dueCls: 'small ' + (t.overdue ? 'neg strong' : 'muted'),
+        priority: t.priority, prioCls: prio[t.priority] || 'badge',
+        onToggle: () => this.toggle(t), onEdit: () => this.edit(t), onDelete: () => this.remove(t),
+      })) : [],
+    };
+  }
+}

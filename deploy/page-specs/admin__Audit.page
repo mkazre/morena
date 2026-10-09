@@ -1,0 +1,110 @@
+@@crumb
+System / Audit Log
+@@actions
+<button class="btn" onClick="{{ onExport }}">Export CSV</button>
+@@body
+<div class="page-head">
+  <div><h1>Audit log</h1><p>Who changed what, and when — deals, commissions, leads, staff, contracts, documents, settings and the books. Kept for compliance (PPRA, FICA, POPIA, SARS).</p></div>
+</div>
+<div class="tabs"><sc-for list="{{ tabs }}" as="t"><div class="{{ t.cls }}" onClick="{{ t.onClick }}">{{ t.label }}</div></sc-for></div>
+<sc-if value="{{ isChanges }}">
+  <div class="toolbar">
+    <input class="inp" style="max-width:280px" value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search record name…" />
+    <select class="sel" value="{{ type }}" onChange="{{ onType }}"><option value="">All records</option><sc-for list="{{ typeOptions }}" as="o"><option value="{{ o }}">{{ o }}</option></sc-for></select>
+    <input class="inp" type="date" value="{{ from }}" onChange="{{ onFrom }}" style="max-width:170px" />
+    <span class="muted small">{{ total }}</span>
+  </div>
+  <div class="card flush"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When</th><th>Who</th><th>Action</th><th>Record</th><th>Changes</th></tr></thead>
+    <tbody>
+      <sc-if value="{{ empty }}"><tr><td colspan="5" class="empty">No matching activity.</td></tr></sc-if>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+        <tr>
+          <td style="white-space:nowrap" class="small">{{ r.at }}</td><td class="strong small">{{ r.by }}</td>
+          <td><span class="{{ r.cls }}">{{ r.event }}</span></td>
+          <td class="small"><span class="muted">{{ r.type }}</span> {{ r.label }}</td>
+          <td class="small" style="max-width:420px"><sc-for list="{{ r.changes }}" as="c"><div><strong>{{ c.field }}</strong>: <span class="muted">{{ c.from }}</span> → {{ c.to }}</div></sc-for></td>
+        </tr>
+      </sc-for>
+    </tbody>
+  </table></div></div>
+  <sc-if value="{{ hasMore }}"><div style="text-align:center;margin-top:14px"><button class="btn" onClick="{{ onMore }}">Load more</button></div></sc-if>
+</sc-if>
+<sc-if value="{{ isLogins }}">
+  <div class="toolbar"><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked="{{ failedOnly }}" onChange="{{ onFailed }}" /> Failed attempts only</label></div>
+  <div class="card flush"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>When</th><th>Email</th><th>User</th><th>Result</th><th>IP</th><th>Device</th></tr></thead>
+    <tbody>
+      <sc-for list="{{ logins }}" as="l" hint-placeholder-count="10">
+        <tr><td class="small" style="white-space:nowrap">{{ l.at }}</td><td class="small">{{ l.email }}</td><td class="small strong">{{ l.name }}</td><td><span class="{{ l.cls }}">{{ l.result }}</span></td><td class="small muted">{{ l.ip }}</td><td class="small muted" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ l.device }}</td></tr>
+      </sc-for>
+    </tbody>
+  </table></div></div>
+</sc-if>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], tab: 'changes', rows: [], page: 1, lastPage: 1, total: 0, search: '', type: '', from: '', logins: [], failedOnly: false, loaded: false };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.x = await import('../assets/extras.js');
+    this.setState(await this.app.shell('audit', ['admin']));
+    this.load();
+  }
+
+  query(page) {
+    const s = this.state;
+    const q = new URLSearchParams({ page });
+    if (s.search) q.set('search', s.search);
+    if (s.type) q.set('type', s.type);
+    if (s.from) q.set('from', s.from);
+    return '/audit?' + q;
+  }
+  load = async (more = false) => {
+    const page = more ? this.state.page + 1 : 1;
+    const res = await this.app.run(() => this.app.api(this.query(page)));
+    if (res) this.setState({ rows: more ? [...this.state.rows, ...res.data] : res.data, page, lastPage: res.meta.last_page, total: res.meta.total, loaded: true });
+  };
+  loadLogins = async () => {
+    const res = await this.app.run(() => this.app.api('/audit/logins' + (this.state.failedOnly ? '?failed=1' : '')));
+    if (res) this.setState({ logins: res.data });
+  };
+  onSearch = (e) => { this.setState({ search: e.target.value }); clearTimeout(this.t); this.t = setTimeout(() => this.load(), 300); };
+  onType = (e) => this.setState({ type: e.target.value }, () => this.load());
+  onFrom = (e) => this.setState({ from: e.target.value }, () => this.load());
+  onMore = () => this.load(true);
+  onFailed = (e) => this.setState({ failedOnly: e.target.checked }, this.loadLogins);
+  onExport = () => {
+    const { app, x } = this;
+    if (this.state.tab === 'logins') {
+      x.csvExport('sign-ins.csv', this.state.logins, [['When', (l) => l.at], ['Email', (l) => l.email], ['User', (l) => l.name], ['Success', (l) => (l.success ? 'yes' : 'no')], ['Reason', (l) => l.reason], ['IP', (l) => l.ip], ['Device', (l) => l.device]]);
+      return;
+    }
+    x.csvExport('audit-log.csv', this.state.rows, [['When', (r) => r.at], ['Who', (r) => r.by], ['Action', (r) => r.event], ['Record type', (r) => r.type], ['Record', (r) => r.label],
+      ['Changes', (r) => Object.entries(r.changes || {}).map(([k, v]) => k + ': ' + (Array.isArray(v) ? v.join(' → ') : JSON.stringify(v))).join('; ')], ['IP', (r) => r.ip]]);
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const ts = (v) => (app ? app.date(v) + ' ' + new Date(v).toTimeString().slice(0, 5) : '');
+    const tone = { created: 'badge b-ok', updated: 'badge b-info', deleted: 'badge b-danger' };
+    const show = (v) => (v == null || v === '' ? '∅' : typeof v === 'object' ? JSON.stringify(v) : String(v)).slice(0, 80);
+    return {
+      ...(app ? app.shellVals(s) : {}), onExport: this.onExport,
+      tabs: [['changes', 'Record changes'], ['logins', 'Sign-ins']].map(([k, label]) => ({ label, cls: 'tab' + (s.tab === k ? ' on' : ''),
+        onClick: () => this.setState({ tab: k }, k === 'logins' && !s.logins.length ? this.loadLogins : undefined) })),
+      isChanges: s.tab === 'changes', isLogins: s.tab === 'logins',
+      search: s.search, type: s.type, from: s.from, onSearch: this.onSearch, onType: this.onType, onFrom: this.onFrom, onMore: this.onMore,
+      typeOptions: ['Deal', 'Commission', 'Lead', 'Listing', 'Staff', 'User', 'Contract', 'LeaveRequest', 'Document', 'Setting', 'CommissionSetting', 'Invoice', 'Bill', 'Payment', 'JournalEntry', 'Account', 'PayrollRun'],
+      total: s.loaded ? s.total + ' entries' : '', empty: s.loaded && !s.rows.length, hasMore: s.page < s.lastPage,
+      rows: s.rows.map((r) => ({
+        at: ts(r.at), by: r.by, event: r.event.replace(/_/g, ' '), cls: tone[r.event] || 'badge', type: r.type || '', label: r.label || '',
+        changes: Object.entries(r.changes || {}).slice(0, 6).map(([field, v]) => Array.isArray(v) && v.length === 2 ? { field, from: show(v[0]), to: show(v[1]) } : { field, from: '', to: show(v) }),
+      })),
+      failedOnly: s.failedOnly, onFailed: this.onFailed,
+      logins: s.logins.map((l) => ({ at: ts(l.at), email: l.email, name: l.name || '—', result: l.success ? 'Success' : 'Failed' + (l.reason ? ' · ' + l.reason.replace(/_/g, ' ') : ''),
+        cls: 'badge ' + (l.success ? 'b-ok' : 'b-danger'), ip: l.ip || '—', device: l.device || '—' })),
+    };
+  }
+}

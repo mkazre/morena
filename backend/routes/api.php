@@ -150,6 +150,19 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('targets', [V1\WorkspaceController::class, 'targets']);
             Route::post('leads/import', [V1\LeadController::class, 'import']);
             Route::post('listings/import', [V1\ToolsController::class, 'importListings']);
+
+            // Property condition reports (incoming / outgoing inspections)
+            Route::get('inspections/template', [V1\InspectionController::class, 'template']);
+            Route::get('inspections', [V1\InspectionController::class, 'index']);
+            Route::post('inspections', [V1\InspectionController::class, 'store']);
+            Route::get('inspections/{id}', [V1\InspectionController::class, 'show'])->whereNumber('id');
+            Route::put('inspections/{id}', [V1\InspectionController::class, 'update'])->whereNumber('id');
+            Route::delete('inspections/{id}', [V1\InspectionController::class, 'destroy'])->whereNumber('id');
+            Route::post('inspections/{id}/media', [V1\InspectionController::class, 'upload'])->whereNumber('id');
+            Route::delete('inspections/{id}/media/{media}', [V1\InspectionController::class, 'deleteMedia'])->whereNumber('id');
+            Route::post('inspections/{id}/sign', [V1\InspectionController::class, 'sign'])->whereNumber('id');
+            Route::post('inspections/{id}/complete', [V1\InspectionController::class, 'complete'])->whereNumber('id');
+            Route::post('inspections/{id}/reopen', [V1\InspectionController::class, 'reopen'])->whereNumber('id');
         });
         Route::put('targets', [V1\WorkspaceController::class, 'saveTarget'])->middleware('role:admin|branch_manager');
         Route::middleware('role:admin')->group(function () {

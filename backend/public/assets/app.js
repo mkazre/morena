@@ -124,7 +124,7 @@ function mobileNav() {
   btn.onclick = () => set(!document.body.classList.contains('mnav-open'));
   document.body.appendChild(btn);
   document.addEventListener('click', (e) => {
-    if (!document.body.classList.contains('mnav-open') || e.target === btn) return;
+    if (!document.body.classList.contains('mnav-open') || btn.contains(e.target)) return; // taps on the icon inside count as the button
     const aside = document.querySelector('aside');
     if (!aside || !aside.contains(e.target) || e.target.closest('a')) set(false);
   });

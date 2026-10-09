@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Sales / <span style="color:#1c1a19;font-weight:700">Inspections</span></div>
+      <div class="btn-row"><button class="btn btn-primary" onClick="{{ onNew }}"><span class="i i-plus"></span> New inspection</button></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>Property inspections</h1><p>Incoming and outgoing condition reports (Addendum Annexure A) with photos, videos and signatures. {{ scopeNote }}</p></div>
+</div>
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">In progress</div><div class="kpi-value">{{ kDraft }}</div><div class="kpi-sub">drafts not yet signed off</div></div>
+  <div class="kpi"><div class="kpi-label">Completed this month</div><div class="kpi-value">{{ kMonth }}</div></div>
+  <div class="kpi"><div class="kpi-label">Incoming</div><div class="kpi-value">{{ kIn }}</div></div>
+  <div class="kpi"><div class="kpi-label">Outgoing</div><div class="kpi-value">{{ kOut }}</div></div>
+</div>
+<div class="toolbar">
+  <input class="inp" style="max-width:300px" value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search address, tenant or INS-number…" />
+  <sc-for list="{{ filters }}" as="f"><span class="{{ f.cls }}" onClick="{{ f.onClick }}">{{ f.label }}</span></sc-for>
+  <select class="sel" value="{{ type }}" onChange="{{ onType }}"><option value="">Incoming &amp; outgoing</option><option value="incoming">Incoming</option><option value="outgoing">Outgoing</option></select>
+</div>
+<div class="card flush"><div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Ref</th><th>Type</th><th>Property</th><th>Tenant</th><th>Agent</th><th>Date</th><th style="min-width:130px">Progress</th><th class="num">Media</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+    <sc-if value="{{ empty }}"><tr><td colspan="10" class="empty">No inspections yet. Start one with “New inspection” — on a phone you can take photos and videos as you walk through the property.</td></tr></sc-if>
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+      <tr class="click" onClick="{{ r.onOpen }}">
+        <td class="strong">{{ r.reference }}</td>
+        <td><span class="{{ r.typeCls }}">{{ r.typeLabel }}</span></td>
+        <td>{{ r.address }}</td>
+        <td class="muted">{{ r.tenant }}</td>
+        <td class="muted">{{ r.agent }}</td>
+        <td class="muted" style="white-space:nowrap">{{ r.date }}</td>
+        <td><div class="small">{{ r.progressLabel }}</div><div class="progress"><div style="{{ r.progressBar }}"></div></div></td>
+        <td class="num muted">{{ r.media }}</td>
+        <td><span class="{{ r.statusCls }}">{{ r.statusLabel }}</span></td>
+        <td style="white-space:nowrap"><sc-if value="{{ r.canOutgoing }}"><a class="link small" onClick="{{ r.onOutgoing }}">Start outgoing</a></sc-if></td>
+      </tr>
+    </sc-for>
+  </tbody>
+</table></div></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], rows: [], filter: 'all', type: '', search: '', loaded: false, role: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    const s = await this.app.shell('inspections', ['admin', 'branch_manager', 'agent']);
+    this.setState({ ...s, role: s.me.role });
+    this.load();
+  }
+
+  load = async () => {
+    const q = new URLSearchParams();
+    if (this.state.type) q.set('type', this.state.type);
+    if (this.state.search) q.set('search', this.state.search);
+    const res = await this.app.run(() => this.app.api('/inspections?' + q));
+    if (res) this.setState({ rows: res.data, loaded: true });
+  };
+  onSearch = (e) => { this.setState({ search: e.target.value }); clearTimeout(this.t); this.t = setTimeout(this.load, 300); };
+  onType = (e) => this.setState({ type: e.target.value }, this.load);
+
+  create = async (body) => {
+    const res = await this.app.run(() => this.app.api('/inspections', { method: 'POST', body }));
+    if (res) location.href = './Inspection.html?id=' + res.id;
+  };
+  onNew = async () => {
+    const { app } = this;
+    const incomings = this.state.rows.filter((r) => r.type === 'incoming' && r.status === 'completed');
+    const listings = await app.api('/listings?per_page=200').then((r) => r.data).catch(() => []);
+    const out = await app.form({
+      title: 'New inspection', intro: 'Incoming when a tenant moves in; outgoing when they move out (starts from the incoming report so you can compare item by item).', submitLabel: 'Start',
+      fields: [
+        { name: 'type', label: 'Type', type: 'select', value: 'incoming', options: [{ value: 'incoming', label: 'Incoming (move-in)' }, { value: 'outgoing', label: 'Outgoing (move-out)' }] },
+        { name: 'incoming_id', label: 'For outgoing — start from this incoming report', type: 'select', options: [{ value: '', label: incomings.length ? 'Choose…' : 'No completed incoming reports yet' }, ...incomings.map((r) => ({ value: r.id, label: r.reference + ' · ' + (r.property_address || '—') + ' · ' + (r.tenant_name || '') }))] },
+        { name: 'listing_id', label: 'Property (optional — fills in the address)', type: 'select', options: [{ value: '', label: '—' }, ...listings.map((l) => ({ value: l.id, label: l.title + ', ' + l.suburb }))] },
+      ],
+      onSubmit: async (v) => {
+        if (v.type === 'outgoing' && !v.incoming_id) throw new Error('Choose the incoming report to start from (or create an outgoing one later from its row).');
+        return { type: v.type, incoming_id: v.type === 'outgoing' ? Number(v.incoming_id) : null, listing_id: v.listing_id ? Number(v.listing_id) : null };
+      },
+    });
+    if (out) this.create(out);
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const now = new Date();
+    const month = now.toISOString().slice(0, 7);
+    const shown = s.rows.filter((r) => s.filter === 'all' || r.status === s.filter);
+    return {
+      ...(app ? app.shellVals(s) : {}), onNew: this.onNew, onSearch: this.onSearch, onType: this.onType, search: s.search, type: s.type,
+      scopeNote: s.role === 'agent' ? 'You see your own inspections.' : s.role === 'branch_manager' ? 'You see your branch.' : 'You see all inspections.',
+      kDraft: s.rows.filter((r) => r.status === 'draft').length,
+      kMonth: s.rows.filter((r) => r.status === 'completed' && (r.completed_at || '').slice(0, 7) === month).length,
+      kIn: s.rows.filter((r) => r.type === 'incoming').length, kOut: s.rows.filter((r) => r.type === 'outgoing').length,
+      filters: [['all', 'All'], ['draft', 'In progress'], ['completed', 'Completed']].map(([k, label]) => ({ label, cls: 'chip' + (s.filter === k ? ' on' : ''), onClick: () => this.setState({ filter: k }) })),
+      empty: s.loaded && !shown.length,
+      rows: app ? shown.map((r) => ({
+        reference: r.reference, typeLabel: r.type === 'incoming' ? 'Incoming' : 'Outgoing', typeCls: 'badge ' + (r.type === 'incoming' ? 'b-info' : 'b-brand'),
+        address: r.property_address || '—', tenant: r.tenant_name || '—', agent: r.agent || '—', date: r.inspection_date ? app.date(r.inspection_date) : '—',
+        progressLabel: r.progress.done + ' / ' + r.progress.total + ' items', progressBar: { width: r.progress.percent + '%', background: r.progress.percent === 100 ? '#2f7d5a' : '#7a1528' },
+        media: r.media_count, statusLabel: r.status === 'completed' ? 'Completed' : 'In progress', statusCls: 'badge ' + (r.status === 'completed' ? 'b-ok' : 'b-warn'),
+        canOutgoing: r.type === 'incoming' && r.status === 'completed',
+        onOpen: () => { location.href = './Inspection.html?id=' + r.id; },
+        onOutgoing: (e) => { e.stopPropagation(); this.create({ type: 'outgoing', incoming_id: r.id }); },
+      })) : [],
+    };
+  }
+}
+</script>
+</body>
+</html>

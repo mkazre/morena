@@ -1,0 +1,475 @@
+@@crumb
+Sales / Inspections / Report
+@@actions
+<sc-if value="{{ isReport }}">
+  <sc-if value="{{ canEdit }}"><button class="btn" onClick="{{ onEditMode }}"><span class="i i-pen"></span> Continue editing</button></sc-if>
+  <sc-if value="{{ canReopen }}"><button class="btn" onClick="{{ onReopen }}">Reopen</button></sc-if>
+  <button class="btn btn-primary" onClick="{{ onPrint }}"><span class="i i-printer"></span> Print / Save PDF</button>
+</sc-if>
+<sc-if value="{{ isForm }}">
+  <span class="muted small">{{ saveState }}</span>
+  <button class="btn" onClick="{{ onPreview }}"><span class="i i-eye"></span> Preview report</button>
+</sc-if>
+@@body
+<sc-if value="{{ loading }}"><div class="empty">Loading…</div></sc-if>
+
+<sc-if value="{{ isForm }}">
+  <div class="page-head no-print">
+    <div><h1>{{ title }}</h1><p>{{ subtitle }}</p></div>
+    <div style="min-width:220px"><div class="small muted">{{ progressLabel }}</div><div class="progress"><div style="{{ progressBar }}"></div></div></div>
+  </div>
+  <div class="insp-steps no-print"><sc-for list="{{ steps }}" as="st"><button class="{{ st.cls }}" onClick="{{ st.onClick }}"><span class="insp-step-n">{{ st.n }}</span>{{ st.label }}</button></sc-for></div>
+
+  <sc-if value="{{ isDetails }}">
+    <div class="card"><div class="card-title">Inspection details</div>
+      <div class="grid grid-3">
+        <div class="field"><label>Inspection date *</label><input class="inp" type="date" name="inspection_date" value="{{ f.inspection_date }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Time</label><input class="inp" type="time" name="inspection_time" value="{{ f.inspection_time }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Landlord / agent name</label><input class="inp" name="landlord_agent_name" value="{{ f.landlord_agent_name }}" onChange="{{ onField }}" /></div>
+        <div class="field" style="grid-column:1 / -1"><label>Property address *</label><input class="inp" name="property_address" value="{{ f.property_address }}" onChange="{{ onField }}" placeholder="Unit, complex, street, suburb" /></div>
+        <div class="field"><label>Tenant name *</label><input class="inp" name="tenant_name" value="{{ f.tenant_name }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Second tenant (optional)</label><input class="inp" name="tenant2_name" value="{{ f.tenant2_name }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Email</label><input class="inp" type="email" name="email" value="{{ f.email }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Telephone</label><input class="inp" name="telephone" value="{{ f.telephone }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Cellphone</label><input class="inp" name="cellphone" value="{{ f.cellphone }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Lease start</label><input class="inp" type="date" name="lease_start" value="{{ f.lease_start }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Lease end</label><input class="inp" type="date" name="lease_end" value="{{ f.lease_end }}" onChange="{{ onField }}" /></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isRooms }}">
+    <div class="card"><div class="card-title">Rooms in this property <span class="muted small" style="font-weight:500">Rename to match the property (e.g. “Main bedroom”, “En-suite”).</span></div>
+      <sc-for list="{{ roomList }}" as="rm">
+        <div class="list-row">
+          <span class="i i-home" style="color:#c23552"></span>
+          <input class="inp" value="{{ rm.name }}" onChange="{{ rm.onRename }}" style="max-width:320px" />
+          <span class="muted small grow">{{ rm.typeLabel }} · {{ rm.count }} items</span>
+          <sc-if value="{{ rm.canRemove }}"><button class="btn btn-sm btn-danger" onClick="{{ rm.onRemove }}"><span class="i i-trash"></span></button></sc-if>
+        </div>
+      </sc-for>
+      <div class="btn-row" style="margin-top:14px">
+        <sc-for list="{{ addRoom }}" as="a"><button class="btn btn-sm" onClick="{{ a.onClick }}"><span class="i i-plus"></span> {{ a.label }}</button></sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isRoom }}">
+    <div class="card">
+      <div class="card-title">{{ room.name }}
+        <span class="btn-row">
+          <button class="btn btn-sm" onClick="{{ room.onAllGood }}"><span class="i i-check-circle"></span> Mark unrated as Good</button>
+          <label class="btn btn-sm" style="cursor:pointer"><span class="i i-camera"></span> Room photo<input type="file" accept="image/*,video/*" capture="environment" onChange="{{ room.onCamera }}" style="display:none" /></label>
+          <label class="btn btn-sm" style="cursor:pointer"><span class="i i-image"></span> Gallery<input type="file" accept="image/*,video/*" multiple onChange="{{ room.onGallery }}" style="display:none" /></label>
+        </span>
+      </div>
+      <sc-if value="{{ room.hasMedia }}"><div class="insp-thumbs" style="margin-bottom:12px"><sc-for list="{{ room.media }}" as="m"><div class="insp-thumb" style="{{ m.style }}" title="{{ m.title }}" onClick="{{ m.onOpen }}"><sc-if value="{{ m.isVideo }}"><span class="i i-video"></span></sc-if><sc-if value="{{ canEditNow }}"><button class="insp-thumb-x" onClick="{{ m.onDelete }}" title="Remove">×</button></sc-if></div></sc-for></div></sc-if>
+      <sc-for list="{{ room.items }}" as="it">
+        <div class="insp-item">
+          <div class="insp-item-head">
+            <div class="grow"><div class="strong" style="font-size:13.5px">{{ it.label }}</div>
+              <sc-if value="{{ it.hasIncoming }}"><div class="small muted">Incoming: <span class="{{ it.incomingCls }}">{{ it.incoming }}</span>{{ it.incomingNotes }}</div></sc-if>
+            </div>
+            <sc-if value="{{ it.worse }}"><span class="badge b-danger"><span class="i i-alert"></span> Worse than move-in</span></sc-if>
+          </div>
+          <div class="btn-row" style="margin-top:8px">
+            <sc-for list="{{ it.choices }}" as="c"><button class="{{ c.cls }}" onClick="{{ c.onClick }}">{{ c.label }}</button></sc-for>
+          </div>
+          <div class="insp-item-extra">
+            <input class="inp" placeholder="Notes (scratches, stains, missing…)" value="{{ it.notes }}" onChange="{{ it.onNotes }}" />
+            <sc-if value="{{ it.showCost }}"><input class="inp num" type="number" min="0" step="50" placeholder="Repair estimate (R)" value="{{ it.cost }}" onChange="{{ it.onCost }}" style="max-width:170px" /></sc-if>
+            <label class="btn btn-sm" style="cursor:pointer" title="Take a photo or video"><span class="i i-camera"></span><input type="file" accept="image/*,video/*" capture="environment" onChange="{{ it.onCamera }}" style="display:none" /></label>
+            <label class="btn btn-sm" style="cursor:pointer" title="Choose from gallery"><span class="i i-image"></span><input type="file" accept="image/*,video/*" multiple onChange="{{ it.onGallery }}" style="display:none" /></label>
+          </div>
+          <sc-if value="{{ it.hasMedia }}"><div class="insp-thumbs"><sc-for list="{{ it.media }}" as="m"><div class="insp-thumb small" style="{{ m.style }}" title="{{ m.title }}" onClick="{{ m.onOpen }}"><sc-if value="{{ m.isVideo }}"><span class="i i-video"></span></sc-if><button class="insp-thumb-x" onClick="{{ m.onDelete }}" title="Remove">×</button></div></sc-for></div></sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isKeys }}">
+    <div class="grid grid-2">
+      <div class="card"><div class="card-title"><span><span class="i i-key i-brand"></span> Keys &amp; remotes</span></div>
+        <div class="grid grid-2">
+          <div class="field"><label>Number of keys received</label><input class="inp" type="number" min="0" name="keys_count" value="{{ f.keys_count }}" onChange="{{ onField }}" /></div>
+          <div class="field"><label>Number of remotes received</label><input class="inp" type="number" min="0" name="remotes_count" value="{{ f.remotes_count }}" onChange="{{ onField }}" /></div>
+        </div>
+        <div class="field" style="margin-top:10px"><label>Key notes (which doors, gate tags, garage…)</label><input class="inp" name="keys_notes" value="{{ f.keys_notes }}" onChange="{{ onField }}" /></div>
+      </div>
+      <div class="card"><div class="card-title"><span><span class="i i-meter i-brand"></span> Meter readings</span>
+          <label class="btn btn-sm" style="cursor:pointer"><span class="i i-camera"></span> Photo<input type="file" accept="image/*" capture="environment" onChange="{{ onMeterPhoto }}" style="display:none" /></label></div>
+        <sc-for list="{{ meters }}" as="mt"><div class="field" style="margin-bottom:10px"><label>{{ mt.label }}</label><input class="inp" value="{{ mt.value }}" onChange="{{ mt.onChange }}" placeholder="Reading" /></div></sc-for>
+        <sc-if value="{{ hasMeterMedia }}"><div class="insp-thumbs"><sc-for list="{{ meterMedia }}" as="m"><div class="insp-thumb small" style="{{ m.style }}" onClick="{{ m.onOpen }}"><button class="insp-thumb-x" onClick="{{ m.onDelete }}">×</button></div></sc-for></div></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isComments }}">
+    <div class="card"><div class="card-title">Comments &amp; acknowledgements</div>
+      <div class="field"><label>Comments</label><textarea class="txt" rows="6" name="comments" value="{{ f.comments }}" onChange="{{ onField }}" placeholder="Anything not covered above, agreements made at the inspection, items to be fixed by the landlord…"></textarea></div>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+        <label class="small" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" checked="{{ f.ack_house_rules }}" onChange="{{ onAckRules }}" /> <span>{{ ackRules }}</span></label>
+        <label class="small" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" checked="{{ f.has_pets }}" onChange="{{ onPets }}" /> <span>The tenant has pets</span></label>
+        <sc-if value="{{ f.has_pets }}"><label class="small" style="display:flex;gap:10px;align-items:flex-start;margin-left:24px"><input type="checkbox" checked="{{ f.ack_pet_vaccinations }}" onChange="{{ onAckPets }}" /> <span>{{ ackPets }}</span></label></sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSign }}">
+    <div class="notice ok" style="margin-bottom:14px">{{ declaration }}</div>
+    <div class="grid grid-3">
+      <sc-for list="{{ signers }}" as="sg">
+        <div class="card"><div class="card-title">{{ sg.title }} <sc-if value="{{ sg.signed }}"><span class="badge b-ok">Signed {{ sg.at }}</span></sc-if></div>
+          <div class="field" style="margin-bottom:10px"><label>Full name</label><input class="inp" value="{{ sg.name }}" onChange="{{ sg.onName }}" /></div>
+          <sc-if value="{{ sg.signed }}"><div class="insp-sig-img" style="{{ sg.imgStyle }}"></div><button class="btn btn-sm" style="margin-top:8px" onClick="{{ sg.onResign }}">Sign again</button></sc-if>
+          <sc-if value="{{ sg.drawing }}">
+            <canvas id="{{ sg.canvasId }}" class="insp-sig-pad"></canvas>
+            <div class="btn-row" style="margin-top:8px"><button class="btn btn-sm" onClick="{{ sg.onClear }}">Clear</button><button class="btn btn-sm btn-primary" onClick="{{ sg.onSave }}"><span class="i i-pen"></span> Save signature</button></div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isReview }}">
+    <div class="grid grid-main">
+      <div class="card"><div class="card-title">Ready to complete?</div>
+        <sc-if value="{{ hasMissing }}"><div class="notice warn" style="margin-bottom:12px">Still needed:</div><sc-for list="{{ missing }}" as="m"><div class="list-row"><span class="i i-alert" style="color:#c07c1e"></span><span>{{ m }}</span></div></sc-for></sc-if>
+        <sc-if value="{{ noMissing }}"><div class="notice ok">Everything is filled in and signed. Completing locks the report — an administrator can reopen it if something must change.</div></sc-if>
+        <div class="btn-row" style="margin-top:16px"><button class="btn btn-primary" onClick="{{ onComplete }}"><span class="i i-check-circle"></span> Complete &amp; lock report</button><button class="btn" onClick="{{ onPreview }}">Preview report</button></div>
+      </div>
+      <sc-if value="{{ isOutgoing }}">
+        <div class="card"><div class="card-title">Deposit summary</div>
+          <sc-if value="{{ noWorse }}"><div class="muted">Nothing is in a worse condition than at move-in.</div></sc-if>
+          <sc-for list="{{ worse }}" as="w"><div class="list-row"><div class="grow"><div class="strong small">{{ w.room }} — {{ w.item }}</div><div class="muted small">{{ w.change }}{{ w.notes }}</div></div><span class="num strong">{{ w.cost }}</span></div></sc-for>
+          <sc-if value="{{ hasWorse }}"><div class="list-row"><div class="grow strong">Estimated repairs</div><span class="num strong" style="color:#7a1528">{{ worseTotal }}</span></div></sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <div class="btn-row no-print" style="margin-top:16px;justify-content:space-between">
+    <button class="btn" onClick="{{ onPrev }}" disabled="{{ atStart }}"><span class="i i-arrow-left"></span> Back</button>
+    <button class="btn btn-primary" onClick="{{ onNext }}" disabled="{{ atEnd }}">{{ nextLabel }} <span class="i i-arrow-right"></span></button>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isReport }}">
+  <div class="sheet insp-report" style="max-width:980px">
+    <div class="sheet-head">
+      <div><img src="../assets/logo.png" alt="Morena Properties" style="height:52px" /><div class="muted small" style="margin-top:6px">Addendum Annexure A</div></div>
+      <div style="text-align:right"><h2 style="font-size:19px">PROPERTY CONDITION REPORT</h2><div class="muted">{{ r.reference }} · {{ r.typeLabel }} inspection</div><div><span class="{{ r.statusCls }}">{{ r.statusLabel }}</span></div></div>
+    </div>
+    <table class="tbl insp-kv"><tbody>
+      <tr><td>Date</td><td>{{ r.date }}</td><td>Time</td><td>{{ r.time }}</td></tr>
+      <tr><td>Tenant(s)</td><td>{{ r.tenants }}</td><td>Email</td><td>{{ r.email }}</td></tr>
+      <tr><td>Telephone</td><td>{{ r.telephone }}</td><td>Cellphone</td><td>{{ r.cellphone }}</td></tr>
+      <tr><td>Property</td><td colspan="3">{{ r.address }}</td></tr>
+      <tr><td>Landlord / agent</td><td>{{ r.landlord }}</td><td>Lease</td><td>{{ r.lease }}</td></tr>
+    </tbody></table>
+    <sc-for list="{{ r.rooms }}" as="rm">
+      <div class="insp-room">
+        <div class="insp-room-title">{{ rm.name }}</div>
+        <table class="tbl"><thead><tr><th style="width:34%">Item</th><sc-if value="{{ r.isOutgoing }}"><th>Incoming</th></sc-if><th>{{ r.colLabel }}</th><th>Notes</th></tr></thead><tbody>
+          <sc-for list="{{ rm.items }}" as="it"><tr><td>{{ it.label }}</td><sc-if value="{{ r.isOutgoing }}"><td><span class="{{ it.inCls }}">{{ it.incoming }}</span></td></sc-if><td><span class="{{ it.cls }}">{{ it.value }}</span></td><td class="small">{{ it.notes }}</td></tr></sc-for>
+        </tbody></table>
+        <sc-if value="{{ rm.hasMedia }}"><div class="insp-thumbs" style="margin-top:8px"><sc-for list="{{ rm.media }}" as="m"><div class="insp-thumb" style="{{ m.style }}" title="{{ m.title }}" onClick="{{ m.onOpen }}"><sc-if value="{{ m.isVideo }}"><span class="i i-video"></span></sc-if></div></sc-for></div></sc-if>
+      </div>
+    </sc-for>
+    <div class="grid grid-2" style="margin-top:16px">
+      <table class="tbl insp-kv"><tbody>
+        <tr><td>Keys received</td><td>{{ r.keys }}</td></tr><tr><td>Remotes received</td><td>{{ r.remotes }}</td></tr><tr><td>Key notes</td><td>{{ r.keysNotes }}</td></tr>
+      </tbody></table>
+      <table class="tbl insp-kv"><tbody><sc-for list="{{ r.meters }}" as="mt"><tr><td>{{ mt.label }}</td><td>{{ mt.value }}</td></tr></sc-for></tbody></table>
+    </div>
+    <div class="insp-room"><div class="insp-room-title">Comments</div><div style="white-space:pre-wrap;font-size:13px">{{ r.comments }}</div></div>
+    <sc-if value="{{ r.isOutgoing }}"><div class="insp-room"><div class="insp-room-title">Items worse than at move-in ({{ r.incomingRef }})</div>
+      <sc-if value="{{ r.noWorse }}"><div class="muted small">None.</div></sc-if>
+      <sc-for list="{{ r.worse }}" as="w"><div class="list-row"><div class="grow small"><strong>{{ w.room }} — {{ w.item }}</strong> · {{ w.change }}{{ w.notes }}</div><span class="num">{{ w.cost }}</span></div></sc-for>
+      <sc-if value="{{ r.hasWorse }}"><div class="list-row"><div class="grow strong small">Estimated repairs</div><span class="num strong">{{ r.worseTotal }}</span></div></sc-if>
+    </div></sc-if>
+    <div class="insp-room"><div class="insp-room-title">Acknowledgements</div>
+      <div class="small">{{ r.declaration }}</div>
+      <div class="small" style="margin-top:6px">{{ r.ackRules }}</div>
+      <div class="small">{{ r.ackPets }}</div>
+    </div>
+    <div class="grid grid-3" style="margin-top:12px">
+      <sc-for list="{{ r.signatures }}" as="sg"><div><div class="insp-sig-img" style="{{ sg.imgStyle }}"></div><div class="small strong" style="border-top:1px solid #1c1a19;padding-top:4px;margin-top:4px">{{ sg.title }}: {{ sg.name }}</div><div class="muted small">{{ sg.at }}</div></div></sc-for>
+    </div>
+  </div>
+</sc-if>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], x: null, tpl: null, f: {}, rooms: [], step: 0, mode: 'form', dirty: false, saving: false, saveState: '', sigNames: {}, redo: {}, uploads: 0 };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.ins = await import('../assets/inspections.js');
+    const s = await this.app.shell('inspections', ['admin', 'branch_manager', 'agent']);
+    this.setState(s);
+    const [tpl, x] = await Promise.all([this.app.api('/inspections/template'), this.app.run(() => this.app.api('/inspections/' + this.app.param('id')))]);
+    if (!x) return;
+    this.apply(x, tpl);
+    const view = this.app.param('view') === '1' || !x.can_edit;
+    this.setState({ mode: view ? 'report' : 'form' }, this.afterRender);
+    window.addEventListener('beforeunload', (e) => { if (this.state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+    window.__morenaExport = () => this.exportSets();
+  }
+
+  apply = (x, tpl) => {
+    const f = {};
+    for (const k of ['inspection_date', 'inspection_time', 'tenant_name', 'tenant2_name', 'telephone', 'cellphone', 'email', 'property_address', 'landlord_agent_name',
+      'lease_start', 'lease_end', 'keys_count', 'remotes_count', 'keys_notes', 'comments', 'has_pets', 'ack_house_rules', 'ack_pet_vaccinations']) f[k] = x[k] ?? (typeof x[k] === 'boolean' ? false : '');
+    f.meters = { ...(x.meters || {}) };
+    // Only names someone typed on the signature step; otherwise sigName() falls back to the current details.
+    const sigNames = { agent: x.signatures.agent?.name, tenant1: x.signatures.tenant1?.name, tenant2: x.signatures.tenant2?.name };
+    this.setState({ x, tpl: tpl || this.state.tpl, f, rooms: JSON.parse(JSON.stringify(x.rooms)), sigNames, dirty: false });
+  };
+
+  // ---- saving ---------------------------------------------------------------------------
+  touch = (patch) => { this.setState({ ...patch, dirty: true, saveState: 'Unsaved changes' }); clearTimeout(this.saveT); this.saveT = setTimeout(this.save, 1500); };
+  save = async () => {
+    if (!this.state.dirty || this.state.saving || !this.state.x?.can_edit) return true;
+    this.setState({ saving: true, saveState: 'Saving…' });
+    const s = this.state;
+    const body = { ...s.f, rooms: s.rooms, meters: s.f.meters };
+    for (const k of ['keys_count', 'remotes_count']) body[k] = body[k] === '' || body[k] === null ? null : Number(body[k]);
+    for (const k of ['inspection_date', 'lease_start', 'lease_end', 'inspection_time', 'email']) if (body[k] === '') body[k] = null;
+    try {
+      const x = await this.ins.save(s.x.id, body);
+      this.setState({ x, saving: false, dirty: false, saveState: 'All changes saved' });
+      return true;
+    } catch (e) {
+      this.setState({ saving: false, saveState: 'Not saved — ' + e.message });
+      this.app.toast(e.message, 'danger');
+      return false;
+    }
+  };
+  onField = (e) => { const t = e.target; this.touch({ f: { ...this.state.f, [t.name]: t.type === 'checkbox' ? t.checked : t.value } }); };
+  onAckRules = (e) => this.touch({ f: { ...this.state.f, ack_house_rules: e.target.checked } });
+  onAckPets = (e) => this.touch({ f: { ...this.state.f, ack_pet_vaccinations: e.target.checked } });
+  onPets = (e) => this.touch({ f: { ...this.state.f, has_pets: e.target.checked } });
+
+  // ---- steps ------------------------------------------------------------------------------
+  steps() {
+    return [{ key: 'details', label: 'Details' }, { key: 'rooms', label: 'Rooms' },
+      ...this.state.rooms.map((r) => ({ key: 'room:' + r.key, label: r.name })),
+      { key: 'keys', label: 'Keys & meters' }, { key: 'comments', label: 'Comments' }, { key: 'sign', label: 'Signatures' }, { key: 'review', label: 'Review' }];
+  }
+  go = async (i) => {
+    await this.save();
+    const n = Math.max(0, Math.min(this.steps().length - 1, i));
+    this.setState({ step: n }, this.afterRender);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  onPrev = () => this.go(this.state.step - 1);
+  onNext = () => this.go(this.state.step + 1);
+  onPreview = async () => { await this.save(); this.setState({ mode: 'report' }); window.scrollTo(0, 0); };
+  onEditMode = () => this.setState({ mode: 'form' }, this.afterRender);
+  onPrint = () => window.print();
+  afterRender = () => setTimeout(() => {
+    for (const role of ['agent', 'tenant1', 'tenant2']) {
+      const c = document.getElementById('sig-' + role);
+      if (c) this.ins.signaturePad(c);
+    }
+  }, 60);
+
+  // ---- rooms --------------------------------------------------------------------------------
+  setItem = (roomKey, itemKey, patch) => this.touch({
+    rooms: this.state.rooms.map((r) => (r.key !== roomKey ? r : { ...r, items: r.items.map((i) => (i.key === itemKey ? { ...i, ...patch } : i)) })),
+  });
+  addRoom = (type) => {
+    const t = this.state.tpl.room_types.find((x) => x.type === type);
+    const n = this.state.rooms.filter((r) => r.type === type).length + 1;
+    let key = t.repeatable ? type + '-' + n : type;
+    while (this.state.rooms.some((r) => r.key === key)) key = type + '-' + Math.floor(Math.random() * 900 + 100);
+    const room = { key, type, name: t.repeatable ? t.label + ' ' + n : t.label, items: t.items.map((i) => ({ key: i.key, label: i.label, condition: null, rating: null, notes: null, cost: null })) };
+    this.touch({ rooms: [...this.state.rooms, room] });
+  };
+  removeRoom = async (key) => {
+    const r = this.state.rooms.find((x) => x.key === key);
+    if (!confirm('Remove ' + r.name + ' and its ratings?')) return;
+    this.touch({ rooms: this.state.rooms.filter((x) => x.key !== key) });
+  };
+  allGood = (roomKey) => this.touch({
+    rooms: this.state.rooms.map((r) => (r.key !== roomKey ? r : { ...r, items: r.items.map((i) => (i.condition || i.rating ? i : (this.isRating(i) ? { ...i, rating: 1 } : { ...i, condition: 'good' }))) })),
+  });
+  isRating = (i) => !!this.state.tpl?.room_types.flatMap((t) => t.items).find((t) => t.key === i.key && t.rating);
+
+  // ---- media --------------------------------------------------------------------------------
+  uploadFiles = async (files, meta) => {
+    const { app, ins } = this;
+    const list = [...(files || [])];
+    if (!list.length) return;
+    const up = this.state.tpl.upload;
+    for (const file of list) {
+      const isVideo = file.type.startsWith('video/');
+      if (file.size > (isVideo ? up.max_video_mb : 60) * 1024 * 1024) { app.toast(file.name + ' is too large', 'danger'); continue; }
+      this.setState({ uploads: this.state.uploads + 1, saveState: 'Uploading ' + (isVideo ? 'video' : 'photo') + '…' });
+      try {
+        const m = await ins.upload(this.state.x.id, file, meta, up.chunk_bytes, (p) => this.setState({ saveState: 'Uploading… ' + Math.round(p * 100) + '%' }));
+        this.setState({ x: { ...this.state.x, media: [...this.state.x.media, m], media_count: this.state.x.media_count + 1 }, saveState: 'Uploaded' });
+      } catch (e) {
+        app.toast(e.message, 'danger');
+      } finally {
+        this.setState({ uploads: this.state.uploads - 1 });
+      }
+    }
+  };
+  pick = (meta) => (e) => { const files = e.target.files; this.uploadFiles(files, meta); e.target.value = ''; };
+  deleteMedia = async (m, e) => {
+    e && e.stopPropagation();
+    if (!confirm('Remove this ' + m.kind + '?')) return;
+    if (await this.app.run(() => this.app.api('/inspections/' + this.state.x.id + '/media/' + m.id, { method: 'DELETE' })) !== undefined) {
+      this.setState({ x: { ...this.state.x, media: this.state.x.media.filter((y) => y.id !== m.id) } });
+    }
+  };
+  thumb = (m, canDelete) => ({
+    isVideo: m.kind === 'video', title: (m.caption || m.kind) + ' · ' + Math.round(m.size_bytes / 1024) + ' KB',
+    style: m.kind === 'photo' ? { backgroundImage: `url("${m.url}")` } : { background: '#1c1a19' },
+    onOpen: () => window.open(m.url, '_blank', 'noopener'), onDelete: canDelete ? (e) => this.deleteMedia(m, e) : (e) => e.stopPropagation(),
+  });
+
+  // ---- signatures / complete ----------------------------------------------------------------
+  sigName = (role) => {
+    const s = this.state;
+    if (s.sigNames[role] !== undefined && s.sigNames[role] !== null) return s.sigNames[role];
+    return { agent: s.f.landlord_agent_name || s.userName, tenant1: s.f.tenant_name, tenant2: s.f.tenant2_name }[role] || '';
+  };
+  saveSignature = async (role) => {
+    const c = document.getElementById('sig-' + role);
+    const pad = c && this.ins.signaturePad(c);
+    const name = (this.sigName(role) || '').trim();
+    if (!pad || pad.isEmpty()) { this.app.toast('Draw the signature in the box first', 'warn'); return; }
+    if (!name) { this.app.toast('Type the full name of the person signing', 'warn'); return; }
+    await this.save();
+    const x = await this.app.run(() => this.app.api('/inspections/' + this.state.x.id + '/sign', { method: 'POST', body: { role, name, image: pad.toDataURL() } }), 'Signature saved');
+    if (x) { pad.forget(); this.setState({ x, redo: { ...this.state.redo, [role]: false } }, this.afterRender); }
+  };
+  onComplete = async () => {
+    if (!(await this.save())) return;
+    if (!confirm('Complete and lock this report? It can no longer be edited (an administrator can reopen it).')) return;
+    const x = await this.app.run(() => this.app.api('/inspections/' + this.state.x.id + '/complete', { method: 'POST' }), 'Report completed');
+    if (x) { this.apply(x); this.setState({ mode: 'report' }); window.scrollTo(0, 0); }
+  };
+  onReopen = async () => {
+    if (!confirm('Reopen this completed report for editing?')) return;
+    const x = await this.app.run(() => this.app.api('/inspections/' + this.state.x.id + '/reopen', { method: 'POST' }), 'Reopened');
+    if (x) { this.apply(x); this.setState({ mode: 'form' }, this.afterRender); }
+  };
+
+  condText(item) {
+    if (item.rating) return item.rating + ' / 5';
+    return item.condition ? (this.state.tpl.conditions.find((c) => c.value === item.condition)?.label ?? item.condition) : '—';
+  }
+  condCls(item) { return 'badge ' + (item.rating ? (item.rating <= 2 ? 'b-ok' : item.rating === 3 ? 'b-warn' : 'b-danger') : (this.ins?.CONDITION_TONE[item.condition] ?? '')); }
+
+  exportSets() {
+    const x = this.state.x;
+    if (!x) return [];
+    const cmp = x.comparison;
+    return [
+      { title: 'Inspection ' + x.reference, columns: ['Field', 'Value'], rows: [['Type', x.type], ['Status', x.status], ['Date', x.inspection_date || ''], ['Property', x.property_address || ''],
+        ['Tenant', [x.tenant_name, x.tenant2_name].filter(Boolean).join(' & ')], ['Keys', String(x.keys_count ?? '')], ['Remotes', String(x.remotes_count ?? '')], ['Comments', x.comments || '']] },
+      { title: 'Checklist', columns: ['Room', 'Item', ...(cmp ? ['Incoming'] : []), 'Condition', 'Notes', ...(cmp ? ['Repair estimate (R)'] : [])],
+        rows: (x.rooms || []).flatMap((r) => r.items.map((i) => [r.name, i.label, ...(cmp ? [this.condText(cmp.items[r.key + '|' + i.key] || {})] : []), this.condText(i), i.notes || '', ...(cmp ? [i.cost != null ? Number(i.cost).toFixed(2) : ''] : [])])) },
+    ];
+  }
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const x = s.x;
+    const base = { ...(app ? app.shellVals(s) : {}), onPrint: this.onPrint, onPreview: this.onPreview, onEditMode: this.onEditMode, onReopen: this.onReopen };
+    if (!app || !x || !s.tpl) return { ...base, loading: true, isForm: false, isReport: false, steps: [], r: {} };
+    const tpl = s.tpl;
+    const cmp = x.comparison;
+    const media = x.media || [];
+    const canEdit = x.can_edit;
+    const R = (n) => 'R ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const progress = (() => { let d = 0, t = 0; for (const r of s.rooms) for (const i of r.items) { t++; if (i.condition || i.rating) d++; } return { d, t, p: t ? Math.round(d / t * 100) : 0 }; })();
+    const steps = this.steps();
+    const cur = steps[s.step] || steps[0];
+    const roomKey = cur.key.startsWith('room:') ? cur.key.slice(5) : null;
+    const room = roomKey ? s.rooms.find((r) => r.key === roomKey) : null;
+    const worseList = (cmp?.worse || []).map((w) => ({ room: w.room, item: w.item, change: (w.was || '—') + ' → ' + (w.now || '—'), notes: w.notes ? ' · ' + w.notes : '', cost: w.cost ? R(w.cost) : '—' }));
+    const sig = x.signatures || {};
+    const signerDefs = [['agent', 'Landlord / agent'], ['tenant1', 'Tenant'], ...(s.f.tenant2_name || sig.tenant2 ? [['tenant2', 'Second tenant']] : [])];
+    const roomStatus = (r) => { const done = r.items.filter((i) => i.condition || i.rating).length; return done === r.items.length ? ' ✓' : ''; };
+
+    const vals = {
+      ...base, loading: false, isForm: s.mode === 'form', isReport: s.mode === 'report', canEdit, canReopen: x.can_reopen, canEditNow: canEdit,
+      title: x.reference + ' · ' + (x.type === 'incoming' ? 'Incoming' : 'Outgoing') + ' inspection', subtitle: (s.f.property_address || 'No address yet') + (x.agent ? ' · ' + x.agent : ''),
+      saveState: s.uploads ? s.saveState : s.saveState, progressLabel: progress.d + ' of ' + progress.t + ' items rated', progressBar: { width: progress.p + '%', background: progress.p === 100 ? '#2f7d5a' : '#7a1528' },
+      steps: steps.map((st, i) => ({ n: i + 1, label: st.label + (st.key.startsWith('room:') ? roomStatus(s.rooms.find((r) => 'room:' + r.key === st.key)) : ''), cls: 'insp-step' + (i === s.step ? ' on' : ''), onClick: () => this.go(i) })),
+      isDetails: cur.key === 'details', isRooms: cur.key === 'rooms', isRoom: !!room, isKeys: cur.key === 'keys', isComments: cur.key === 'comments', isSign: cur.key === 'sign', isReview: cur.key === 'review',
+      atStart: s.step === 0, atEnd: s.step === steps.length - 1, nextLabel: s.step === steps.length - 2 ? 'Review' : 'Next', onPrev: this.onPrev, onNext: this.onNext,
+      f: s.f, onField: this.onField, onAckRules: this.onAckRules, onAckPets: this.onAckPets, onPets: this.onPets,
+      ackRules: tpl.acknowledgements.ack_house_rules, ackPets: tpl.acknowledgements.ack_pet_vaccinations, declaration: x.declaration,
+      roomList: s.rooms.map((r) => ({ name: r.name, typeLabel: tpl.room_types.find((t) => t.type === r.type)?.label, count: r.items.length, canRemove: s.rooms.length > 1,
+        onRename: (e) => this.touch({ rooms: s.rooms.map((y) => (y.key === r.key ? { ...y, name: e.target.value } : y)) }), onRemove: () => this.removeRoom(r.key) })),
+      addRoom: tpl.room_types.filter((t) => t.repeatable || !s.rooms.some((r) => r.type === t.type)).map((t) => ({ label: t.label, onClick: () => this.addRoom(t.type) })),
+      room: room ? {
+        name: room.name, onAllGood: () => this.allGood(room.key), onCamera: this.pick({ room_key: room.key }), onGallery: this.pick({ room_key: room.key }),
+        media: media.filter((m) => m.room_key === room.key && !m.item_key).map((m) => this.thumb(m, canEdit)),
+        hasMedia: media.some((m) => m.room_key === room.key && !m.item_key),
+        items: room.items.map((it) => {
+          const rating = this.isRating(it);
+          const was = cmp ? cmp.items[room.key + '|' + it.key] : null;
+          const worse = was ? !!was.worse : false;
+          const itemMedia = media.filter((m) => m.room_key === room.key && m.item_key === it.key);
+          return {
+            label: it.label + (rating ? ' (1 = good, 5 = bad)' : ''), notes: it.notes || '', cost: it.cost ?? '',
+            hasIncoming: !!was, incoming: was ? this.condText(was) : '', incomingCls: was ? this.condCls(was) : '', incomingNotes: was && was.notes ? ' · ' + was.notes : '',
+            worse, showCost: !!cmp && (worse || it.cost),
+            choices: rating
+              ? [1, 2, 3, 4, 5].map((n) => ({ label: String(n), cls: 'chip' + (it.rating === n ? ' on' : ''), onClick: () => this.setItem(room.key, it.key, { rating: it.rating === n ? null : n }) }))
+              : tpl.conditions.map((c) => ({ label: c.label, cls: 'chip cond-' + c.value + (it.condition === c.value ? ' on' : ''), onClick: () => this.setItem(room.key, it.key, { condition: it.condition === c.value ? null : c.value }) })),
+            onNotes: (e) => this.setItem(room.key, it.key, { notes: e.target.value }), onCost: (e) => this.setItem(room.key, it.key, { cost: e.target.value === '' ? null : Number(e.target.value) }),
+            onCamera: this.pick({ room_key: room.key, item_key: it.key }), onGallery: this.pick({ room_key: room.key, item_key: it.key }),
+            media: itemMedia.map((m) => this.thumb(m, canEdit)), hasMedia: itemMedia.length > 0,
+          };
+        }),
+      } : {},
+      meters: Object.entries(tpl.meters).map(([k, label]) => ({ label, value: s.f.meters?.[k] || '', onChange: (e) => this.touch({ f: { ...s.f, meters: { ...s.f.meters, [k]: e.target.value } } }) })),
+      onMeterPhoto: this.pick({ room_key: 'meters', caption: 'Meter reading' }),
+      meterMedia: media.filter((m) => m.room_key === 'meters').map((m) => this.thumb(m, canEdit)), hasMeterMedia: media.some((m) => m.room_key === 'meters'),
+      signers: signerDefs.map(([role, title]) => {
+        const signed = !!sig[role] && !s.redo[role];
+        return {
+          title, signed, drawing: !signed, canvasId: 'sig-' + role, name: this.sigName(role), at: sig[role]?.at ? app.date(sig[role].at) : '',
+          imgStyle: { backgroundImage: sig[role] ? `url("${sig[role].url}")` : 'none' },
+          onName: (e) => this.setState({ sigNames: { ...s.sigNames, [role]: e.target.value } }),
+          onClear: () => { const c = document.getElementById('sig-' + role); c && this.ins.signaturePad(c).clear(); },
+          onSave: () => this.saveSignature(role), onResign: () => this.setState({ redo: { ...s.redo, [role]: true } }, this.afterRender),
+        };
+      }),
+      missing: x.missing || [], hasMissing: (x.missing || []).length > 0, noMissing: (x.missing || []).length === 0, onComplete: this.onComplete,
+      isOutgoing: x.type === 'outgoing', worse: worseList, hasWorse: worseList.length > 0, noWorse: worseList.length === 0, worseTotal: R(cmp?.estimated_total),
+    };
+
+    // Read-only report (completed, or preview).
+    vals.r = {
+      reference: x.reference, typeLabel: x.type === 'incoming' ? 'Incoming' : 'Outgoing', statusLabel: x.status === 'completed' ? 'Completed ' + app.date(x.completed_at) : 'Draft — not yet signed off',
+      statusCls: 'badge ' + (x.status === 'completed' ? 'b-ok' : 'b-warn'), date: x.inspection_date ? app.date(x.inspection_date) : '—', time: x.inspection_time || '—',
+      tenants: [x.tenant_name, x.tenant2_name].filter(Boolean).join(' & ') || '—', email: x.email || '—', telephone: x.telephone || '—', cellphone: x.cellphone || '—',
+      address: x.property_address || '—', landlord: x.landlord_agent_name || '—', lease: x.lease_start ? app.date(x.lease_start) + ' – ' + (x.lease_end ? app.date(x.lease_end) : 'open') : '—',
+      isOutgoing: x.type === 'outgoing', colLabel: x.type === 'outgoing' ? 'Outgoing' : 'Condition', incomingRef: cmp?.incoming_reference || '',
+      rooms: (x.rooms || []).map((rm) => {
+        const rmMedia = media.filter((m) => m.room_key === rm.key);
+        return { name: rm.name, hasMedia: rmMedia.length > 0, media: rmMedia.map((m) => this.thumb(m, false)),
+          items: rm.items.map((it) => { const was = cmp ? cmp.items[rm.key + '|' + it.key] : null; return { label: it.label, value: this.condText(it), cls: this.condCls(it), notes: it.notes || '',
+            incoming: was ? this.condText(was) : '—', inCls: was ? this.condCls(was) : 'badge' }; }) };
+      }),
+      keys: x.keys_count ?? '—', remotes: x.remotes_count ?? '—', keysNotes: x.keys_notes || '—',
+      meters: Object.entries(tpl.meters).map(([k, label]) => ({ label, value: x.meters?.[k] || '—' })), comments: x.comments || '—',
+      worse: worseList, hasWorse: worseList.length > 0, noWorse: worseList.length === 0, worseTotal: R(cmp?.estimated_total),
+      declaration: x.declaration, ackRules: (x.ack_house_rules ? '☑ ' : '☐ ') + tpl.acknowledgements.ack_house_rules,
+      ackPets: x.has_pets ? (x.ack_pet_vaccinations ? '☑ ' : '☐ ') + tpl.acknowledgements.ack_pet_vaccinations : 'No pets.',
+      signatures: [['agent', 'Landlord / agent'], ['tenant1', 'Tenant'], ['tenant2', 'Second tenant']].filter(([role]) => sig[role] || role !== 'tenant2').map(([role, title]) => ({
+        title, name: sig[role]?.name || '—', at: sig[role]?.at ? app.date(sig[role].at) + ' ' + new Date(sig[role].at).toTimeString().slice(0, 5) : 'Not signed',
+        imgStyle: { backgroundImage: sig[role] ? `url("${sig[role].url}")` : 'none' } })),
+    };
+    return vals;
+  }
+}

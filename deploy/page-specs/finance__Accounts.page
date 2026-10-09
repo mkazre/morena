@@ -1,0 +1,89 @@
+@@crumb
+Finance / Chart of Accounts
+@@actions
+<button class="btn btn-primary" onClick="{{ onNew }}">+ New account</button>
+@@body
+<div class="page-head">
+  <div><h1>Chart of accounts</h1><p>Pre-loaded for a South African estate agency. Accounts marked <span class="badge">system</span> drive automatic postings — rename them freely, but they can't be archived.</p></div>
+  <label class="small muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" checked="{{ showArchived }}" onChange="{{ onToggleArchived }}" /> Show archived</label>
+</div>
+<div class="toolbar"><input class="inp" style="max-width:300px" value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search code or name…" /></div>
+<div class="card flush"><div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th style="width:90px">Code</th><th>Account</th><th>Type</th><th class="num">Balance</th><th></th></tr></thead>
+  <tbody>
+    <sc-for list="{{ groups }}" as="g">
+      <tr class="section"><td colspan="5">{{ g.label }}</td></tr>
+      <sc-for list="{{ g.rows }}" as="a">
+        <tr>
+          <td class="muted">{{ a.code }}</td>
+          <td><span class="strong">{{ a.name }}</span> <sc-if value="{{ a.system }}"><span class="badge">system</span></sc-if> <sc-if value="{{ a.archived }}"><span class="badge b-danger">archived</span></sc-if><div class="muted small">{{ a.description }}</div></td>
+          <td class="muted">{{ a.subtype }}</td>
+          <td class="num strong">{{ a.balance }}</td>
+          <td style="white-space:nowrap"><a class="link small" href="{{ a.ledgerHref }}">Ledger</a> · <a class="link small" onClick="{{ a.onEdit }}">Edit</a></td>
+        </tr>
+      </sc-for>
+    </sc-for>
+  </tbody>
+</table></div></div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], accounts: [], search: '', showArchived: false };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.fin = await import('../assets/finance.js');
+    this.setState(await this.app.shell('fin-accounts', ['admin', 'finance']));
+    this.load();
+  }
+
+  load = async () => {
+    const res = await this.app.run(() => this.app.api('/finance/accounts' + (this.state.showArchived ? '?include_archived=1' : '')));
+    if (res) this.setState({ accounts: res.data });
+  };
+
+  edit = async (acc) => {
+    const { app, fin } = this;
+    const typeOpts = Object.entries(fin.TYPE_LABELS).map(([value, label]) => ({ value, label }));
+    const subOpts = Object.entries(fin.SUBTYPE_LABELS).map(([value, label]) => ({ value, label: label + ' (' + Object.keys(fin.SUBTYPES).find((t) => fin.SUBTYPES[t].includes(value)) + ')' }));
+    const saved = await app.form({
+      title: acc ? 'Edit ' + acc.code + ' · ' + acc.name : 'New account',
+      intro: acc && acc.system ? 'System account — only the name, description and bank number can change.' : 'The detail type decides where the account appears on the balance sheet, profit & loss and cash-flow statement.',
+      submitLabel: 'Save account',
+      fields: [
+        { name: 'code', label: 'Code', value: acc && acc.code, required: true },
+        { name: 'name', label: 'Name', value: acc && acc.name, required: true },
+        ...(acc && acc.system ? [] : [
+          { name: 'type', label: 'Type', type: 'select', options: typeOpts, value: acc ? acc.type : 'expense' },
+          { name: 'subtype', label: 'Detail type', type: 'select', options: subOpts, value: acc ? acc.subtype : 'operating_expense', hint: 'Must belong to the chosen type.' },
+        ]),
+        { name: 'description', label: 'Description', value: acc && acc.description },
+        { name: 'bank_account_number', label: 'Bank account number (bank accounts only)', value: acc && acc.bank_account_number },
+        ...(acc && !acc.system ? [{ name: 'is_active', label: 'Active (untick to archive)', type: 'checkbox', value: acc.is_active }] : []),
+      ],
+      onSubmit: (v) => (acc ? app.api('/finance/accounts/' + acc.id, { method: 'PUT', body: v }) : app.api('/finance/accounts', { method: 'POST', body: v })),
+    });
+    if (saved) { fin.resetLookups(); app.toast('Account saved'); this.load(); }
+  };
+  onNew = () => this.edit(null);
+  onSearch = (e) => this.setState({ search: e.target.value });
+  onToggleArchived = (e) => this.setState({ showArchived: e.target.checked }, this.load);
+
+  renderVals() {
+    const { app, fin } = this;
+    const s = this.state;
+    const term = s.search.toLowerCase();
+    const list = s.accounts.filter((a) => !term || a.code.includes(term) || a.name.toLowerCase().includes(term));
+    return {
+      ...(app ? app.shellVals(s) : {}), search: s.search, showArchived: s.showArchived,
+      onNew: this.onNew, onSearch: this.onSearch, onToggleArchived: this.onToggleArchived,
+      groups: fin ? Object.entries(fin.TYPE_LABELS).map(([type, label]) => ({
+        label,
+        rows: list.filter((a) => a.type === type).map((a) => ({
+          code: a.code, name: a.name, description: a.description || '', system: a.system, archived: !a.is_active,
+          subtype: fin.SUBTYPE_LABELS[a.subtype], balance: fin.amt(a.balance),
+          ledgerHref: './Reports.html?report=general-ledger&account_id=' + a.id, onEdit: () => this.edit(a),
+        })),
+      })).filter((g) => g.rows.length) : [],
+    };
+  }
+}

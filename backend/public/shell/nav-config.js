@@ -13,7 +13,7 @@ export const NAV_ICONS = {
   'fin-dashboard': 'finance', 'fin-invoices': 'invoice-out', 'fin-bills': 'invoice-in', 'fin-payments': 'payments', 'fin-banking': 'bank',
   'fin-journals': 'journal', 'fin-accounts': 'accounts', 'fin-contacts': 'contacts', 'fin-payroll': 'payroll', 'fin-reports': 'reports',
   'fin-planning': 'recurring', 'fin-settings': 'sliders', commission: 'wallet', documents: 'documents', training: 'courses',
-  profile: 'profile', team: 'team', 'leave-approvals': 'calendar-check',
+  profile: 'profile', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection',
 };
 
 // Accounting module — shared by admins and the "finance" role.
@@ -53,6 +53,7 @@ export function getNavForRole(role) {
         { key: 'deals', label: 'All Deals', href: '../sales/Deals.html' },
         { key: 'leads', label: 'Leads', href: '../sales/Leads.html' },
         { key: 'listings', label: 'Listings', href: '../sales/Listings.html' },
+        { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },
         { key: 'commissions', label: 'Commissions', href: '../sales/Commissions.html' },
         { key: 'targets', label: 'Targets', href: '../sales/Targets.html' },
         { key: 'pipeline-settings', label: 'Pipeline Settings', href: '../sales/PipelineSettings.html' },
@@ -88,6 +89,7 @@ export function getNavForRole(role) {
         { key: 'dashboard', label: 'My Dashboard', href: '../portal/Dashboard.html' },
         { key: 'deals', label: 'My Deals', href: '../portal/MyDeals.html' },
         { key: 'leads', label: 'My Leads', href: '../portal/MyLeads.html' },
+        { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },
         { key: 'commission', label: 'My Commission', href: '../portal/MyCommission.html' },
         { key: 'documents', label: 'My Documents', href: '../portal/MyDocuments.html' },
         { key: 'records', label: 'Records Hub', href: '../docs/Records.html' },
@@ -103,6 +105,7 @@ export function getNavForRole(role) {
         { key: 'dashboard', label: 'Branch Dashboard', href: '../manager/Dashboard.html' },
         { key: 'team', label: 'Team Performance', href: '../manager/Team.html' },
         { key: 'pipeline', label: 'Pipeline Board', href: '../sales/Pipeline.html' },
+        { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },
         { key: 'leave-approvals', label: 'Leave Approvals', href: '../manager/LeaveApprovals.html' },
         { key: 'targets', label: 'Targets', href: '../sales/Targets.html' },
         { key: 'records', label: 'Records Hub', href: '../docs/Records.html' },
