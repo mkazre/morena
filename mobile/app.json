@@ -48,7 +48,11 @@
       "expo-font"
     ],
     "extra": {
-      "apiUrl": "https://app.morenagroup.co.za"
+      "apiUrl": "https://app.morenagroup.co.za",
+      "router": {},
+      "eas": {
+        "projectId": "2090ac80-490d-4bda-9813-57a4a23038bf"
+      }
     }
   }
 }
