@@ -29,20 +29,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
         abort_unless($request->hasSession(), 400, 'Sign in from the Morena web app (first-party origin required).');
-        $user = User::where('email', $credentials['email'])->first();
-
-        if ($user?->locked_until?->isFuture()) {
-            $this->event($request, $credentials['email'], $user, false, 'locked');
-            throw ValidationException::withMessages(['email' => 'Too many failed attempts. Try again after '.$user->locked_until->format('H:i').' or reset your password.']);
-        }
-        if (! $user || $user->status !== 'active' || ! Auth::guard('web')->validate($credentials)) {
-            if ($user) {
-                $fails = $user->failed_logins + 1;
-                $user->forceFill(['failed_logins' => $fails, 'locked_until' => $fails >= self::MAX_ATTEMPTS ? now()->addMinutes(self::LOCK_MINUTES) : null])->save();
-            }
-            $this->event($request, $credentials['email'], $user, false, $user && $user->status !== 'active' ? 'inactive' : 'bad_password');
-            throw ValidationException::withMessages(['email' => 'These credentials do not match an active account.']);
-        }
+        $user = $this->checkPassword($request, $credentials);
 
         if ($user->two_factor_confirmed_at) {
             $request->session()->put('two_factor', ['user_id' => $user->id, 'remember' => $request->boolean('remember'), 'at' => now()->timestamp]);
@@ -63,6 +50,72 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['code' => 'Your sign-in timed out. Enter your password again.']);
         }
         $user = User::findOrFail($pending['user_id']);
+        $this->checkSecondFactor($request, $user, $code);
+        $request->session()->forget('two_factor');
+
+        return $this->completeLogin($request, $user, $pending['remember']);
+    }
+
+    /**
+     * Mobile app sign-in: POST /auth/token {email, password, device_name, code?} → {token, user, …}.
+     * Same lockout and two-factor rules as the web. With 2FA on, the first call (no code) answers
+     * {two_factor_required: true}; the app then repeats it with the 6-digit or recovery code.
+     */
+    public function token(Request $request)
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'], 'password' => ['required', 'string'],
+            'device_name' => ['required', 'string', 'max:100'], 'code' => ['nullable', 'string', 'max:20'],
+        ]);
+        $user = $this->checkPassword($request, ['email' => $data['email'], 'password' => $data['password']]);
+        if ($user->two_factor_confirmed_at) {
+            if (empty($data['code'])) {
+                return ['two_factor_required' => true];
+            }
+            $this->checkSecondFactor($request, $user, $data['code']);
+        }
+        $user->forceFill(['last_login_at' => now(), 'failed_logins' => 0, 'locked_until' => null])->save();
+        $this->event($request, $user->email, $user, true, 'mobile_app');
+        $token = $user->createToken('Mobile: '.$data['device_name'], ['*'], now()->addDays(90))->plainTextToken;
+        $request->setUserResolver(fn () => $user);
+
+        return ['token' => $token] + $this->me($request);
+    }
+
+    /** POST /auth/token/revoke — sign the current device out (deletes its token). */
+    public function revokeToken(Request $request)
+    {
+        $t = $request->user()->currentAccessToken();
+        if ($t instanceof \Laravel\Sanctum\PersonalAccessToken) {
+            $t->delete();
+        }
+
+        return response()->noContent();
+    }
+
+    /** Password step shared by web and mobile: lockout after 5 failures, every attempt logged. */
+    private function checkPassword(Request $request, array $credentials): User
+    {
+        $user = User::where('email', $credentials['email'])->first();
+        if ($user?->locked_until?->isFuture()) {
+            $this->event($request, $credentials['email'], $user, false, 'locked');
+            throw ValidationException::withMessages(['email' => 'Too many failed attempts. Try again after '.$user->locked_until->format('H:i').' or reset your password.']);
+        }
+        if (! $user || $user->status !== 'active' || ! Auth::guard('web')->validate($credentials)) {
+            if ($user) {
+                $fails = $user->failed_logins + 1;
+                $user->forceFill(['failed_logins' => $fails, 'locked_until' => $fails >= self::MAX_ATTEMPTS ? now()->addMinutes(self::LOCK_MINUTES) : null])->save();
+            }
+            $this->event($request, $credentials['email'], $user, false, $user && $user->status !== 'active' ? 'inactive' : 'bad_password');
+            throw ValidationException::withMessages(['email' => 'These credentials do not match an active account.']);
+        }
+
+        return $user;
+    }
+
+    /** 6-digit authenticator code, or a single-use recovery code (consumed on use). */
+    private function checkSecondFactor(Request $request, User $user, string $code): void
+    {
         $ok = \App\Services\Totp::verify(decrypt($user->two_factor_secret), $code);
         if (! $ok) {
             $codes = $user->two_factor_recovery_codes ? json_decode(decrypt($user->two_factor_recovery_codes), true) : [];
@@ -76,9 +129,6 @@ class AuthController extends Controller
             $this->event($request, $user->email, $user, false, '2fa_failed');
             throw ValidationException::withMessages(['code' => 'That code is not valid. Check your authenticator app (codes change every 30 seconds).']);
         }
-        $request->session()->forget('two_factor');
-
-        return $this->completeLogin($request, $user, $pending['remember']);
     }
 
     private function completeLogin(Request $request, User $user, bool $remember)

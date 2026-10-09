@@ -17,6 +17,8 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
     // ---- Public ---------------------------------------------------------------
     Route::post('auth/login', [V1\AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::post('auth/two-factor-challenge', [V1\AuthController::class, 'twoFactorChallenge'])->middleware('throttle:10,1');
+    // Mobile app (bearer token instead of the browser session cookie).
+    Route::post('auth/token', [V1\AuthController::class, 'token'])->middleware('throttle:10,1');
     Route::post('auth/forgot-password', [V1\AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
     Route::post('auth/reset-password', [V1\AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
 
@@ -32,6 +34,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
     // ---- Authenticated --------------------------------------------------------
     Route::middleware('auth:sanctum')->group(function () use ($sales, $staffRoles, $hr) {
         Route::post('auth/logout', [V1\AuthController::class, 'logout']);
+        Route::post('auth/token/revoke', [V1\AuthController::class, 'revokeToken']);
         Route::get('auth/me', [V1\AuthController::class, 'me']);
         Route::put('auth/password', [V1\AuthController::class, 'updatePassword']);
         Route::post('auth/two-factor/setup', [V1\AuthController::class, 'twoFactorSetup']);
@@ -67,6 +70,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
 
             Route::get('leads', [V1\LeadController::class, 'index']);
             Route::post('leads', [V1\LeadController::class, 'store']);
+            Route::get('leads/{lead}', [V1\LeadController::class, 'show'])->whereNumber('lead');
             Route::put('leads/{lead}', [V1\LeadController::class, 'update']);
             Route::post('leads/{lead}/convert', [V1\LeadController::class, 'convert']);
 

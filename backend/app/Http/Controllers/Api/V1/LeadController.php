@@ -117,6 +117,14 @@ class LeadController extends Controller
         return ['created' => $created, 'skipped' => $skipped];
     }
 
+    /** GET /leads/{id} — one lead (mobile lead screen); same scoping as the list. */
+    public function show(Request $request, Lead $lead)
+    {
+        abort_unless($this->scoped($request)->whereKey($lead->id)->exists(), 404);
+
+        return new LeadResource($lead->load('agent.user'));
+    }
+
     public function update(Request $request, Lead $lead)
     {
         abort_unless($this->scoped($request)->whereKey($lead->id)->exists(), 404);
