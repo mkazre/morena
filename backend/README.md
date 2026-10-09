@@ -75,6 +75,9 @@ Tests: `php artisan test` (feature tests cover auth and invites, the §6 commiss
 - **Scheduler**: one cPanel cron runs `schedule:run`. `morena:daily` (06:00) raises recurring documents, sends overdue-invoice
   reminders, and fires FFC/contract/mandate/task/appointment alerts, all de-duplicated. `morena:weekly-digest` runs Mondays at 07:00.
 - **PWA**: `manifest.webmanifest`, `sw.js` and `offline.html`. The service worker caches static files only, never `/api`.
+- **Mobile app** (`../mobile`, Expo): signs in with `POST /auth/token` {email, password, device_name, code?}. This
+  applies the same lockout and 2FA rules as the web, returns a 90-day Sanctum bearer token, and is revoked with
+  `POST /auth/token/revoke`. Every other endpoint is shared with the web app, and role scoping applies unchanged.
 
 ## Deviations from the handover (and why)
 
