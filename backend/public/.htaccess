@@ -38,4 +38,10 @@
     <Files "sw.js">
         Header set Cache-Control "no-cache"
     </Files>
+    # Pages, scripts and styles: browsers re-check them on every load (a quick 304 when unchanged),
+    # so a deploy shows up straight away instead of after the host's default 7-day cache.
+    <FilesMatch "\.(html|js|css)$">
+        Header unset Expires
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
 </IfModule>
