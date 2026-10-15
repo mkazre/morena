@@ -166,6 +166,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('search', [V1\WorkspaceController::class, 'search']);
             Route::get('tasks', [V1\TaskController::class, 'index']);
             Route::post('tasks', [V1\TaskController::class, 'store']);
+            Route::get('tasks/{task}', [V1\TaskController::class, 'show'])->whereNumber('task');
             Route::put('tasks/{task}', [V1\TaskController::class, 'update']);
             Route::post('tasks/{task}/toggle', [V1\TaskController::class, 'toggle']);
             Route::post('tasks/{task}/respond', [V1\TaskController::class, 'respond']);

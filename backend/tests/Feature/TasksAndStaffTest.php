@@ -28,6 +28,9 @@ class TasksAndStaffTest extends TestCase
         $this->assertSame('open', $t['status']);
         $this->assertTrue($t['delegated']);
         $this->assertSame(1, AppNotification::where('user_id', $agent->user_id)->count());
+        $this->assertSame('Collect FICA docs for 12 Oak', $this->getJson("/api/v1/tasks/{$t['id']}")->assertOk()->json('title'));
+        $this->actingAs($this->makeAgent(name: 'Someone Else')->user);
+        $this->getJson("/api/v1/tasks/{$t['id']}")->assertNotFound(); // not theirs
 
         // The agent can't close it or change what was asked; they reply when done.
         $this->actingAs($agent->user);

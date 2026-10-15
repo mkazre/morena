@@ -23,6 +23,9 @@ const AuthContext = createContext<Ctx | null>(null);
 
 export const STAFF_ROLES = ['admin', 'branch_manager', 'hr', 'finance', 'agent'];
 export const SALES_ROLES = ['admin', 'branch_manager', 'agent'];
+/** Office roles: client database, staff, giving tasks to others. */
+export const OFFICE_ROLES = ['admin', 'branch_manager', 'hr'];
+export const hasRole = (s: Session | null, roles: string[]) => !!s && roles.includes(s.user.role);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);

@@ -51,6 +51,14 @@ class TaskController extends Controller
             ]];
     }
 
+    /** GET /tasks/{id} — one task with its thread (mobile task screen). */
+    public function show(Request $request, Task $task)
+    {
+        $this->authorizeTask($request->user(), $task);
+
+        return $this->present($task->load(['assignee', 'creator', 'related', 'updates.user']), $request->user());
+    }
+
     public function store(Request $request)
     {
         $data = $this->validated($request);

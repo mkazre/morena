@@ -41,6 +41,15 @@ function RootStack() {
         <Stack.Screen name="calculators" options={{ title: 'Calculators' }} />
         <Stack.Screen name="inspections" options={{ title: 'Inspections' }} />
         <Stack.Screen name="payslips" options={{ title: 'My payslips' }} />
+        <Stack.Screen name="task/[id]" options={{ title: 'Task' }} />
+        <Stack.Screen name="deal/edit/[id]" options={{ title: 'Edit deal', presentation: 'modal' }} />
+        <Stack.Screen name="compose" options={{ title: 'Email', presentation: 'modal' }} />
+        <Stack.Screen name="policies" options={{ title: 'Policies & templates' }} />
+        <Stack.Screen name="clients" options={{ title: 'Client database' }} />
+        <Stack.Screen name="client/[id]" options={{ title: 'Client' }} />
+        <Stack.Screen name="client/edit" options={{ title: 'Client', presentation: 'modal' }} />
+        <Stack.Screen name="top-agents" options={{ title: 'Top agents' }} />
+        <Stack.Screen name="staff" options={{ title: 'Staff' }} />
         <Stack.Screen name="inspection/[id]" options={{ title: 'Inspection' }} />
       </Stack.Protected>
     </Stack>

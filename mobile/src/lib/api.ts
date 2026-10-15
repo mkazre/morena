@@ -59,6 +59,28 @@ export async function apiForm<T = any>(path: string, form: FormData): Promise<T>
   return data as T;
 }
 
+/**
+ * Download a signed-in file (document, template, PDF) and open it: on phones it goes to the share / open-with
+ * sheet (save to Files, open in a PDF viewer, send on WhatsApp); in the web preview it opens in a new tab.
+ * `path` is the server path, e.g. "/api/v1/documents/12/download".
+ */
+export async function openFile(path: string, filename: string): Promise<void> {
+  const url = BASE_URL.replace(/\/$/, '') + path;
+  const headers: Record<string, string> = token ? { Authorization: 'Bearer ' + token } : {};
+  if (Platform.OS === 'web') {
+    const res = await fetch(url, { headers });
+    if (!res.ok) throw new ApiError(res.status, res.status === 404 ? 'File not found.' : 'Download failed (' + res.status + ')');
+    globalThis.open?.(URL.createObjectURL(await res.blob()), '_blank');
+    return;
+  }
+  const { File, Paths } = await import('expo-file-system');
+  const Sharing = await import('expo-sharing');
+  const safe = filename.replace(/[^\w.\- ]+/g, '_').slice(0, 80) || 'file';
+  const file = await File.downloadFileAsync(url, new File(Paths.cache, safe), { headers, idempotent: true })
+    .catch(() => { throw new ApiError(0, 'Could not download the file. Check your connection and try again.'); });
+  if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { dialogTitle: filename });
+}
+
 type Options = { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; auth?: boolean };
 
 export async function api<T = any>(path: string, { method = 'GET', body, auth = true }: Options = {}): Promise<T> {

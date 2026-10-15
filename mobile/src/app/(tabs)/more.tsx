@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Card, Icon, Muted, Row, Screen } from '../../components/ui';
 import { BASE_URL } from '../../lib/api';
-import { useAuth } from '../../lib/auth';
+import { hasRole, OFFICE_ROLES, useAuth } from '../../lib/auth';
 import { confirm } from '../../lib/dialog';
 import { colors } from '../../lib/theme';
 
@@ -15,6 +15,8 @@ export default function More() {
   const { session, signOut } = useAuth();
   const u = session?.user;
   const web = (path: string) => () => Linking.openURL(BASE_URL + path);
+  const office = hasRole(session, OFFICE_ROLES);
+  const manager = hasRole(session, ['admin', 'branch_manager']);
   return (
     <Screen>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
@@ -28,8 +30,17 @@ export default function More() {
         </View>
       </Card>
 
+      {office || manager ? (
+        <Card style={{ paddingVertical: 4 }}>
+          {office ? <Row title="Client database" subtitle="Clients, birthdays & anniversaries" left={<Icon name="people-outline" />} onPress={() => router.push('/clients')} /> : null}
+          {manager ? <Row title="Top agents" subtitle="This month's top 3 selling & listing agents" left={<Icon name="trophy-outline" />} onPress={() => router.push('/top-agents')} /> : null}
+          {office ? <Row title="Staff" subtitle="Active / inactive, contract renewals" left={<Icon name="id-card-outline" />} onPress={() => router.push('/staff')} last /> : null}
+        </Card>
+      ) : null}
+
       <Card style={{ paddingVertical: 4 }}>
         <Row title="My payslips" subtitle="Commission and salary, after tax" left={<Icon name="receipt-outline" />} onPress={() => router.push('/payslips')} />
+        <Row title="Policies & templates" subtitle="Company policies and the latest forms" left={<Icon name="library-outline" />} onPress={() => router.push('/policies')} />
         <Row title="Inspections" subtitle="Move-in and move-out condition reports" left={<Icon name="clipboard-outline" />} onPress={() => router.push('/inspections')} />
         <Row title="Calendar" subtitle="Viewings, valuations and meetings" left={<Icon name="calendar-outline" />} onPress={() => router.push('/calendar')} />
         <Row title="Notifications" left={<Icon name="notifications-outline" />} onPress={() => router.push('/notifications')} />

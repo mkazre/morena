@@ -1,5 +1,6 @@
-// One deal: pipeline progress, parties, commission, documents, team notes (@mentions) and activity.
-import { Stack, useLocalSearchParams } from 'expo-router';
+// One deal: pipeline progress, parties (with ID / registration numbers), conveyancing attorneys, commission,
+// client emails, documents, team notes (@mentions) and activity. Edit details from the header.
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
@@ -10,10 +11,13 @@ import { ago, date, rand, telUrl, waUrl } from '../../lib/format';
 import { colors } from '../../lib/theme';
 import { useApi } from '../../lib/useApi';
 
-type Detail = {
+type Attorney = { firm: string | null; contact: string | null; phone: string | null; email: string | null };
+export type DealDetail = {
   deal: { id: number; property: string; value: number; stage: string; status: string; expected_close_date: string | null; my_commission: number | null };
   listing: { suburb: string; beds: number; baths: number } | null;
   buyer_name: string | null; seller_name: string | null; buyer_phone: string | null; seller_phone: string | null;
+  buyer_email: string | null; seller_email: string | null; buyer_type: string; seller_type: string; buyer_id_number: string | null; seller_id_number: string | null;
+  attorneys: Record<'transfer' | 'bond', Attorney>; registration_date: string | null; commission_rate_percent: number;
   listing_agent: string | null; selling_agent: string | null; mandate_type: string; bond_required: boolean;
   stages: { name: string; done: boolean; active: boolean }[];
   activity: { text: string; at: string }[];
@@ -22,15 +26,20 @@ type Detail = {
   is_final_stage: boolean;
 };
 type Comment = { id: number; body: string; by: string; at: string; mine: boolean };
+type Email = { subject: string; to: string; status: string; at: string; by: string | null; body: string };
+
+const idLabel = (type: string, num: string | null) =>
+  num ? (type === 'trust' ? 'Trust reg. ' : type === 'company' ? 'Company reg. ' : 'ID ') + num : type === 'trust' ? 'Trust' : type === 'company' ? 'Company' : '';
 
 export default function DealScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data: x, error, loading, refreshing, refresh, reload } = useApi<Detail>('/deals/' + id);
+  const { data: x, error, loading, refreshing, refresh, reload } = useApi<DealDetail>('/deals/' + id);
   const comments = useApi<{ data: Comment[] }>('/deals/' + id + '/comments');
+  const emails = useApi<{ data: Email[] }>('/emails?related_type=deal&related_id=' + id);
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const refreshAll = useCallback(() => { refresh(); comments.refresh(); }, [refresh, comments]);
+  const refreshAll = useCallback(() => { refresh(); comments.refresh(); emails.refresh(); }, [refresh, comments, emails]);
 
   if (loading) return <Loading />;
   if (error || !x) return <Screen><ErrorBox message={error ?? 'Deal not found'} onRetry={reload} /></Screen>;
@@ -52,24 +61,32 @@ export default function DealScreen() {
     catch (e: any) { notice('Not posted', e.message); }
     finally { setBusy(false); }
   };
-  const party = (role: string, name: string | null, phone: string | null) => (
-    <Row title={role} subtitle={name || '—'} right={phone ? (
-      <View style={{ flexDirection: 'row', gap: 16 }}>
-        <Pressable hitSlop={10} onPress={() => Linking.openURL(telUrl(phone))}><Icon name="call-outline" /></Pressable>
-        <Pressable hitSlop={10} onPress={() => Linking.openURL(waUrl(phone, `Hi ${(name || '').split(' ')[0]}, an update on ${d.property}: `))}><Icon name="logo-whatsapp" color={colors.whatsapp} /></Pressable>
-      </View>
-    ) : undefined} />
+  const email = (to: string, name: string | null) => router.push({ pathname: '/compose',
+    params: { to, name: name ?? '', subject: d.property, related_type: 'deal', related_id: String(d.id), context: 'this deal' } });
+  const edit = () => router.push(`/deal/edit/${d.id}`);
+  const contacts = (name: string | null, phone: string | null, mail: string | null) => (phone || mail ? (
+    <View style={{ flexDirection: 'row', gap: 16 }}>
+      {mail ? <Pressable hitSlop={10} onPress={() => email(mail, name)} accessibilityLabel="Email"><Icon name="mail-outline" /></Pressable> : null}
+      {phone ? <Pressable hitSlop={10} onPress={() => Linking.openURL(telUrl(phone))} accessibilityLabel="Call"><Icon name="call-outline" /></Pressable> : null}
+      {phone ? <Pressable hitSlop={10} onPress={() => Linking.openURL(waUrl(phone, `Hi ${(name || '').split(' ')[0]}, an update on ${d.property}: `))} accessibilityLabel="WhatsApp"><Icon name="logo-whatsapp" color={colors.whatsapp} /></Pressable> : null}
+    </View>
+  ) : undefined);
+  const party = (role: string, name: string | null, phone: string | null, mail: string | null, idLine: string) => (
+    <Row title={role} subtitle={(name || '—') + (idLine ? ' · ' + idLine : '')} right={contacts(name, phone, mail)} />
   );
 
   return (
     <Screen refreshing={refreshing} onRefresh={refreshAll}>
-      <Stack.Screen options={{ title: d.property }} />
+      <Stack.Screen options={{ title: d.property, headerRight: () => (
+        <Pressable onPress={edit} hitSlop={10} accessibilityLabel="Edit deal details"><Icon name="create-outline" size={22} /></Pressable>
+      ) }} />
       <Card style={{ gap: 6 }}>
         <Text style={{ fontSize: 20, fontWeight: '700', color: colors.ink }}>{d.property}</Text>
         <Muted>{x.listing ? `${x.listing.suburb} · ${x.listing.beds} bed · ${x.listing.baths} bath` : ''}</Muted>
         <Text style={{ fontSize: 24, fontWeight: '800', color: colors.maroon }}>{rand(d.value)}</Text>
         <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
           <Badge label={d.status === 'open' ? d.stage : d.status === 'closed' ? 'Closed' : 'Lost'} tone={d.status === 'closed' ? 'success' : d.status === 'lost' ? 'neutral' : 'brand'} />
+          <Badge label={x.commission_rate_percent + '% commission'} />
           {d.expected_close_date ? <Badge label={'Close ' + date(d.expected_close_date)} /> : null}
         </View>
         {d.status === 'open' && !x.is_final_stage ? <Button title={'Advance to ' + (next?.name ?? 'next stage')} icon="arrow-forward" onPress={advance} loading={busy} style={{ marginTop: 6 }} /> : null}
@@ -86,12 +103,25 @@ export default function DealScreen() {
       </Card>
 
       <Card>
-        <H2>People</H2>
-        {party('Buyer', x.buyer_name, x.buyer_phone)}
-        {party('Seller', x.seller_name, x.seller_phone)}
+        <H2 right={<Pressable onPress={edit}><Text style={{ color: colors.maroon, fontWeight: '600' }}>Edit</Text></Pressable>}>People</H2>
+        {party('Buyer', x.buyer_name, x.buyer_phone, x.buyer_email, idLabel(x.buyer_type, x.buyer_id_number))}
+        {party('Seller', x.seller_name, x.seller_phone, x.seller_email, idLabel(x.seller_type, x.seller_id_number))}
         <Row title="Listing agent" subtitle={x.listing_agent || '—'} />
         <Row title="Selling agent" subtitle={x.selling_agent || '—'} />
-        <Row title="Mandate · bond" subtitle={(x.mandate_type === 'open' ? 'Open mandate' : 'Sole mandate') + ' · ' + (x.bond_required ? 'bond required' : 'cash')} last />
+        <Row title="Mandate · bond" subtitle={(x.mandate_type === 'open' ? 'Open mandate' : 'Sole mandate') + ' · ' + (x.bond_required ? 'bond required' : 'cash')} />
+        <Row title="Registration date" subtitle={x.registration_date ? date(x.registration_date) : 'Not yet registered'} last />
+      </Card>
+
+      <Card>
+        <H2 right={<Pressable onPress={edit}><Text style={{ color: colors.maroon, fontWeight: '600' }}>Edit</Text></Pressable>}>Conveyancing</H2>
+        {(['transfer', 'bond'] as const).map((k, i) => {
+          const a = x.attorneys?.[k] ?? { firm: null, contact: null, phone: null, email: null };
+          return (
+            <Row key={k} last={i === 1} title={(k === 'transfer' ? 'Transfer' : 'Bond') + ' attorneys'}
+              subtitle={a.firm ? [a.firm, a.contact, a.phone].filter(Boolean).join(' · ') : 'Not captured yet — add once the deal is approved'}
+              right={contacts(a.contact || a.firm, a.phone, a.email)} />
+          );
+        })}
       </Card>
 
       {x.commission ? (
@@ -103,6 +133,15 @@ export default function DealScreen() {
           <Row title="Agency share" right={<Text style={{ fontWeight: '600' }}>{rand(x.commission.agency_share)}</Text>} last />
         </Card>
       ) : null}
+
+      <Card>
+        <H2>Client communication</H2>
+        {(emails.data?.data ?? []).length === 0 ? <Muted>No emails yet. Emails sent from the app or web (tap the envelope next to a person) are kept here with the deal.</Muted>
+          : (emails.data?.data ?? []).map((e, i, all) => (
+            <Row key={i} last={i === all.length - 1} title={e.subject} subtitle={'To ' + e.to + ' · ' + (e.by || 'System') + ' · ' + ago(e.at)}
+              right={<Badge label={e.status === 'failed' ? 'Failed' : 'Sent'} tone={e.status === 'failed' ? 'danger' : 'success'} />} />
+          ))}
+      </Card>
 
       <Card>
         <H2>Required documents</H2>

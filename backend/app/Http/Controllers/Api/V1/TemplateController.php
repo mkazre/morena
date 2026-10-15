@@ -72,6 +72,7 @@ class TemplateController extends Controller
             'version' => $t->currentVersion?->version_number,
             'updated_at' => $t->currentVersion?->created_at?->toIso8601String(),
             'download_url' => '/api/v1/document-templates/'.$t->id.'/download',
+            'type' => strtoupper(pathinfo((string) $t->currentVersion?->file_path, PATHINFO_EXTENSION)) ?: 'FILE',
         ];
     }
 }
