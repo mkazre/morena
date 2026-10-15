@@ -56,6 +56,6 @@ class PayrollTest extends TestCase
         $this->seedReference();
         PayrollProfile::create(['staff_id' => $this->makeAgent()->id, 'basic_salary' => 20000]);
         $this->expectException(ValidationException::class);
-        app(PayrollService::class)->calculate('2026-10', '2026-10-25'); // 2026/27 not loaded yet
+        app(PayrollService::class)->calculate('2027-10', '2027-10-25'); // 2027/28 not loaded yet
     }
 }

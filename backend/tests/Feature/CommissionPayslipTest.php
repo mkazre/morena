@@ -106,6 +106,17 @@ class CommissionPayslipTest extends TestCase
         $this->postJson("/api/v1/commissions/{$c->id}/pay", ['kind' => 'full', 'paid_on' => '2026-02-20', 'amounts' => []])->assertForbidden();
     }
 
+    public function test_payment_in_2026_27_uses_the_new_sars_table(): void
+    {
+        $agent = $this->makeAgent();
+        // R50 000 in October 2026 = month 8 of 2026/27 → R75 000 a year → 18% = R13 500, less the R17 820 rebate = no tax.
+        $small = app(\App\Services\CommissionPayouts::class)->tax($agent, 50000, '2026-10-15');
+        $this->assertSame('2026/27', $small['tax_year']);
+        $this->assertSame(0.0, $small['tax']);
+        // R240 000 in month 8 → R360 000 a year → R44 118 + 26% × R114 900 − R17 820 = R56 172 a year; × 8/12 = R37 448.
+        $this->assertSame(37448.0, app(\App\Services\CommissionPayouts::class)->tax($agent, 240000, '2026-10-15')['tax']);
+    }
+
     public function test_fixed_rate_directive_and_tax_settings(): void
     {
         $agent = $this->makeAgent(name: 'Zanele Agent');

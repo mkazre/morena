@@ -109,6 +109,22 @@ class ChartOfAccountsSeeder extends Seeder
             'source_note' => 'SARS rates of tax for individuals, 2025/26 tax year. Verify against sars.gov.za before use.',
         ]);
 
+        // SARS 2026/27 tables (1 Mar 2026 – 28 Feb 2027), from sars.gov.za rates of tax for individuals and medical tax credit rates.
+        PayrollTaxTable::firstOrCreate(['label' => '2026/27'], [
+            'starts_on' => '2026-03-01', 'ends_on' => '2027-02-28',
+            'brackets' => [
+                ['from' => 0, 'rate' => 18, 'base' => 0], ['from' => 245100, 'rate' => 26, 'base' => 44118],
+                ['from' => 383100, 'rate' => 31, 'base' => 79998], ['from' => 530200, 'rate' => 36, 'base' => 125599],
+                ['from' => 695800, 'rate' => 39, 'base' => 185215], ['from' => 887000, 'rate' => 41, 'base' => 259783],
+                ['from' => 1878600, 'rate' => 45, 'base' => 666339],
+            ],
+            'rebate_primary' => 17820, 'rebate_secondary' => 9765, 'rebate_tertiary' => 3249,
+            'medical_credit_main' => 376, 'medical_credit_additional' => 254,
+            'uif_rate' => 1, 'uif_monthly_ceiling' => 17712, 'sdl_rate' => 1, 'sdl_annual_threshold' => 500000,
+            'retirement_cap_percent' => 27.5, 'retirement_cap_annual' => 350000,
+            'source_note' => 'SARS rates of tax for individuals and medical tax credit rates, 2027 tax year (1 Mar 2026 – 28 Feb 2027), sars.gov.za. UIF ceiling, SDL and retirement cap carried over from 2025/26 — confirm if they change.',
+        ]);
+
         $settings = AccountingSetting::current();
         if (! $settings->default_bank_account_id) {
             $settings->update(['default_bank_account_id' => Account::where('system_key', 'bank_main')->value('id')]);
