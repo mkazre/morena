@@ -9,7 +9,7 @@ export const NAV_ICONS = {
   commissions: 'commissions', 'pipeline-settings': 'settings', 'commission-settings': 'sliders', targets: 'target',
   staff: 'staff', contracts: 'contracts', leave: 'leave', onboarding: 'onboarding', records: 'records', 'doc-library': 'library',
   'doc-templates': 'templates', 'upload-links': 'link', retention: 'shield', courses: 'courses', certifications: 'certifications',
-  users: 'user-cog', audit: 'audit', settings: 'settings', tasks: 'tasks', calendar: 'calendar', tools: 'calculator', security: 'lock',
+  users: 'user-cog', audit: 'audit', settings: 'settings', tasks: 'tasks', calendar: 'calendar', payslips: 'receipt', policies: 'library', tools: 'calculator', security: 'lock',
   'fin-dashboard': 'finance', 'fin-invoices': 'invoice-out', 'fin-bills': 'invoice-in', 'fin-payments': 'payments', 'fin-banking': 'bank',
   'fin-journals': 'journal', 'fin-accounts': 'accounts', 'fin-contacts': 'contacts', 'fin-payroll': 'payroll', 'fin-reports': 'reports',
   'fin-planning': 'recurring', 'fin-settings': 'sliders', commission: 'wallet', documents: 'documents', training: 'courses',
@@ -36,6 +36,8 @@ const FINANCE_SECTION = { title: 'Finance', items: [
 const WORK_SECTION = { title: 'Workspace', items: [
   { key: 'tasks', label: 'Tasks', href: '../work/Tasks.html' },
   { key: 'calendar', label: 'Calendar', href: '../work/Calendar.html' },
+  { key: 'payslips', label: 'My Payslips', href: '../work/Payslips.html' },
+  { key: 'policies', label: 'Policies & Templates', href: '../work/Policies.html' },
   { key: 'tools', label: 'Calculators & CMA', href: '../work/Tools.html' },
   { key: 'security', label: 'Account Security', href: '../work/Security.html' },
 ]};
@@ -83,7 +85,7 @@ export function getNavForRole(role) {
         { key: 'settings', label: 'Settings', href: '../admin/Settings.html' },
       ]},
     ],
-    finance: [FINANCE_SECTION, { title: 'Records', items: [{ key: 'records', label: 'Records Hub', href: '../docs/Records.html' }] }, WORK_SECTION],
+    finance: [{ ...FINANCE_SECTION, items: [...FINANCE_SECTION.items, { key: 'commissions', label: 'Commission Payouts', href: '../sales/Commissions.html' }] }, { title: 'Records', items: [{ key: 'records', label: 'Records Hub', href: '../docs/Records.html' }] }, WORK_SECTION],
     agent: [
       { title: 'My Workspace', items: [
         { key: 'dashboard', label: 'My Dashboard', href: '../portal/Dashboard.html' },

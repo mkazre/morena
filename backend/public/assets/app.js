@@ -364,10 +364,12 @@ export function toast(message, tone = 'ok') {
  * form({ title, intro?, submitLabel?, fields: [{ name, label, type?, options?, value?, required?, hint?, rows? }],
  *        onSubmit: async (values) => {...} })
  * type: text | number | email | date | password | textarea | select | file | checkbox | lines (textarea → string[])
+ *       | heading (a section title, not a field). half: true puts two fields side by side on wider screens.
+ * wide: true makes the dialog wider (long forms).
  * options: [{ value, label }] for select. Resolves with onSubmit's result, or null if cancelled.
  * Server validation errors (ApiError.errors) are shown beneath the matching field.
  */
-export function form({ title, intro, fields, submitLabel = 'Save', onSubmit }) {
+export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wide = false }) {
   return new Promise((resolve) => {
     const css = {
       label: 'display:block;font-size:12px;font-weight:600;color:#6b6660;margin-bottom:5px',
@@ -377,7 +379,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit }) {
     overlay.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(28,26,25,0.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow-y:auto;font-family:"Plus Jakarta Sans",sans-serif';
     const box = document.createElement('form');
     box.noValidate = true;
-    box.style.cssText = 'width:100%;max-width:480px;background:#fff;border-radius:14px;padding:24px;box-shadow:0 20px 50px rgba(28,26,25,0.25);color:#1c1a19';
+    box.style.cssText = 'width:100%;max-width:' + (wide ? 640 : 480) + 'px;background:#fff;border-radius:14px;padding:24px;box-shadow:0 20px 50px rgba(28,26,25,0.25);color:#1c1a19';
     box.innerHTML = `<div style="font-size:17px;font-weight:700;margin-bottom:${intro ? 6 : 18}px"></div>` +
       (intro ? '<div style="font-size:13px;color:#6b6660;margin-bottom:18px"></div>' : '');
     box.firstChild.textContent = title;
@@ -385,10 +387,20 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit }) {
 
     const errEls = {};
     const inputs = {};
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:flex;flex-wrap:wrap;column-gap:12px';
+    box.appendChild(grid);
     for (const f of fields) {
       const wrap = document.createElement('div');
-      wrap.style.marginBottom = '14px';
+      wrap.style.cssText = 'margin-bottom:14px;min-width:0;flex:' + (f.half ? '1 1 190px' : '1 1 100%');
       const type = f.type || 'text';
+      if (type === 'heading') {
+        wrap.style.cssText = 'flex:1 1 100%;margin:6px 0 10px;padding-top:12px;border-top:1px solid #f1ede9;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#7a1528';
+        if (!grid.children.length) { wrap.style.borderTop = 'none'; wrap.style.paddingTop = '0'; wrap.style.marginTop = '0'; }
+        wrap.textContent = f.label;
+        grid.appendChild(wrap);
+        continue;
+      }
       let input;
       if (type === 'select') {
         input = document.createElement('select');
@@ -437,7 +449,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit }) {
       wrap.appendChild(err);
       errEls[f.name] = err;
       inputs[f.name] = { el: input, f };
-      box.appendChild(wrap);
+      grid.appendChild(wrap);
     }
 
     const general = document.createElement('div');

@@ -46,6 +46,11 @@ class Commission extends Model
         return $this->belongsTo(CommissionTier::class, 'commission_tier_id');
     }
 
+    public function payslips(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(CommissionPayslip::class);
+    }
+
     /** Commission including VAT — what the seller is invoiced. */
     public function grossAmount(): float
     {

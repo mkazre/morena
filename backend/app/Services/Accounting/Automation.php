@@ -9,6 +9,7 @@ use App\Models\Accounting\Invoice;
 use App\Models\Accounting\JournalEntry;
 use App\Models\Accounting\TaxRate;
 use App\Models\Commission;
+use App\Models\CommissionPayslip;
 use App\Models\Deal;
 use App\Models\Staff;
 use App\Models\User;
@@ -84,6 +85,25 @@ class Automation
             ['date' => now()->toDateString(), 'reference' => $commission->deal->property_title, 'memo' => 'Agent commission payout — '.$commission->deal->property_title],
             $lines, $commission, $by
         );
+    }
+
+    /** One commission payslip: Dr Agent commission (gross) / Cr Bank (net paid) / Cr PAYE payable (tax withheld). */
+    public function postCommissionPayslip(CommissionPayslip $slip, ?User $by): ?JournalEntry
+    {
+        $bankId = AccountingSetting::current()->default_bank_account_id;
+        if (! self::enabled() || ! $bankId) {
+            return null;
+        }
+        $what = 'Commission '.($slip->number ?? '').' — '.$slip->deal->property_title;
+        $lines = [
+            ['account_id' => Account::system('agent_commission')->id, 'contact_id' => $this->agentContact($slip->staff_id)->id, 'debit' => $slip->gross, 'description' => $what],
+            ['account_id' => $bankId, 'credit' => $slip->net, 'description' => 'Commission paid to agent'],
+        ];
+        if ($slip->tax > 0) {
+            $lines[] = ['account_id' => Account::system('paye_payable')->id, 'credit' => $slip->tax, 'description' => 'Tax withheld on commission'];
+        }
+
+        return $this->ledger->post(['date' => $slip->paid_on->toDateString(), 'reference' => $slip->number, 'memo' => $what], $lines, $slip, $by);
     }
 
     /** Agents are paid as independent contractors, so each has a supplier contact. */

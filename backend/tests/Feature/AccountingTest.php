@@ -227,9 +227,12 @@ class AccountingTest extends TestCase
 
         $this->actingAs($this->makeUser('admin'));
         $commission = $deal->fresh()->commission;
+        $agent->update(['commission_tax_method' => 'fixed', 'commission_tax_percent' => 25]);
         $this->postJson("/api/v1/commissions/{$commission->id}/mark-paid")->assertOk();
-        $je = JournalEntry::where('source_type', \App\Models\Commission::class)->first();
+        $je = JournalEntry::where('source_type', \App\Models\CommissionPayslip::class)->first();
         $this->assertNotNull($je);
         $this->assertSame(24000.0, (float) $je->lines->sum('debit')); // junior 40% of 60 000
+        $this->assertSame(24000.0, (float) $je->lines->sum('credit')); // 18 000 to the agent + 6 000 tax withheld
+        $this->assertSame('paid', $commission->fresh()->status);
     }
 }

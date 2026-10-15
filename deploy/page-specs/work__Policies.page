@@ -1,0 +1,64 @@
+@@crumb
+Workspace / Policies & Templates
+@@actions
+<a class="btn" href="../docs/Records.html">Open Records Hub</a>
+@@body
+<div class="page-head">
+  <div><h1>Policies &amp; templates</h1><p>Company policies, procedures and the latest version of every form and template. Always download from here so you use the current version.</p></div>
+  <input class="txt" style="max-width:260px" placeholder="Search…" value="{{ q }}" onInput="{{ onSearch }}" />
+</div>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-title">Policies &amp; procedures</div>
+    <sc-if value="{{ noDocs }}"><div class="empty">No policies uploaded yet. Admins add them in the Records Hub under Corporate → Policies &amp; Procedures or Compliance → POPIA Policies.</div></sc-if>
+    <sc-for list="{{ docs }}" as="d">
+      <div class="list-row"><span class="i i-documents" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ d.name }}</div><div class="muted small">{{ d.folder }} · v{{ d.version }} · updated {{ d.updated }}</div><sc-if value="{{ d.description }}"><div class="small muted">{{ d.description }}</div></sc-if></div><a class="btn btn-sm" href="{{ d.url }}"><span class="i i-download"></span> {{ d.type }}</a></div>
+    </sc-for>
+  </div>
+  <div class="card">
+    <div class="card-title">Forms &amp; templates</div>
+    <sc-if value="{{ noTemplates }}"><div class="empty">No templates uploaded yet.</div></sc-if>
+    <sc-for list="{{ templates }}" as="t">
+      <div class="list-row"><span class="i i-templates" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ t.name }}</div><div class="muted small">{{ t.usedFor }} · v{{ t.version }} · {{ t.updated }}</div></div><a class="btn btn-sm" href="{{ t.url }}"><span class="i i-download"></span> Download</a></div>
+    </sc-for>
+  </div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], docs: [], templates: [], q: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('policies', ['admin', 'branch_manager', 'hr', 'finance', 'agent']));
+    const [folders, templates] = await Promise.all([
+      this.app.api('/records/folders').catch(() => ({ data: [] })),
+      this.app.api('/document-templates').catch(() => ({ data: [] })),
+    ]);
+    // Folders that hold policies and shared forms (and their subfolders).
+    const wanted = /polic|procedure|forms|template|guide|manual/i;
+    const ids = [];
+    const walk = (f) => { if (wanted.test(f.name)) ids.push(f.id); else (f.children || []).forEach(walk); };
+    (folders.data || []).forEach(walk);
+    const lists = await Promise.all(ids.map((id) => this.app.api('/records/documents?per_page=200&folder_id=' + id).catch(() => ({ data: [] }))));
+    const seen = new Set();
+    const docs = lists.flatMap((l) => l.data || []).filter((d) => !seen.has(d.id) && seen.add(d.id)).sort((a, b) => a.name.localeCompare(b.name));
+    this.setState({ docs, templates: templates.data || [] });
+  }
+
+  onSearch = (e) => this.setState({ q: e.target.value });
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const q = s.q.trim().toLowerCase();
+    const hit = (...v) => !q || v.some((x) => (x || '').toLowerCase().includes(q));
+    const docs = s.docs.filter((d) => hit(d.name, d.description, d.folder));
+    const templates = s.templates.filter((t) => hit(t.name, t.used_for));
+    return {
+      ...(app ? app.shellVals(s) : {}), q: s.q, onSearch: this.onSearch,
+      noDocs: !docs.length, noTemplates: !templates.length,
+      docs: app ? docs.map((d) => ({ name: d.name, folder: d.folder, version: d.version, updated: app.date(d.updated_at), description: d.description || '', url: d.download_url, type: d.type })) : [],
+      templates: app ? templates.map((t) => ({ name: t.name, usedFor: t.used_for, version: t.version, updated: app.date(t.updated_at), url: t.download_url })) : [],
+    };
+  }
+}

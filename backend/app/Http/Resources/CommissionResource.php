@@ -35,6 +35,10 @@ class CommissionResource extends JsonResource
             'tier' => $this->tier?->name,
             'status' => $this->status,
             'paid_at' => $this->paid_at?->toIso8601String(),
+            // Paid so far (advances count before the deal registers). Gross, before tax.
+            'paid_amount' => round((float) $this->payslips->sum('gross'), 2),
+            'my_paid' => $viewer ? round((float) $this->payslips->where('staff_id', $viewer)->sum('gross'), 2) : null,
+            'stage' => $this->deal->stage?->name,
         ];
     }
 }

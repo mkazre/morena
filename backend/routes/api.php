@@ -80,9 +80,18 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         });
 
         // Commissions
-        Route::get('commissions', [V1\CommissionController::class, 'index'])->middleware($sales);
-        Route::middleware('role:admin')->group(function () {
+        Route::get('commissions', [V1\CommissionController::class, 'index'])->middleware('role:admin|branch_manager|agent|finance');
+        Route::middleware('role:admin|finance')->group(function () {
             Route::post('commissions/{commission}/mark-paid', [V1\CommissionController::class, 'markPaid']);
+            Route::get('commissions/{commission}/payout', [V1\CommissionController::class, 'payout']);
+            Route::post('commissions/{commission}/pay', [V1\CommissionController::class, 'pay']);
+            Route::get('commission-payslips', [V1\PayslipController::class, 'commissionIndex']);
+            Route::put('staff/{staff}/commission-tax', [V1\PayslipController::class, 'saveTaxSettings']);
+        });
+        // Payslips: everyone sees their own salary and commission payslips (finance/HR/admin see all).
+        Route::get('my-payslips', [V1\PayslipController::class, 'mine'])->middleware($staffRoles);
+        Route::get('payslips/{type}/{id}', [V1\PayslipController::class, 'show'])->whereIn('type', ['salary', 'commission'])->whereNumber('id')->middleware($staffRoles);
+        Route::middleware('role:admin')->group(function () {
             Route::get('commission-settings', [V1\CommissionSettingsController::class, 'show']);
             Route::put('commission-settings', [V1\CommissionSettingsController::class, 'update']);
             Route::get('commission-tiers', [V1\CommissionTierController::class, 'index']);

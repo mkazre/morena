@@ -31,12 +31,7 @@ class DealController extends Controller
             ->with(['stage', 'sellingAgent.user', 'listingAgent.user', 'commission', 'stageHistory'])
             ->when($request->filled('stage_id'), fn ($q) => $q->where('pipeline_stage_id', $request->integer('stage_id')))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
-            ->when($request->filled('search'), function ($q) use ($request) {
-                $term = '%'.$request->string('search').'%';
-                $q->where(fn ($w) => $w->where('property_title', 'like', $term)
-                    ->orWhereHas('sellingAgent.user', fn ($u) => $u->where('name', 'like', $term))
-                    ->orWhereHas('listingAgent.user', fn ($u) => $u->where('name', 'like', $term)));
-            })
+            ->when($request->filled('search'), fn ($q) => $q->search(trim((string) $request->string('search'))))
             ->latest('updated_at');
 
         return DealResource::collection($q->paginate(min($request->integer('per_page', 50), 200)));
@@ -72,8 +67,16 @@ class DealController extends Controller
             ] : null,
             'buyer_name' => $deal->buyer_name,
             'seller_name' => $deal->seller_name,
-            'buyer_phone' => $deal->lead?->phone, 'buyer_email' => $deal->lead?->email,
-            'seller_phone' => $deal->seller?->phone, 'seller_email' => $deal->seller?->email,
+            'buyer_type' => $deal->buyer_type, 'buyer_id_number' => $deal->buyer_id_number,
+            'seller_type' => $deal->seller_type, 'seller_id_number' => $deal->seller_id_number,
+            'buyer_phone' => $deal->buyer_phone ?: $deal->lead?->phone, 'buyer_email' => $deal->buyer_email ?: $deal->lead?->email,
+            'seller_phone' => $deal->seller_phone ?: $deal->seller?->phone, 'seller_email' => $deal->seller_email ?: $deal->seller?->email,
+            'attorneys' => collect(['transfer', 'bond'])->mapWithKeys(fn ($a) => [$a => [
+                'firm' => $deal->{$a.'_attorney_firm'}, 'contact' => $deal->{$a.'_attorney_contact'},
+                'phone' => $deal->{$a.'_attorney_phone'}, 'email' => $deal->{$a.'_attorney_email'},
+            ]]),
+            'registration_date' => $deal->registration_date?->toDateString(),
+            'commission_rate_percent' => $deal->rate(),
             'listing_agent' => $deal->listingAgent?->user?->name,
             'selling_agent' => $deal->sellingAgent?->user?->name,
             'mandate_type' => $deal->mandate_type,
@@ -87,7 +90,7 @@ class DealController extends Controller
             'is_final_stage' => $currentIdx === $stages->count() - 1,
             'activity' => $deal->activity->take(20)->map(fn ($a) => ['text' => $a->text, 'at' => $a->created_at->toIso8601String()]),
             'commission' => $c ? [
-                'rate_percent' => $settings->base_rate_percent,
+                'rate_percent' => $deal->sale_value > 0 ? round($c->commission_amount / $deal->sale_value * 100, 2) : $deal->rate(),
                 'vat_rate_percent' => $c->vat_amount > 0 ? $settings->vat_rate : 0,
                 'commission_amount' => $c->commission_amount,
                 'vat_amount' => $c->vat_amount,
@@ -161,8 +164,19 @@ class DealController extends Controller
             'selling_agent_id' => ['nullable', 'exists:staff,id'],
             'referral_agent_id' => ['nullable', 'exists:staff,id'],
             'co_listing_split_percent' => ['nullable', 'numeric', 'between:0,100'],
+            'commission_rate_percent' => ['nullable', 'numeric', 'between:0,20'],
             'buyer_name' => ['nullable', 'string', 'max:255'],
             'seller_name' => ['nullable', 'string', 'max:255'],
+            'buyer_type' => ['sometimes', Rule::in(['individual', 'company', 'trust'])],
+            'seller_type' => ['sometimes', Rule::in(['individual', 'company', 'trust'])],
+            'buyer_id_number' => ['nullable', 'string', 'max:30'], 'seller_id_number' => ['nullable', 'string', 'max:30'],
+            'buyer_phone' => ['nullable', 'string', 'max:30'], 'seller_phone' => ['nullable', 'string', 'max:30'],
+            'buyer_email' => ['nullable', 'email', 'max:255'], 'seller_email' => ['nullable', 'email', 'max:255'],
+            'transfer_attorney_firm' => ['nullable', 'string', 'max:255'], 'transfer_attorney_contact' => ['nullable', 'string', 'max:255'],
+            'transfer_attorney_phone' => ['nullable', 'string', 'max:30'], 'transfer_attorney_email' => ['nullable', 'email', 'max:255'],
+            'bond_attorney_firm' => ['nullable', 'string', 'max:255'], 'bond_attorney_contact' => ['nullable', 'string', 'max:255'],
+            'bond_attorney_phone' => ['nullable', 'string', 'max:30'], 'bond_attorney_email' => ['nullable', 'email', 'max:255'],
+            'registration_date' => ['nullable', 'date'],
             'mandate_type' => ['sometimes', Rule::in(['sole', 'open'])],
             'bond_required' => ['sometimes', 'boolean'],
             'bond_ltv_percent' => ['nullable', 'integer', 'between:0,100'],

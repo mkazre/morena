@@ -72,12 +72,14 @@
         <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px">
           <div style="font-size:14px;font-weight:700;margin-bottom:16px">Client & deal info</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13.5px">
-            <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Buyer</div><div style="font-weight:600">{{ buyer }}</div></div>
-            <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Seller</div><div style="font-weight:600">{{ seller }}</div></div>
+            <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Buyer</div><div style="font-weight:600">{{ buyer }}</div><div class="muted small">{{ buyerId }}</div></div>
+            <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Seller</div><div style="font-weight:600">{{ seller }}</div><div class="muted small">{{ sellerId }}</div></div>
             <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Listing agent</div><div style="font-weight:600">{{ listingAgent }}</div></div>
             <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Selling agent</div><div style="font-weight:600">{{ sellingAgent }}</div></div>
             <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Mandate type</div><div style="font-weight:600">{{ mandate }}</div></div>
             <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Bond required</div><div style="font-weight:600">{{ bond }}</div></div>
+            <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Commission rate</div><div style="font-weight:600">{{ rateLabel }}</div></div>
+            <div><div style="color:#6b6660;font-size:12px;margin-bottom:3px">Registration date</div><div style="font-weight:600">{{ registered }}</div></div>
           </div>
           <div style="font-size:14px;font-weight:700;margin:22px 0 12px">Activity log</div>
           <div style="display:flex;flex-direction:column;gap:12px">
@@ -113,6 +115,23 @@
               </sc-for>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:16px">
+        <div class="card">
+          <div class="card-title">Conveyancing <span><button class="btn btn-sm" onClick="{{ onEdit }}"><span class="i i-pen"></span> Edit</button></span></div>
+          <sc-for list="{{ attorneys }}" as="at">
+            <div class="list-row" style="align-items:flex-start"><div class="grow"><div class="muted small" style="font-weight:700;text-transform:uppercase;letter-spacing:0.04em">{{ at.role }}</div><div style="font-size:13.5px;font-weight:600;margin-top:2px">{{ at.firm }}</div><div class="muted small">{{ at.contact }}</div></div>
+              <div class="btn-row"><sc-if value="{{ at.hasPhone }}"><a class="btn btn-sm" href="{{ at.tel }}"><span class="i i-phone"></span> {{ at.phone }}</a></sc-if><sc-if value="{{ at.hasEmail }}"><button class="btn btn-sm" onClick="{{ at.onEmail }}"><span class="i i-mail"></span> Email</button></sc-if></div></div>
+          </sc-for>
+        </div>
+        <div class="card">
+          <div class="card-title">Client communication <span class="muted small" style="font-weight:500">Emails sent from the system on this deal</span></div>
+          <sc-if value="{{ noEmails }}"><div class="empty">No emails yet. Use Message below — everything sent is kept here with the deal.</div></sc-if>
+          <sc-for list="{{ emails }}" as="em">
+            <div class="list-row" style="align-items:flex-start"><span class="i i-mail" style="margin-top:3px;color:#7a1528"></span><div class="grow"><div style="font-size:13px;font-weight:600">{{ em.subject }}</div><div class="muted small">To {{ em.to }} · {{ em.by }} · {{ em.at }}</div><sc-if value="{{ em.hasBody }}"><div class="small" style="white-space:pre-wrap;margin-top:4px;color:#3f3b38">{{ em.body }}</div></sc-if></div><span class="{{ em.cls }}">{{ em.status }}</span></div>
+          </sc-for>
         </div>
       </div>
 
@@ -171,11 +190,12 @@ class Component extends DCLogic {
 
   loadNotes = async () => {
     const id = this.app.param('id');
-    const [c, t] = await Promise.all([
+    const [c, t, e] = await Promise.all([
       this.app.api('/deals/' + id + '/comments').catch(() => null),
       this.app.api('/tasks?related_type=deal&related_id=' + id).catch(() => null),
+      this.app.api('/emails?related_type=deal&related_id=' + id).catch(() => null),
     ]);
-    this.setState({ comments: c ? c.data : [], tasks: t ? t.data : [] });
+    this.setState({ comments: c ? c.data : [], tasks: t ? t.data : [], emails: e ? e.data : [] });
   };
   onDraft = (e) => this.setState({ draft: e.target.value });
   onPost = async () => {
@@ -206,10 +226,8 @@ class Component extends DCLogic {
 
   onEdit = async () => {
     const x = this.state.detail;
-    const saved = await this.forms.dealForm({
-      ...x.deal, buyer_name: x.buyer_name, seller_name: x.seller_name, mandate_type: x.mandate_type,
-      bond_required: x.bond_required, bond_ltv_percent: x.bond_ltv_percent, lost_reason: x.lost_reason,
-    });
+    const { deal, listing, stages, activity, commission, required_documents, ...rest } = x;
+    const saved = await this.forms.dealForm({ ...deal, ...rest });
     if (saved) { this.app.toast('Deal saved'); this.load(); }
   };
 
@@ -218,6 +236,12 @@ class Component extends DCLogic {
     const saved = await this.forms.documentForm({ linkedType: 'deal', linkedId: this.state.detail.deal.id });
     if (saved) { this.app.toast('Document uploaded'); this.load(); }
   };
+
+  idLabel(type, num) {
+    const t = type === 'company' ? 'Company' : type === 'trust' ? 'Trust' : null;
+    if (!num) return t ? t : '';
+    return (t ? t + ' reg. ' : 'ID ') + num;
+  }
 
   renderVals() {
     const app = this.app;
@@ -229,7 +253,7 @@ class Component extends DCLogic {
       comments: app ? (s.comments || []).map((cm) => ({ by: cm.by || 'System', initials: cm.initials || '•', at: app.when(cm.at), body: cm.body })) : [],
       tasks: app ? (s.tasks || []).map((t) => ({ title: t.title, titleCls: t.done ? 'done-txt' : '', checkCls: 'check' + (t.done ? ' on' : ''), tick: t.done ? '✓' : '',
         meta: t.assignee || '', due: t.due_at ? app.due(t.due_at) : '', dueCls: 'small ' + (t.overdue ? 'neg strong' : 'muted'), onToggle: () => this.toggleTask(t) })) : [],
-      hasParties: false, parties: [] };
+      hasParties: false, parties: [], attorneys: [], emails: [], noEmails: true };
     if (!app || !x) return { ...base, title: '', stages: [], activity: [], docs: [], c: {} };
 
     const d = x.deal;
@@ -250,6 +274,18 @@ class Component extends DCLogic {
       value: app.money(d.value),
       closeLabel: status ? status : d.expected_close_date ? 'Expected close ' + app.date(d.expected_close_date) : 'Close date TBC',
       buyer: x.buyer_name || '—', seller: x.seller_name || '—',
+      buyerId: this.idLabel(x.buyer_type, x.buyer_id_number), sellerId: this.idLabel(x.seller_type, x.seller_id_number),
+      rateLabel: x.commission_rate_percent != null ? x.commission_rate_percent + '% of price' : '—',
+      registered: x.registration_date ? app.date(x.registration_date) : 'Not yet registered',
+      attorneys: [['transfer', 'Transfer attorneys'], ['bond', 'Bond attorneys']].map(([k, role]) => {
+        const a = (x.attorneys || {})[k] || {};
+        return { role, firm: a.firm || 'Not captured yet', contact: [a.contact, a.email].filter(Boolean).join(' · ') || (a.firm ? '' : 'Add them with Edit once the deal is approved.'),
+          phone: a.phone || '', tel: 'tel:' + String(a.phone || '').replace(/[^\d+]/g, ''), hasPhone: !!a.phone, hasEmail: !!a.email,
+          onEmail: () => this.x.message({ name: a.contact || a.firm || role, email: a.email, property: d.property, related_type: 'deal', related_id: d.id }) };
+      }),
+      noEmails: !(s.emails || []).length,
+      emails: (s.emails || []).map((em) => ({ subject: em.subject, to: em.to, by: em.by || 'System', at: app.when(em.at), body: em.body || '', hasBody: !!em.body,
+        status: em.status === 'failed' ? 'Failed' : 'Sent', cls: 'badge ' + (em.status === 'failed' ? 'b-danger' : 'b-ok') })),
       listingAgent: x.listing_agent || '—', sellingAgent: x.selling_agent || '—',
       mandate: x.mandate_type === 'open' ? 'Open mandate' : 'Sole mandate',
       bond: x.bond_required ? 'Yes' + (x.bond_ltv_percent ? ' — ' + x.bond_ltv_percent + '% LTV' : '') : 'No — cash',

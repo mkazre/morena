@@ -66,8 +66,9 @@ class WorkspaceController extends Controller
         $out = [];
         $staffRole = $user->hasAnyRole(['admin', 'branch_manager', 'hr', 'finance', 'agent']);
         if ($user->hasAnyRole(['admin', 'branch_manager', 'agent'])) {
-            foreach (DealController::scoped($request)->with('stage')->where('property_title', 'like', $like)->limit(5)->get() as $d) {
-                $out[] = ['group' => 'Deals', 'title' => $d->property_title, 'sub' => $d->stage?->name.' · R'.number_format((float) $d->sale_value), 'url' => '/sales/DealDetail.html?id='.$d->id];
+            foreach (DealController::scoped($request)->with('stage')->search($term)->limit(5)->get() as $d) {
+                $parties = implode(' / ', array_filter([$d->buyer_name, $d->seller_name]));
+                $out[] = ['group' => 'Deals', 'title' => $d->property_title, 'sub' => $d->stage?->name.' · R'.number_format((float) $d->sale_value).($parties ? ' · '.$parties : ''), 'url' => '/sales/DealDetail.html?id='.$d->id];
             }
             $leads = Scope::apply(Lead::query(), $user, fn ($q, $id) => $q->where('assigned_agent_id', $id), fn ($q, $b) => $q->whereHas('agent', fn ($a) => $a->where('branch_id', $b)));
             foreach ($leads->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('phone', 'like', $like)->orWhere('email', 'like', $like))->limit(5)->get() as $l) {

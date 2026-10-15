@@ -2,6 +2,10 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnly;
+use App\Models\Accounting\PayrollProfile;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -21,6 +25,10 @@ class Staff extends Model
         return [
             'start_date' => 'date',
             'ffc_expiry' => 'date',
+            'date_of_birth' => DateOnly::class,
+            'end_date' => DateOnly::class,
+            'commission_tax_percent' => 'float',
+            'bank_account_number' => 'encrypted',
         ];
     }
 
@@ -95,6 +103,28 @@ class Staff extends Model
     public function documents()
     {
         return $this->morphMany(Document::class, 'linked_model');
+    }
+
+    public function payrollProfile(): HasOne
+    {
+        return $this->hasOne(PayrollProfile::class);
+    }
+
+    public function commissionPayslips(): HasMany
+    {
+        return $this->hasMany(CommissionPayslip::class);
+    }
+
+    /** Active = still working here (incl. on leave). Inactive staff are kept for the 5-year record retention. */
+    public function scopeActive(Builder $q): Builder
+    {
+        return $q->where('status', '!=', 'terminated');
+    }
+
+    /** Birthday from the staff record, or the payroll profile if HR only captured it there. */
+    public function birthday(): ?CarbonInterface
+    {
+        return $this->date_of_birth ?? $this->payrollProfile?->date_of_birth;
     }
 
     public function isAgent(): bool

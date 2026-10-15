@@ -36,6 +36,9 @@ class CommsController extends Controller
             'related_type' => ['nullable', Rule::in(array_keys(self::RELATED))], 'related_id' => ['nullable', 'integer'],
         ]);
         $related = $data['related_type'] ?? null ? self::RELATED[$data['related_type']]::find($data['related_id']) : null;
+        if ($related instanceof Deal) {
+            abort_unless(DealController::scoped($request)->whereKey($related->id)->exists(), 404);
+        }
         if ($related instanceof Lead) {
             abort_unless($request->user()->hasAnyRole(['admin', 'branch_manager']) || $related->assigned_agent_id === $request->user()->staff?->id, 404);
             $related->update(['last_contacted_at' => now(), 'status' => $related->status === 'new' ? 'contacted' : $related->status]);
@@ -49,9 +52,14 @@ class CommsController extends Controller
     public function history(Request $request)
     {
         $type = self::RELATED[$request->input('related_type')] ?? abort(422, 'related_type required');
+        $id = $request->integer('related_id');
+        if ($type === Deal::class) {
+            abort_unless(DealController::scoped($request)->whereKey($id)->exists(), 404);
+        }
 
-        return ['data' => EmailLog::where('related_type', $type)->where('related_id', $request->integer('related_id'))->latest('created_at')->limit(30)->get()
-            ->map(fn ($e) => ['subject' => $e->subject, 'to' => $e->to, 'status' => $e->status, 'at' => $e->created_at->toIso8601String()])];
+        return ['data' => EmailLog::with('user:id,name')->where('related_type', $type)->where('related_id', $id)->latest('created_at')->latest('id')->limit(50)->get()
+            ->map(fn ($e) => ['subject' => $e->subject, 'to' => $e->to, 'status' => $e->status, 'at' => $e->created_at->toIso8601String(),
+                'by' => $e->user?->name, 'body' => mb_strimwidth((string) $e->body, 0, 600, '…')])];
     }
 
     /** POST /finance/invoices/{id}/email — plain-text tax invoice with banking details. */

@@ -10,21 +10,46 @@ export async function dealForm(deal) {
   const canAssign = user.role !== 'agent';
   const [stages, agents] = await Promise.all([options('stages'), canAssign ? options('agents') : []]);
   const none = [{ value: '', label: '—' }];
+  const rules = deal ? null : await api('/tools/rules').catch(() => null);
+  const partyTypes = [{ value: 'individual', label: 'Individual' }, { value: 'company', label: 'Company (Pty) Ltd / CC' }, { value: 'trust', label: 'Trust' }];
+  const party = (p, label) => [
+    { type: 'heading', label },
+    { name: p + '_name', label: 'Full name / registered name', value: deal?.[p + '_name'], half: true },
+    { name: p + '_type', label: 'Type', type: 'select', options: partyTypes, value: deal?.[p + '_type'] || 'individual', half: true },
+    { name: p + '_id_number', label: 'ID / passport, or registration number', value: deal?.[p + '_id_number'], half: true,
+      hint: 'Company: CIPC number (e.g. 2019/123456/07). Trust: IT number.' },
+    { name: p + '_phone', label: 'Phone', value: deal?.[p + '_phone'], half: true },
+    { name: p + '_email', label: 'Email', type: 'email', value: deal?.[p + '_email'] },
+  ];
+  const attorney = (a, label) => [
+    { type: 'heading', label },
+    { name: a + '_attorney_firm', label: 'Firm', value: deal?.attorneys?.[a]?.firm, half: true },
+    { name: a + '_attorney_contact', label: 'Contact person', value: deal?.attorneys?.[a]?.contact, half: true },
+    { name: a + '_attorney_phone', label: 'Telephone', value: deal?.attorneys?.[a]?.phone, half: true },
+    { name: a + '_attorney_email', label: 'Email', type: 'email', value: deal?.attorneys?.[a]?.email, half: true },
+  ];
   const fields = [
+    { type: 'heading', label: 'Deal' },
     { name: 'property_title', label: 'Property', required: true, value: deal?.property },
-    { name: 'sale_value', label: 'Sale value (R)', type: 'number', required: true, value: deal?.value },
+    { name: 'sale_value', label: 'Selling price (R)', type: 'number', required: true, value: deal?.value, half: true },
+    { name: 'commission_rate_percent', label: 'Commission % of price', type: 'number', step: '0.01', required: true, half: true,
+      value: deal ? deal.commission_rate_percent : rules?.base_rate_percent, hint: 'Agreed for this deal, usually 5–7.5%.' },
     { name: 'pipeline_stage_id', label: 'Stage', type: 'select', options: stages, value: deal?.stage_id },
     ...(canAssign ? [
       { name: 'selling_agent_id', label: 'Selling agent', type: 'select', options: [...none, ...agents], value: deal?.selling_agent_id ?? deal?.agent_id },
       { name: 'listing_agent_id', label: 'Listing agent', type: 'select', options: [...none, ...agents], value: deal?.listing_agent_id ?? deal?.agent_id, hint: 'Different from the selling agent = co-listed; the commission split applies.' },
       { name: 'referral_agent_id', label: 'Referring agent', type: 'select', options: [...none, ...agents], value: deal?.referral_agent_id },
     ] : []),
-    { name: 'buyer_name', label: 'Buyer', value: deal?.buyer_name },
-    { name: 'seller_name', label: 'Seller', value: deal?.seller_name },
-    { name: 'mandate_type', label: 'Mandate type', type: 'select', options: [{ value: 'sole', label: 'Sole mandate' }, { value: 'open', label: 'Open mandate' }], value: deal?.mandate_type || 'sole' },
-    { name: 'bond_required', label: 'Bond required', type: 'select', options: YES_NO, value: deal ? (deal.bond_required ? '1' : '0') : '1' },
-    { name: 'bond_ltv_percent', label: 'Bond LTV %', type: 'number', value: deal?.bond_ltv_percent },
-    { name: 'expected_close_date', label: 'Expected close', type: 'date', value: deal?.expected_close_date },
+    { name: 'mandate_type', label: 'Mandate type', type: 'select', options: [{ value: 'sole', label: 'Sole mandate' }, { value: 'open', label: 'Open mandate' }], value: deal?.mandate_type || 'sole', half: true },
+    { name: 'expected_close_date', label: 'Expected close', type: 'date', value: deal?.expected_close_date, half: true },
+    { name: 'bond_required', label: 'Bond required', type: 'select', options: YES_NO, value: deal ? (deal.bond_required ? '1' : '0') : '1', half: true },
+    { name: 'bond_ltv_percent', label: 'Bond LTV %', type: 'number', value: deal?.bond_ltv_percent, half: true },
+    ...party('seller', 'Seller'),
+    ...party('buyer', 'Buyer'),
+    ...attorney('transfer', 'Transfer attorneys'),
+    ...attorney('bond', 'Bond attorneys'),
+    ...(deal ? [{ name: 'registration_date', label: 'Registration date (deeds office)', type: 'date', value: deal.registration_date,
+      hint: 'Filled in automatically when the deal closes. Used for the property anniversary message.' }] : []),
   ];
   if (deal) {
     fields.push(
@@ -38,6 +63,7 @@ export async function dealForm(deal) {
   return form({
     title: deal ? 'Edit deal' : 'New deal',
     submitLabel: deal ? 'Save deal' : 'Create deal',
+    wide: true,
     fields,
     onSubmit: (v) => {
       const body = { ...v, bond_required: v.bond_required === '1' };

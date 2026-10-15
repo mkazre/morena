@@ -28,8 +28,8 @@ class CommissionService
         $settings = CommissionSetting::current();
         $sale = (float) $deal->sale_value;
 
-        // 1. Base commission on the sale price.
-        $commission = round($sale * $settings->base_rate_percent / 100, 2);
+        // 1. Commission on the sale price, at the rate agreed on this deal (falls back to the default rate).
+        $commission = round($sale * $deal->rate() / 100, 2);
 
         // 2. VAT on top, if the agency is a VAT vendor.
         $vat = $settings->vat_registered ? round($commission * $settings->vat_rate / 100, 2) : 0.0;

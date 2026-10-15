@@ -19,10 +19,12 @@ class Deal extends Model
     {
         return [
             'sale_value' => 'decimal:2',
+            'commission_rate_percent' => 'float',
             'co_listing_split_percent' => 'decimal:2',
             'bond_required' => 'boolean',
             'expected_close_date' => 'date',
             'closed_at' => 'datetime',
+            'registration_date' => \App\Casts\DateOnly::class,
         ];
     }
 
@@ -84,6 +86,26 @@ class Deal extends Model
     public function documents(): MorphMany
     {
         return $this->morphMany(Document::class, 'linked_model');
+    }
+
+    /** Commission % of the selling price agreed on this deal (default rate from Commission Settings if not set). */
+    public function rate(): float
+    {
+        return $this->commission_rate_percent ?? CommissionSetting::current()->base_rate_percent;
+    }
+
+    /** Search by property, buyer / seller name or ID / registration number. */
+    public function scopeSearch(Builder $q, string $term): Builder
+    {
+        $like = '%'.$term.'%';
+        $digits = preg_replace('/\D/', '', $term);
+
+        return $q->where(fn ($w) => $w->where('property_title', 'like', $like)
+            ->orWhere('buyer_name', 'like', $like)->orWhere('seller_name', 'like', $like)
+            ->orWhere('buyer_id_number', 'like', $like)->orWhere('seller_id_number', 'like', $like)
+            ->when(strlen($digits) >= 6 && $digits !== $term, fn ($d) => $d->orWhere('buyer_id_number', 'like', '%'.$digits.'%')->orWhere('seller_id_number', 'like', '%'.$digits.'%'))
+            ->orWhereHas('sellingAgent.user', fn ($u) => $u->where('name', 'like', $like))
+            ->orWhereHas('listingAgent.user', fn ($u) => $u->where('name', 'like', $like)));
     }
 
     /** The agent a deal is attributed to: selling agent, else listing agent. */

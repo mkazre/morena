@@ -62,11 +62,20 @@
                 <td style="padding:14px 0;text-align:right;font-weight:600">R{{ row.commission }}</td>
                 <td style="padding:14px 0;text-align:right;font-weight:700;color:#7a1528">R{{ row.agentShare }}</td>
                 <td style="padding:14px 0"><span style="{{ row.badge }}">{{ row.status }}</span></td>
-                <td style="padding:14px 20px;color:#6b6660">{{ row.date }}<sc-if value="{{ row.canPay }}"> · <a href="#" onClick="{{ row.onPay }}" style="font-weight:600;font-size:12.5px">Mark paid</a></sc-if></td>
+                <td style="padding:14px 20px;color:#6b6660">{{ row.date }}<sc-if value="{{ row.hasPaid }}"><div class="small">Paid so far R{{ row.paid }}</div></sc-if><sc-if value="{{ row.canPay }}"><div><a href="#" onClick="{{ row.onPay }}" style="font-weight:600;font-size:12.5px">{{ row.payLabel }}</a></div></sc-if></td>
               </tr>
             </sc-for>
           </tbody>
         </table>
+      </div>
+
+      <div class="card" style="margin-top:18px">
+        <div class="card-title">Commission payments <span class="muted small" style="font-weight:500">Every payment is a payslip with tax deducted, sent to the agent</span></div>
+        <sc-if value="{{ noSlips }}"><div class="empty">No commission paid yet.</div></sc-if>
+        <sc-if value="{{ hasSlips }}"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Paid</th><th>Payslip</th><th>Agent</th><th>Deal</th><th>Type</th><th class="num">Gross</th><th class="num">Tax</th><th class="num">Net</th></tr></thead><tbody>
+          <sc-for list="{{ slips }}" as="p"><tr><td>{{ p.date }}</td><td><a class="link" href="{{ p.url }}">{{ p.number }}</a></td><td>{{ p.name }}</td><td>{{ p.property }}</td><td class="small">{{ p.kind }}</td><td class="num">{{ p.gross }}</td><td class="num">{{ p.tax }}</td><td class="num strong">{{ p.net }}</td></tr></sc-for>
+          <tr class="total"><td colspan="5">Total shown</td><td class="num">{{ slipTotals.gross }}</td><td class="num">{{ slipTotals.tax }}</td><td class="num">{{ slipTotals.net }}</td></tr>
+        </tbody></table></div></sc-if>
       </div>
     </main>
   </div>
@@ -78,13 +87,43 @@ class Component extends DCLogic {
 
   async componentDidMount() {
     this.app = await import('../assets/app.js');
-    this.setState(await this.app.shell('commissions', ['admin']));
+    this.setState(await this.app.shell('commissions', ['admin', 'finance']));
     this.load();
   }
 
   load = async () => {
-    const res = await this.app.run(() => this.app.api('/commissions'));
-    if (res) this.setState({ rows: res.data, summary: res.summary });
+    const [res, slips] = await Promise.all([this.app.run(() => this.app.api('/commissions')), this.app.api('/commission-payslips').catch(() => null)]);
+    if (res) this.setState({ rows: res.data, summary: res.summary, slips: slips ? slips.data : [] });
+  };
+
+  pay = async (c) => {
+    const app = this.app;
+    const info = await app.run(() => app.api('/commissions/' + c.id + '/payout'));
+    if (!info) return;
+    const owed = info.recipients.filter((r) => r.outstanding > 0);
+    if (!owed.length) { app.toast('Nothing outstanding on this deal'); return; }
+    const R = (n) => 'R ' + app.money(n);
+    const kind = c.deal_closed ? (c.paid_amount > 0 ? 'balance' : 'full') : 'advance';
+    const out = await app.form({
+      title: 'Pay commission — ' + info.deal.property,
+      intro: (c.deal_closed ? 'Registered — commission is payable.' : 'Not registered yet (' + (info.deal.stage || 'in progress') + ') — this will be an advance.') + ' Each agent gets a payslip with tax deducted.',
+      submitLabel: 'Pay & issue payslips',
+      fields: [
+        { name: 'kind', label: 'Payment', type: 'select', value: kind, half: true, options: [{ value: 'advance', label: 'Commission advance' }, { value: 'balance', label: 'Balance on registration' }, { value: 'full', label: 'Full commission on registration' }] },
+        { name: 'paid_on', label: 'Paid on', type: 'date', value: new Date().toISOString().slice(0, 10), required: true, half: true },
+        { type: 'heading', label: 'Amounts (gross, before tax)' },
+        ...owed.map((r, i) => ({ name: 'amt_' + i, label: r.name + ' — ' + r.role_label, type: 'number', step: '0.01', value: r.outstanding,
+          hint: 'Share ' + R(r.share) + ' · paid ' + R(r.paid) + ' · outstanding ' + R(r.outstanding) + ' · tax ' + (r.tax_method === 'fixed' ? r.tax_percent + '% fixed' : 'per tax table')
+            + (r.preview_tax != null ? ' ≈ ' + R(r.preview_tax) + ' on the full outstanding' : '') })),
+        { name: 'notes', label: 'Note on the payslip (optional)', value: '' },
+      ],
+      onSubmit: (v) => {
+        const amounts = {};
+        owed.forEach((r, i) => { amounts[r.key] = v['amt_' + i] || 0; });
+        return app.api('/commissions/' + c.id + '/pay', { method: 'POST', body: { kind: v.kind, paid_on: v.paid_on, notes: v.notes, amounts } });
+      },
+    });
+    if (out) { app.toast(out.payslips.length + ' payslip' + (out.payslips.length === 1 ? '' : 's') + ' issued'); this.load(); }
   };
 
   renderVals() {
@@ -97,20 +136,22 @@ class Component extends DCLogic {
         property: c.property + (c.co_listed ? ' (co-listed)' : ''), agent: c.agent || '—',
         value: app.money(c.sale_value), commission: app.money(c.gross_amount),
         agentShare: app.money(c.agent_share + c.co_agent_share), status: st.label, badge: st.style,
-        date: c.status === 'paid' ? app.date(c.paid_at) : c.deal_closed ? 'Registered — payable' : 'Awaiting registration',
-        canPay: c.status === 'pending' && c.deal_closed,
-        onPay: async (e) => {
-          e.preventDefault();
-          if (!confirm('Mark R' + app.money(c.gross_amount) + ' for ' + c.property + ' as paid?')) return;
-          if (await app.run(() => app.api('/commissions/' + c.id + '/mark-paid', { method: 'POST' }), 'Marked as paid')) this.load();
-        },
+        date: c.status === 'paid' ? 'Paid ' + app.date(c.paid_at) : c.deal_closed ? 'Registered — payable' : 'Awaiting registration' + (c.stage ? ' · ' + c.stage : ''),
+        hasPaid: c.status !== 'paid' && c.paid_amount > 0, paid: app.money(c.paid_amount),
+        canPay: c.status === 'pending', payLabel: c.deal_closed ? 'Pay commission' : 'Pay an advance',
+        onPay: (e) => { e.preventDefault(); this.pay(c); },
       };
     }) : [];
     const sum = s.summary && app ? {
       payable: app.money(s.summary.payable_this_month), paid: app.money(s.summary.paid_this_month),
       pending: app.money(s.summary.pending), agency: app.money(s.summary.agency_share),
     } : { payable: '—', paid: '—', pending: '—', agency: '—' };
-    return { ...(app ? app.shellVals(s) : {}), rows, sum };
+    const slips = s.slips || [];
+    const tot = (k) => app ? app.money(slips.reduce((a, p) => a + (p[k] || 0), 0)) : '';
+    return { ...(app ? app.shellVals(s) : {}), rows, sum, noSlips: !slips.length, hasSlips: slips.length > 0,
+      slips: app ? slips.slice(0, 200).map((p) => ({ date: app.date(p.paid_on), number: p.number, url: '../work/Payslip.html?type=commission&id=' + p.id, name: p.name, property: p.property,
+        kind: p.kind_label, gross: app.money(p.gross), tax: app.money(p.tax), net: app.money(p.net) })) : [],
+      slipTotals: { gross: tot('gross'), tax: tot('tax'), net: tot('net') } };
   }
 }
 </script>

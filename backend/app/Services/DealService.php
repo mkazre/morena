@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CommissionSetting;
 use App\Models\Deal;
 use App\Models\PipelineStage;
 use App\Models\User;
@@ -18,6 +19,7 @@ class DealService
     {
         return DB::transaction(function () use ($data, $by) {
             $data['pipeline_stage_id'] ??= PipelineStage::ordered()->value('id');
+            $data['commission_rate_percent'] ??= CommissionSetting::current()->base_rate_percent; // fixed on the deal from now on
             $deal = Deal::create($data);
             $deal->stageHistory()->create(['pipeline_stage_id' => $deal->pipeline_stage_id, 'entered_at' => now()]);
             $this->log($deal, $by, 'Deal created — R'.number_format((float) $deal->sale_value));
@@ -32,7 +34,14 @@ class DealService
         return DB::transaction(function () use ($deal, $data, $by) {
             $newStage = $data['pipeline_stage_id'] ?? null;
             unset($data['pipeline_stage_id']);
+            if (array_key_exists('commission_rate_percent', $data) && $data['commission_rate_percent'] === null) {
+                unset($data['commission_rate_percent']); // blank keeps the agreed rate
+            }
+            $oldRate = $deal->rate();
             $deal->update($data);
+            if (isset($data['commission_rate_percent']) && (float) $data['commission_rate_percent'] !== $oldRate) {
+                $this->log($deal, $by, 'Commission rate changed from '.$oldRate.'% to '.(float) $data['commission_rate_percent'].'%');
+            }
             if ($newStage && (int) $newStage !== $deal->pipeline_stage_id) {
                 $this->moveTo($deal, PipelineStage::findOrFail($newStage), $by);
             }
@@ -70,6 +79,7 @@ class DealService
             'pipeline_stage_id' => $stage->id,
             'status' => $isFinal ? 'closed' : 'open',
             'closed_at' => $isFinal ? now() : null,
+            'registration_date' => $isFinal ? ($deal->registration_date ?? now()->toDateString()) : $deal->registration_date,
         ]);
         if ($deal->listing) {
             $deal->listing->update(['status' => $isFinal ? 'sold' : 'under_offer']);
