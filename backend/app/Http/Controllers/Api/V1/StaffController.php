@@ -23,11 +23,15 @@ class StaffController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $q = Staff::query()->with(['user', 'branch'])->whereHas('user')
+        $status = (string) $request->string('status');
+        $q = Staff::query()->with(['user', 'branch', 'contracts'])->whereHas('user')
             ->when($user->hasRole('branch_manager'), fn ($q) => $q->where('branch_id', $user->branch_id))
             ->when($request->filled('department'), fn ($q) => $q->where('department', $request->string('department')))
             ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
-            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
+            // active = still working here (incl. on leave); inactive = left. Pickers default to active staff only.
+            ->when($status === 'active', fn ($q) => $q->active())
+            ->when($status === 'inactive', fn ($q) => $q->where('staff.status', 'terminated'))
+            ->when($status && ! in_array($status, ['active', 'inactive', 'all'], true), fn ($q) => $q->where('staff.status', $status))
             ->when($request->filled('search'), fn ($q) => $q->where(fn ($w) => $w
                 ->whereHas('user', fn ($u) => $u->where('name', 'like', '%'.$request->string('search').'%'))
                 ->orWhere('role_title', 'like', '%'.$request->string('search').'%')))
@@ -79,6 +83,8 @@ class StaffController extends Controller
             'ffc_number' => ['nullable', 'string', 'max:50'],
             'ffc_expiry' => ['nullable', 'date'],
             'system_role' => ['sometimes', Rule::in(['admin', 'branch_manager', 'hr', 'agent'])],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'id_number' => ['nullable', 'string', 'max:20'],
         ]);
 
         $staff = DB::transaction(function () use ($data) {
@@ -121,12 +127,28 @@ class StaffController extends Controller
             'ffc_number' => ['nullable', 'string', 'max:50'],
             'ffc_expiry' => ['nullable', 'date'],
             'status' => ['sometimes', Rule::in(['active', 'on_leave', 'terminated'])],
+            'end_date' => ['nullable', 'date'],
+            'date_of_birth' => ['nullable', 'date', 'before:today'],
+            'id_number' => ['nullable', 'string', 'max:20'],
         ]);
         if (! $isHr) {
             $data = collect($data)->only(['phone'])->all(); // self-service: contact number only
         }
+        // Leaving: record the last day and block sign-in. Records and contracts are kept (5-year retention).
+        if (($data['status'] ?? null) === 'terminated' && $staff->status !== 'terminated') {
+            $data['end_date'] ??= now()->toDateString();
+        }
+        if (isset($data['status']) && $data['status'] !== 'terminated' && $staff->status === 'terminated') {
+            $data['end_date'] = null;
+        }
 
         DB::transaction(function () use ($staff, $data) {
+            if (isset($data['status'])) {
+                $staff->user->update(['status' => $data['status'] === 'terminated' ? 'suspended' : ($staff->user->status === 'suspended' ? 'active' : $staff->user->status)]);
+                if ($data['status'] === 'terminated') {
+                    $staff->user->tokens()->delete(); // sign the mobile app out too
+                }
+            }
             $userFields = collect($data)->only(['name', 'phone', 'email'])->all();
             if (array_key_exists('branch_id', $data)) {
                 $userFields['branch_id'] = $data['branch_id'];

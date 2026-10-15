@@ -33,7 +33,7 @@ class WeeklyDigest extends Command
                 'Open pipeline: R '.number_format((clone $deals)->where('status', 'open')->sum('sale_value')).' across '.(clone $deals)->where('status', 'open')->count().' deals',
                 'New leads: '.Lead::where('created_at', '>=', $from)->when($branch, fn ($q) => $q->whereHas('agent', fn ($a) => $a->where('branch_id', $branch)))->count(),
                 'New listings: '.Listing::where('created_at', '>=', $from)->when($branch, fn ($q) => $q->where('branch_id', $branch))->count(),
-                'Overdue tasks: '.Task::whereNull('completed_at')->where('due_at', '<', now())->when($branch, fn ($q) => $q->whereHas('assignee', fn ($a) => $a->where('branch_id', $branch)))->count(),
+                'Overdue tasks: '.Task::where('status', 'open')->where('due_at', '<', now())->when($branch, fn ($q) => $q->whereHas('assignee', fn ($a) => $a->where('branch_id', $branch)))->count(),
             ];
             $body = 'Hi '.strtok($user->name, ' ').",\n\nHere's ".($branch ? 'your branch' : $company)."'s week (".$from->format('j M').' – '.now()->format('j M')."):\n\n• "
                 .implode("\n• ", $lines);

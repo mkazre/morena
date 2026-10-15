@@ -272,7 +272,7 @@ export async function quickTask(pre = {}) {
 
 let assigneeList;
 async function assignees() {
-  assigneeList ??= api('/staff?per_page=200').then((r) => r.data.filter((s) => s.user_id).map((s) => ({ value: s.user_id, label: s.name }))).catch(() => []);
+  assigneeList ??= api('/staff?status=active&per_page=200').then((r) => r.data.filter((s) => s.user_id).map((s) => ({ value: s.user_id, label: s.name }))).catch(() => []);
   const list = await assigneeList;
   return list.some((o) => o.value === session.user.id) ? list : [{ value: session.user.id, label: session.user.name + ' (me)' }, ...list];
 }

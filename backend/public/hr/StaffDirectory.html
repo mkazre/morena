@@ -42,7 +42,8 @@
       <button onClick="{{ onNew }}" style="padding:9px 16px;border:none;border-radius:8px;background:#7a1528;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">+ Add staff member</button>
     </header>
     <main style="flex:1;padding:28px 32px">
-      <div style="display:flex;gap:10px;margin-bottom:18px">
+      <div class="toolbar" style="margin-bottom:12px"><sc-for list="{{ tabs }}" as="tb"><span class="{{ tb.cls }}" onClick="{{ tb.onClick }}">{{ tb.label }}</span></sc-for><span class="muted small">{{ tabHint }}</span></div>
+      <div style="display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap">
         <input type="text" value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search staff…" style="flex:1;max-width:320px;padding:9px 14px;border:1px solid #e8e3e0;border-radius:8px;font-family:inherit;font-size:13px" />
         <select value="{{ dept }}" onChange="{{ onDept }}" style="padding:9px 14px;border:1px solid #e8e3e0;border-radius:8px;font-family:inherit;font-size:13px;background:#fff"><option value="">All departments</option><option value="sales">Sales</option><option value="hr">HR</option><option value="admin">Admin</option><option value="finance">Finance</option></select>
         <select value="{{ branch }}" onChange="{{ onBranch }}" style="padding:9px 14px;border:1px solid #e8e3e0;border-radius:8px;font-family:inherit;font-size:13px;background:#fff"><option value="">All branches</option><sc-for list="{{ branchOptions }}" as="o"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
@@ -61,6 +62,7 @@
               <span style="color:#6b6660">{{ person.branch }}</span>
               <span style="{{ person.badge }}">{{ person.status }}</span>
             </div>
+            <div style="font-size:11.5px;color:#6b6660;margin-top:8px">{{ person.extra }}</div>
           </a>
         </sc-for>
       </div>
@@ -70,7 +72,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { navSections: [], staff: [], branchOptions: [], search: '', dept: '', branch: '' };
+  state = { navSections: [], staff: [], branchOptions: [], search: '', dept: '', branch: '', active: 'active' };
 
   async componentDidMount() {
     this.app = await import('../assets/app.js');
@@ -88,6 +90,7 @@ class Component extends DCLogic {
     if (s.search) q.set('search', s.search);
     if (s.dept) q.set('department', s.dept);
     if (s.branch) q.set('branch_id', s.branch);
+    q.set('status', s.active);
     const seq = (this.seq = (this.seq || 0) + 1);
     const res = await this.app.run(() => this.app.api('/staff?' + q));
     if (res && seq === this.seq) this.setState({ staff: res.data });
@@ -106,10 +109,15 @@ class Component extends DCLogic {
     const s = this.state;
     const staff = app ? s.staff.map((p) => {
       const st = app.status('staff', p.status, { fontSize: 11, padding: '3px 9px' });
-      return { href: './StaffProfile.html?id=' + p.id, initials: p.initials, name: p.name, role: p.role_title, branch: p.branch || '—', status: st.label, badge: st.style };
+      const extra = !p.active ? 'Left ' + (p.end_date ? app.date(p.end_date) : '') + ' · records kept 5 years'
+        : [p.start_date ? (p.years_of_service ? p.years_of_service + ' yr' + (p.years_of_service === 1 ? '' : 's') + ' service' : 'Started ' + app.date(p.start_date)) : null,
+          p.contract_renewal_date ? 'Contract renews ' + app.date(p.contract_renewal_date) : null].filter(Boolean).join(' · ');
+      return { href: './StaffProfile.html?id=' + p.id, initials: p.initials, name: p.name, role: p.role_title, branch: p.branch || '—', status: p.active ? st.label : 'Inactive', badge: st.style, extra };
     }) : [];
     return {
       ...(app ? app.shellVals(s) : {}), staff, branchOptions: s.branchOptions,
+      tabs: [['active', 'Active'], ['inactive', 'Inactive (left)'], ['all', 'All']].map(([k, label]) => ({ label, cls: 'chip' + (s.active === k ? ' on' : ''), onClick: () => this.setState({ active: k }, this.load) })),
+      tabHint: s.active === 'inactive' ? 'People who have left. Open a profile to see their contracts and documents.' : '',
       search: s.search, dept: s.dept, branch: s.branch,
       onSearch: this.onSearch, onDept: this.onDept, onBranch: this.onBranch, onNew: this.onNew,
     };

@@ -101,7 +101,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         });
 
         // HR
-        Route::get('staff', [V1\StaffController::class, 'index'])->middleware('role:admin|hr|branch_manager');
+        Route::get('staff', [V1\StaffController::class, 'index'])->middleware('role:admin|hr|branch_manager|finance');
         Route::get('staff/{staff}', [V1\StaffController::class, 'show'])->middleware($staffRoles);
         Route::post('staff', [V1\StaffController::class, 'store'])->middleware($hr);
         Route::put('staff/{staff}', [V1\StaffController::class, 'update'])->middleware($staffRoles);
@@ -110,6 +110,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('contracts', [V1\ContractController::class, 'index']);
             Route::post('contracts', [V1\ContractController::class, 'store']);
             Route::put('contracts/{contract}', [V1\ContractController::class, 'update']);
+            Route::post('contracts/{contract}/renew', [V1\ContractController::class, 'renew']);
             Route::get('contracts/{contract}/download', [V1\ContractController::class, 'download']);
 
             Route::get('onboarding', [V1\OnboardingController::class, 'index']);
@@ -140,6 +141,11 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::post('tasks', [V1\TaskController::class, 'store']);
             Route::put('tasks/{task}', [V1\TaskController::class, 'update']);
             Route::post('tasks/{task}/toggle', [V1\TaskController::class, 'toggle']);
+            Route::post('tasks/{task}/respond', [V1\TaskController::class, 'respond']);
+            Route::post('tasks/{task}/updates', [V1\TaskController::class, 'comment']);
+            Route::post('tasks/{task}/close', [V1\TaskController::class, 'close']);
+            Route::post('tasks/{task}/send-back', [V1\TaskController::class, 'sendBack']);
+            Route::post('tasks/{task}/reopen', [V1\TaskController::class, 'reopen']);
             Route::delete('tasks/{task}', [V1\TaskController::class, 'destroy']);
             Route::get('appointments', [V1\AppointmentController::class, 'index']);
             Route::post('appointments', [V1\AppointmentController::class, 'store']);

@@ -42,6 +42,13 @@
       <button onClick="{{ onNew }}" style="padding:9px 16px;border:none;border-radius:8px;background:#7a1528;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">+ New contract</button>
     </header>
     <main style="flex:1;padding:28px 32px">
+      <div class="grid grid-4" style="margin-bottom:16px">
+        <div class="kpi"><div class="kpi-label">Renew in 30 days</div><div class="kpi-value" style="color:#b42318">{{ k30 }}</div></div>
+        <div class="kpi"><div class="kpi-label">Renew in 31–90 days</div><div class="kpi-value" style="color:#c07c1e">{{ k90 }}</div></div>
+        <div class="kpi"><div class="kpi-label">Expired, not renewed</div><div class="kpi-value">{{ kExpired }}</div></div>
+        <div class="kpi"><div class="kpi-label">Active staff on contract</div><div class="kpi-value">{{ kActive }}</div></div>
+      </div>
+      <div class="toolbar"><sc-for list="{{ tabs }}" as="tb"><span class="{{ tb.cls }}" onClick="{{ tb.onClick }}">{{ tb.label }}</span></sc-for><span class="muted small">{{ tabHint }}</span></div>
       <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;overflow:hidden">
         <table style="width:100%;border-collapse:collapse;font-size:13px">
           <thead><tr style="text-align:left;color:#6b6660;font-size:11.5px;text-transform:uppercase;letter-spacing:0.03em;background:#faf8f6">
@@ -53,9 +60,9 @@
                 <td onClick="{{ c.onEdit }}" style="padding:14px 20px;font-weight:700;cursor:pointer">{{ c.name }}</td>
                 <td style="padding:14px 0;color:#6b6660">{{ c.type }}</td>
                 <td style="padding:14px 0;color:#6b6660">{{ c.start }}</td>
-                <td style="padding:14px 0;color:#6b6660">{{ c.expiry }}</td>
+                <td style="padding:14px 0;color:#6b6660">{{ c.expiry }}<div class="{{ c.leftCls }}">{{ c.left }}</div></td>
                 <td style="padding:14px 0"><span style="{{ c.badge }}">{{ c.status }}</span></td>
-                <td style="padding:14px 20px"><a href="{{ c.url }}" onClick="{{ c.onLink }}" style="font-weight:600;font-size:12.5px">{{ c.linkLabel }}</a></td>
+                <td style="padding:14px 20px;white-space:nowrap"><a href="{{ c.url }}" onClick="{{ c.onLink }}" style="font-weight:600;font-size:12.5px">{{ c.linkLabel }}</a><sc-if value="{{ c.canRenew }}"> · <a href="#" onClick="{{ c.onRenew }}" style="font-weight:700;font-size:12.5px">Renew 12 months</a></sc-if></td>
               </tr>
             </sc-for>
           </tbody>
@@ -67,7 +74,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { navSections: [], contracts: [] };
+  state = { navSections: [], contracts: [], tab: 'renewals' };
 
   async componentDidMount() {
     this.app = await import('../assets/app.js');
@@ -81,24 +88,41 @@ class Component extends DCLogic {
     if (res) this.setState({ contracts: res.data });
   };
 
+  renew = async (c) => {
+    const app = this.app;
+    const from = c.expiry_date ? new Date(c.expiry_date + 'T00:00:00') : new Date();
+    from.setDate(from.getDate() + 1);
+    if (!confirm('Renew ' + c.name + "'s " + c.type + ' contract for 12 months from ' + app.date(from.toISOString().slice(0, 10)) + '?')) return;
+    if (await app.run(() => app.api('/contracts/' + c.id + '/renew', { method: 'POST', body: {} }), 'Contract renewed — upload the signed copy when you have it')) this.load();
+  };
+
   onNew = async () => { if (await this.forms.contractForm()) { this.app.toast('Contract added'); this.load(); } };
 
   renderVals() {
     const app = this.app;
     const s = this.state;
-    const contracts = app ? s.contracts.map((c) => {
+    const cur = s.contracts.filter((c) => c.is_current && c.staff_active);
+    const by = { renewals: cur.filter((c) => c.expiry_date).sort((a, b) => a.days_left - b.days_left), current: cur, inactive: s.contracts.filter((c) => !c.staff_active), all: s.contracts }[s.tab] || [];
+    const contracts = app ? by.map((c) => {
       const st = app.status('contract', c.status);
       const edit = async () => { if (await this.forms.contractForm(c)) { app.toast('Contract saved'); this.load(); } };
       return {
         name: c.name, type: c.type, start: app.date(c.start_date),
         expiry: c.expiry_date ? app.date(c.expiry_date) : c.type.includes('Independent') ? 'Ongoing' : '—',
-        status: st.label, badge: st.style, onEdit: edit,
+        status: c.staff_active ? st.label : 'Staff left' + (c.staff_end_date ? ' ' + app.date(c.staff_end_date) : ''), badge: st.style, onEdit: edit,
+        left: c.days_left == null || !c.is_current || !c.staff_active ? '' : c.days_left < 0 ? 'Expired ' + -c.days_left + ' days ago' : c.days_left === 0 ? 'Ends today' : c.days_left + ' days left',
+        leftCls: 'small ' + (c.days_left != null && c.days_left <= 30 ? 'neg strong' : c.days_left != null && c.days_left <= 90 ? 'strong' : 'muted'),
+        canRenew: c.is_current && c.staff_active && c.days_left != null && c.days_left <= 90, onRenew: (e) => { e.preventDefault(); this.renew(c); },
         url: c.has_file ? '/api/v1/contracts/' + c.id + '/download' : '#',
         linkLabel: c.has_file ? 'View PDF' : 'Upload PDF',
         onLink: c.has_file ? undefined : (e) => { e.preventDefault(); edit(); },
       };
     }) : [];
-    return { ...(app ? app.shellVals(s) : {}), contracts, onNew: this.onNew };
+    const n = (f) => cur.filter((c) => c.days_left != null && f(c.days_left)).length;
+    return { ...(app ? app.shellVals(s) : {}), contracts, onNew: this.onNew,
+      k30: n((d) => d >= 0 && d <= 30), k90: n((d) => d > 30 && d <= 90), kExpired: n((d) => d < 0), kActive: cur.length,
+      tabs: [['renewals', 'Renewal dates'], ['current', 'Current contracts'], ['inactive', 'Former staff'], ['all', 'All contracts']].map(([k, label]) => ({ label, cls: 'chip' + (s.tab === k ? ' on' : ''), onClick: () => this.setState({ tab: k }) })),
+      tabHint: s.tab === 'renewals' ? 'Agents are on 12-month contracts, renewed yearly. Soonest first.' : s.tab === 'inactive' ? 'Kept for 5 years after the person left.' : '' };
   }
 }
 </script>

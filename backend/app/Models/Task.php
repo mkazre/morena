@@ -12,7 +12,23 @@ class Task extends Model
 
     protected function casts(): array
     {
-        return ['due_at' => 'datetime', 'completed_at' => 'datetime'];
+        return ['due_at' => 'datetime', 'completed_at' => 'datetime', 'submitted_at' => 'datetime'];
+    }
+
+    /** Given to someone else — needs the giver to review and close it. */
+    public function isDelegated(): bool
+    {
+        return $this->created_by && $this->created_by !== $this->assigned_to;
+    }
+
+    public function updates(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(TaskUpdate::class)->orderBy('id');
+    }
+
+    public function closer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'closed_by');
     }
 
     public function assignee(): BelongsTo

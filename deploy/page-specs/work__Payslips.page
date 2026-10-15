@@ -42,7 +42,7 @@ class Component extends DCLogic {
     const s = await this.app.shell('payslips', ['admin', 'branch_manager', 'hr', 'finance', 'agent']);
     const canPick = ['admin', 'finance', 'hr'].includes(s.me.role);
     this.setState({ ...s, canPick, staffId: this.app.param('staff_id') || '' });
-    if (canPick) this.app.options('staff').then((o) => this.setState({ staffOptions: o }));
+    if (canPick) this.app.api('/staff?status=all&per_page=200').then((r) => this.setState({ staffOptions: r.data.map((x) => ({ value: x.id, label: x.name + (x.active ? '' : ' (left)') })) }));
     this.load();
   }
 

@@ -30,7 +30,7 @@ class WorkspaceController extends Controller
         $user = $request->user();
         $staffId = $user->staff?->id;
         $today = now()->startOfDay();
-        $tasks = Task::with('related')->where('assigned_to', $user->id)->whereNull('completed_at')
+        $tasks = Task::with('related')->where('assigned_to', $user->id)->where('status', 'open')
             ->where(fn ($q) => $q->whereNull('due_at')->orWhere('due_at', '<=', $today->copy()->endOfDay()))
             ->orderByRaw('due_at is null')->orderBy('due_at')->limit(10)->get();
         $appointments = Appointment::with(['listing', 'lead'])->where('user_id', $user->id)->where('status', 'scheduled')
@@ -51,6 +51,8 @@ class WorkspaceController extends Controller
             'follow_ups' => $followUps->map(fn ($l) => ['id' => $l->id, 'name' => $l->name, 'phone' => $l->phone, 'interest' => $l->interest_description,
                 'score' => $l->score, 'last_contacted_at' => $l->last_contacted_at?->toIso8601String(), 'created_at' => $l->created_at->toIso8601String()]),
             'uploads_to_file' => $toFile, 'approvals' => $approvals,
+            // Tasks you gave someone that they've finished — waiting for you to close.
+            'tasks_to_review' => Task::where('created_by', $user->id)->where('assigned_to', '!=', $user->id)->where('status', 'submitted')->count(),
         ];
     }
 

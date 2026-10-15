@@ -27,6 +27,13 @@ class StaffResource extends JsonResource
             'ffc_number' => $this->ffc_number,
             'ffc_expiry' => $this->ffc_expiry?->toDateString(),
             'status' => $this->status,
+            'active' => $this->status !== 'terminated',
+            'end_date' => $this->end_date?->toDateString(),
+            'date_of_birth' => $this->date_of_birth?->toDateString(),
+            'id_number' => $this->id_number,
+            // Latest contract's end date = when the yearly contract must be renewed.
+            'contract_renewal_date' => $this->relationLoaded('contracts') ? $this->contracts->sortByDesc('start_date')->first()?->expiry_date?->toDateString() : null,
+            'years_of_service' => $this->start_date ? (int) floor($this->start_date->diffInYears($this->end_date ?? now())) : null,
         ];
     }
 }

@@ -83,7 +83,7 @@ class AppointmentController extends Controller
                 'DTEND:'.$fmt($a->ends_at), 'SUMMARY:'.$esc(ucfirst($a->type).': '.$a->title), 'LOCATION:'.$esc($a->location),
                 'DESCRIPTION:'.$esc(trim(($a->attendee_name ? 'With '.$a->attendee_name.' '.$a->attendee_phone."\n" : '').$a->notes)), 'END:VEVENT']);
         }
-        foreach (Task::where('assigned_to', $user->id)->whereNull('completed_at')->whereNotNull('due_at')->get() as $t) {
+        foreach (Task::where('assigned_to', $user->id)->where('status', 'open')->whereNotNull('due_at')->get() as $t) {
             $lines = array_merge($lines, ['BEGIN:VEVENT', 'UID:task-'.$t->id.'@morena-crm', 'DTSTAMP:'.$fmt($t->updated_at),
                 'DTSTART:'.$fmt($t->due_at), 'DTEND:'.$fmt($t->due_at->copy()->addMinutes(30)), 'SUMMARY:'.$esc('Task: '.$t->title), 'END:VEVENT']);
         }

@@ -118,7 +118,7 @@ class Staff extends Model
     /** Active = still working here (incl. on leave). Inactive staff are kept for the 5-year record retention. */
     public function scopeActive(Builder $q): Builder
     {
-        return $q->where('status', '!=', 'terminated');
+        return $q->where($q->qualifyColumn('status'), '!=', 'terminated');
     }
 
     /** Birthday from the staff record, or the payroll profile if HR only captured it there. */

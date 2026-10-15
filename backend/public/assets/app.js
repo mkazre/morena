@@ -527,8 +527,8 @@ export function formData(values) {
 const lookups = {};
 export function options(kind) {
   const load = {
-    agents: async () => (await api('/staff?department=sales&per_page=200')).data.map((s) => ({ value: s.id, label: s.name })),
-    staff: async () => (await api('/staff?per_page=200')).data.map((s) => ({ value: s.id, label: s.name })),
+    agents: async () => (await api('/staff?department=sales&status=active&per_page=200')).data.map((s) => ({ value: s.id, label: s.name })),
+    staff: async () => (await api('/staff?status=active&per_page=200')).data.map((s) => ({ value: s.id, label: s.name })),
     branches: async () => (await api('/branches')).data.map((b) => ({ value: b.id, label: b.name })),
     stages: async () => (await api('/pipeline-stages')).data.map((s) => ({ value: s.id, label: s.name })),
     categories: async () => (await api('/document-categories')).data.map((c) => ({ value: c.id, label: c.name })),

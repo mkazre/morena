@@ -290,12 +290,19 @@ export async function staffForm(staff) {
       { name: 'department', label: 'Department', type: 'select', options: depts, value: staff?.department || 'sales' },
       { name: 'branch_id', label: 'Branch', type: 'select', options: branches, value: staff?.branch_id },
       { name: 'employment_type', label: 'Employment', type: 'select', options: emp, value: staff?.employment_type || 'independent_contractor' },
-      { name: 'start_date', label: 'Start date', type: 'date', value: staff?.start_date },
-      { name: 'ffc_number', label: 'FFC number', value: staff?.ffc_number },
-      { name: 'ffc_expiry', label: 'FFC expiry', type: 'date', value: staff?.ffc_expiry },
-      ...(staff ? [{ name: 'status', label: 'Status', type: 'select', value: staff.status, options: [{ value: 'active', label: 'Active' }, { value: 'on_leave', label: 'On leave' }, { value: 'terminated', label: 'Terminated' }] }] : []),
+      { name: 'start_date', label: 'Start date', type: 'date', value: staff?.start_date, half: true, hint: 'Work anniversaries are counted from this date.' },
+      { name: 'date_of_birth', label: 'Date of birth', type: 'date', value: staff?.date_of_birth, half: true, hint: 'For birthday reminders.' },
+      { name: 'id_number', label: 'ID number', value: staff?.id_number, half: true },
+      { name: 'ffc_number', label: 'FFC number', value: staff?.ffc_number, half: true },
+      { name: 'ffc_expiry', label: 'FFC expiry', type: 'date', value: staff?.ffc_expiry, half: true },
+      ...(staff ? [{ name: 'status', label: 'Status', type: 'select', value: staff.status, options: [{ value: 'active', label: 'Active' }, { value: 'on_leave', label: 'On leave' }, { value: 'terminated', label: 'Inactive (left) — Terminated' }] },
+        { name: 'end_date', label: 'Last working day (if inactive)', type: 'date', value: staff.end_date, hint: 'Filled in as today if left blank when marking someone inactive.' }] : []),
     ],
-    onSubmit: (v) => (staff ? api('/staff/' + staff.id, { method: 'PUT', body: v }) : api('/staff', { method: 'POST', body: v })),
+    onSubmit: (v) => {
+      if (staff && v.status === 'terminated' && staff.status !== 'terminated'
+        && !confirm(staff.name + ' will be marked inactive and can no longer sign in. Their contracts, payslips and documents stay on file. Continue?')) throw new Error('Not saved.');
+      return staff ? api('/staff/' + staff.id, { method: 'PUT', body: v }) : api('/staff', { method: 'POST', body: v });
+    },
   });
 }
 
@@ -308,7 +315,7 @@ export async function contractForm(contract) {
       ...(contract ? [] : [{ name: 'staff_id', label: 'Staff member', type: 'select', options: staff, required: true }]),
       { name: 'type', label: 'Contract type', required: true, value: contract?.type, hint: 'e.g. Independent Contractor, Permanent Employee' },
       { name: 'start_date', label: 'Start date', type: 'date', required: true, value: contract?.start_date },
-      { name: 'expiry_date', label: 'Renewal / expiry date', type: 'date', value: contract?.expiry_date },
+      { name: 'expiry_date', label: 'Renewal / expiry date', type: 'date', value: contract?.expiry_date, hint: contract ? '' : 'Leave blank for the standard 12-month term.' },
       { name: 'status', label: 'Status', type: 'select', value: contract?.status || 'active', options: [
         { value: 'active', label: 'Active' }, { value: 'renewal_due', label: 'Renewal due' }, { value: 'probation', label: 'Probation' }, { value: 'terminated', label: 'Terminated' }] },
       { name: 'file', label: 'Signed contract (PDF)', type: 'file', accept: '.pdf,.doc,.docx' },

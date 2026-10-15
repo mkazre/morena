@@ -115,7 +115,7 @@ class DailyJobs extends Command
 
     private function taskAlerts(Notifier $notify): int
     {
-        $tasks = Task::with('assignee')->whereNull('completed_at')->whereDate('due_at', now()->toDateString())->get();
+        $tasks = Task::with('assignee')->where('status', 'open')->whereDate('due_at', now()->toDateString())->get();
         foreach ($tasks as $t) {
             $notify->send($t->assignee, 'task_due', 'Due today: '.$t->title, null, '/work/Tasks.html', 'task-'.$t->id.'-'.now()->toDateString());
         }

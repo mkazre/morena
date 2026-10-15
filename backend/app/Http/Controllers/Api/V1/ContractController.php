@@ -12,13 +12,35 @@ class ContractController extends Controller
 {
     public function index()
     {
-        return ['data' => Contract::with('staff.user')->latest('start_date')->get()->map(fn ($c) => $this->present($c))];
+        $all = Contract::with('staff.user')->latest('start_date')->get();
+        // Only each person's latest contract counts for renewals.
+        $latest = $all->groupBy('staff_id')->map(fn ($g) => $g->sortByDesc('start_date')->first()->id);
+
+        return ['data' => $all->map(fn ($c) => $this->present($c) + ['is_current' => $latest[$c->staff_id] === $c->id])];
+    }
+
+    /** POST /contracts/{id}/renew — next term (12 months unless stated) from the day after this one ends. */
+    public function renew(Request $request, Contract $contract)
+    {
+        $data = $request->validate(['months' => ['nullable', 'integer', 'between:1,60']]);
+        abort_if($contract->staff->status === 'terminated', 422, $contract->staff->user->name.' has left — reactivate them in the Staff Directory first.');
+        $start = ($contract->expiry_date ?? now())->copy()->addDay();
+        $next = Contract::create([
+            'staff_id' => $contract->staff_id, 'type' => $contract->type, 'status' => 'active',
+            'start_date' => $start->toDateString(), 'expiry_date' => $start->copy()->addMonths($data['months'] ?? 12)->subDay()->toDateString(),
+        ]);
+        if ($contract->status === 'renewal_due') {
+            $contract->update(['status' => 'active']);
+        }
+
+        return $this->present($next->load('staff.user')) + ['is_current' => true];
     }
 
     public function store(Request $request, FileStore $files)
     {
         $data = $this->validated($request);
         $data = $this->withFile($request, $data, $files);
+        $data['expiry_date'] ??= \Carbon\Carbon::parse($data['start_date'])->addMonths(12)->subDay()->toDateString(); // standard 12-month term
 
         return $this->present(Contract::create($data)->load('staff.user'));
     }
@@ -73,6 +95,9 @@ class ContractController extends Controller
             'expiry_date' => $c->expiry_date?->toDateString(),
             'status' => $c->status,
             'has_file' => (bool) $c->file_path,
+            'days_left' => $c->expiry_date ? (int) now()->startOfDay()->diffInDays($c->expiry_date, false) : null,
+            'staff_active' => $c->staff->status !== 'terminated',
+            'staff_end_date' => $c->staff->end_date?->toDateString(),
         ];
     }
 }
