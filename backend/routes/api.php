@@ -88,6 +88,33 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('commission-payslips', [V1\PayslipController::class, 'commissionIndex']);
             Route::put('staff/{staff}/commission-tax', [V1\PayslipController::class, 'saveTaxSettings']);
         });
+        // Monthly top 3 selling / listing agents by gross commission.
+        Route::get('top-agents', [V1\TopAgentsController::class, 'index'])->middleware('role:admin|branch_manager');
+        Route::put('top-agents/settings', [V1\TopAgentsController::class, 'saveSettings'])->middleware('role:admin');
+
+        // Company client database (office): clients, imports, birthdays & anniversaries, group mailings.
+        Route::prefix('clients')->middleware('role:admin|branch_manager|hr')->group(function () {
+            Route::get('/', [V1\ClientController::class, 'index']);
+            Route::post('/', [V1\ClientController::class, 'store']);
+            Route::post('import', [V1\ClientController::class, 'import']);
+            Route::post('sync', [V1\ClientController::class, 'sync']);
+            Route::get('celebrations', [V1\ClientController::class, 'celebrations']);
+            Route::get('messages', [V1\ClientController::class, 'messages']);
+            Route::put('messages', [V1\ClientController::class, 'saveMessages']);
+            Route::post('messages/test', [V1\ClientController::class, 'testMessage']);
+            Route::get('audience', [V1\ClientController::class, 'audience']);
+            Route::get('campaigns', [V1\ClientController::class, 'campaigns']);
+            Route::post('campaigns', [V1\ClientController::class, 'storeCampaign']);
+            Route::get('campaigns/{campaign}', [V1\ClientController::class, 'showCampaign']);
+            Route::post('campaigns/{campaign}/send', [V1\ClientController::class, 'sendCampaign']);
+            Route::delete('campaigns/{campaign}', [V1\ClientController::class, 'destroyCampaign']);
+            Route::get('{client}', [V1\ClientController::class, 'show'])->whereNumber('client');
+            Route::put('{client}', [V1\ClientController::class, 'update'])->whereNumber('client');
+            Route::delete('{client}', [V1\ClientController::class, 'destroy'])->whereNumber('client');
+            Route::post('{client}/properties', [V1\ClientController::class, 'addProperty'])->whereNumber('client');
+            Route::delete('{client}/properties/{property}', [V1\ClientController::class, 'removeProperty'])->whereNumber('client');
+        });
+
         // Payslips: everyone sees their own salary and commission payslips (finance/HR/admin see all).
         Route::get('my-payslips', [V1\PayslipController::class, 'mine'])->middleware($staffRoles);
         Route::get('payslips/{type}/{id}', [V1\PayslipController::class, 'show'])->whereIn('type', ['salary', 'commission'])->whereNumber('id')->middleware($staffRoles);

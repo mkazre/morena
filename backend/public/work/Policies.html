@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Workspace / <span style="color:#1c1a19;font-weight:700">Policies & Templates</span></div>
+      <div class="btn-row"><a class="btn" href="../docs/Records.html">Open Records Hub</a></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>Policies &amp; templates</h1><p>Company policies, procedures and the latest version of every form and template. Always download from here so you use the current version.</p></div>
+  <input class="txt" style="max-width:260px" placeholder="Search…" value="{{ q }}" onInput="{{ onSearch }}" />
+</div>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-title">Policies &amp; procedures</div>
+    <sc-if value="{{ noDocs }}"><div class="empty">No policies uploaded yet. Admins add them in the Records Hub under Corporate → Policies &amp; Procedures or Compliance → POPIA Policies.</div></sc-if>
+    <sc-for list="{{ docs }}" as="d">
+      <div class="list-row"><span class="i i-documents" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ d.name }}</div><div class="muted small">{{ d.folder }} · v{{ d.version }} · updated {{ d.updated }}</div><sc-if value="{{ d.description }}"><div class="small muted">{{ d.description }}</div></sc-if></div><a class="btn btn-sm" href="{{ d.url }}"><span class="i i-download"></span> {{ d.type }}</a></div>
+    </sc-for>
+  </div>
+  <div class="card">
+    <div class="card-title">Forms &amp; templates</div>
+    <sc-if value="{{ noTemplates }}"><div class="empty">No templates uploaded yet.</div></sc-if>
+    <sc-for list="{{ templates }}" as="t">
+      <div class="list-row"><span class="i i-templates" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ t.name }}</div><div class="muted small">{{ t.usedFor }} · v{{ t.version }} · {{ t.updated }}</div></div><a class="btn btn-sm" href="{{ t.url }}"><span class="i i-download"></span> Download</a></div>
+    </sc-for>
+  </div>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], docs: [], templates: [], q: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('policies', ['admin', 'branch_manager', 'hr', 'finance', 'agent']));
+    const [folders, templates] = await Promise.all([
+      this.app.api('/records/folders').catch(() => ({ data: [] })),
+      this.app.api('/document-templates').catch(() => ({ data: [] })),
+    ]);
+    // Folders that hold policies and shared forms (and their subfolders).
+    const wanted = /polic|procedure|forms|template|guide|manual/i;
+    const ids = [];
+    const walk = (f) => { if (wanted.test(f.name)) ids.push(f.id); else (f.children || []).forEach(walk); };
+    (folders.data || []).forEach(walk);
+    const lists = await Promise.all(ids.map((id) => this.app.api('/records/documents?per_page=200&folder_id=' + id).catch(() => ({ data: [] }))));
+    const seen = new Set();
+    const docs = lists.flatMap((l) => l.data || []).filter((d) => !seen.has(d.id) && seen.add(d.id)).sort((a, b) => a.name.localeCompare(b.name));
+    this.setState({ docs, templates: templates.data || [] });
+  }
+
+  onSearch = (e) => this.setState({ q: e.target.value });
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const q = s.q.trim().toLowerCase();
+    const hit = (...v) => !q || v.some((x) => (x || '').toLowerCase().includes(q));
+    const docs = s.docs.filter((d) => hit(d.name, d.description, d.folder));
+    const templates = s.templates.filter((t) => hit(t.name, t.used_for));
+    return {
+      ...(app ? app.shellVals(s) : {}), q: s.q, onSearch: this.onSearch,
+      noDocs: !docs.length, noTemplates: !templates.length,
+      docs: app ? docs.map((d) => ({ name: d.name, folder: d.folder, version: d.version, updated: app.date(d.updated_at), description: d.description || '', url: d.download_url, type: d.type })) : [],
+      templates: app ? templates.map((t) => ({ name: t.name, usedFor: t.used_for, version: t.version, updated: app.date(t.updated_at), url: t.download_url })) : [],
+    };
+  }
+}
+</script>
+</body>
+</html>

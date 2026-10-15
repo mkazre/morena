@@ -35,6 +35,21 @@ class CommissionController extends Controller
         $pending = $rows->where('status', 'pending');
         $share = fn ($c) => $staffId ? $c->shareFor($staffId) : $c->grossAmount();
 
+        if ($staffId) {
+            // An agent's own figures come from their payslips, so advances count as soon as they're paid.
+            $slips = CommissionPayslip::where('staff_id', $staffId);
+            $paidMonth = (float) (clone $slips)->whereBetween('paid_on', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])->sum('gross');
+            $owed = $pending->sum(fn ($c) => max($c->shareFor($staffId) - $c->payslips->where('staff_id', $staffId)->sum('gross'), 0));
+
+            return [
+                'data' => CommissionResource::collection($rows),
+                'summary' => [
+                    'paid_this_month' => round($paidMonth, 2), 'pending' => round($owed, 2), 'payable_this_month' => round($paidMonth + $owed, 2),
+                    'agency_share' => 0, 'paid_ytd' => round((float) (clone $slips)->whereYear('paid_on', now()->year)->sum('gross'), 2),
+                ],
+            ];
+        }
+
         return [
             'data' => CommissionResource::collection($rows),
             'summary' => [
@@ -64,6 +79,8 @@ class CommissionController extends Controller
         return [
             'deal' => ['id' => $commission->deal_id, 'property' => $commission->deal->property_title, 'stage' => $commission->deal->stage?->name, 'status' => $commission->deal->status],
             'commission_amount' => $commission->commission_amount, 'status' => $commission->status,
+            'warning' => ! \App\Models\Accounting\PayrollTaxTable::forDate($paidOn) && $payouts->recipients($commission)->contains(fn ($r) => $r['staff']->commission_tax_method === 'table')
+                ? 'There is no SARS tax table for '.\Carbon\Carbon::parse($paidOn)->format('j M Y').' yet. Add the current tax year under Finance → Payroll → Tax tables (or set the agent to a fixed tax %) before paying.' : null,
             'recipients' => $payouts->recipients($commission)->map(function ($r) use ($payouts, $paidOn) {
                 $preview = $r['outstanding'] > 0 ? rescue(fn () => $payouts->tax($r['staff'], $r['outstanding'], $paidOn), null, false) : null;
 

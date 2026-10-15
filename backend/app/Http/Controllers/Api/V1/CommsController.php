@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
 /** Message templates (WhatsApp + email), sending email from the CRM, and emailing invoices. */
 class CommsController extends Controller
 {
-    public const RELATED = ['lead' => Lead::class, 'deal' => Deal::class, 'invoice' => Invoice::class];
+    public const RELATED = ['lead' => Lead::class, 'deal' => Deal::class, 'invoice' => Invoice::class, 'client' => \App\Models\Client::class];
 
     public function templates(Request $request)
     {

@@ -43,7 +43,7 @@
     </header>
     <main style="flex:1;padding:28px 32px">
       <div style="display:flex;gap:10px;margin-bottom:18px">
-        <input type="text" value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search by property or agent…" style="flex:1;max-width:320px;padding:9px 14px;border:1px solid #e8e3e0;border-radius:8px;font-family:inherit;font-size:13px" />
+        <input type="text" value="{{ search }}" onChange="{{ onSearch }}" placeholder="Property, buyer, seller, ID / reg. no. or agent…" style="flex:1;max-width:320px;padding:9px 14px;border:1px solid #e8e3e0;border-radius:8px;font-family:inherit;font-size:13px" />
         <select value="{{ stageFilter }}" onChange="{{ onStage }}" style="padding:9px 14px;border:1px solid #e8e3e0;border-radius:8px;font-family:inherit;font-size:13px;background:#fff"><option value="">All stages</option><sc-for list="{{ stageOptions }}" as="o"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
         <select value="{{ agentFilter }}" onChange="{{ onAgent }}" style="padding:9px 14px;border:1px solid #e8e3e0;border-radius:8px;font-family:inherit;font-size:13px;background:#fff"><option value="">All agents</option><sc-for list="{{ agentOptions }}" as="o"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
       </div>

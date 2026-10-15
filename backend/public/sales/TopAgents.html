@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Sales / <span style="color:#1c1a19;font-weight:700">Top agents</span></div>
+      <div class="btn-row"><sc-if value="{{ canConfigure }}"><button class="btn" onClick="{{ onSettings }}"><span class="i i-sliders"></span> Counting rule</button></sc-if></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>Top agents — {{ monthLabel }}</h1><p>Ranked by gross commission (excl. VAT) on deals that reached <strong>{{ stageName }}</strong> or later during the month — deals still in progress count once they're past that stage. Lost deals don't count.</p></div>
+  <div class="btn-row"><button class="btn btn-sm" onClick="{{ onPrev }}"><span class="i i-arrow-left"></span></button><input class="txt" type="month" style="width:160px" value="{{ month }}" onChange="{{ onMonth }}" /><button class="btn btn-sm" onClick="{{ onNext }}"><span class="i i-arrow-right"></span></button></div>
+</div>
+<div class="grid grid-3" style="margin-bottom:18px">
+  <div class="kpi"><div class="kpi-label">Qualifying deals</div><div class="kpi-value">{{ kDeals }}</div></div>
+  <div class="kpi"><div class="kpi-label">Gross commission</div><div class="kpi-value" style="color:#7a1528">{{ kGross }}</div></div>
+  <div class="kpi"><div class="kpi-label">Sales volume</div><div class="kpi-value">{{ kVolume }}</div></div>
+</div>
+<sc-for list="{{ boards }}" as="b">
+  <div class="card" style="margin-bottom:18px">
+    <div class="card-title">{{ b.title }} <span class="muted small" style="font-weight:500">{{ b.hint }}</span></div>
+    <sc-if value="{{ b.empty }}"><div class="empty">No qualifying deals this month.</div></sc-if>
+    <div class="grid grid-3" style="margin-bottom:14px">
+      <sc-for list="{{ b.podium }}" as="p">
+        <div style="{{ p.style }}">
+          <div style="{{ p.medalStyle }}">{{ p.medal }}</div>
+          <div style="font-size:15px;font-weight:700;margin-top:8px">{{ p.name }}</div>
+          <div class="muted small">{{ p.branch }}</div>
+          <div style="font-size:20px;font-weight:800;color:#7a1528;margin-top:8px">{{ p.gross }}</div>
+          <div class="muted small">{{ p.meta }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{ b.hasRows }}"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Agent</th><th class="num">Deals</th><th class="num">Volume</th><th class="num">Gross commission</th><th>Deals counted</th></tr></thead><tbody>
+      <sc-for list="{{ b.rows }}" as="r"><tr><td class="strong">{{ r.rank }}</td><td><div class="strong">{{ r.name }}</div><div class="muted small">{{ r.branch }}</div></td><td class="num">{{ r.deals }}</td><td class="num">{{ r.volume }}</td><td class="num strong">{{ r.gross }}</td><td class="small">{{ r.list }}</td></tr></sc-for>
+    </tbody></table></div></sc-if>
+  </div>
+</sc-for>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], data: null, month: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    import('../assets/export.js').then((xp) => {
+      window.__morenaExport = () => {
+        const d = this.state.data || {};
+        const flat = (rows) => (rows || []).map((r) => ({ rank: r.rank, agent: r.name, branch: r.branch || '', deals: r.deals, volume: r.volume, gross_commission: r.gross_commission }));
+        return [xp.records('Top selling agents ' + (d.month || ''), flat(d.selling)), xp.records('Top listing agents ' + (d.month || ''), flat(d.listing))];
+      };
+    });
+    this.setState(await this.app.shell('top-agents', ['admin', 'branch_manager']));
+    const now = new Date();
+    const month = /^\d{4}-\d{2}$/.test(this.app.param('month') || '') ? this.app.param('month') : now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    this.setState({ month }, this.load);
+  }
+
+  load = async () => {
+    const data = await this.app.run(() => this.app.api('/top-agents?month=' + this.state.month));
+    if (data) this.setState({ data });
+  };
+  shift = (n) => {
+    const [y, m] = this.state.month.split('-').map(Number);
+    const d = new Date(y, m - 1 + n, 1);
+    this.setState({ month: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') }, this.load);
+  };
+  onPrev = () => this.shift(-1);
+  onNext = () => this.shift(1);
+  onMonth = (e) => { if (e.target.value) this.setState({ month: e.target.value }, this.load); };
+
+  onSettings = async () => {
+    const d = this.state.data;
+    const out = await this.app.form({ title: 'Counting rule for top agents', submitLabel: 'Save',
+      intro: 'A deal counts towards an agent in the month it first reaches this stage (or any later stage).',
+      fields: [{ name: 'stage_id', label: 'Count deals from stage', type: 'select', value: d.stage && d.stage.id, options: d.stages.map((s) => ({ value: s.id, label: s.name })) }],
+      onSubmit: (v) => this.app.api('/top-agents/settings', { method: 'PUT', body: { stage_id: Number(v.stage_id) } }) });
+    if (out) { this.app.toast('Saved — counting from ' + out.stage.name); this.load(); }
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const d = s.data;
+    const base = { ...(app ? app.shellVals(s) : {}), month: s.month, onPrev: this.onPrev, onNext: this.onNext, onMonth: this.onMonth, onSettings: this.onSettings };
+    if (!app || !d) return { ...base, monthLabel: '', stageName: '…', boards: [], canConfigure: false };
+    const R = (n) => 'R ' + app.money(n);
+    const medals = ['1st', '2nd', '3rd'];
+    const medalColor = ['#b8860b', '#7d7a77', '#a0522d'];
+    const tint = ['#fbf3e3', '#f1ede9', '#f7ebe4'];
+    const board = (title, hint, top, rows) => ({
+      title, hint, empty: !rows.length, hasRows: rows.length > 0,
+      podium: top.map((p, i) => ({ medal: medals[i], medalStyle: { width: 44, height: 44, borderRadius: '50%', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', background: medalColor[i], color: '#fff', fontWeight: 800, fontSize: 13 }, name: p.name, branch: p.branch || '', gross: R(p.gross_commission), meta: p.deals + ' deal' + (p.deals === 1 ? '' : 's') + ' · ' + R(p.volume),
+        style: { background: tint[i], border: '1px solid #e8e3e0', borderRadius: 14, padding: 18, textAlign: 'center' } })),
+      rows: rows.map((r) => ({ rank: r.rank, name: r.name, branch: r.branch || '', deals: r.deals, volume: R(r.volume), gross: R(r.gross_commission),
+        list: r.deal_list.map((x) => x.property + ' (' + x.stage + ')').join(', ') })),
+    });
+    return {
+      ...base, monthLabel: d.month_label, stageName: d.stage ? d.stage.name : '—', canConfigure: d.can_configure,
+      kDeals: d.totals.deals, kGross: R(d.totals.gross_commission), kVolume: R(d.totals.volume),
+      boards: [
+        board('Top 3 selling agents', 'Credited to the selling agent', d.top_selling, d.selling),
+        board('Top 3 listing agents', 'Credited to the agent who listed the property (mandate)', d.top_listing, d.listing),
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

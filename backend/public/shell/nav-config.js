@@ -6,7 +6,7 @@ import { iconMask } from '../assets/icons.js';
 // Sidebar icons (Lucide line icons, tinted with the brand colours) by nav key.
 export const NAV_ICONS = {
   dashboard: 'dashboard', analytics: 'analytics', pipeline: 'pipeline', deals: 'deals', leads: 'leads', listings: 'listings',
-  commissions: 'commissions', 'pipeline-settings': 'settings', 'commission-settings': 'sliders', targets: 'target',
+  commissions: 'commissions', clients: 'contacts', 'top-agents': 'trend-up', 'pipeline-settings': 'settings', 'commission-settings': 'sliders', targets: 'target',
   staff: 'staff', contracts: 'contracts', leave: 'leave', onboarding: 'onboarding', records: 'records', 'doc-library': 'library',
   'doc-templates': 'templates', 'upload-links': 'link', retention: 'shield', courses: 'courses', certifications: 'certifications',
   users: 'user-cog', audit: 'audit', settings: 'settings', tasks: 'tasks', calendar: 'calendar', payslips: 'receipt', policies: 'library', tools: 'calculator', security: 'lock',
@@ -54,9 +54,11 @@ export function getNavForRole(role) {
         { key: 'pipeline', label: 'Pipeline Board', href: '../sales/Pipeline.html' },
         { key: 'deals', label: 'All Deals', href: '../sales/Deals.html' },
         { key: 'leads', label: 'Leads', href: '../sales/Leads.html' },
+        { key: 'clients', label: 'Client Database', href: '../sales/Clients.html' },
         { key: 'listings', label: 'Listings', href: '../sales/Listings.html' },
         { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },
         { key: 'commissions', label: 'Commissions', href: '../sales/Commissions.html' },
+        { key: 'top-agents', label: 'Top Agents', href: '../sales/TopAgents.html' },
         { key: 'targets', label: 'Targets', href: '../sales/Targets.html' },
         { key: 'pipeline-settings', label: 'Pipeline Settings', href: '../sales/PipelineSettings.html' },
         { key: 'commission-settings', label: 'Commission Settings', href: '../sales/CommissionSettings.html' },
@@ -106,6 +108,8 @@ export function getNavForRole(role) {
       { title: 'Branch', items: [
         { key: 'dashboard', label: 'Branch Dashboard', href: '../manager/Dashboard.html' },
         { key: 'team', label: 'Team Performance', href: '../manager/Team.html' },
+        { key: 'top-agents', label: 'Top Agents', href: '../sales/TopAgents.html' },
+        { key: 'clients', label: 'Client Database', href: '../sales/Clients.html' },
         { key: 'pipeline', label: 'Pipeline Board', href: '../sales/Pipeline.html' },
         { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },
         { key: 'leave-approvals', label: 'Leave Approvals', href: '../manager/LeaveApprovals.html' },

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Workspace / My payslips / <span style="color:#1c1a19;font-weight:700">Payslip</span></div>
+      <div class="btn-row"><a class="btn" href="./Payslips.html">← Payslips</a>
+<button class="btn btn-primary" onClick="{{ onPrint }}">Print / PDF</button></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<sc-if value="{{ ready }}">
+<div class="sheet">
+  <div class="sheet-head">
+    <div><img src="../assets/logo.png" alt="" style="width:180px;height:auto;margin-bottom:8px" /><div class="strong">{{ p.company }}</div><sc-if value="{{ p.vat }}"><div class="muted small">VAT {{ p.vat }}</div></sc-if></div>
+    <div style="text-align:right"><h2>{{ p.title }}</h2><div class="strong">{{ p.subtitle }}</div><div class="muted small">{{ p.paidLine }}<sc-if value="{{ p.draft }}"> · <span class="badge b-warn">Draft</span></sc-if></div></div>
+  </div>
+  <div class="grid grid-2" style="margin-bottom:20px;font-size:13px">
+    <div><div class="strong">{{ p.name }}</div><div class="muted">{{ p.role }}{{ p.branch }}</div><div class="muted small">{{ p.employment }}</div></div>
+    <div style="text-align:right" class="muted">Tax no. {{ p.taxNo }}<br />ID {{ p.idNo }}<br />{{ p.bank }}</div>
+  </div>
+
+  <sc-if value="{{ isCommission }}">
+    <div class="tbl-wrap" style="margin-bottom:16px"><table class="tbl"><thead><tr><th>Deal</th><th class="num">Amount</th></tr></thead><tbody>
+      <tr><td>{{ p.property }}</td><td class="num"></td></tr>
+      <tr><td class="muted">Selling price</td><td class="num">{{ p.sale }}</td></tr>
+      <tr><td class="muted">Agency commission ({{ p.rate }}% of price, excl. VAT)</td><td class="num">{{ p.commission }}</td></tr>
+      <tr><td class="muted">Your share ({{ p.roleLabel }})</td><td class="num">{{ p.share }}</td></tr>
+      <tr><td class="muted">Paid to you before this payslip</td><td class="num">{{ p.paidBefore }}</td></tr>
+    </tbody></table></div>
+    <div class="grid grid-2">
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Earnings</th><th class="num">Amount</th></tr></thead><tbody>
+        <tr><td>{{ p.kindLabel }}</td><td class="num">{{ p.gross }}</td></tr>
+        <tr class="total"><td>Gross commission</td><td class="num">{{ p.gross }}</td></tr>
+      </tbody></table></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Deductions</th><th class="num">Amount</th></tr></thead><tbody>
+        <tr><td>{{ p.taxLabel }}</td><td class="num">{{ p.tax }}</td></tr>
+        <tr><td>Other deductions</td><td class="num">{{ p.other }}</td></tr>
+        <tr class="total"><td>Total deductions</td><td class="num">{{ p.deductions }}</td></tr>
+      </tbody></table></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isSalary }}">
+    <div class="grid grid-2">
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Earnings</th><th class="num">Amount</th></tr></thead><tbody>
+        <tr><td>Basic salary</td><td class="num">{{ p.basic }}</td></tr>
+        <tr><td>Taxable allowances</td><td class="num">{{ p.allowances }}</td></tr>
+        <tr class="total"><td>Gross earnings</td><td class="num">{{ p.gross }}</td></tr>
+      </tbody></table></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Deductions</th><th class="num">Amount</th></tr></thead><tbody>
+        <tr><td>PAYE</td><td class="num">{{ p.tax }}</td></tr>
+        <tr><td>UIF (1%)</td><td class="num">{{ p.uif }}</td></tr>
+        <tr><td>Pension / retirement annuity</td><td class="num">{{ p.retirement }}</td></tr>
+        <tr><td>Other deductions</td><td class="num">{{ p.other }}</td></tr>
+        <tr class="total"><td>Total deductions</td><td class="num">{{ p.deductions }}</td></tr>
+      </tbody></table></div>
+    </div>
+  </sc-if>
+
+  <div class="totals"><div class="grand"><span>NET PAID</span><span class="num">R {{ p.net }}</span></div></div>
+  <div class="muted small" style="margin-top:22px;line-height:1.8">{{ p.workings }}</div>
+  <sc-if value="{{ p.notes }}"><div class="muted small" style="margin-top:6px">Note: {{ p.notes }}</div></sc-if>
+</div>
+</sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], slip: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.fin = await import('../assets/finance.js');
+    this.setState(await this.app.shell('payslips', ['admin', 'branch_manager', 'hr', 'finance', 'agent']));
+    const type = this.app.param('type') === 'salary' ? 'salary' : 'commission';
+    const slip = await this.app.run(() => this.app.api('/payslips/' + type + '/' + this.app.param('id')));
+    if (slip) this.setState({ slip });
+  }
+
+  onPrint = () => window.print();
+
+  workings(x) {
+    const { fin } = this;
+    const w = x.workings || {};
+    if (x.type === 'salary') {
+      return 'PAYE workings (' + w.tax_year + '): annualised taxable income ' + fin.rand(w.annual_taxable_income) + ' → tax ' + fin.rand(w.tax_before_rebates)
+        + ' − rebates ' + fin.rand(w.rebates) + ' − medical credits ' + fin.rand(w.medical_credits_monthly) + '/month × 12 = ' + fin.rand(w.annual_paye) + ' a year ÷ 12.'
+        + ' Employer contributions (not deducted): UIF ' + fin.rand(x.uif_employer) + ' · SDL ' + fin.rand(x.sdl) + '.';
+    }
+    if (x.tax_method === 'fixed') return 'Tax deducted at a fixed ' + x.tax_percent + '% of the commission, as per your tax directive.';
+    return 'Tax per the SARS tax table (' + (x.tax_year || '') + '), worked out over the tax year so uneven payments are taxed fairly: commission this tax year '
+      + fin.rand(w.commission_this_tax_year) + ' over ' + w.months_into_tax_year + ' month(s) = ' + fin.rand(w.annualised_income) + ' a year → tax after rebates '
+      + fin.rand(w.annual_tax_after_rebates) + ' a year. Tax due to date ' + fin.rand(w.tax_due_to_date) + ' − already deducted ' + fin.rand(w.tax_already_deducted)
+      + ' = ' + fin.rand(x.tax) + ' on this payment.';
+  }
+
+  renderVals() {
+    const { app, fin } = this;
+    const s = this.state;
+    const x = s.slip;
+    if (!app || !x) return { ...(app ? app.shellVals(s) : {}), ready: false, p: {}, onPrint: this.onPrint, isCommission: false, isSalary: false };
+    const e = x.employee || {};
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const common = {
+      company: (x.company || {}).company_name || 'Morena Properties', vat: (x.company || {}).vat_number || '',
+      name: e.name, role: e.role || '', branch: e.branch ? ' · ' + e.branch : '', employment: e.employment || '',
+      taxNo: e.tax_number || '—', idNo: e.id_number || '—', bank: [e.bank, e.account].filter(Boolean).join(' ') || '', workings: this.workings(x),
+    };
+    if (x.type === 'salary') {
+      return {
+        ...app.shellVals(s), ready: true, onPrint: this.onPrint, isSalary: true, isCommission: false,
+        p: { ...common, title: 'PAYSLIP', subtitle: months[Number(x.period.slice(5, 7)) - 1] + ' ' + x.period.slice(0, 4), paidLine: 'Paid ' + app.date(x.pay_date), draft: x.status === 'draft',
+          basic: fin.amt(x.basic_salary), allowances: fin.amt(x.allowances), gross: fin.amt(x.gross), tax: fin.amt(x.paye), uif: fin.amt(x.uif_employee),
+          retirement: fin.amt(x.retirement), other: fin.amt(x.other_deductions), deductions: fin.amt(x.paye + x.uif_employee + x.retirement + x.other_deductions), net: fin.amt(x.net), notes: '' },
+      };
+    }
+    const d = x.deal || {};
+    return {
+      ...app.shellVals(s), ready: true, onPrint: this.onPrint, isCommission: true, isSalary: false,
+      p: { ...common, title: 'COMMISSION PAYSLIP', subtitle: x.number, paidLine: 'Paid ' + app.date(x.paid_on) + (x.tax_year ? ' · Tax year ' + x.tax_year : ''), draft: false,
+        property: d.property, sale: fin.amt(d.sale_value), rate: d.rate_percent, commission: fin.amt(d.commission_amount), share: fin.amt(d.share), roleLabel: x.role_label,
+        paidBefore: fin.amt(d.paid_before), kindLabel: x.kind_label, gross: fin.amt(x.gross),
+        taxLabel: x.tax_method === 'fixed' ? 'Tax (' + x.tax_percent + '% directive)' : 'Tax (PAYE per tax table)', tax: fin.amt(x.tax),
+        other: fin.amt(x.other_deductions), deductions: fin.amt(x.tax + x.other_deductions), net: fin.amt(x.net), notes: x.notes || '' },
+    };
+  }
+}
+</script>
+</body>
+</html>

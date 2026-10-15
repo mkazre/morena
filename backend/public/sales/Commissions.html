@@ -106,7 +106,7 @@ class Component extends DCLogic {
     const kind = c.deal_closed ? (c.paid_amount > 0 ? 'balance' : 'full') : 'advance';
     const out = await app.form({
       title: 'Pay commission — ' + info.deal.property,
-      intro: (c.deal_closed ? 'Registered — commission is payable.' : 'Not registered yet (' + (info.deal.stage || 'in progress') + ') — this will be an advance.') + ' Each agent gets a payslip with tax deducted.',
+      intro: (c.deal_closed ? 'Registered — commission is payable.' : 'Not registered yet (' + (info.deal.stage || 'in progress') + ') — this will be an advance.') + ' Each agent gets a payslip with tax deducted.' + (info.warning ? ' IMPORTANT: ' + info.warning : ''),
       submitLabel: 'Pay & issue payslips',
       fields: [
         { name: 'kind', label: 'Payment', type: 'select', value: kind, half: true, options: [{ value: 'advance', label: 'Commission advance' }, { value: 'balance', label: 'Balance on registration' }, { value: 'full', label: 'Full commission on registration' }] },

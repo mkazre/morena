@@ -24,6 +24,7 @@ class DealService
             $deal->stageHistory()->create(['pipeline_stage_id' => $deal->pipeline_stage_id, 'entered_at' => now()]);
             $this->log($deal, $by, 'Deal created — R'.number_format((float) $deal->sale_value));
             $this->commissions->calculateForDeal($deal->fresh());
+            rescue(fn () => app(ClientBook::class)->syncDeal($deal->fresh(['lead', 'seller', 'listing'])));
 
             return $deal;
         });
@@ -95,7 +96,8 @@ class DealService
     private function afterChange(Deal $deal, ?User $by): void
     {
         $this->commissions->calculateForDeal($deal->fresh());
-        $deal = $deal->fresh(['commission', 'seller']);
+        $deal = $deal->fresh(['commission', 'seller', 'lead', 'listing']);
+        rescue(fn () => app(ClientBook::class)->syncDeal($deal)); // buyer & seller into the client database
         if ($deal->status === 'closed') {
             $this->accounting->invoiceDealCommission($deal, $by);
         }

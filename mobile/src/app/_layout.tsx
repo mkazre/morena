@@ -40,6 +40,7 @@ function RootStack() {
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="calculators" options={{ title: 'Calculators' }} />
         <Stack.Screen name="inspections" options={{ title: 'Inspections' }} />
+        <Stack.Screen name="payslips" options={{ title: 'My payslips' }} />
         <Stack.Screen name="inspection/[id]" options={{ title: 'Inspection' }} />
       </Stack.Protected>
     </Stack>

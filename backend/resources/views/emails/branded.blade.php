@@ -31,6 +31,9 @@
           <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;font-weight:700;color:#1c1a19">{{ $heading }}</h1>
         @endisset
         <div style="font-size:15px;line-height:1.6;color:#1c1a19">{!! $html !!}</div>
+        @if(isset($flyerFile) && is_file($flyerFile))
+          <img src="{{ isset($message) ? $message->embed($flyerFile) : '' }}" alt="" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:0;margin:20px 0 4px;border-radius:8px">
+        @endif
         @isset($actionUrl)
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px"><tr>
             <td style="background:#7a1528;border-radius:8px">
@@ -49,6 +52,10 @@
             <strong style="color:#7a1528">{{ $brand->company_name }}</strong>@if($brand->vat_number) · VAT {{ $brand->vat_number }}@endif<br>
             People · Property · Passion<br>
             Sent by {{ $brand->system_name ?: 'Morena CRM' }}
+            @isset($optOutUrl)
+              <br><br>You're receiving this because you've dealt with {{ $brand->company_name }} or asked us to keep you informed.
+              Don't want these messages? <a href="{{ $optOutUrl }}" style="color:#7a1528">Unsubscribe / opt out</a>, or simply reply "STOP".
+            @endisset
           </td>
         </tr></table>
       </td></tr>

@@ -43,32 +43,41 @@
     </header>
     <main style="flex:1;padding:28px 32px;min-width:0">
 <div class="page-head">
-  <div><h1>Tasks &amp; follow-ups</h1><p>Your to-do list. Tasks with a due date also appear in your phone calendar once you subscribe (Calendar page).</p></div>
+  <div><h1>Tasks &amp; follow-ups</h1><p>{{ intro }}</p></div>
+</div>
+<div class="toolbar" style="margin-bottom:14px">
+  <sc-for list="{{ scopes }}" as="sc"><span class="{{ sc.cls }}" onClick="{{ sc.onClick }}">{{ sc.label }}<sc-if value="{{ sc.count }}"> <span class="badge b-danger" style="margin-left:4px">{{ sc.count }}</span></sc-if></span></sc-for>
 </div>
 <div class="grid grid-4" style="margin-bottom:18px">
-  <div class="kpi"><div class="kpi-label">Overdue</div><div class="kpi-value" style="color:#b42318">{{ kOverdue }}</div></div>
-  <div class="kpi"><div class="kpi-label">Due today</div><div class="kpi-value">{{ kToday }}</div></div>
-  <div class="kpi"><div class="kpi-label">Upcoming</div><div class="kpi-value">{{ kLater }}</div></div>
-  <div class="kpi"><div class="kpi-label">Done (last 300)</div><div class="kpi-value" style="color:#2f7d5a">{{ kDone }}</div></div>
+  <sc-for list="{{ kpis }}" as="k"><div class="kpi"><div class="kpi-label">{{ k.label }}</div><div class="kpi-value" style="{{ k.style }}">{{ k.value }}</div></div></sc-for>
 </div>
 <div class="toolbar">
   <sc-for list="{{ filters }}" as="f"><span class="{{ f.cls }}" onClick="{{ f.onClick }}">{{ f.label }}</span></sc-for>
-  <sc-if value="{{ canTeam }}"><select class="sel" value="{{ scope }}" onChange="{{ onScope }}"><option value="mine">My tasks</option><option value="team">{{ teamLabel }}</option></select></sc-if>
+  <input class="txt" style="max-width:240px;margin-left:auto" placeholder="Search tasks or people…" value="{{ q }}" onInput="{{ onSearch }}" />
 </div>
 <div class="card">
-  <sc-if value="{{ empty }}"><div class="empty">Nothing here. Add a task with “+ New task” or press Ctrl K → New task from any page.</div></sc-if>
+  <sc-if value="{{ empty }}"><div class="empty">{{ emptyText }}</div></sc-if>
   <sc-for list="{{ rows }}" as="t" hint-placeholder-count="6">
-    <div class="list-row">
-      <span class="{{ t.checkCls }}" onClick="{{ t.onToggle }}">{{ t.tick }}</span>
-      <div class="grow">
-        <div class="{{ t.titleCls }}" style="font-weight:600;font-size:13.5px">{{ t.title }}</div>
-        <div class="muted small">{{ t.meta }}<sc-if value="{{ t.related }}"> · <a class="link small" href="{{ t.relatedUrl }}">{{ t.related }}</a></sc-if></div>
+    <div class="list-row" style="align-items:flex-start">
+      <span class="{{ t.checkCls }}" onClick="{{ t.onToggle }}" title="{{ t.checkTitle }}">{{ t.tick }}</span>
+      <div class="grow" style="min-width:0">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="{{ t.titleCls }}" style="font-weight:600;font-size:13.5px">{{ t.title }}</span><span class="{{ t.statusCls }}">{{ t.statusLabel }}</span><span class="{{ t.prioCls }}">{{ t.priority }}</span></div>
+        <div class="muted small" style="margin-top:2px">{{ t.meta }}<sc-if value="{{ t.related }}"> · <a class="link small" href="{{ t.relatedUrl }}">{{ t.related }}</a></sc-if></div>
         <sc-if value="{{ t.notes }}"><div class="small" style="margin-top:4px;color:#6b6660;white-space:pre-wrap">{{ t.notes }}</div></sc-if>
+        <sc-if value="{{ t.hasThread }}">
+          <div style="margin-top:8px;border-left:2px solid #f1ede9;padding-left:10px;display:flex;flex-direction:column;gap:6px">
+            <sc-for list="{{ t.thread }}" as="u"><div class="small"><span class="{{ u.cls }}">{{ u.label }}</span> <strong>{{ u.by }}</strong> <span class="muted">· {{ u.at }}</span><sc-if value="{{ u.body }}"><div style="white-space:pre-wrap;color:#3f3b38;margin-top:2px">{{ u.body }}</div></sc-if></div></sc-for>
+          </div>
+        </sc-if>
+        <div class="btn-row" style="margin-top:8px">
+          <sc-if value="{{ t.canSubmit }}"><button class="btn btn-sm btn-primary" onClick="{{ t.onSubmit }}"><span class="i i-check"></span> Done — reply</button></sc-if>
+          <sc-if value="{{ t.canReview }}"><button class="btn btn-sm btn-primary" onClick="{{ t.onClose }}"><span class="i i-check-circle"></span> Happy — close task</button><button class="btn btn-sm" onClick="{{ t.onSendBack }}">Send back</button></sc-if>
+          <sc-if value="{{ t.canComment }}"><button class="btn btn-sm" onClick="{{ t.onComment }}">Add update</button></sc-if>
+          <sc-if value="{{ t.canReopen }}"><button class="btn btn-sm" onClick="{{ t.onReopen }}">Reopen</button></sc-if>
+          <sc-if value="{{ t.canEdit }}"><a class="link small" onClick="{{ t.onEdit }}">Edit</a><a class="link small" style="color:#b42318" onClick="{{ t.onDelete }}">Delete</a></sc-if>
+        </div>
       </div>
-      <span class="{{ t.dueCls }}">{{ t.due }}</span>
-      <span class="{{ t.prioCls }}">{{ t.priority }}</span>
-      <a class="link small" onClick="{{ t.onEdit }}">Edit</a>
-      <a class="link small" style="color:#b42318" onClick="{{ t.onDelete }}">Delete</a>
+      <span class="{{ t.dueCls }}" style="white-space:nowrap">{{ t.due }}</span>
     </div>
   </sc-for>
 </div>
@@ -78,25 +87,59 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { navSections: [], rows: [], filter: 'open', scope: 'mine', loaded: false };
+  state = { navSections: [], rows: [], counts: {}, filter: 'open', scope: 'mine', loaded: false, q: '' };
 
   async componentDidMount() {
     this.app = await import('../assets/app.js');
     // Header Export menu (CSV / Excel / PDF) — this page shows cards, so hand over the data itself.
-    import('../assets/export.js').then((xp) => { window.__morenaExport = () => [xp.records('Tasks', this.state.rows)]; });
+    import('../assets/export.js').then((xp) => {
+      window.__morenaExport = () => [xp.records('Tasks', this.state.rows.map((t) => ({ task: t.title, status: t.status, assigned_to: t.assignee, given_by: t.given_by || '',
+        due: t.due_at || '', created: t.created_at, submitted: t.submitted_at || '', closed: t.completed_at || '', priority: t.priority,
+        last_update: (t.updates[t.updates.length - 1] || {}).body || '' })))];
+    });
     this.x = await import('../assets/extras.js');
     const s = await this.app.shell('tasks', ['admin', 'branch_manager', 'hr', 'finance', 'agent']);
-    this.setState({ ...s, role: s.me.role });
+    const scope = ['mine', 'given', 'team'].includes(this.app.param('scope')) ? this.app.param('scope') : 'mine';
+    this.setState({ ...s, role: s.me.role, scope, filter: scope === 'given' ? 'review' : 'open' });
     this.load();
   }
 
   load = async () => {
     const res = await this.app.run(() => this.app.api('/tasks?scope=' + this.state.scope));
-    if (res) this.setState({ rows: res.data, loaded: true });
+    if (res) this.setState({ rows: res.data, counts: res.counts || {}, loaded: true });
   };
 
+  replace = (out) => { if (out) this.setState({ rows: this.state.rows.map((r) => (r.id === out.id ? out : r)) }); return out; };
+
   onNew = async () => { if (this.x && await this.x.quickTask()) this.load(); };
-  onScope = (e) => this.setState({ scope: e.target.value }, this.load);
+  onSearch = (e) => this.setState({ q: e.target.value });
+  setScope = (scope) => this.setState({ scope, filter: scope === 'given' ? 'review' : 'open', loaded: false }, this.load);
+
+  // A text box dialog; resolves with the API result or null.
+  ask = (title, label, path, { required = false, intro, submitLabel = 'Send' } = {}) => this.app.form({
+    title, intro, submitLabel,
+    fields: [{ name: 'body', label, type: 'textarea', rows: 4, required }],
+    onSubmit: (v) => this.app.api(path, { method: 'POST', body: { body: v.body } }),
+  });
+
+  submit = async (t) => {
+    const out = await this.ask('Done: ' + t.title, 'What did you do? (sent to ' + (t.given_by || 'the person who gave the task') + ')', '/tasks/' + t.id + '/respond',
+      { intro: 'They will review it and close the task, or send it back.', submitLabel: 'Submit as done' });
+    if (this.replace(out)) this.app.toast('Sent for review');
+  };
+  closeTask = async (t) => {
+    const out = await this.ask('Close: ' + t.title, 'Note to ' + (t.assignee || 'them') + ' (optional)', '/tasks/' + t.id + '/close', { submitLabel: 'Close task' });
+    if (this.replace(out)) this.app.toast('Task closed');
+  };
+  sendBack = async (t) => {
+    const out = await this.ask('Send back: ' + t.title, 'What still needs to be done?', '/tasks/' + t.id + '/send-back', { required: true, submitLabel: 'Send back' });
+    if (this.replace(out)) this.app.toast('Sent back to ' + (t.assignee || 'them'));
+  };
+  comment = async (t) => {
+    const out = await this.ask('Update: ' + t.title, 'Progress note', '/tasks/' + t.id + '/updates', { required: true, submitLabel: 'Post update' });
+    if (this.replace(out)) this.app.toast('Update posted');
+  };
+  reopen = async (t) => { this.replace(await this.app.run(() => this.app.api('/tasks/' + t.id + '/reopen', { method: 'POST' }), 'Task reopened')); };
 
   edit = async (t) => {
     const { app } = this;
@@ -111,12 +154,15 @@ class Component extends DCLogic {
       ],
       onSubmit: (v) => app.api('/tasks/' + t.id, { method: 'PUT', body: { ...v, due_at: v.due_at ? new Date(v.due_at).toISOString() : null } }),
     });
-    if (out) { app.toast('Task saved'); this.load(); }
+    if (this.replace(out)) app.toast('Task saved');
   };
 
   toggle = async (t) => {
-    const out = await this.app.run(() => this.app.api('/tasks/' + t.id + '/toggle', { method: 'POST' }));
-    if (out) this.setState({ rows: this.state.rows.map((r) => (r.id === t.id ? out : r)) });
+    if (t.delegated && t.can_submit) return this.submit(t);
+    if (t.delegated && t.can_review) return this.closeTask(t);
+    if (t.delegated && t.status === 'closed' && !t.can_reopen) return;
+    if (t.delegated && t.status === 'submitted' && !t.can_review) { this.app.toast('Waiting for ' + (t.given_by || 'review')); return; }
+    this.replace(await this.app.run(() => this.app.api('/tasks/' + t.id + '/toggle', { method: 'POST' })));
   };
 
   remove = async (t) => {
@@ -128,26 +174,60 @@ class Component extends DCLogic {
     const { app } = this;
     const s = this.state;
     const end = new Date(); end.setHours(23, 59, 59, 999);
-    const bucket = (t) => (t.done ? 'done' : t.overdue ? 'overdue' : t.due_at && new Date(t.due_at) <= end ? 'today' : 'later');
+    const given = s.scope === 'given';
+    const bucket = (t) => (t.status === 'closed' ? 'closed' : t.status === 'submitted' ? 'review' : t.overdue ? 'overdue' : t.due_at && new Date(t.due_at) <= end ? 'today' : 'later');
+    const isOpen = (t) => t.status !== 'closed';
     const count = (b) => s.rows.filter((t) => bucket(t) === b).length;
-    const show = s.rows.filter((t) => s.filter === 'all' || (s.filter === 'open' ? !t.done : bucket(t) === s.filter));
-    const filters = [['open', 'Open'], ['overdue', 'Overdue'], ['today', 'Today'], ['later', 'Upcoming'], ['done', 'Done'], ['all', 'All']];
+    const q = s.q.trim().toLowerCase();
+    const show = s.rows.filter((t) => s.filter === 'all' || (s.filter === 'open' ? isOpen(t) : bucket(t) === s.filter))
+      .filter((t) => !q || [t.title, t.notes, t.assignee, t.given_by].some((v) => (v || '').toLowerCase().includes(q)));
+    const filters = given
+      ? [['review', 'Awaiting my review'], ['open', 'Open'], ['overdue', 'Overdue'], ['closed', 'Closed'], ['all', 'All']]
+      : [['open', 'Open'], ['overdue', 'Overdue'], ['today', 'Today'], ['later', 'Upcoming'], ['review', 'Submitted'], ['closed', 'Closed'], ['all', 'All']];
     const prio = { high: 'badge b-danger', normal: 'badge', low: 'badge b-info' };
+    const statusBadge = { open: ['Open', 'badge b-info'], submitted: ['Awaiting review', 'badge b-warn'], closed: ['Closed', 'badge b-ok'] };
+    const kindLabel = { comment: ['Update', 'badge'], submitted: ['Done', 'badge b-warn'], sent_back: ['Sent back', 'badge b-danger'], closed: ['Closed', 'badge b-ok'], reopened: ['Reopened', 'badge b-info'] };
+    const canGive = ['admin', 'branch_manager', 'hr'].includes(s.role);
+    const scopes = [['mine', 'My tasks'], ...(canGive ? [['given', 'Tasks I’ve given'], ['team', s.role === 'branch_manager' ? 'My branch' : 'Everyone']] : [])];
+    const kpis = given
+      ? [['Awaiting my review', count('review'), 'color:#c07c1e'], ['Open with staff', s.rows.filter((t) => t.status === 'open').length, ''], ['Overdue', count('overdue'), 'color:#b42318'], ['Closed', count('closed'), 'color:#2f7d5a']]
+      : [['Overdue', count('overdue'), 'color:#b42318'], ['Due today', count('today'), ''], ['Upcoming', count('later'), ''], ['Closed', count('closed'), 'color:#2f7d5a']];
+    const meta = (t) => {
+      const parts = [];
+      if (s.scope !== 'mine') parts.push('Assigned to ' + (t.assignee || '—'));
+      if (s.scope === 'mine' && t.given_by) parts.push('From ' + t.given_by);
+      parts.push('Created ' + app.date(t.created_at));
+      if (t.submitted_at && t.status !== 'open') parts.push('Done ' + app.when(t.submitted_at));
+      if (t.status === 'closed' && t.completed_at) parts.push('Closed ' + app.date(t.completed_at));
+      return parts.join(' · ');
+    };
     return {
-      ...(app ? app.shellVals(s) : {}), onNew: this.onNew, onScope: this.onScope, scope: s.scope,
-      canTeam: ['admin', 'branch_manager', 'hr'].includes(s.role), teamLabel: s.role === 'branch_manager' ? 'My branch' : 'Everyone',
-      kOverdue: count('overdue'), kToday: count('today'), kLater: count('later'), kDone: count('done'),
+      ...(app ? app.shellVals(s) : {}), onNew: this.onNew, q: s.q, onSearch: this.onSearch,
+      intro: given ? 'Tasks you gave to staff. When they finish they reply with what they did — check it, then close the task or send it back.'
+        : 'Your to-do list. Tasks someone gave you: tick “Done — reply” to tell them what you did. Due dates also show in your phone calendar (Calendar page).',
+      scopes: scopes.map(([k, label]) => ({ label, cls: 'chip' + (s.scope === k ? ' on' : ''), onClick: () => this.setScope(k), count: k === 'given' ? (s.counts.awaiting_my_review || 0) : 0 })),
+      kpis: kpis.map(([label, value, style]) => ({ label, value, style })),
       empty: s.loaded && !show.length,
+      emptyText: given ? (s.filter === 'review' ? 'Nothing waiting for your review.' : 'No tasks here. Use “+ New task” and pick a person under “Assign to”.') : 'Nothing here. Add a task with “+ New task” or press Ctrl K → New task from any page.',
       filters: filters.map(([k, label]) => ({ label, cls: 'chip' + (s.filter === k ? ' on' : ''), onClick: () => this.setState({ filter: k }) })),
-      rows: app ? show.map((t) => ({
-        title: t.title, notes: t.notes || '', titleCls: t.done ? 'done-txt' : '',
-        checkCls: 'check' + (t.done ? ' on' : ''), tick: t.done ? '✓' : '',
-        meta: s.scope === 'mine' ? (t.done ? 'Completed ' + app.ago(t.completed_at) : 'Open') : 'Assigned to ' + (t.assignee || '—'),
-        related: t.related ? t.related.label : '', relatedUrl: t.related ? t.related.url : '',
-        due: t.due_at ? app.due(t.due_at) : 'No due date', dueCls: 'small ' + (t.overdue ? 'neg strong' : 'muted'),
-        priority: t.priority, prioCls: prio[t.priority] || 'badge',
-        onToggle: () => this.toggle(t), onEdit: () => this.edit(t), onDelete: () => this.remove(t),
-      })) : [],
+      rows: app ? show.map((t) => {
+        const [statusLabel, statusCls] = statusBadge[t.status] || statusBadge.open;
+        return {
+          title: t.title, notes: t.notes || '', titleCls: t.status === 'closed' ? 'done-txt' : '',
+          checkCls: 'check' + (t.status === 'closed' ? ' on' : ''), tick: t.status === 'closed' ? '✓' : t.status === 'submitted' ? '…' : '',
+          checkTitle: t.can_submit ? 'Done — reply' : t.can_review ? 'Close' : '',
+          statusLabel: t.delegated || t.status === 'closed' ? statusLabel : '', statusCls,
+          meta: meta(t), related: t.related ? t.related.label : '', relatedUrl: t.related ? t.related.url : '',
+          due: t.status === 'closed' ? '' : t.due_at ? app.due(t.due_at) : 'No due date', dueCls: 'small ' + (t.overdue ? 'neg strong' : 'muted'),
+          priority: t.priority === 'normal' ? '' : t.priority, prioCls: prio[t.priority] || 'badge',
+          hasThread: (t.updates || []).length > 0,
+          thread: (t.updates || []).map((u) => ({ label: (kindLabel[u.kind] || kindLabel.comment)[0], cls: (kindLabel[u.kind] || kindLabel.comment)[1], by: u.by || '', at: app.when(u.at), body: u.body || '' })),
+          canSubmit: !!t.can_submit, canReview: !!t.can_review && t.status === 'submitted',
+          canComment: t.delegated && t.status !== 'closed', canReopen: !!t.can_reopen && t.delegated, canEdit: !!t.can_edit,
+          onToggle: () => this.toggle(t), onSubmit: () => this.submit(t), onClose: () => this.closeTask(t), onSendBack: () => this.sendBack(t),
+          onComment: () => this.comment(t), onReopen: () => this.reopen(t), onEdit: () => this.edit(t), onDelete: () => this.remove(t),
+        };
+      }) : [],
     };
   }
 }

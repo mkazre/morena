@@ -9,3 +9,4 @@ use Illuminate\Support\Facades\Schedule;
 */
 Schedule::command('morena:daily')->dailyAt('06:00')->withoutOverlapping();
 Schedule::command('morena:weekly-digest')->weeklyOn(1, '07:00')->withoutOverlapping();
+Schedule::command('morena:send-mailings')->everyMinute()->withoutOverlapping(10);

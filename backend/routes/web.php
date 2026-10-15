@@ -21,3 +21,7 @@ Route::get('/inspection-signature/{inspection}/{role}', [\App\Http\Controllers\A
 // The page uses relative asset paths, so hand off to its real location with the token in the query.
 Route::get('/u/{token}', fn (string $token) => redirect('/client-upload/Upload.html?t='.$token))
     ->where('token', '[a-z0-9]{6,64}');
+
+// POPIA opt-out link in every marketing email (birthday, anniversary, group mailings).
+Route::get('/optout/{token}', [\App\Http\Controllers\OptOutController::class, 'show'])->where('token', '[A-Za-z0-9]{4,40}')->middleware('throttle:30,1');
+Route::post('/optout/{token}', [\App\Http\Controllers\OptOutController::class, 'store'])->where('token', '[A-Za-z0-9]{4,40}')->middleware('throttle:10,1');

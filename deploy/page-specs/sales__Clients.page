@@ -1,0 +1,356 @@
+@@crumb
+Sales / Client database
+@@actions
+<button class="btn" onClick="{{ onSync }}"><span class="i i-refresh"></span> Pull from deals &amp; leads</button>
+<button class="btn" onClick="{{ onImport }}"><span class="i i-upload"></span> Import CSV</button>
+<button class="btn btn-primary" onClick="{{ onNew }}">+ Add client</button>
+@@body
+<div class="page-head">
+  <div><h1>Client database</h1><p>Everyone we've done business with, Property24 and other enquiries, and contacts the office adds — grouped for mailings, with automatic birthday and property-anniversary messages. POPIA: every marketing email has an opt-out link, and people who opt out are deactivated.</p></div>
+</div>
+<div class="toolbar" style="margin-bottom:14px"><sc-for list="{{ tabs }}" as="tb"><span class="{{ tb.cls }}" onClick="{{ tb.onClick }}">{{ tb.label }}<sc-if value="{{ tb.count }}"> <span class="badge b-warn" style="margin-left:4px">{{ tb.count }}</span></sc-if></span></sc-for></div>
+
+<sc-if value="{{ isClients }}">
+  <div class="grid grid-4" style="margin-bottom:16px">
+    <sc-for list="{{ groupKpis }}" as="g"><div class="kpi" style="cursor:pointer" onClick="{{ g.onClick }}"><div class="kpi-label">{{ g.label }}</div><div class="kpi-value" style="{{ g.style }}">{{ g.count }}</div></div></sc-for>
+  </div>
+  <div class="toolbar">
+    <input class="txt" style="max-width:260px" placeholder="Name, ID / reg. no., phone, email…" value="{{ f.search }}" onInput="{{ onSearch }}" />
+    <input class="txt" style="max-width:160px" placeholder="Area" value="{{ f.area }}" onInput="{{ onArea }}" />
+    <select class="sel" value="{{ f.group }}" onChange="{{ onGroup }}"><option value="">All groups</option><sc-for list="{{ groupOptions }}" as="o"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select>
+    <select class="sel" value="{{ f.status }}" onChange="{{ onStatus }}"><option value="active">Active</option><option value="inactive">Inactive</option><option value="opted_out">Opted out</option><option value="all">All</option></select>
+    <span class="muted small">{{ countLabel }}</span>
+  </div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start">
+    <div class="card" style="padding:0">
+      <sc-if value="{{ empty }}"><div class="empty" style="padding:24px">No clients match. Use “Pull from deals &amp; leads” to fill the database from your deals and Property24 enquiries, or import a CSV.</div></sc-if>
+      <sc-if value="{{ hasRows }}"><div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Client</th><th>Contact</th><th>Area</th><th>Groups</th><th></th></tr></thead>
+        <tbody><sc-for list="{{ rows }}" as="c">
+          <tr style="{{ c.rowStyle }}">
+            <td onClick="{{ c.onOpen }}" style="cursor:pointer"><div class="strong">{{ c.name }}</div><div class="muted small">{{ c.idLine }}</div></td>
+            <td class="small">{{ c.phone }}<div class="muted">{{ c.email }}</div></td>
+            <td class="small">{{ c.area }}</td>
+            <td><sc-for list="{{ c.groups }}" as="g"><span class="badge" style="margin:0 4px 4px 0">{{ g }}</span></sc-for><span class="{{ c.consentCls }}">{{ c.consent }}</span></td>
+            <td style="white-space:nowrap"><sc-if value="{{ c.hasWa }}"><a class="btn btn-sm" href="{{ c.wa }}" target="_blank" rel="noopener" title="WhatsApp"><span class="i i-whatsapp"></span></a></sc-if><button class="btn btn-sm" onClick="{{ c.onOpen }}">Open</button></td>
+          </tr>
+        </sc-for></tbody>
+      </table></div></sc-if>
+    </div>
+    <div class="card">
+      <sc-if value="{{ noSel }}"><div class="empty">Select a client to see their properties, messages and consent.</div></sc-if>
+      <sc-if value="{{ hasSel }}">
+        <div class="card-title">{{ d.name }} <span class="btn-row"><button class="btn btn-sm" onClick="{{ onEdit }}"><span class="i i-pen"></span> Edit</button></span></div>
+        <div class="muted small" style="margin-bottom:10px">{{ d.typeLine }} · {{ d.source }}</div>
+        <div class="small" style="line-height:1.9">
+          <div><span class="i i-phone"></span> {{ d.phone }}</div><div><span class="i i-mail"></span> {{ d.email }}</div>
+          <div>Area: {{ d.area }}</div><div>Birthday: {{ d.birthday }}</div><div>Interested in: {{ d.interest }}</div>
+        </div>
+        <div style="margin:10px 0"><span class="{{ d.statusCls }}">{{ d.status }}</span></div>
+        <div class="btn-row" style="margin-bottom:12px">
+          <sc-if value="{{ d.hasWa }}"><a class="btn btn-sm" href="{{ d.wa }}" target="_blank" rel="noopener"><span class="i i-whatsapp"></span> WhatsApp</a></sc-if>
+          <sc-if value="{{ d.hasEmail }}"><button class="btn btn-sm" onClick="{{ onEmail }}"><span class="i i-mail"></span> Email</button></sc-if>
+          <button class="btn btn-sm" onClick="{{ onAddProperty }}">+ Property</button>
+          <button class="btn btn-sm" onClick="{{ onToggleActive }}">{{ d.toggleLabel }}</button>
+        </div>
+        <div class="card-title" style="font-size:13px">Properties</div>
+        <sc-if value="{{ d.noProps }}"><div class="muted small" style="margin-bottom:10px">None yet. Deals add these automatically; add older sales with “+ Property”.</div></sc-if>
+        <sc-for list="{{ d.props }}" as="p"><div class="list-row"><div class="grow"><div class="small strong">{{ p.property }}</div><div class="muted small">{{ p.meta }}</div></div><sc-if value="{{ p.dealUrl }}"><a class="link small" href="{{ p.dealUrl }}">Deal</a></sc-if></div></sc-for>
+        <div class="card-title" style="font-size:13px;margin-top:12px">Messages sent</div>
+        <sc-if value="{{ d.noEmails }}"><div class="muted small">No emails yet.</div></sc-if>
+        <sc-for list="{{ d.emails }}" as="e"><div class="list-row"><div class="grow"><div class="small strong">{{ e.subject }}</div><div class="muted small">{{ e.meta }}</div></div><span class="{{ e.cls }}">{{ e.status }}</span></div></sc-for>
+        <sc-if value="{{ d.notes }}"><div class="small muted" style="margin-top:10px;white-space:pre-wrap">{{ d.notes }}</div></sc-if>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isCelebrations }}">
+  <div class="card">
+    <div class="card-title">Birthdays &amp; property anniversaries — next 30 days <span class="muted small" style="font-weight:500">{{ autoLine }}</span></div>
+    <sc-if value="{{ noCeleb }}"><div class="empty">Nothing in the next 30 days. Add birthdays to clients, and registration dates come from deals.</div></sc-if>
+    <sc-for list="{{ celebs }}" as="c">
+      <div class="list-row" style="{{ c.rowStyle }}">
+        <span class="{{ c.icon }}" style="color:#7a1528"></span>
+        <div class="grow"><div class="strong small">{{ c.name }} <span class="muted" style="font-weight:500">· {{ c.label }}</span></div><div class="muted small">{{ c.when }}</div></div>
+        <span class="{{ c.badgeCls }}">{{ c.badge }}</span>
+        <sc-if value="{{ c.hasWa }}"><a class="btn btn-sm" href="{{ c.wa }}" target="_blank" rel="noopener"><span class="i i-whatsapp"></span> WhatsApp</a></sc-if>
+        <sc-if value="{{ c.hasPhone }}"><a class="btn btn-sm" href="{{ c.tel }}"><span class="i i-phone"></span></a></sc-if>
+      </div>
+    </sc-for>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isMailings }}">
+  <div class="toolbar"><button class="btn btn-primary" onClick="{{ onNewMailing }}">+ New mailing</button><span class="muted small">Emails go out in batches every minute. Only clients who may receive marketing (consent, or existing customers) and haven't opted out are included.</span></div>
+  <div class="card">
+    <sc-if value="{{ noMailings }}"><div class="empty">No mailings yet. Send new stock, a newsletter or a flyer to sellers, buyers or investors.</div></sc-if>
+    <sc-if value="{{ hasMailings }}"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Mailing</th><th>To</th><th>Status</th><th class="num">Sent</th><th class="num">Failed / skipped</th><th>Date</th><th></th></tr></thead><tbody>
+      <sc-for list="{{ mailings }}" as="m"><tr><td><div class="strong">{{ m.subject }}</div><div class="muted small">{{ m.attachment }}</div></td><td class="small">{{ m.audience }}</td><td><span class="{{ m.cls }}">{{ m.status }}</span></td><td class="num">{{ m.sent }}</td><td class="num">{{ m.failed }}</td><td class="small">{{ m.date }}</td>
+        <td style="white-space:nowrap"><sc-if value="{{ m.isDraft }}"><button class="btn btn-sm btn-primary" onClick="{{ m.onSend }}">Send</button> <a class="link small" style="color:#b42318" onClick="{{ m.onDelete }}">Delete</a></sc-if><sc-if value="{{ m.notDraft }}"><a class="link small" onClick="{{ m.onView }}">Recipients</a></sc-if></td></tr></sc-for>
+    </tbody></table></div></sc-if>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isMessages }}">
+  <div class="grid grid-2">
+    <sc-for list="{{ msgCards }}" as="m">
+      <div class="card">
+        <div class="card-title">{{ m.title }} <span class="{{ m.cls }}">{{ m.state }}</span></div>
+        <div class="small strong" style="margin-bottom:6px">{{ m.subject }}</div>
+        <div class="small" style="white-space:pre-wrap;color:#3f3b38;background:#faf8f6;border:1px solid #f1ede9;border-radius:8px;padding:12px">{{ m.body }}</div>
+        <div class="btn-row" style="margin-top:12px"><button class="btn btn-sm btn-primary" onClick="{{ m.onEdit }}">Edit message</button><button class="btn btn-sm" onClick="{{ m.onTest }}">Send me a test</button></div>
+      </div>
+    </sc-for>
+  </div>
+  <p class="muted small" style="margin-top:12px">Sent automatically at 06:00 on the day, once a year per client, by email with an opt-out link. Placeholders: {first_name}, {name}, {company}, {property}, {years}. The office also gets a reminder to call or WhatsApp.</p>
+</sc-if>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], tab: 'clients', rows: [], summary: [], meta: {}, f: { search: '', area: '', group: '', status: 'active' }, sel: null, celebs: [], mailings: [], messages: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.x = await import('../assets/extras.js');
+    import('../assets/export.js').then((xp) => {
+      window.__morenaExport = () => [xp.records('Clients', this.state.rows.map((c) => ({ name: c.name, type: c.type, id_number: c.id_number || '', phone: c.phone || '', email: c.email || '',
+        area: c.area || '', groups: (c.groups || []).join(', '), birthday: c.date_of_birth || '', consent: c.marketing_consent ? 'yes' : 'no', marketing_ok: c.can_market ? 'yes' : 'no',
+        active: c.is_active ? 'yes' : 'no', source: c.source_label, properties: c.properties_count })))];
+    });
+    this.setState(await this.app.shell('clients', ['admin', 'branch_manager', 'hr']));
+    const tab = ['clients', 'celebrations', 'mailings', 'messages'].includes(this.app.param('tab')) ? this.app.param('tab') : 'clients';
+    this.setState({ tab });
+    this.load();
+    this.loadCelebrations();
+    if (tab === 'mailings') this.loadMailings();
+    if (tab === 'messages') this.loadMessages();
+    if (this.app.param('id')) this.open(Number(this.app.param('id')));
+  }
+
+  GROUPS = { buyer: 'Buyers', seller: 'Sellers', investor: 'Investors', landlord: 'Landlords', tenant: 'Tenants', prospect: 'Prospects / enquiries' };
+
+  load = async () => {
+    const f = this.state.f;
+    const q = new URLSearchParams({ per_page: 500, status: f.status });
+    if (f.search) q.set('search', f.search);
+    if (f.area) q.set('area', f.area);
+    if (f.group) q.set('group', f.group);
+    const seq = (this.seq = (this.seq || 0) + 1);
+    const res = await this.app.run(() => this.app.api('/clients?' + q));
+    if (res && seq === this.seq) this.setState({ rows: res.data, summary: res.summary, meta: res.meta, marketable: res.marketable, optedOut: res.opted_out });
+  };
+  loadCelebrations = async () => { const r = await this.app.api('/clients/celebrations?days=30').catch(() => null); if (r) this.setState({ celebs: r.data, messages: r.messages }); };
+  loadMailings = async () => { const r = await this.app.run(() => this.app.api('/clients/campaigns')); if (r) this.setState({ mailings: r.data }); };
+  loadMessages = async () => { const r = await this.app.run(() => this.app.api('/clients/messages')); if (r) this.setState({ messages: r.messages }); };
+
+  setTab = (tab) => {
+    this.setState({ tab });
+    if (tab === 'mailings') this.loadMailings();
+    if (tab === 'messages') this.loadMessages();
+    if (tab === 'celebrations') this.loadCelebrations();
+  };
+  setF = (patch, debounce) => {
+    this.setState({ f: { ...this.state.f, ...patch } });
+    clearTimeout(this.t);
+    this.t = setTimeout(this.load, debounce ? 300 : 0);
+  };
+  onSearch = (e) => this.setF({ search: e.target.value }, true);
+  onArea = (e) => this.setF({ area: e.target.value }, true);
+  onGroup = (e) => this.setF({ group: e.target.value });
+  onStatus = (e) => this.setF({ status: e.target.value });
+
+  open = async (id) => { const c = await this.app.run(() => this.app.api('/clients/' + id)); if (c) this.setState({ sel: c }); };
+
+  clientFields = (c) => [
+    { name: 'name', label: 'Full name / registered name', required: true, value: c?.name },
+    { name: 'type', label: 'Type', type: 'select', value: c?.type || 'individual', half: true, options: [{ value: 'individual', label: 'Individual' }, { value: 'company', label: 'Company' }, { value: 'trust', label: 'Trust' }] },
+    { name: 'id_number', label: 'ID / registration number', value: c?.id_number, half: true },
+    { name: 'phone', label: 'Phone', value: c?.phone, half: true },
+    { name: 'email', label: 'Email', type: 'email', value: c?.email, half: true },
+    { name: 'area', label: 'Area / suburb', value: c?.area, half: true },
+    { name: 'date_of_birth', label: 'Birthday', type: 'date', value: c?.date_of_birth, half: true, hint: 'For the automatic birthday message.' },
+    { type: 'heading', label: 'Groups' },
+    ...Object.entries(this.GROUPS).map(([k, label]) => ({ name: 'g_' + k, label, type: 'checkbox', value: (c?.groups || []).includes(k), half: true })),
+    { name: 'interest', label: 'Looking for / interested in', value: c?.interest, hint: 'e.g. 3-bed in Akasia under R1.5m — used to target mailings.' },
+    { name: 'marketing_consent', label: 'Agreed to receive marketing (new listings, newsletters)', type: 'checkbox', value: c?.marketing_consent,
+      hint: 'POPIA: tick only if they said yes. Existing customers may get messages about similar services with an opt-out.' },
+    { name: 'notes', label: 'Notes', type: 'textarea', rows: 3, value: c?.notes },
+  ];
+  body = (v) => {
+    const groups = Object.keys(this.GROUPS).filter((k) => v['g_' + k]);
+    const out = { ...v, groups };
+    Object.keys(this.GROUPS).forEach((k) => delete out['g_' + k]);
+    return out;
+  };
+
+  onNew = async () => {
+    const out = await this.app.form({ title: 'Add client', submitLabel: 'Add client', wide: true, fields: this.clientFields(null),
+      onSubmit: (v) => this.app.api('/clients', { method: 'POST', body: this.body(v) }) });
+    if (out) { this.app.toast('Client added'); this.load(); this.setState({ sel: out }); }
+  };
+  onEdit = async () => {
+    const c = this.state.sel;
+    const out = await this.app.form({ title: 'Edit ' + c.name, submitLabel: 'Save', wide: true, fields: this.clientFields(c),
+      onSubmit: (v) => this.app.api('/clients/' + c.id, { method: 'PUT', body: this.body(v) }) });
+    if (out) { this.app.toast('Saved'); this.setState({ sel: out }); this.load(); }
+  };
+  onToggleActive = async () => {
+    const c = this.state.sel;
+    if (c.is_active && !confirm('Deactivate ' + c.name + '? They stay on record but get no messages.')) return;
+    const out = await this.app.run(() => this.app.api('/clients/' + c.id, { method: 'PUT', body: { is_active: !c.is_active } }));
+    if (out) { this.setState({ sel: out }); this.load(); }
+  };
+  onAddProperty = async () => {
+    const c = this.state.sel;
+    const out = await this.app.form({ title: 'Add a property for ' + c.name, intro: 'For sales not captured as deals (older transactions). The registration date drives the anniversary message.', submitLabel: 'Add',
+      fields: [{ name: 'property', label: 'Property', required: true }, { name: 'role', label: 'They were the', type: 'select', value: 'buyer', options: [{ value: 'buyer', label: 'Buyer' }, { value: 'seller', label: 'Seller' }] },
+        { name: 'registered_on', label: 'Registration date', type: 'date' }],
+      onSubmit: (v) => this.app.api('/clients/' + c.id + '/properties', { method: 'POST', body: v }) });
+    if (out) { this.setState({ sel: out }); this.load(); }
+  };
+  onEmail = async () => {
+    const c = this.state.sel;
+    await this.x.message({ name: c.name, email: c.email, channel: 'email', related_type: 'client', related_id: c.id });
+    this.open(c.id);
+  };
+
+  onSync = async () => {
+    const pick = await this.app.form({ title: 'Pull from deals & leads', submitLabel: 'Update client database',
+      intro: 'Adds every buyer and seller from your deals (with their properties and registration dates), plus enquiries from your leads. Existing clients are matched by ID number, email or phone — nothing is duplicated.',
+      fields: [{ name: 'leads', label: 'Leads to include', type: 'select', value: 'portal', options: [{ value: 'portal', label: 'Property24 / portal enquiries' }, { value: 'all', label: 'All leads' }, { value: 'none', label: 'No leads — deals only' }] }],
+      onSubmit: (v) => this.app.api('/clients/sync', { method: 'POST', body: v }) });
+    if (pick) { this.app.toast(pick.deals + ' deals checked · ' + pick.leads.added + ' new from leads · ' + pick.total + ' clients'); this.load(); }
+  };
+  onImport = async () => {
+    const out = await this.app.form({ title: 'Import clients (CSV)', submitLabel: 'Import',
+      intro: 'Property24: export your leads from the Property24 agent portal (Excel → File → Save as CSV). Columns are recognised automatically — name (or first name + surname), email, phone / contact number, ID, area / suburb, birthday, message.',
+      fields: [
+        { name: 'file', label: 'CSV file', type: 'file', accept: '.csv,text/csv', required: true },
+        { name: 'source', label: 'Where are these from?', type: 'select', value: 'property24', options: [{ value: 'property24', label: 'Property24 enquiries' }, { value: 'import', label: 'Other list' }] },
+        { name: 'group', label: 'Put them in group', type: 'select', value: 'prospect', options: [{ value: '', label: '— (use the file’s group column)' }, ...Object.entries(this.GROUPS).map(([value, label]) => ({ value, label }))] },
+        { name: 'consent', label: 'These people agreed to receive marketing from us', type: 'checkbox', value: false, hint: 'Only tick if they opted in (e.g. ticked a box on the enquiry). Otherwise they are kept for follow-up but get no mailings.' },
+      ],
+      onSubmit: (v) => this.app.api('/clients/import', { method: 'POST', form: this.app.formData(v) }) });
+    if (out) { this.app.toast(out.added + ' added · ' + out.updated + ' updated' + (out.skipped.length ? ' · ' + out.skipped.length + ' skipped (no email or phone)' : '')); this.load(); }
+  };
+
+  onNewMailing = async () => {
+    const app = this.app;
+    const out = await app.form({ title: 'New mailing', submitLabel: 'Save & preview audience', wide: true,
+      intro: 'Write it once — {first_name} is replaced for each person. An opt-out link is added automatically.',
+      fields: [
+        { type: 'heading', label: 'Who' },
+        ...Object.entries(this.GROUPS).map(([k, label]) => ({ name: 'g_' + k, label, type: 'checkbox', value: false, half: true })),
+        { name: 'area', label: 'Only in area (optional)', half: true, hint: 'e.g. Akasia' },
+        { name: 'search', label: 'Interested in (optional)', half: true, hint: 'Matches their “looking for” notes.' },
+        { type: 'heading', label: 'Message' },
+        { name: 'subject', label: 'Subject', required: true, value: 'New on the market in {area}' },
+        { name: 'body', label: 'Message', type: 'textarea', rows: 9, required: true, value: 'Dear {first_name}\n\nWe have new properties that may interest you…\n\nCall or WhatsApp us to arrange a viewing.\n\nKind regards\n{company}' },
+        { name: 'flyer', label: 'Flyer (image shows in the email; PDF is attached)', type: 'file', accept: '.png,.jpg,.jpeg,.webp,.pdf' },
+      ],
+      onSubmit: (v) => {
+        const fd = new FormData();
+        Object.keys(this.GROUPS).filter((k) => v['g_' + k]).forEach((k) => fd.append('groups[]', k));
+        ['area', 'search', 'subject', 'body'].forEach((k) => { if (v[k]) fd.append(k, v[k]); });
+        if (v.flyer) fd.append('flyer', v.flyer);
+        return app.api('/clients/campaigns', { method: 'POST', form: fd });
+      } });
+    if (!out) return;
+    this.loadMailings();
+    this.sendMailing(out);
+  };
+  sendMailing = async (m) => {
+    const a = m.audience || {};
+    const q = new URLSearchParams();
+    (a.groups || []).forEach((g) => q.append('groups[]', g));
+    if (a.area) q.set('area', a.area);
+    if (a.search) q.set('search', a.search);
+    const n = await this.app.run(() => this.app.api('/clients/audience?' + q));
+    if (!n) return;
+    if (!n.count) { alert('Nobody matches “' + m.audience_label + '” yet (clients need an email and may not have opted out). The mailing is saved as a draft.'); return; }
+    if (!confirm('Send “' + m.subject + '” to ' + n.count + ' client' + (n.count === 1 ? '' : 's') + ' (' + m.audience_label + ')?\n\ne.g. ' + n.sample.join(', '))) return;
+    if (await this.app.run(() => this.app.api('/clients/campaigns/' + m.id + '/send', { method: 'POST' }), 'Sending — you’ll be notified when it’s done')) this.loadMailings();
+  };
+  viewMailing = async (m) => {
+    const r = await this.app.run(() => this.app.api('/clients/campaigns/' + m.id));
+    if (!r) return;
+    const lines = r.recipients.map((x) => (x.status === 'sent' ? '✓ ' : x.status === 'failed' ? '✗ ' : '… ') + (x.name || '') + ' <' + x.email + '>' + (x.error ? ' — ' + x.error : ''));
+    alert(r.subject + '\n' + r.sent + ' sent · ' + r.failed + ' failed · ' + r.skipped + ' skipped\n\n' + lines.slice(0, 60).join('\n') + (lines.length > 60 ? '\n…' : ''));
+  };
+
+  editMessage = async (kind) => {
+    const m = this.state.messages;
+    const out = await this.app.form({ title: kind === 'birthday' ? 'Birthday message' : 'Property anniversary message', submitLabel: 'Save', wide: true,
+      fields: [
+        { name: 'enabled', label: 'Send automatically', type: 'checkbox', value: m[kind + '_enabled'] },
+        { name: 'subject', label: 'Subject', required: true, value: m[kind + '_subject'] },
+        { name: 'body', label: 'Message', type: 'textarea', rows: 10, required: true, value: m[kind + '_body'] },
+      ],
+      onSubmit: (v) => this.app.api('/clients/messages', { method: 'PUT', body: { ...m, [kind + '_enabled']: !!v.enabled, [kind + '_subject']: v.subject, [kind + '_body']: v.body } }) });
+    if (out) { this.setState({ messages: out.messages }); this.app.toast('Saved'); }
+  };
+  testMessage = async (kind) => {
+    const r = await this.app.run(() => this.app.api('/clients/messages/test', { method: 'POST', body: { kind } }));
+    if (r) this.app.toast('Test sent to ' + r.sent_to);
+  };
+
+  renderVals() {
+    const { app, x } = this;
+    const s = this.state;
+    const base = { ...(app ? app.shellVals(s) : {}), onSync: this.onSync, onImport: this.onImport, onNew: this.onNew, f: s.f, onSearch: this.onSearch, onArea: this.onArea,
+      onGroup: this.onGroup, onStatus: this.onStatus, onEdit: this.onEdit, onToggleActive: this.onToggleActive, onAddProperty: this.onAddProperty, onEmail: this.onEmail, onNewMailing: this.onNewMailing,
+      groupOptions: Object.entries(this.GROUPS).map(([value, label]) => ({ value, label })),
+      isClients: s.tab === 'clients', isCelebrations: s.tab === 'celebrations', isMailings: s.tab === 'mailings', isMessages: s.tab === 'messages' };
+    if (!app || !x) return { ...base, tabs: [], rows: [], groupKpis: [], celebs: [], mailings: [], msgCards: [], d: {}, noSel: true, hasSel: false };
+    const today = s.celebs.filter((c) => c.days === 0).length;
+    const tabs = [['clients', 'Clients', 0], ['celebrations', 'Birthdays & anniversaries', today], ['mailings', 'Mailings', 0], ['messages', 'Automatic messages', 0]]
+      .map(([k, label, count]) => ({ label, count, cls: 'chip' + (s.tab === k ? ' on' : ''), onClick: () => this.setTab(k) }));
+    const sum = (g) => (s.summary.find((r) => r.group === g) || {}).count || 0;
+    const groupKpis = [['', 'All active', ''], ['seller', 'Sellers', ''], ['buyer', 'Buyers', ''], ['_m', 'Can receive marketing', 'color:#2f7d5a']]
+      .map(([g, label, style]) => ({ label, style, count: g === '_m' ? s.marketable || 0 : sum(g), onClick: () => this.setF(g === '_m' ? { group: '', status: 'active' } : { group: g, status: 'active' }) }));
+    const groupLabel = (g) => (this.GROUPS[g] || g).replace(/s( \/.*)?$/, '');
+    const rows = s.rows.map((c) => ({
+      name: c.name, idLine: [c.type !== 'individual' ? (c.type === 'trust' ? 'Trust' : 'Company') : null, c.id_number].filter(Boolean).join(' · ') || c.source_label,
+      phone: c.phone || '—', email: c.email || '', area: c.area || '—', groups: (c.groups || []).map(groupLabel),
+      consent: c.opted_out_at ? 'Opted out' : c.can_market ? 'Marketing OK' : '', consentCls: 'badge ' + (c.opted_out_at ? 'b-danger' : c.can_market ? 'b-ok' : ''),
+      hasWa: !!x.waNumber(c.phone), wa: x.waUrl(c.phone, 'Hi ' + c.name.split(' ')[0] + ', '), rowStyle: s.sel && s.sel.id === c.id ? { background: '#fbf6f7' } : {},
+      onOpen: () => this.open(c.id),
+    }));
+    const c = s.sel;
+    const d = c ? {
+      name: c.name, typeLine: (c.type === 'individual' ? 'Individual' : c.type === 'trust' ? 'Trust' : 'Company') + (c.id_number ? ' · ' + c.id_number : ''), source: c.source_label,
+      phone: c.phone || '—', email: c.email || '—', area: c.area || '—', birthday: c.date_of_birth ? app.date(c.date_of_birth) : '—', interest: c.interest || '—',
+      status: c.opted_out_at ? 'Opted out ' + app.date(c.opted_out_at) + (c.opt_out_reason ? ' — “' + c.opt_out_reason + '”' : '') : !c.is_active ? 'Inactive' : c.can_market ? 'Can receive marketing' + (c.marketing_consent ? ' (consent ' + (c.consent_source || '') + ')' : ' (existing customer)') : 'No marketing consent',
+      statusCls: 'badge ' + (c.opted_out_at ? 'b-danger' : !c.is_active ? '' : c.can_market ? 'b-ok' : 'b-warn'),
+      hasWa: !!x.waNumber(c.phone), wa: x.waUrl(c.phone, 'Hi ' + c.name.split(' ')[0] + ', '), hasEmail: !!c.email, toggleLabel: c.is_active ? 'Deactivate' : 'Reactivate',
+      noProps: !(c.properties || []).length,
+      props: (c.properties || []).map((p) => ({ property: p.property, meta: (p.role === 'buyer' ? 'Bought' : 'Sold') + (p.registered_on ? ' · registered ' + app.date(p.registered_on) : p.stage ? ' · ' + p.stage : ''), dealUrl: p.deal_id ? './DealDetail.html?id=' + p.deal_id : '' })),
+      noEmails: !(c.emails || []).length,
+      emails: (c.emails || []).map((e) => ({ subject: e.subject, meta: e.by + ' · ' + app.when(e.at), status: e.status === 'sent' ? 'Sent' : 'Failed', cls: 'badge ' + (e.status === 'sent' ? 'b-ok' : 'b-danger') })),
+      notes: c.notes || '',
+    } : {};
+    const m = s.messages;
+    return {
+      ...base, tabs, groupKpis, rows, empty: !rows.length, hasRows: rows.length > 0, countLabel: (s.meta.total || 0) + ' clients',
+      d, noSel: !c, hasSel: !!c,
+      autoLine: m ? 'Automatic emails: birthdays ' + (m.birthday_enabled ? 'on' : 'off') + ', anniversaries ' + (m.anniversary_enabled ? 'on' : 'off') + '. Use WhatsApp for a personal touch.' : '',
+      noCeleb: !s.celebs.length,
+      celebs: s.celebs.map((e) => ({
+        name: e.client.name, label: e.label, icon: e.type === 'birthday' ? 'i i-calendar' : 'i i-home',
+        when: e.days === 0 ? 'Today' : e.days === 1 ? 'Tomorrow' : app.date(e.date),
+        badge: e.greeted ? 'Emailed' : !e.client.can_market ? 'No email consent' : e.days === 0 ? 'Sending today' : 'Will email on the day',
+        badgeCls: 'badge ' + (e.greeted ? 'b-ok' : !e.client.can_market ? '' : 'b-info'),
+        hasWa: !!x.waNumber(e.client.phone), wa: x.waUrl(e.client.phone, e.whatsapp_text), hasPhone: !!e.client.phone, tel: 'tel:' + String(e.client.phone || '').replace(/[^\d+]/g, ''),
+        rowStyle: e.days === 0 ? { background: '#fbf6f7' } : {},
+      })),
+      noMailings: !s.mailings.length, hasMailings: s.mailings.length > 0,
+      mailings: s.mailings.map((mm) => ({ subject: mm.subject, attachment: mm.attachment ? 'Flyer: ' + mm.attachment : '', audience: mm.audience_label,
+        status: mm.status === 'draft' ? 'Draft' : mm.status === 'sending' ? 'Sending… ' + (mm.sent + mm.failed + mm.skipped) + '/' + mm.total : 'Sent', cls: 'badge ' + (mm.status === 'sent' ? 'b-ok' : mm.status === 'sending' ? 'b-info' : ''),
+        sent: mm.sent, failed: mm.failed + mm.skipped, date: app.date(mm.sent_at || mm.created_at), isDraft: mm.status === 'draft', notDraft: mm.status !== 'draft',
+        onSend: () => this.sendMailing(mm), onView: () => this.viewMailing(mm),
+        onDelete: async () => { if (confirm('Delete this draft?') && await app.run(() => app.api('/clients/campaigns/' + mm.id, { method: 'DELETE' }), 'Deleted') !== undefined) this.loadMailings(); } })),
+      msgCards: m ? [['birthday', 'Birthday message'], ['anniversary', 'Property anniversary message']].map(([k, title]) => ({ title, subject: m[k + '_subject'], body: m[k + '_body'],
+        state: m[k + '_enabled'] ? 'On' : 'Off', cls: 'badge ' + (m[k + '_enabled'] ? 'b-ok' : ''), onEdit: () => this.editMessage(k), onTest: () => this.testMessage(k) })) : [],
+    };
+  }
+}

@@ -37,6 +37,8 @@ class DailyJobs extends Command
             'Mandate expiries' => fn () => $this->mandateAlerts($notify),
             'Tasks due today' => fn () => $this->taskAlerts($notify),
             'Tomorrow\'s appointments' => fn () => $this->appointmentAlerts($notify),
+            'Client birthdays & anniversaries' => fn () => $this->clientCelebrations($notify),
+            'Staff birthdays & anniversaries' => fn () => $this->staffCelebrations($notify),
         ];
         foreach ($steps as $label => $step) {
             try {
@@ -121,6 +123,48 @@ class DailyJobs extends Command
         }
 
         return $tasks->count();
+    }
+
+    /** Automatic birthday / purchase-anniversary emails to clients, plus a heads-up for the office to call or WhatsApp. */
+    private function clientCelebrations(Notifier $notify): string
+    {
+        $r = app(\App\Services\ClientBook::class)->sendCelebrations();
+        $names = collect($r['birthdays'])->map(fn ($b) => $b['client']->name.' (birthday)')
+            ->concat(collect($r['anniversaries'])->map(fn ($a) => $a['client']->name.' ('.$a['years'].'-yr anniversary)'));
+        if ($names->isNotEmpty()) {
+            $notify->send($notify->role(['admin']), 'celebration', $names->count().' client celebration'.($names->count() === 1 ? '' : 's').' today',
+                $names->take(4)->implode(', ').($names->count() > 4 ? '…' : '').($r['emailed'] ? ' · '.$r['emailed'].' emailed automatically' : ''),
+                '/sales/Clients.html?tab=celebrations', 'client-celebrations-'.now()->toDateString());
+        }
+
+        return count($r['birthdays']).' birthdays, '.count($r['anniversaries']).' anniversaries, '.$r['emailed'].' emailed';
+    }
+
+    /** Staff birthdays and work anniversaries (years of service from the start date): today, and a week ahead. */
+    private function staffCelebrations(Notifier $notify): int
+    {
+        $sent = 0;
+        $managers = $notify->role(['admin', 'hr']);
+        foreach (\App\Models\Staff::with(['user', 'payrollProfile'])->active()->get() as $s) {
+            foreach ([0, 7] as $ahead) {
+                $day = now()->startOfDay()->addDays($ahead);
+                $when = $ahead ? 'on '.$day->format('l j M') : 'today';
+                $dob = $s->birthday();
+                if ($dob && $dob->month === $day->month && $dob->day === $day->day) {
+                    $notify->send($managers, 'celebration', ($ahead ? 'Coming up: ' : '').$s->user->name.'\'s birthday '.$when, 'Turning '.($day->year - $dob->year).'.',
+                        '/hr/StaffProfile.html?id='.$s->id, 'staff-bday-'.$s->id.'-'.$day->toDateString().'-'.$ahead);
+                    $sent++;
+                }
+                if ($s->start_date && $s->start_date->month === $day->month && $s->start_date->day === $day->day && $day->year > $s->start_date->year) {
+                    $years = $day->year - $s->start_date->year;
+                    $notify->send($managers, 'celebration', ($ahead ? 'Coming up: ' : '').$s->user->name.' — '.$years.' year'.($years === 1 ? '' : 's').' with the company '.$when,
+                        'Started '.$s->start_date->format('j M Y').' · '.$s->role_title, '/hr/StaffProfile.html?id='.$s->id, 'staff-anniv-'.$s->id.'-'.$day->toDateString().'-'.$ahead);
+                    $sent++;
+                }
+            }
+        }
+
+        return $sent;
     }
 
     private function appointmentAlerts(Notifier $notify): int

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Workspace / <span style="color:#1c1a19;font-weight:700">My payslips</span></div>
+      <div class="btn-row"><sc-if value="{{ canTax }}"><button class="btn" onClick="{{ onTax }}"><span class="i i-sliders"></span> Tax &amp; banking</button></sc-if></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>{{ heading }}</h1><p>Salary payslips from each month's payroll, and a commission payslip for every commission payment (advances and payouts on registration), with the tax deducted.</p></div>
+  <sc-if value="{{ canPick }}"><select class="sel" value="{{ staffId }}" onChange="{{ onStaff }}"><option value="">My own payslips</option><sc-for list="{{ staffOptions }}" as="o"><option value="{{ o.value }}">{{ o.label }}</option></sc-for></select></sc-if>
+</div>
+<div class="grid grid-4" style="margin-bottom:18px">
+  <div class="kpi"><div class="kpi-label">Gross paid {{ year }}</div><div class="kpi-value">{{ kGross }}</div></div>
+  <div class="kpi"><div class="kpi-label">Tax deducted {{ year }}</div><div class="kpi-value" style="color:#b42318">{{ kTax }}</div></div>
+  <div class="kpi"><div class="kpi-label">Net paid {{ year }}</div><div class="kpi-value" style="color:#2f7d5a">{{ kNet }}</div></div>
+  <div class="kpi"><div class="kpi-label">Commission (net) {{ year }}</div><div class="kpi-value">{{ kCommission }}</div><div class="kpi-sub">{{ taxBasis }}</div></div>
+</div>
+<div class="toolbar">
+  <sc-for list="{{ filters }}" as="f"><span class="{{ f.cls }}" onClick="{{ f.onClick }}">{{ f.label }}</span></sc-for>
+</div>
+<div class="card">
+  <sc-if value="{{ empty }}"><div class="empty">No payslips yet. Commission payslips appear here as soon as finance pays commission on a deal; salary payslips once the month's payroll is finalised.</div></sc-if>
+  <sc-if value="{{ hasRows }}">
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Paid</th><th>Payslip</th><th>Description</th><th class="num">Gross</th><th class="num">Tax</th><th class="num">Other</th><th class="num">Net paid</th><th></th></tr></thead>
+    <tbody>
+      <sc-for list="{{ rows }}" as="r">
+        <tr><td>{{ r.date }}</td><td><span class="{{ r.typeCls }}">{{ r.type }}</span> <span class="small muted">{{ r.number }}</span></td><td>{{ r.desc }}</td>
+          <td class="num">{{ r.gross }}</td><td class="num">{{ r.tax }}</td><td class="num">{{ r.other }}</td><td class="num strong">{{ r.net }}</td>
+          <td><a class="link small" href="{{ r.url }}">View</a></td></tr>
+      </sc-for>
+    </tbody>
+  </table></div>
+  </sc-if>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], data: null, filter: 'all', staffId: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.fin = await import('../assets/finance.js');
+    import('../assets/export.js').then((xp) => { window.__morenaExport = () => [xp.records('Payslips', (this.state.data || {}).data || [])]; });
+    const s = await this.app.shell('payslips', ['admin', 'branch_manager', 'hr', 'finance', 'agent']);
+    const canPick = ['admin', 'finance', 'hr'].includes(s.me.role);
+    this.setState({ ...s, canPick, staffId: this.app.param('staff_id') || '' });
+    if (canPick) this.app.api('/staff?status=all&per_page=200').then((r) => this.setState({ staffOptions: r.data.map((x) => ({ value: x.id, label: x.name + (x.active ? '' : ' (left)') })) }));
+    this.load();
+  }
+
+  load = async () => {
+    const q = this.state.staffId ? '?staff_id=' + this.state.staffId : '';
+    const data = await this.app.run(() => this.app.api('/my-payslips' + q));
+    if (data) this.setState({ data });
+  };
+
+  onStaff = (e) => this.setState({ staffId: e.target.value }, this.load);
+
+  // Finance/admin: how tax is deducted from this person's commission, and where it is paid.
+  onTax = async () => {
+    const st = this.state.data.staff;
+    const out = await this.app.form({
+      title: 'Tax & banking — ' + st.name, submitLabel: 'Save',
+      intro: 'Used on every commission payslip from now on. Salary payslips use the payroll profile.',
+      fields: [
+        { name: 'commission_tax_method', label: 'Tax on commission', type: 'select', value: st.tax_method || 'table', options: [
+          { value: 'table', label: 'SARS tax table (cumulative over the tax year)' }, { value: 'fixed', label: 'Fixed % (tax directive)' }] },
+        { name: 'commission_tax_percent', label: 'Fixed tax %', type: 'number', step: '0.01', value: st.tax_percent, hint: 'Only for the fixed method, e.g. the % on the SARS directive.' },
+        { name: 'tax_number', label: 'Income tax number', value: st.tax_number, half: true },
+        { name: 'id_number', label: 'ID number', value: st.id_number, half: true },
+        { name: 'bank_name', label: 'Bank', value: st.bank_name, half: true },
+        { name: 'bank_branch_code', label: 'Branch code', value: st.bank_branch_code, half: true },
+        { name: 'bank_account_number', label: 'Account number', value: st.bank_account || '', hint: 'Stored encrypted. Leave as is to keep the current account.' },
+      ],
+      onSubmit: (v) => this.app.api('/staff/' + st.id + '/commission-tax', { method: 'PUT', body: v }),
+    });
+    if (out) { this.app.toast('Saved'); this.load(); }
+  };
+
+  renderVals() {
+    const { app, fin } = this;
+    const s = this.state;
+    const base = { ...(app ? app.shellVals(s) : {}), canPick: !!s.canPick, staffId: s.staffId, onTax: this.onTax, canTax: !!(s.canPick && s.me && ['admin', 'finance'].includes(s.me.role) && s.data && s.data.staff), onStaff: this.onStaff, staffOptions: s.staffOptions || [] };
+    const d = s.data;
+    if (!app || !d) return { ...base, heading: 'My payslips', rows: [], filters: [], empty: false, hasRows: false };
+    const rows = (d.data || []).filter((r) => s.filter === 'all' || r.type === s.filter);
+    const t = d.totals || {};
+    const R = (n) => fin.rand(n || 0);
+    return {
+      ...base,
+      heading: s.staffId && d.staff ? 'Payslips — ' + d.staff.name : 'My payslips',
+      year: t.year || '', kGross: R(t.gross), kTax: R(t.tax), kNet: R(t.net), kCommission: R(t.commission_net),
+      taxBasis: d.staff ? (d.staff.tax_method === 'fixed' ? 'Tax at a fixed ' + d.staff.tax_percent + '%' : 'Tax per SARS tax table') : '',
+      filters: [['all', 'All'], ['commission', 'Commission'], ['salary', 'Salary']].map(([k, label]) => ({ label, cls: 'chip' + (s.filter === k ? ' on' : ''), onClick: () => this.setState({ filter: k }) })),
+      empty: !rows.length, hasRows: rows.length > 0,
+      rows: rows.map((r) => ({
+        date: app.date(r.paid_on), number: r.number || '', type: r.type === 'salary' ? 'Salary' : 'Commission', typeCls: 'badge ' + (r.type === 'salary' ? 'b-info' : 'b-ok'),
+        desc: r.type === 'salary' ? r.kind_label : r.kind_label + ' — ' + (r.property || ''),
+        gross: fin.amt(r.gross), tax: fin.amt(r.tax), other: fin.amt(r.other_deductions), net: fin.amt(r.net),
+        url: './Payslip.html?type=' + r.type + '&id=' + r.id,
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

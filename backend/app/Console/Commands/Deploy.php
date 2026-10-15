@@ -39,6 +39,16 @@ class Deploy extends Command
             ]));
             $this->linkStorage();
             $this->step('Lead scores', fn () => \App\Services\LeadScoring::rescoreAll());
+            // First time: start the client database with every buyer & seller from existing deals.
+            $this->step('Client database', function () {
+                if (\App\Models\Client::exists()) {
+                    return 'already filled';
+                }
+                $book = app(\App\Services\ClientBook::class);
+                \App\Models\Deal::with(['lead', 'seller', 'listing'])->where('status', '!=', 'lost')->each(fn ($d) => $book->syncDeal($d));
+
+                return \App\Models\Client::count().' clients from deals';
+            });
             $this->step('Clear old caches', fn () => Artisan::call('optimize:clear'));
             if (app()->isProduction()) {
                 $this->step('Cache config, routes and views', fn () => Artisan::call('optimize'));

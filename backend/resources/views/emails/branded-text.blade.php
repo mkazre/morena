@@ -14,3 +14,7 @@
 
 —
 {{ $brand->company_name }} · People · Property · Passion
+@isset($optOutUrl)
+
+Opt out of these messages: {!! $optOutUrl !!}
+@endisset
