@@ -41,6 +41,7 @@ export default function More() {
       <Card style={{ paddingVertical: 4 }}>
         <Row title="My payslips" subtitle="Commission and salary, after tax" left={<Icon name="receipt-outline" />} onPress={() => router.push('/payslips')} />
         <Row title="Policies & templates" subtitle="Company policies and the latest forms" left={<Icon name="library-outline" />} onPress={() => router.push('/policies')} />
+        {hasRole(session, ['admin', 'branch_manager', 'agent', 'finance']) ? <Row title="Rentals" subtitle="Rentals pipeline, leases and trust balances" left={<Icon name="key-outline" />} onPress={() => router.push('/rentals')} /> : null}
         <Row title="Inspections" subtitle="Move-in and move-out condition reports" left={<Icon name="clipboard-outline" />} onPress={() => router.push('/inspections')} />
         <Row title="Calendar" subtitle="Viewings, valuations and meetings" left={<Icon name="calendar-outline" />} onPress={() => router.push('/calendar')} />
         <Row title="Notifications" left={<Icon name="notifications-outline" />} onPress={() => router.push('/notifications')} />
