@@ -100,9 +100,11 @@ class RecordsController extends Controller
             'folder_id' => ['required', 'exists:document_folders,id'],
             'name' => ['nullable', 'string', 'max:255'], 'description' => ['nullable', 'string', 'max:500'],
             'category_id' => ['nullable', 'exists:document_categories,id'],
-            'tags' => ['nullable', 'array'], 'tags.property' => ['nullable', 'string', 'max:120'], 'tags.client' => ['nullable', 'string', 'max:120'],
+            'tags' => ['nullable', 'array'], 'tags.property' => ['nullable', 'string', 'max:255'], 'tags.client' => ['nullable', 'string', 'max:120'],
             'tags.agent_id' => ['nullable', 'exists:staff,id'], 'tags.year' => ['nullable', 'integer', 'between:2000,2100'],
             'tags.keywords' => ['nullable', 'string', 'max:255'],
+            'tags.landlord' => ['nullable', 'string', 'max:120'], 'tags.landlord_phone' => ['nullable', 'string', 'max:30'],
+            'tags.tenant' => ['nullable', 'string', 'max:120'], 'tags.tenant_phone' => ['nullable', 'string', 'max:30'],
         ]);
         $folder = DocumentFolder::findOrFail($data['folder_id']);
         $this->authorizeFolder($request, $folder);

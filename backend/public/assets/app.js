@@ -363,7 +363,7 @@ export function toast(message, tone = 'ok') {
 /**
  * form({ title, intro?, submitLabel?, fields: [{ name, label, type?, options?, value?, required?, hint?, rows? }],
  *        onSubmit: async (values) => {...} })
- * type: text | number | email | date | password | textarea | select | file | checkbox | lines (textarea → string[])
+ * type: text | number | email | date | password | textarea | select | file (multiple: true → File[]) | checkbox | lines (textarea → string[])
  *       | heading (a section title, not a field). half: true puts two fields side by side on wider screens.
  * wide: true makes the dialog wider (long forms).
  * options: [{ value, label }] for select. Resolves with onSubmit's result, or null if cancelled.
@@ -421,6 +421,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
         if (type === 'checkbox') input.checked = !!f.value;
         else if (type !== 'file') input.value = f.value ?? '';
         if (f.accept) input.accept = f.accept;
+        if (f.multiple) input.multiple = true;
         if (f.step) input.step = f.step;
       }
       input.name = f.name;
@@ -481,7 +482,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
       let missing = false;
       for (const [name, { el, f }] of Object.entries(inputs)) {
         const t = f.type || 'text';
-        let v = t === 'checkbox' ? el.checked : t === 'file' ? (el.files[0] || null)
+        let v = t === 'checkbox' ? el.checked : t === 'file' ? (f.multiple ? (el.files.length ? [...el.files] : null) : (el.files[0] || null))
           : t === 'lines' ? el.value.split('\n').map((s) => s.trim()).filter(Boolean)
           : t === 'number' ? (el.value === '' ? null : Number(el.value)) : el.value.trim();
         if (v === '' ) v = null;

@@ -192,32 +192,43 @@ class Component extends DCLogic {
     const agentField = this.state.agents.length
       ? [{ name: 'agent_id', label: 'Agent', type: 'select', options: [{ value: '', label: '—' }, ...this.state.agents], value: tags.agent_id }] : [];
     return [
-      { name: 'property', label: 'Property', value: tags.property, hint: 'e.g. 12 Joan Road, Unit 4' },
-      { name: 'client', label: 'Client', value: tags.client },
+      { type: 'heading', label: 'Property & people' },
+      { name: 'property', label: 'Property address', value: tags.property, hint: 'e.g. Unit 4, 12 Joan Road, Akasia' },
+      { name: 'landlord', label: 'Landlord / seller name', value: tags.landlord, half: true },
+      { name: 'landlord_phone', label: 'Landlord contact number', value: tags.landlord_phone, half: true },
+      { name: 'tenant', label: 'Tenant / buyer name', value: tags.tenant, half: true },
+      { name: 'tenant_phone', label: 'Tenant contact number', value: tags.tenant_phone, half: true },
+      { name: 'client', label: 'Other client (optional)', value: tags.client },
+      { type: 'heading', label: 'Filing' },
       ...agentField,
       { name: 'year', label: 'Year', type: 'number', value: tags.year || new Date().getFullYear() },
       { name: 'keywords', label: 'Keywords', value: tags.keywords, hint: 'Comma separated — searchable' },
     ];
   }
-  tagsFrom(v) { return { property: v.property, client: v.client, agent_id: v.agent_id || null, year: v.year, keywords: v.keywords }; }
+  tagsFrom(v) { return { property: v.property, landlord: v.landlord, landlord_phone: v.landlord_phone, tenant: v.tenant, tenant_phone: v.tenant_phone, client: v.client, agent_id: v.agent_id || null, year: v.year, keywords: v.keywords }; }
 
   onUpload = async () => {
     const { app } = this;
     const folders = this.allFolderOptions();
     const doc = await app.form({
-      title: 'Upload to the records hub', intro: 'Name files clearly, e.g. Lease_Unit12_JoanRd_2026.pdf — tags make them findable later.',
+      title: 'Upload to the records hub', wide: true, intro: 'Choose one or more files — they all get the details below. Property, landlord and tenant details make them findable later (search by address, name or number).',
       submitLabel: 'Upload',
       fields: [
         { name: 'folder_id', label: 'Folder', type: 'select', options: folders, value: this.state.folderId || (folders[0] && folders[0].value), required: true },
-        { name: 'file', label: 'File (PDF, Office, images — max 20MB)', type: 'file', required: true },
-        { name: 'name', label: 'Document name', hint: 'Leave blank to keep the file name' },
+        { name: 'file', label: 'Documents (PDF, Office, images — max 20MB each)', type: 'file', required: true, multiple: true },
+        { name: 'name', label: 'Document name', hint: 'Leave blank to keep each file name (if you chose several files, the name is numbered)' },
         { name: 'description', label: 'Description' },
         ...this.tagFields(),
       ],
-      onSubmit: (v) => {
-        const fd = app.formData({ folder_id: v.folder_id, file: v.file, name: v.name, description: v.description });
-        Object.entries(this.tagsFrom(v)).forEach(([k, val]) => { if (val !== null && val !== undefined && val !== '') fd.append('tags[' + k + ']', val); });
-        return app.api('/records/documents', { method: 'POST', form: fd });
+      onSubmit: async (v) => {
+        let last = null;
+        for (const [i, file] of v.file.entries()) {
+          const fd = app.formData({ folder_id: v.folder_id, file, name: v.name ? (v.file.length > 1 ? v.name + ' (' + (i + 1) + ')' : v.name) : null, description: v.description });
+          Object.entries(this.tagsFrom(v)).forEach(([k, val]) => { if (val !== null && val !== undefined && val !== '') fd.append('tags[' + k + ']', val); });
+          last = await app.api('/records/documents', { method: 'POST', form: fd });
+        }
+        if (v.file.length > 1) app.toast(v.file.length + ' documents uploaded');
+        return last;
       },
     });
     if (doc) { app.toast('Uploaded'); this.setState({ selected: doc }); this.loadFolders(); this.loadDocs(); }
@@ -303,6 +314,10 @@ class Component extends DCLogic {
       const out = [];
       if (!tags) return out;
       if (tags.property) out.push(tags.property);
+      if (tags.landlord) out.push('Landlord: ' + tags.landlord + (tags.landlord_phone ? ' ' + tags.landlord_phone : ''));
+      else if (tags.landlord_phone) out.push('Landlord ' + tags.landlord_phone);
+      if (tags.tenant) out.push('Tenant: ' + tags.tenant + (tags.tenant_phone ? ' ' + tags.tenant_phone : ''));
+      else if (tags.tenant_phone) out.push('Tenant ' + tags.tenant_phone);
       if (tags.client) out.push(tags.client);
       if (tags.agent_id) { const a = s.agents.find((x) => String(x.value) === String(tags.agent_id)); out.push(a ? a.label : String(tags.agent_id) === String(me.staff_id) ? s.userName : 'Agent'); }
       if (tags.year) out.push(String(tags.year));
