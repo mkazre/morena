@@ -5,12 +5,14 @@ import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'reac
 import { Badge, Button, Chip, Empty, ErrorBox, Icon, Loading } from '../components/ui';
 import { api } from '../lib/api';
 import { confirm, notice } from '../lib/dialog';
+import { hasRole, useAuth } from '../lib/auth';
 import { date } from '../lib/format';
 import type { InspectionSummary } from '../lib/inspections';
 import { colors } from '../lib/theme';
 import { useApi } from '../lib/useApi';
 
 export default function Inspections() {
+  const isAdmin = hasRole(useAuth().session, ['admin']);
   const [filter, setFilter] = useState<'all' | 'draft' | 'completed' | 'incoming' | 'outgoing'>('all');
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,7 +34,8 @@ export default function Inspections() {
   };
 
   const remove = async (r: InspectionSummary) => {
-    if (!(await confirm('Delete ' + r.reference + '?', 'All its photos, videos and signatures are removed. This cannot be undone.', 'Delete', true))) return;
+    if (!isAdmin) return;
+    if (!(await confirm('Delete ' + r.reference + '?', 'With its photos, videos and signatures. ' + 'It goes to the Archive — an administrator can restore it.', 'Delete', true))) return;
     try { await api('/inspections/' + r.id, { method: 'DELETE' }); reload(); }
     catch (e: any) { notice('Not deleted', e.message); }
   };

@@ -6,6 +6,7 @@ import { Text, View } from 'react-native';
 import { Badge, Button, Card, ErrorBox, Field, H2, Loading, Muted, Row, Screen } from '../../components/ui';
 import { api } from '../../lib/api';
 import { confirm, notice } from '../../lib/dialog';
+import { hasRole, useAuth } from '../../lib/auth';
 import { ago, date, due } from '../../lib/format';
 import { colors } from '../../lib/theme';
 import type { Task } from '../../lib/types';
@@ -16,6 +17,7 @@ const KIND: Record<string, [string, 'neutral' | 'warning' | 'danger' | 'success'
 };
 
 export default function TaskScreen() {
+  const isAdmin = hasRole(useAuth().session, ['admin']);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: t, setData, error, loading, refreshing, refresh, reload } = useApi<Task>('/tasks/' + id);
   const [text, setText] = useState('');
@@ -38,9 +40,8 @@ export default function TaskScreen() {
     finally { setBusy(null); }
   };
   const remove = async () => {
-    if (!(await confirm('Delete task?', t.title, 'Delete', true))) return;
-    await api('/tasks/' + t.id, { method: 'DELETE' }).catch(() => {});
-    router.back();
+    if (!(await confirm('Delete task?', t.title + '\n\n' + 'It goes to the Archive — an administrator can restore it.', 'Delete', true))) return;
+    try { await api('/tasks/' + t.id, { method: 'DELETE' }); router.back(); } catch (e: any) { notice('Not deleted', e.message); }
   };
 
   const status = t.status === 'submitted' ? ['Awaiting review', 'warning'] : t.status === 'closed' ? ['Closed', 'success'] : t.overdue ? ['Overdue', 'danger'] : ['Open', 'info'];
@@ -105,7 +106,7 @@ export default function TaskScreen() {
           loading={busy === 'toggle'} onPress={() => act('toggle', '/toggle')} />
       ) : null}
       {t.delegated && t.can_reopen ? <Button title="Reopen" variant="secondary" icon="refresh" loading={busy === 'reopen'} onPress={() => act('reopen', '/reopen')} /> : null}
-      {t.can_edit ? <Button title="Delete task" variant="danger" icon="trash-outline" small onPress={remove} style={{ alignSelf: 'flex-start' }} /> : null}
+      {isAdmin ? <Button title="Delete task" variant="danger" icon="trash-outline" small onPress={remove} style={{ alignSelf: 'flex-start' }} /> : null}
     </Screen>
   );
 }

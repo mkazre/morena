@@ -53,13 +53,9 @@ class TemplateController extends Controller
     }
 
     /** DELETE /document-templates/{id} — removes the template, its versions and its place on pipeline-stage checklists; documents already filed on deals are kept. */
-    public function destroy(DocumentTemplate $template)
+    public function destroy(Request $request, DocumentTemplate $template)
     {
-        DB::transaction(function () use ($template) {
-            $template->update(['current_version_id' => null]);
-            $template->versions()->delete();
-            $template->delete();
-        });
+        \App\Services\Archiver::deleteOne($request, 'template', 'document_templates', $template->id, $template->name);
 
         return response()->noContent();
     }

@@ -66,10 +66,10 @@ class CertificationController extends Controller
         return $this->present($certificate);
     }
 
-    public function destroy(StaffCertificate $certificate)
+    public function destroy(Request $request, StaffCertificate $certificate)
     {
         $staffId = $certificate->staff_id;
-        $certificate->delete(); // the file is kept so the record can be restored from the audit trail
+        \App\Services\Archiver::deleteOne($request, 'certificate', 'staff_certificates', $certificate->id, $certificate->title);
         self::recount($staffId);
 
         return response()->noContent();

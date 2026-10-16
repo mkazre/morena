@@ -7,7 +7,7 @@ import { FlatList, Pressable, RefreshControl, ScrollView, Text, View } from 'rea
 import { Badge, Button, Chip, Empty, ErrorBox, Icon, Loading } from '../../components/ui';
 import { api } from '../../lib/api';
 import { hasRole, OFFICE_ROLES, useAuth } from '../../lib/auth';
-import { confirm } from '../../lib/dialog';
+import { confirm, notice } from '../../lib/dialog';
 import { date, due } from '../../lib/format';
 import { colors } from '../../lib/theme';
 import type { Task } from '../../lib/types';
@@ -18,6 +18,7 @@ type Filter = 'open' | 'review' | 'closed' | 'all';
 export default function Tasks() {
   const { session } = useAuth();
   const canGive = hasRole(session, OFFICE_ROLES);
+  const isAdmin = hasRole(session, ['admin']);
   const [scope, setScope] = useState<'mine' | 'given'>('mine');
   const [filter, setFilter] = useState<Filter>('open');
   const { data, setData, error, loading, refreshing, refresh, reload } = useApi<{ data: Task[]; counts?: { awaiting_my_review: number } }>('/tasks?scope=' + scope);
@@ -38,9 +39,9 @@ export default function Tasks() {
     } catch { reload(); }
   };
   const remove = async (t: Task) => {
-    if (!t.can_edit) return;
-    if (!(await confirm('Delete task?', t.title, 'Delete', true))) return;
-    await api('/tasks/' + t.id, { method: 'DELETE' }).catch(() => {});
+    if (!isAdmin) return;
+    if (!(await confirm('Delete task?', t.title + '\n\n' + 'It goes to the Archive — an administrator can restore it.', 'Delete', true))) return;
+    try { await api('/tasks/' + t.id, { method: 'DELETE' }); } catch (e: any) { notice('Not deleted', e.message); }
     reload();
   };
   const switchScope = (s: 'mine' | 'given') => { setScope(s); setFilter(s === 'given' ? 'review' : 'open'); };

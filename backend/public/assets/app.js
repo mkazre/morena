@@ -381,7 +381,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
     box.noValidate = true;
     box.style.cssText = 'width:100%;max-width:' + (wide ? 640 : 480) + 'px;background:#fff;border-radius:14px;padding:24px;box-shadow:0 20px 50px rgba(28,26,25,0.25);color:#1c1a19';
     box.innerHTML = `<div style="font-size:17px;font-weight:700;margin-bottom:${intro ? 6 : 18}px"></div>` +
-      (intro ? '<div style="font-size:13px;color:#6b6660;margin-bottom:18px"></div>' : '');
+      (intro ? '<div style="font-size:13px;color:#6b6660;margin-bottom:18px;white-space:pre-line;line-height:1.55"></div>' : '');
     box.firstChild.textContent = title;
     if (intro) box.children[1].textContent = intro;
 
@@ -541,3 +541,46 @@ export const LEAD_SOURCES = [
   { value: 'website', label: 'Website' }, { value: 'referral', label: 'Referral' }, { value: 'walk_in', label: 'Walk-in' },
   { value: 'whatsapp', label: 'WhatsApp' }, { value: 'portal', label: 'Portals (Property24/P24)' },
 ];
+
+// ---- Delete into the Archive -----------------------------------------------------------------
+
+/**
+ * deleteRecords({ type, ids, what }) — the one way records are deleted. Shows everything that will be removed with it
+ * (counts per kind of record, warnings), asks for a reason, and for finance records also asks the admin to type DELETE
+ * and enter a code emailed to them. Nothing is lost: the deletion goes to Admin → Archive and can be restored.
+ * Resolves with the archive batch, or null if cancelled.
+ */
+export async function deleteRecords({ type, ids, what }) {
+  const p = await run(() => api('/archive/preview', { method: 'POST', body: { type, ids } }));
+  if (!p) return null;
+  const lines = p.tables.map((t) => '• ' + t.count + ' ' + t.label).join('\n');
+  const intro = 'This will delete ' + (what || p.names.join(', ')) + ' and everything that belongs to it:\n\n' + lines
+    + (p.links ? '\n• ' + p.links + ' other record' + (p.links === 1 ? '' : 's') + ' will just lose the link to it' : '')
+    + (p.warnings.length ? '\n\nPlease note: ' + p.warnings.join('\nPlease note: ') : '')
+    + '\n\nIt is moved to the Archive (Admin → Archive) and can be restored — with the same IDs and links — at any time.';
+  return confirmDeletion({ title: 'Delete ' + (what || 'this'), intro, secure: p.secure, purpose: 'delete:' + type,
+    send: (extra) => api('/archive/delete', { method: 'POST', body: { type, ids, ...extra } }) });
+}
+
+/** Shared by deleteRecords and the clean-up / finance reset pages. */
+export async function confirmDeletion({ title, intro, secure, purpose, send }) {
+  const first = await form({ title, intro, submitLabel: secure ? 'Next — email me a code' : 'Delete', wide: true,
+    fields: [
+      { name: 'reason', label: 'Reason (kept in the Archive)', type: 'textarea', rows: 2, required: true, hint: 'e.g. Duplicate, test data, captured in error' },
+      ...(secure ? [{ name: 'confirm', label: 'Type DELETE to confirm', required: true, hint: 'In capitals.' }] : []),
+    ],
+    onSubmit: async (v) => {
+      if (secure) {
+        if (v.confirm !== 'DELETE') { const e = new Error('Type DELETE in capitals to confirm.'); e.errors = { confirm: ['Type DELETE in capitals to confirm.'] }; throw e; }
+        const sent = await api('/archive/code', { method: 'POST', body: { purpose } });
+        return { ...v, sent_to: sent.sent_to };
+      }
+      return send({ reason: v.reason });
+    } });
+  if (!first || !secure) { if (first) toast('Deleted — it is in the Archive if you need it back'); return first; }
+  const out = await form({ title: 'Enter the code', intro: 'We emailed a 6-digit code to ' + first.sent_to + '. It is valid for 10 minutes.', submitLabel: 'Delete',
+    fields: [{ name: 'code', label: 'Code', required: true }],
+    onSubmit: (v) => send({ reason: first.reason, confirm: 'DELETE', code: String(v.code).replace(/\D/g, '') }) });
+  if (out) toast('Deleted — it is in the Archive if you need it back');
+  return out;
+}

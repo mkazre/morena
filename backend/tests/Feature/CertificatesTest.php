@@ -33,6 +33,8 @@ class CertificatesTest extends TestCase
 
         $this->post('/api/v1/certificates/'.$c1['id'], ['points' => 6], ['Accept' => 'application/json'])->assertOk();
         $this->assertSame(6, collect($this->getJson('/api/v1/certifications')->json('data'))->firstWhere('staff_id', $agent->id)['cpd_points']);
+        $this->deleteJson('/api/v1/certificates/'.$c1['id'])->assertForbidden(); // admin only
+        $this->actingAs($this->makeUser('admin'));
         $this->deleteJson('/api/v1/certificates/'.$c1['id'])->assertNoContent();
         $this->assertSame(0, collect($this->getJson('/api/v1/certifications')->json('data'))->firstWhere('staff_id', $agent->id)['cpd_points']);
 

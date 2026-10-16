@@ -39,7 +39,7 @@
   <div style="flex:1;display:flex;flex-direction:column;min-width:0">
     <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
       <div style="font-size:13px;color:#6b6660;font-weight:500"><a href="./StaffDirectory.html">Staff Directory</a> / <span style="color:#1c1a19;font-weight:700">{{ name }}</span></div>
-      <sc-if value="{{ canEdit }}"><div class="btn-row"><button class="btn btn-primary" onClick="{{ onRenew }}"><span class="i i-refresh"></span> {{ renewLabel }}</button><button onClick="{{ onEdit }}" style="padding:9px 16px;border:1px solid #e8e3e0;border-radius:8px;background:#fff;color:#1c1a19;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">Edit profile</button></div></sc-if>
+      <sc-if value="{{ canEdit }}"><div class="btn-row"><sc-if value="{{ isAdmin }}"><button class="btn" style="color:#b42318" onClick="{{ onDelete }}">Delete</button></sc-if><button class="btn btn-primary" onClick="{{ onRenew }}"><span class="i i-refresh"></span> {{ renewLabel }}</button><button onClick="{{ onEdit }}" style="padding:9px 16px;border:1px solid #e8e3e0;border-radius:8px;background:#fff;color:#1c1a19;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">Edit profile</button></div></sc-if>
     </header>
     <main style="flex:1;padding:28px 32px">
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
@@ -108,6 +108,11 @@ class Component extends DCLogic {
   };
 
   onEdit = async () => { if (await this.forms.staffForm(this.state.p.staff)) { this.app.toast('Profile saved'); this.load(); } };
+  onDelete = async () => {
+    const st = this.state.p.staff;
+    if (await this.app.deleteRecords({ type: 'staff', ids: [st.id], what: st.name + ' (their login and staff record)' })) location.href = './StaffDirectory.html';
+  };
+
   onRenew = async () => {
     const app = this.app;
     const p = this.state.p;
@@ -134,7 +139,7 @@ class Component extends DCLogic {
     const app = this.app;
     const s = this.state;
     const p = s.p;
-    const base = { ...(app ? app.shellVals(s) : {}), onEdit: this.onEdit, onUpload: this.onUpload, onRenew: this.onRenew, renewLabel: 'Renew contract', canEdit: !!(s.me && ['admin', 'hr'].includes(s.me.role)) };
+    const base = { ...(app ? app.shellVals(s) : {}), onEdit: this.onEdit, onUpload: this.onUpload, onRenew: this.onRenew, renewLabel: 'Renew contract', onDelete: this.onDelete, isAdmin: !!(s.me && s.me.role === 'admin'), canEdit: !!(s.me && ['admin', 'hr'].includes(s.me.role)) };
     if (!app || !p) return { ...base, docs: [], stats: {} };
     const st = p.staff;
     const emp = { independent_contractor: 'Independent Contractor', permanent: 'Permanent Employee' }[st.employment_type];

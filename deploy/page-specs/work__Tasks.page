@@ -35,7 +35,7 @@ Workspace / Tasks
           <sc-if value="{{ t.canReview }}"><button class="btn btn-sm btn-primary" onClick="{{ t.onClose }}"><span class="i i-check-circle"></span> Happy — close task</button><button class="btn btn-sm" onClick="{{ t.onSendBack }}">Send back</button></sc-if>
           <sc-if value="{{ t.canComment }}"><button class="btn btn-sm" onClick="{{ t.onComment }}">Add update</button></sc-if>
           <sc-if value="{{ t.canReopen }}"><button class="btn btn-sm" onClick="{{ t.onReopen }}">Reopen</button></sc-if>
-          <sc-if value="{{ t.canEdit }}"><a class="link small" onClick="{{ t.onEdit }}">Edit</a><a class="link small" style="color:#b42318" onClick="{{ t.onDelete }}">Delete</a></sc-if>
+          <sc-if value="{{ t.canEdit }}"><a class="link small" onClick="{{ t.onEdit }}">Edit</a></sc-if><sc-if value="{{ t.canDelete }}"><a class="link small" style="color:#b42318" onClick="{{ t.onDelete }}">Delete</a></sc-if>
         </div>
       </div>
       <span class="{{ t.dueCls }}" style="white-space:nowrap">{{ t.due }}</span>
@@ -123,8 +123,7 @@ class Component extends DCLogic {
   };
 
   remove = async (t) => {
-    if (!confirm('Delete "' + t.title + '"?')) return;
-    if (await this.app.run(() => this.app.api('/tasks/' + t.id, { method: 'DELETE' }), 'Task deleted') !== undefined) this.load();
+    if (await this.app.deleteRecords({ type: 'task', ids: [t.id], what: 'the task "' + t.title + '"' })) this.load();
   };
 
   renderVals() {
@@ -180,7 +179,7 @@ class Component extends DCLogic {
           hasThread: (t.updates || []).length > 0,
           thread: (t.updates || []).map((u) => ({ label: (kindLabel[u.kind] || kindLabel.comment)[0], cls: (kindLabel[u.kind] || kindLabel.comment)[1], by: u.by || '', at: app.when(u.at), body: u.body || '' })),
           canSubmit: !!t.can_submit, canReview: !!t.can_review && t.status === 'submitted',
-          canComment: t.delegated && t.status !== 'closed', canReopen: !!t.can_reopen && t.delegated, canEdit: !!t.can_edit,
+          canComment: t.delegated && t.status !== 'closed', canReopen: !!t.can_reopen && t.delegated, canEdit: !!t.can_edit, canDelete: s.role === 'admin',
           onToggle: () => this.toggle(t), onSubmit: () => this.submit(t), onClose: () => this.closeTask(t), onSendBack: () => this.sendBack(t),
           onComment: () => this.comment(t), onReopen: () => this.reopen(t), onEdit: () => this.edit(t), onDelete: () => this.remove(t),
         };

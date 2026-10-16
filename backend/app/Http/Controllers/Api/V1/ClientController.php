@@ -84,8 +84,7 @@ class ClientController extends Controller
 
     public function destroy(Request $request, Client $client)
     {
-        abort_unless($request->user()->hasRole('admin'), 403, 'Only an administrator can delete a client. Deactivate them instead.');
-        $client->delete();
+        \App\Services\Archiver::deleteOne($request, 'client', 'clients', $client->id, $client->name);
 
         return response()->noContent();
     }

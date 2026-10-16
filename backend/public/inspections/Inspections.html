@@ -146,11 +146,10 @@ class Component extends DCLogic {
         canOutgoing: r.type === 'incoming' && r.status === 'completed',
         onOpen: () => { location.href = './Inspection.html?id=' + r.id; },
         editLabel: r.status === 'completed' ? 'View' : 'Edit',
-        canDelete: r.status !== 'completed' || (s.me && s.me.role === 'admin'),
+        canDelete: !!(s.me && s.me.role === 'admin'),
         onDelete: async (e) => {
           e.stopPropagation();
-          if (!confirm('Delete ' + r.reference + (r.property_address ? ' (' + r.property_address + ')' : '') + ' with all its photos, videos and signatures? This cannot be undone.')) return;
-          if (await app.run(() => app.api('/inspections/' + r.id, { method: 'DELETE' }), 'Inspection deleted') !== undefined) this.load();
+          if (await app.deleteRecords({ type: 'inspection', ids: [r.id], what: r.reference + (r.property_address ? ' (' + r.property_address + ')' : '') + ' with its photos, videos and signatures' })) this.load();
         },
         onOutgoing: (e) => { e.stopPropagation(); this.create({ type: 'outgoing', incoming_id: r.id }); },
       })) : [],

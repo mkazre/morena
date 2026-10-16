@@ -46,6 +46,7 @@
   <sc-if value="{{ can.email }}"><button class="btn" onClick="{{ onEmail }}"><span class="i i-mail"></span> Email to customer</button></sc-if>
   <button class="btn" onClick="{{ onPrint }}">Print / PDF</button>
   <sc-if value="{{ can.void }}"><button class="btn btn-danger" onClick="{{ onVoid }}">Void</button></sc-if>
+  <sc-if value="{{ canDelete }}"><button class="btn" style="color:#b42318" onClick="{{ onDelete }}"><span class="i i-trash"></span> Delete</button></sc-if>
 </sc-if>
 <sc-if value="{{ editing }}">
   <button class="btn" onClick="{{ onCancel }}">Cancel</button>
@@ -230,6 +231,10 @@ class Component extends DCLogic {
     if (d) this.setState({ doc: d });
   };
   onApprove = () => this.act('/approve', 'Approved — posted to the ledger');
+  onDelete = async () => {
+    const d = this.state.doc;
+    if (await this.app.deleteRecords({ type: this.kind === 'bills' ? 'bill' : 'invoice', ids: [d.id], what: (this.kind === 'bills' ? 'bill ' : 'invoice ') + (d.number || '(draft)') })) location.href = './' + (this.kind === 'bills' ? 'Bills' : 'Invoices') + '.html';
+  };
   onVoid = () => this.act('/void', 'Voided', 'Void ' + this.state.doc.number + '? Its ledger entry will be reversed out of all reports.');
   onPrint = () => window.print();
   onEmail = async () => {
@@ -275,7 +280,7 @@ class Component extends DCLogic {
     const word = bill ? 'bill' : 'invoice';
     const types = bill ? ['expense', 'asset'] : ['income'];
     const base = {
-      ...app.shellVals(s), editing: s.editing, viewing: !s.editing && !!d, error: s.error,
+      ...app.shellVals(s), editing: s.editing, viewing: !s.editing && !!d, error: s.error, onDelete: this.onDelete, canDelete: !!(this.state.me && this.state.me.role === 'admin'),
       plural: bill ? 'bills' : 'invoices', backHref: './' + (bill ? 'Bills' : 'Invoices') + '.html',
       contactLabel: bill ? 'Supplier' : 'Customer', contactWord: bill ? 'supplier' : 'customer',
       referenceLabel: bill ? 'Supplier invoice no.' : 'Reference / order no.',

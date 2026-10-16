@@ -80,7 +80,7 @@
 <sc-if value="{{ selected }}">
   <div class="card" style="margin-bottom:16px">
     <div class="card-title"><span>{{ sel.number }} · {{ sel.date }} <span class="{{ sel.statusClass }}">{{ sel.status }}</span></span>
-      <span class="btn-row"><sc-if value="{{ sel.canReverse }}"><button class="btn btn-sm" onClick="{{ onReverse }}">Reverse</button></sc-if><sc-if value="{{ sel.canVoid }}"><button class="btn btn-sm btn-danger" onClick="{{ onVoid }}">Void</button></sc-if><button class="btn btn-sm" onClick="{{ onClose }}">Close</button></span></div>
+      <span class="btn-row"><sc-if value="{{ sel.canReverse }}"><button class="btn btn-sm" onClick="{{ onReverse }}">Reverse</button></sc-if><sc-if value="{{ sel.canVoid }}"><button class="btn btn-sm btn-danger" onClick="{{ onVoid }}">Void</button></sc-if><sc-if value="{{ sel.canDelete }}"><button class="btn btn-sm" style="color:#b42318" onClick="{{ sel.onDelete }}">Delete</button></sc-if><button class="btn btn-sm" onClick="{{ onClose }}">Close</button></span></div>
     <div class="muted small" style="margin-bottom:10px">{{ sel.memo }} · {{ sel.source }}{{ sel.ref }} · by {{ sel.by }}</div>
     <div class="tbl-wrap"><table class="tbl">
       <thead><tr><th>Account</th><th>Description</th><th>Contact</th><th>VAT</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
@@ -216,7 +216,8 @@ class Component extends DCLogic {
       sel: e ? {
         number: e.number, date: app.date(e.date), memo: e.memo || '', source: e.source, ref: e.reference ? ' · ref ' + e.reference : '', by: e.created_by || 'system',
         status: fin.statusLabel(e.status), statusClass: fin.statusClass(e.status),
-        canVoid: e.status === 'posted' && !e.source_type, canReverse: e.status === 'posted',
+        canVoid: e.status === 'posted' && !e.source_type, canReverse: e.status === 'posted', canDelete: !!(this.state.me && this.state.me.role === 'admin'),
+        onDelete: async () => { if (await app.deleteRecords({ type: 'journal', ids: [e.id], what: 'journal ' + e.number })) { this.setState({ sel: null }); this.load(); } },
         lines: e.lines.map((l) => ({ account: l.account, ledgerHref: './Reports.html?report=general-ledger&account_id=' + l.account_id, description: l.description || '', contact: l.contact || '', tax: l.tax || '', debit: l.debit ? fin.amt(l.debit) : '', credit: l.credit ? fin.amt(l.credit) : '' })),
         totalDebit: fin.amt(e.lines.reduce((t, l) => t + l.debit, 0)), totalCredit: fin.amt(e.lines.reduce((t, l) => t + l.credit, 0)),
       } : { lines: [] },

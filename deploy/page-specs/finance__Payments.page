@@ -16,7 +16,7 @@ Finance / Payments & Expenses
       <tr>
         <td class="strong">{{ r.number }}</td><td>{{ r.date }}</td><td>{{ r.contact }}</td><td class="muted">{{ r.bank }}</td><td class="muted">{{ r.method }}</td><td class="muted">{{ r.reference }}</td>
         <td class="num strong" style="color:{{ r.color }}">{{ r.amount }}</td><td><span class="{{ r.statusClass }}">{{ r.status }}</span></td>
-        <td style="white-space:nowrap"><sc-if value="{{ r.receipt }}"><a class="link small" href="{{ r.receipt }}" target="_blank"><span class="i i-paperclip"></span> Receipt</a> · </sc-if><sc-if value="{{ r.noReceipt }}"><a class="link small" onClick="{{ r.onReceipt }}">+ Receipt</a> · </sc-if><a class="link small" href="{{ r.journalHref }}">Journal</a><sc-if value="{{ r.canVoid }}"> · <a class="link small" style="color:#b42318" onClick="{{ r.onVoid }}">Void</a></sc-if></td>
+        <td style="white-space:nowrap"><sc-if value="{{ r.receipt }}"><a class="link small" href="{{ r.receipt }}" target="_blank"><span class="i i-paperclip"></span> Receipt</a> · </sc-if><sc-if value="{{ r.noReceipt }}"><a class="link small" onClick="{{ r.onReceipt }}">+ Receipt</a> · </sc-if><a class="link small" href="{{ r.journalHref }}">Journal</a><sc-if value="{{ r.canVoid }}"> · <a class="link small" style="color:#b42318" onClick="{{ r.onVoid }}">Void</a></sc-if><sc-if value="{{ r.canDelete }}"> · <a class="link small" style="color:#b42318" onClick="{{ r.onDelete }}">Delete</a></sc-if></td>
       </tr>
     </sc-for>
   </tbody>
@@ -89,7 +89,8 @@ class Component extends DCLogic {
         },
         reference: p.reference || '', amount: (p.direction === 'made' ? '-' : '') + fin.amt(p.amount), color: p.direction === 'made' ? '#1c1a19' : '#2f7d5a',
         status: p.status === 'void' ? 'Void' : 'Posted', statusClass: fin.statusClass(p.status === 'void' ? 'void' : 'posted'),
-        journalHref: './Journals.html?id=' + p.journal_entry_id, canVoid: p.status !== 'void',
+        journalHref: './Journals.html?id=' + p.journal_entry_id, canVoid: p.status !== 'void', canDelete: !!(this.state.me && this.state.me.role === 'admin'),
+        onDelete: async () => { if (await app.deleteRecords({ type: 'payment', ids: [p.id], what: 'payment ' + p.number })) this.load(); },
         onVoid: async () => {
           if (!confirm('Void ' + p.number + '? Any invoice or bill it paid will show as unpaid again.')) return;
           if (await app.run(() => app.api('/finance/payments/' + p.id + '/void', { method: 'POST' }), 'Payment voided')) this.load();

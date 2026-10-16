@@ -13,7 +13,7 @@ Finance / Payroll
   <sc-if value="{{ run }}">
     <div class="card" style="margin-bottom:16px">
       <div class="card-title"><span>Payroll {{ run.period }} · pay date {{ run.payDate }} <span class="{{ run.statusClass }}">{{ run.status }}</span></span>
-        <span class="btn-row"><sc-if value="{{ run.draft }}"><button class="btn btn-sm" onClick="{{ onRecalc }}">Recalculate</button><button class="btn btn-sm btn-primary" onClick="{{ onFinalise }}">Finalise &amp; post</button></sc-if><button class="btn btn-sm" onClick="{{ onCloseRun }}">Close</button></span></div>
+        <span class="btn-row"><sc-if value="{{ run.draft }}"><button class="btn btn-sm" onClick="{{ onRecalc }}">Recalculate</button><button class="btn btn-sm btn-primary" onClick="{{ onFinalise }}">Finalise &amp; post</button></sc-if><sc-if value="{{ canDeleteRun }}"><button class="btn btn-sm" style="color:#b42318" onClick="{{ onDeleteRun }}">Delete run</button></sc-if><button class="btn btn-sm" onClick="{{ onCloseRun }}">Close</button></span></div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>Employee</th><th class="num">Gross</th><th class="num">PAYE</th><th class="num">UIF</th><th class="num">Other deductions</th><th class="num">Net pay</th><th class="num">SDL (employer)</th><th></th></tr></thead>
         <tbody>
@@ -101,6 +101,11 @@ class Component extends DCLogic {
     const run = await this.app.run(() => this.app.api('/finance/payroll/runs', { method: 'POST', body: { period: r.period, pay_date: r.pay_date } }), 'Recalculated');
     if (run) { this.setState({ run }); this.load(); }
   };
+  onDeleteRun = async () => {
+    const r = this.state.run;
+    if (await this.app.deleteRecords({ type: 'payroll_run', ids: [r.id], what: 'payroll ' + r.period + ' with all its payslips' + (r.status === 'finalised' ? ' and its posted journal' : '') })) { this.setState({ run: null }); this.load(); }
+  };
+
   onFinalise = async () => {
     const r = this.state.run;
     if (!confirm('Finalise payroll ' + r.period + '? This posts salaries, PAYE, UIF and SDL to the ledger and locks the run.')) return;
@@ -171,7 +176,7 @@ class Component extends DCLogic {
     const today = new Date().toISOString().slice(0, 10);
     const covered = s.tables.some((t) => t.starts_on.slice(0, 10) <= today && t.ends_on.slice(0, 10) >= today);
     const base = {
-      ...(app ? app.shellVals(s) : {}), onRun: this.onRun, onRecalc: this.onRecalc, onFinalise: this.onFinalise, onCloseRun: this.onCloseRun, onNewTable: this.onNewTable,
+      ...(app ? app.shellVals(s) : {}), onRun: this.onRun, onRecalc: this.onRecalc, onFinalise: this.onFinalise, onCloseRun: this.onCloseRun, onDeleteRun: this.onDeleteRun, canDeleteRun: !!(this.state.me && this.state.me.role === 'admin'), onNewTable: this.onNewTable,
       tabs: tabs.map(([k, label]) => ({ label, cls: 'tab' + (s.tab === k ? ' on' : ''), onClick: () => this.setState({ tab: k }) })),
       onRuns: s.tab === 'runs', onEmployees: s.tab === 'employees', onTables: s.tab === 'tables', noRuns: !s.runs.length,
       tableWarning: s.tables.length && !covered ? 'No SARS tax table covers today. Open "SARS tax tables" → "Add tax year" and enter this year\'s figures before running payroll.' : null,

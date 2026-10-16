@@ -20,7 +20,7 @@ class ArchiveController extends Controller
     /** type => [table, label column, finance (needs typed DELETE + emailed code)] */
     public const TYPES = [
         'deal' => ['deals', 'property_title', false], 'lead' => ['leads', 'name', false], 'listing' => ['listings', 'title', false],
-        'client' => ['clients', 'name', false], 'staff' => ['users', 'name', false], 'task' => ['tasks', 'title', false],
+        'client' => ['clients', 'name', false], 'staff' => ['users', 'name', false], 'user' => ['users', 'name', false], 'task' => ['tasks', 'title', false],
         'appointment' => ['appointments', 'title', false], 'inspection' => ['inspections', 'reference', false], 'document' => ['documents', 'name', false],
         'template' => ['document_templates', 'name', false], 'contract' => ['contracts', 'type', false], 'campaign' => ['campaigns', 'subject', false],
         'course' => ['courses', 'title', false], 'certificate' => ['staff_certificates', 'title', false], 'upload_link' => ['client_upload_links', 'id', false],
@@ -59,7 +59,7 @@ class ArchiveController extends Controller
         $d = $request->validate(['type' => ['required', Rule::in(array_keys(self::TYPES))], 'ids' => ['required', 'array', 'min:1', 'max:500'], 'ids.*' => ['integer']]);
         [$table, $labelCol, $finance] = self::TYPES[$d['type']];
         $ids = $this->ids($d['type'], $d['ids']);
-        abort_if(in_array($request->user()->id, $d['type'] === 'staff' ? $ids : [], true), 422, 'You can\'t delete your own login.');
+        abort_if(in_array($request->user()->id, in_array($d['type'], ['staff', 'user'], true) ? array_map('intval', $ids) : [], true), 422, 'You can\'t delete your own login.');
         $names = DB::table($table)->whereIn('id', $ids)->pluck($labelCol)->filter()->map(fn ($v) => (string) $v)->values();
         abort_if(DB::table($table)->whereIn('id', $ids)->count() === 0, 404, 'Nothing found to delete — it may already be deleted.');
 

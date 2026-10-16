@@ -55,7 +55,7 @@
       <tr>
         <td class="strong">{{ c.name }}<sc-if value="{{ c.isAgent }}"> <span class="badge b-brand">agent</span></sc-if></td><td class="muted">{{ c.type }}</td><td class="muted">{{ c.email }}</td><td class="muted">{{ c.phone }}</td><td class="muted">{{ c.vat }}</td>
         <td class="num">{{ c.owes }}</td><td class="num">{{ c.owe }}</td>
-        <td style="white-space:nowrap"><a class="link small" href="{{ c.invoiceHref }}">{{ c.newDoc }}</a> · <a class="link small" onClick="{{ c.onEdit }}">Edit</a></td>
+        <td style="white-space:nowrap"><a class="link small" href="{{ c.invoiceHref }}">{{ c.newDoc }}</a> · <a class="link small" onClick="{{ c.onEdit }}">Edit</a><sc-if value="{{ c.canDelete }}"> · <a class="link small" style="color:#b42318" onClick="{{ c.onDelete }}">Delete</a></sc-if></td>
       </tr>
     </sc-for>
   </tbody>
@@ -115,7 +115,8 @@ class Component extends DCLogic {
         owes: c.owes_us ? fin.amt(c.owes_us) : '—', owe: c.we_owe ? fin.amt(c.we_owe) : '—',
         newDoc: c.type === 'supplier' ? 'New bill' : 'New invoice',
         invoiceHref: './Document.html?kind=' + (c.type === 'supplier' ? 'bills' : 'invoices') + '&new=1&contact_id=' + c.id,
-        onEdit: () => this.edit(c),
+        onEdit: () => this.edit(c), canDelete: !!(this.state.me && this.state.me.role === 'admin'),
+        onDelete: async () => { if (await app.deleteRecords({ type: 'contact', ids: [c.id], what: c.name + ' and everything posted against them' })) this.load(); },
       })) : [],
     };
   }

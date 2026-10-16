@@ -160,8 +160,7 @@ class Component extends DCLogic {
         meta: [app.date(c.completed_on), c.type === 'cpd' ? c.points + ' points' : null, c.provider, c.expires_on ? 'expires ' + app.date(c.expires_on) : null].filter(Boolean).join(' · '),
         hasFile: c.has_file, view: c.download_url ? c.download_url + '?inline=1' : '#', download: c.download_url || '#',
         onEdit: () => this.certForm(c), onDelete: async () => {
-          if (!confirm('Delete "' + c.title + '"?')) return;
-          if (await app.run(() => app.api('/certificates/' + c.id, { method: 'DELETE' }), 'Deleted') !== undefined) this.load();
+          if (await app.deleteRecords({ type: 'certificate', ids: [c.id], what: 'the certificate "' + c.title + '"' })) this.load();
         } })),
     };
   }

@@ -62,10 +62,7 @@ class ListingController extends Controller
         abort_unless($this->scoped($request)->whereKey($listing->id)->exists(), 404);
         $openDeals = \App\Models\Deal::where('listing_id', $listing->id)->where('status', 'open')->count();
         abort_if($openDeals && ! $request->boolean('force'), 409, 'This listing has '.$openDeals.' open deal'.($openDeals === 1 ? '' : 's').'. Delete anyway? The deal'.($openDeals === 1 ? ' keeps' : 's keep').' the property name.');
-        if ($listing->photo_path) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($listing->photo_path);
-        }
-        $listing->delete();
+        \App\Services\Archiver::deleteOne($request, 'listing', 'listings', $listing->id, $listing->title); // photo kept for restore
 
         return response()->noContent();
     }

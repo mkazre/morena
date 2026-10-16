@@ -298,9 +298,8 @@ class InspectionController extends Controller
     public function destroy(Request $request, int $id)
     {
         $i = $this->find($request, $id);
-        abort_if($i->isLocked() && ! $request->user()->hasRole('admin'), 423, 'Completed reports can only be deleted by an administrator.');
-        Storage::deleteDirectory('inspections/'.$i->id);
-        $i->delete();
+        // Photos, videos and signatures stay on disk so the report can be restored from the Archive.
+        \App\Services\Archiver::deleteOne($request, 'inspection', 'inspections', $i->id, $i->reference.($i->property_address ? ' — '.$i->property_address : ''));
 
         return response()->noContent();
     }

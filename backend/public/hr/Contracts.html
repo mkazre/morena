@@ -62,7 +62,7 @@
                 <td style="padding:14px 0;color:#6b6660">{{ c.start }}</td>
                 <td style="padding:14px 0;color:#6b6660">{{ c.expiry }}<div class="{{ c.leftCls }}">{{ c.left }}</div></td>
                 <td style="padding:14px 0"><span style="{{ c.badge }}">{{ c.status }}</span></td>
-                <td style="padding:14px 20px;white-space:nowrap"><a href="{{ c.url }}" onClick="{{ c.onLink }}" style="font-weight:600;font-size:12.5px">{{ c.linkLabel }}</a><sc-if value="{{ c.canRenew }}"> · <a href="#" onClick="{{ c.onRenew }}" style="font-weight:700;font-size:12.5px">Renew 12 months</a></sc-if></td>
+                <td style="padding:14px 20px;white-space:nowrap"><a href="{{ c.url }}" onClick="{{ c.onLink }}" style="font-weight:600;font-size:12.5px">{{ c.linkLabel }}</a><sc-if value="{{ c.canDelete }}"> · <a href="#" onClick="{{ c.onDelete }}" style="font-weight:600;font-size:12.5px;color:#b42318">Delete</a></sc-if><sc-if value="{{ c.canRenew }}"> · <a href="#" onClick="{{ c.onRenew }}" style="font-weight:700;font-size:12.5px">Renew 12 months</a></sc-if></td>
               </tr>
             </sc-for>
           </tbody>
@@ -112,6 +112,7 @@ class Component extends DCLogic {
         status: c.staff_active ? st.label : 'Staff left' + (c.staff_end_date ? ' ' + app.date(c.staff_end_date) : ''), badge: st.style, onEdit: edit,
         left: c.days_left == null || !c.is_current || !c.staff_active ? '' : c.days_left < 0 ? 'Expired ' + -c.days_left + ' days ago' : c.days_left === 0 ? 'Ends today' : c.days_left + ' days left',
         leftCls: 'small ' + (c.days_left != null && c.days_left <= 30 ? 'neg strong' : c.days_left != null && c.days_left <= 90 ? 'strong' : 'muted'),
+        canDelete: !!(s.me && s.me.role === 'admin'), onDelete: async (e) => { e.preventDefault(); if (await app.deleteRecords({ type: 'contract', ids: [c.id], what: c.name + "'s " + c.type + ' contract' })) this.load(); },
         canRenew: c.is_current && c.staff_active && c.days_left != null && c.days_left <= 90, onRenew: (e) => { e.preventDefault(); this.renew(c); },
         url: c.has_file ? '/api/v1/contracts/' + c.id + '/download' : '#',
         linkLabel: c.has_file ? 'View PDF' : 'Upload PDF',

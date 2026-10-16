@@ -55,7 +55,7 @@
               <div style="font-size:12.5px;color:#6b6660;margin-bottom:10px">{{ item.suburb }}</div>
               <div style="font-size:17px;font-weight:700;color:#7a1528;margin-bottom:8px">R{{ item.price }}</div>
               <div style="font-size:12px;color:#6b6660">{{ item.agent }} · {{ item.beds }} bed · {{ item.baths }} bath</div>
-              <div style="display:flex;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid #f1ede9;font-size:12.5px;font-weight:600"><a href="{{ item.brochure }}" onClick="{{ item.stop }}">Brochure &amp; QR</a><a href="{{ item.cma }}" onClick="{{ item.stop }}">Market analysis</a><a href="#" onClick="{{ item.onEditLink }}" style="margin-left:auto">Edit</a><a href="#" onClick="{{ item.onDelete }}" style="color:#b42318">Delete</a></div>
+              <div style="display:flex;gap:14px;margin-top:12px;padding-top:10px;border-top:1px solid #f1ede9;font-size:12.5px;font-weight:600"><a href="{{ item.brochure }}" onClick="{{ item.stop }}">Brochure &amp; QR</a><a href="{{ item.cma }}" onClick="{{ item.stop }}">Market analysis</a><a href="#" onClick="{{ item.onEditLink }}" style="margin-left:auto">Edit</a><sc-if value="{{ item.canDelete }}"><a href="#" onClick="{{ item.onDelete }}" style="color:#b42318">Delete</a></sc-if></div>
             </div>
           </div>
         </sc-for>
@@ -99,15 +99,10 @@ class Component extends DCLogic {
         stop: (e) => e.stopPropagation(),
         onEdit: async () => { if (await this.forms.listingForm(l)) { app.toast('Listing saved'); this.load(); } },
         onEditLink: async (e) => { e.preventDefault(); e.stopPropagation(); if (await this.forms.listingForm(l)) { app.toast('Listing saved'); this.load(); } },
+        canDelete: !!(this.state.me && this.state.me.role === 'admin'),
         onDelete: async (e) => {
           e.preventDefault(); e.stopPropagation();
-          if (!confirm('Delete the listing "' + l.title + '"? This cannot be undone.')) return;
-          try { await app.api('/listings/' + l.id, { method: 'DELETE' }); }
-          catch (err) {
-            if (err.status !== 409 || !confirm(err.message)) { if (err.status !== 409) app.toast(err.message, 'warn'); return; }
-            await app.run(() => app.api('/listings/' + l.id + '?force=1', { method: 'DELETE' }));
-          }
-          app.toast('Listing deleted'); this.load();
+          if (await app.deleteRecords({ type: 'listing', ids: [l.id], what: 'the listing "' + l.title + '"' })) this.load();
         },
       };
     }) : [];

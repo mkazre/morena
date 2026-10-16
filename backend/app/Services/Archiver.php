@@ -324,6 +324,15 @@ class Archiver
         return new self;
     }
 
+    /** For the older per-record DELETE endpoints (used by the mobile app): admin only, archived, reason optional. */
+    public static function deleteOne(\Illuminate\Http\Request $request, string $type, string $table, int $id, string $label): ArchiveBatch
+    {
+        abort_unless($request->user()->hasRole('admin'), 403, 'Only an administrator can delete — it goes to the Archive and can be restored.');
+        $reason = trim((string) $request->input('reason')) ?: 'Deleted by '.$request->user()->name.($request->bearerToken() ? ' in the mobile app' : '');
+
+        return self::make()->delete($table, [$id], ucfirst($type).': '.$label, $reason, $request->user(), 'record', $type);
+    }
+
     public function items(): Collection
     {
         return collect($this->items);

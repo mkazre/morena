@@ -121,7 +121,11 @@ class InspectionTest extends TestCase
         $this->actingAs($a->user);
         Inspection::find($id)->update(['status' => 'completed']);
         $this->postJson("/api/v1/inspections/$id/reopen")->assertForbidden();
-        $this->deleteJson("/api/v1/inspections/$id")->assertStatus(423);
+        $this->deleteJson("/api/v1/inspections/$id")->assertForbidden(); // only admins delete (into the Archive)
+        $this->actingAs($this->makeUser('admin'));
+        $this->deleteJson("/api/v1/inspections/$id")->assertNoContent();
+        $this->assertNull(Inspection::find($id));
+        $this->assertSame(1, \App\Models\ArchiveBatch::where('type', 'inspection')->count());
 
         $this->actingAs($this->makeUser('hr'));
         $this->getJson('/api/v1/inspections')->assertForbidden();

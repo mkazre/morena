@@ -11,6 +11,7 @@ import { SignaturePad, type SignaturePadHandle } from '../../components/Signatur
 import { Badge, Button, Card, ErrorBox, Field, H2, Icon, Label, Loading, Muted } from '../../components/ui';
 import { api, BASE_URL } from '../../lib/api';
 import { confirm, notice } from '../../lib/dialog';
+import { hasRole, useAuth } from '../../lib/auth';
 import { date, rand } from '../../lib/format';
 import { uploadAsset, type Inspection, type Item, type Media, type Room, type Template } from '../../lib/inspections';
 import { colors } from '../../lib/theme';
@@ -34,6 +35,7 @@ const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 const rated = (i: Item) => !!(i.condition || i.rating);
 
 export default function InspectionScreen() {
+  const isAdmin = hasRole(useAuth().session, ['admin']);
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const [tpl, setTpl] = useState<Template | null>(null);
@@ -232,7 +234,7 @@ export default function InspectionScreen() {
     finally { setBusy(false); }
   };
   const removeReport = async () => {
-    if (!(await confirm('Delete ' + x.reference + '?', 'All its photos, videos and signatures are removed. This cannot be undone.', 'Delete', true))) return;
+    if (!(await confirm('Delete ' + x.reference + '?', 'With its photos, videos and signatures. ' + 'It goes to the Archive — an administrator can restore it.', 'Delete', true))) return;
     try { await api('/inspections/' + x.id, { method: 'DELETE' }); router.back(); }
     catch (e: any) { notice('Not deleted', e.message); }
   };
@@ -251,7 +253,7 @@ export default function InspectionScreen() {
           {x.can_reopen ? <Button small variant="secondary" title="Reopen" icon="lock-open-outline" onPress={reopen} /> : null}
           {x.type === 'incoming' && x.status === 'completed' ? <Button small variant="secondary" title="Start outgoing" icon="exit-outline" loading={busy} onPress={startOutgoing} /> : null}
           <Button small variant="secondary" title="Print / PDF on web" icon="print-outline" onPress={openWeb} />
-          {x.can_edit || x.can_reopen ? <Button small variant="danger" title="Delete" icon="trash-outline" onPress={removeReport} /> : null}
+          {isAdmin ? <Button small variant="danger" title="Delete" icon="trash-outline" onPress={removeReport} /> : null}
         </View>
         <InspectionReport x={x} tpl={tpl} />
       </ScrollView>

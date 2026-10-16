@@ -1,0 +1,119 @@
+@@crumb
+System / Archive
+@@actions
+@@body
+<div class="page-head">
+  <div><h1>Archive &amp; clean-up</h1><p>Nothing deleted in the system is lost: every deletion lands here with what was deleted, who, when and why — and can be restored exactly as it was. Use Data clean-up to clear demo or test data, and Finance reset to start the books afresh.</p></div>
+</div>
+<div class="toolbar" style="margin-bottom:14px"><sc-for list="{{ tabs }}" as="t"><span class="{{ t.cls }}" onClick="{{ t.onClick }}">{{ t.label }}</span></sc-for></div>
+
+<sc-if value="{{ isList }}">
+  <div class="toolbar">
+    <input class="txt" style="max-width:260px" placeholder="Search what or why…" value="{{ q }}" onInput="{{ onSearch }}" />
+    <select class="sel" value="{{ status }}" onChange="{{ onStatus }}"><option value="active">In the archive</option><option value="restored">Restored</option><option value="">All</option></select>
+  </div>
+  <div class="card" style="padding:0"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Deleted</th><th>What</th><th>Reason</th><th>By</th><th class="num">Records</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <sc-if value="{{ empty }}"><tr><td colspan="7" class="empty">Nothing here.</td></tr></sc-if>
+      <sc-for list="{{ rows }}" as="r">
+        <tr>
+          <td class="small" style="white-space:nowrap">{{ r.when }}</td>
+          <td><div class="strong small">{{ r.label }}</div><div class="muted small">{{ r.detail }}</div></td>
+          <td class="small">{{ r.reason }}</td>
+          <td class="small">{{ r.by }}<div class="muted small">{{ r.ip }}</div></td>
+          <td class="num">{{ r.count }}</td>
+          <td><span class="{{ r.cls }}">{{ r.status }}</span><div class="muted small">{{ r.restoredLine }}</div></td>
+          <td><sc-if value="{{ r.canRestore }}"><button class="btn btn-sm" onClick="{{ r.onRestore }}"><span class="i i-refresh"></span> Restore</button></sc-if></td>
+        </tr>
+      </sc-for>
+    </tbody>
+  </table></div></div>
+</sc-if>
+
+<sc-if value="{{ isBulk }}">
+  <div class="card" style="max-width:760px">
+    <div class="card-title">{{ bulkTitle }}</div>
+    <p class="small muted" style="margin-top:0">{{ bulkIntro }}</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0">
+      <sc-for list="{{ targets }}" as="t"><label style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px"><input type="checkbox" checked="{{ t.on }}" onChange="{{ t.onToggle }}" /> <span>{{ t.label }}</span></label></sc-for>
+    </div>
+    <div class="btn-row"><button class="btn" onClick="{{ onSelectAll }}">Select all</button><button class="btn btn-primary" style="background:#b42318;border-color:#b42318" onClick="{{ onBulk }}"><span class="i i-trash"></span> {{ bulkButton }}</button></div>
+    <p class="small muted" style="margin-bottom:0">You'll see exactly how many records will go, then type DELETE and enter a code emailed to you. Everything can be restored from the Deleted items tab.</p>
+  </div>
+</sc-if>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], tab: 'list', rows: [], q: '', status: 'active', picked: {} };
+
+  CLEANUP = [['listings', 'Listings / properties'], ['deals', 'Deals — with their commission, stage dates, notes, documents, tasks and commission invoices'], ['leads', 'Leads'],
+    ['clients', 'Client database'], ['documents', 'Documents (Records Hub and every document linked to deals, staff, etc.)'], ['inspections', 'Inspections (with photos & signatures)'],
+    ['tasks', 'Tasks'], ['appointments', 'Appointments / calendar'], ['campaigns', 'Mailings'], ['client_upload_links', 'Client upload links']];
+  FINANCE = [['invoices', 'Invoices (with their journals and allocations)'], ['bills', 'Bills (with their journals)'], ['payments', 'Payments, receipts & expenses'],
+    ['journal_entries', 'All journal entries — every posting; the trial balance starts from zero'], ['bank_transactions', 'Bank statement lines'], ['bank_reconciliations', 'Bank reconciliations'],
+    ['payroll_runs', 'Payroll runs and salary payslips'], ['commission_payslips', 'Commission payouts / payslips'], ['recurring_documents', 'Recurring invoices & bills'], ['budgets', 'Budgets'],
+    ['contacts', 'Customers & suppliers']];
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('archive', ['admin']));
+    const tab = ['list', 'cleanup', 'finance'].includes(this.app.param('tab')) ? this.app.param('tab') : 'list';
+    this.setState({ tab }, this.load);
+  }
+
+  load = async () => {
+    const q = new URLSearchParams();
+    if (this.state.status) q.set('status', this.state.status);
+    if (this.state.q) q.set('search', this.state.q);
+    const res = await this.app.run(() => this.app.api('/archive?' + q));
+    if (res) this.setState({ rows: res.data });
+  };
+
+  onSearch = (e) => { this.setState({ q: e.target.value }); clearTimeout(this.t); this.t = setTimeout(this.load, 300); };
+  onStatus = (e) => this.setState({ status: e.target.value }, this.load);
+
+  restore = async (r) => {
+    if (!confirm('Restore "' + r.label + '"? All ' + r.item_count + ' records go back exactly as they were (same IDs and links).')) return;
+    if (await this.app.run(() => this.app.api('/archive/' + r.id + '/restore', { method: 'POST' }), 'Restored')) this.load();
+  };
+
+  list = () => (this.state.tab === 'finance' ? this.FINANCE : this.CLEANUP);
+  onSelectAll = () => this.setState({ picked: Object.fromEntries(this.list().map(([k]) => [k, true])) });
+
+  onBulk = async () => {
+    const app = this.app;
+    const kind = this.state.tab === 'finance' ? 'finance_reset' : 'cleanup';
+    const targets = this.list().map(([k]) => k).filter((k) => this.state.picked[k]);
+    if (!targets.length) { app.toast('Tick what to clear first', 'warn'); return; }
+    const p = await app.run(() => app.api('/archive/bulk-preview', { method: 'POST', body: { kind, targets } }));
+    if (!p) return;
+    if (!p.total) { app.toast('There is nothing to clear in what you ticked'); return; }
+    const intro = (kind === 'finance_reset' ? 'This clears the selected finance records. The chart of accounts, tax rates, SARS tax tables and finance settings stay.' : 'This clears all of the selected data.')
+      + '\n\n' + p.tables.map((t) => '• ' + t.count + ' ' + t.label).join('\n') + '\n\nTotal: ' + p.total + ' records.'
+      + (p.links ? ' ' + p.links + ' other records keep existing and just lose their link.' : '')
+      + '\n\nEverything goes to the Archive as one item and can be restored in one click.';
+    const out = await app.confirmDeletion({ title: kind === 'finance_reset' ? 'Finance reset' : 'Data clean-up', intro, secure: true, purpose: kind,
+      send: (extra) => app.api('/archive/bulk', { method: 'POST', body: { kind, targets, ...extra } }) });
+    if (out) this.setState({ tab: 'list', picked: {} }, this.load);
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const base = { ...(app ? app.shellVals(s) : {}), q: s.q, status: s.status, onSearch: this.onSearch, onStatus: this.onStatus, onBulk: this.onBulk, onSelectAll: this.onSelectAll,
+      isList: s.tab === 'list', isBulk: s.tab !== 'list',
+      tabs: [['list', 'Deleted items'], ['cleanup', 'Data clean-up'], ['finance', 'Finance reset']].map(([k, label]) => ({ label, cls: 'chip' + (s.tab === k ? ' on' : ''), onClick: () => this.setState({ tab: k, picked: {} }) })) };
+    if (!app) return { ...base, rows: [], targets: [] };
+    return {
+      ...base, empty: !s.rows.length,
+      rows: s.rows.map((r) => ({ when: app.when(r.deleted_at), label: r.label, detail: (r.summary || []).slice(0, 4).map((t) => t.count + ' ' + t.label).join(' · '), reason: r.reason,
+        by: r.deleted_by || '—', ip: r.ip || '', count: r.item_count, status: r.restored_at ? 'Restored' : r.kind === 'finance_reset' ? 'Finance reset' : r.kind === 'cleanup' ? 'Clean-up' : 'Deleted',
+        cls: 'badge ' + (r.restored_at ? 'b-ok' : 'b-warn'), restoredLine: r.restored_at ? app.when(r.restored_at) + ' by ' + (r.restored_by || '—') : '',
+        canRestore: !r.restored_at, onRestore: () => this.restore(r) })),
+      bulkTitle: s.tab === 'finance' ? 'Finance reset' : 'Data clean-up',
+      bulkIntro: s.tab === 'finance' ? 'Clear test transactions so you can start capturing real data. Tick what to clear.' : 'Clear demo or test data. Tick what to clear — related records go with them (e.g. deals take their commission, documents and tasks).',
+      bulkButton: s.tab === 'finance' ? 'Reset selected finance data' : 'Clear selected data',
+      targets: this.list().map(([k, label]) => ({ label, on: !!s.picked[k], onToggle: (e) => this.setState({ picked: { ...s.picked, [k]: e.target.checked } }) })),
+    };
+  }
+}

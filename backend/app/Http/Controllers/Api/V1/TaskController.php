@@ -201,8 +201,7 @@ class TaskController extends Controller
     {
         $user = $request->user();
         $this->authorizeTask($user, $task);
-        abort_if($task->isDelegated() && $task->created_by !== $user->id && ! Scope::isOrgWide($user), 403, 'Only the person who gave the task can delete it.');
-        $task->delete();
+        \App\Services\Archiver::deleteOne($request, 'task', 'tasks', $task->id, $task->title);
 
         return response()->noContent();
     }

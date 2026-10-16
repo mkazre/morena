@@ -53,6 +53,7 @@ Sales / Client database
           <sc-if value="{{ d.hasEmail }}"><button class="btn btn-sm" onClick="{{ onEmail }}"><span class="i i-mail"></span> Email</button></sc-if>
           <button class="btn btn-sm" onClick="{{ onAddProperty }}">+ Property</button>
           <button class="btn btn-sm" onClick="{{ onToggleActive }}">{{ d.toggleLabel }}</button>
+          <sc-if value="{{ isAdmin }}"><button class="btn btn-sm" style="color:#b42318" onClick="{{ onDeleteClient }}">Delete</button></sc-if>
         </div>
         <div class="card-title" style="font-size:13px">Properties</div>
         <sc-if value="{{ d.noProps }}"><div class="muted small" style="margin-bottom:10px">None yet. Deals add these automatically; add older sales with “+ Property”.</div></sc-if>
@@ -201,6 +202,10 @@ class Component extends DCLogic {
     const out = await this.app.run(() => this.app.api('/clients/' + c.id, { method: 'PUT', body: { is_active: !c.is_active } }));
     if (out) { this.setState({ sel: out }); this.load(); }
   };
+  onDeleteClient = async () => {
+    const c = this.state.sel;
+    if (await this.app.deleteRecords({ type: 'client', ids: [c.id], what: c.name + ' from the client database' })) { this.setState({ sel: null }); this.load(); }
+  };
   onAddProperty = async () => {
     const c = this.state.sel;
     const out = await this.app.form({ title: 'Add a property for ' + c.name, intro: 'For sales not captured as deals (older transactions). The registration date drives the anniversary message.', submitLabel: 'Add',
@@ -308,7 +313,7 @@ Skipped ' + sk.length + ':
     const { app, x } = this;
     const s = this.state;
     const base = { ...(app ? app.shellVals(s) : {}), onSync: this.onSync, onImport: this.onImport, onNew: this.onNew, f: s.f, onSearch: this.onSearch, onArea: this.onArea,
-      onGroup: this.onGroup, onStatus: this.onStatus, onEdit: this.onEdit, onToggleActive: this.onToggleActive, onAddProperty: this.onAddProperty, onEmail: this.onEmail, onNewMailing: this.onNewMailing,
+      onGroup: this.onGroup, onStatus: this.onStatus, onEdit: this.onEdit, onToggleActive: this.onToggleActive, onAddProperty: this.onAddProperty, onEmail: this.onEmail, onDeleteClient: this.onDeleteClient, isAdmin: !!(s.me && s.me.role === 'admin'), onNewMailing: this.onNewMailing,
       groupOptions: Object.entries(this.GROUPS).map(([value, label]) => ({ value, label })),
       isClients: s.tab === 'clients', isCelebrations: s.tab === 'celebrations', isMailings: s.tab === 'mailings', isMessages: s.tab === 'messages' };
     if (!app || !x) return { ...base, tabs: [], rows: [], groupKpis: [], celebs: [], mailings: [], msgCards: [], d: {}, noSel: true, hasSel: false };

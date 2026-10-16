@@ -398,8 +398,7 @@ class Component extends DCLogic {
   };
   onDelete = async () => {
     const x = this.state.x;
-    if (!confirm('Delete ' + x.reference + ' with all its photos, videos and signatures? This cannot be undone.')) return;
-    if (await this.app.run(() => this.app.api('/inspections/' + x.id, { method: 'DELETE' }), 'Inspection deleted') !== undefined) location.href = './Inspections.html';
+    if (await this.app.deleteRecords({ type: 'inspection', ids: [x.id], what: x.reference + ' with its photos, videos and signatures' })) location.href = './Inspections.html';
   };
 
   onReopen = async () => {
@@ -430,7 +429,7 @@ class Component extends DCLogic {
     const { app } = this;
     const s = this.state;
     const x = s.x;
-    const base = { ...(app ? app.shellVals(s) : {}), onPrint: this.onPrint, onPreview: this.onPreview, onEditMode: this.onEditMode, onReopen: this.onReopen, onDelete: this.onDelete, canDelete: !!(s.x && (s.x.can_edit || s.x.can_reopen)) };
+    const base = { ...(app ? app.shellVals(s) : {}), onPrint: this.onPrint, onPreview: this.onPreview, onEditMode: this.onEditMode, onReopen: this.onReopen, onDelete: this.onDelete, canDelete: !!(s.me && s.me.role === 'admin') };
     if (!app || !x || !s.tpl) return { ...base, loading: true, isForm: false, isReport: false, steps: [], r: {} };
     const tpl = s.tpl;
     const cmp = x.comparison;
