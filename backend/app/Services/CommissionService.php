@@ -79,24 +79,29 @@ class CommissionService
     }
 
     /**
-     * Highest tier (by position) whose deal-count OR volume threshold the agent meets.
+     * Highest tier (by position) whose deal-count OR gross-commission threshold the agent meets.
+     * Gross commission volume = commission excl. VAT on the agent's deals closed in the trailing 12 months.
      * A tier with neither threshold set is the entry tier everyone qualifies for.
      */
     public function resolveTier(Staff $agent): ?CommissionTier
     {
-        $closed = Deal::forAgent($agent->id)
-            ->where('status', 'closed')
-            ->where('closed_at', '>=', now()->subMonths(12));
-        $count = (clone $closed)->count();
-        $volume = (float) (clone $closed)->sum('sale_value');
+        [$count, $gross] = self::trailingPerformance($agent);
 
-        return CommissionTier::orderByDesc('position')->get()->first(function (CommissionTier $t) use ($count, $volume) {
-            if ($t->min_deals === null && $t->min_volume === null) {
+        return CommissionTier::orderByDesc('position')->get()->first(function (CommissionTier $t) use ($count, $gross) {
+            if ($t->min_deals === null && $t->min_gross_commission === null) {
                 return true;
             }
 
             return ($t->min_deals !== null && $count >= $t->min_deals)
-                || ($t->min_volume !== null && $volume >= $t->min_volume);
+                || ($t->min_gross_commission !== null && $gross >= $t->min_gross_commission);
         });
+    }
+
+    /** [closed deals, gross commission] over the trailing 12 months. */
+    public static function trailingPerformance(Staff $agent): array
+    {
+        $closed = Deal::forAgent($agent->id)->where('status', 'closed')->where('closed_at', '>=', now()->subMonths(12));
+
+        return [(clone $closed)->count(), round((float) Commission::whereIn('deal_id', (clone $closed)->select('id'))->sum('commission_amount'), 2)];
     }
 }

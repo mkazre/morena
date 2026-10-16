@@ -25,7 +25,8 @@ class CommissionTest extends TestCase
     {
         for ($i = 0; $i < $n; $i++) {
             Deal::create(['property_title' => "Old $i", 'sale_value' => $value, 'pipeline_stage_id' => PipelineStage::finalStage()->id,
-                'selling_agent_id' => $agentId, 'listing_agent_id' => $agentId, 'status' => 'closed', 'closed_at' => now()->subMonths(2)]);
+                'selling_agent_id' => $agentId, 'listing_agent_id' => $agentId, 'status' => 'closed', 'closed_at' => now()->subMonths(2), 'commission_rate_percent' => 6]);
+            app(CommissionService::class)->calculateForDeal(Deal::latest('id')->first());
         }
     }
 
@@ -53,10 +54,12 @@ class CommissionTest extends TestCase
         $this->assertSame('Senior / top agent', app(CommissionService::class)->resolveTier($agent)->name);
     }
 
-    public function test_volume_threshold_also_qualifies(): void
+    public function test_gross_commission_threshold_also_qualifies(): void
     {
         $agent = $this->makeAgent();
-        $this->closedDeals($agent->id, 2, 6_000_000); // R12m volume
+        $this->closedDeals($agent->id, 1, 9_000_000); // R540k gross commission — not enough
+        $this->assertSame('Junior agent', app(CommissionService::class)->resolveTier($agent)->name);
+        $this->closedDeals($agent->id, 1, 2_000_000); // + R120k = R660k ≥ R600k
         $this->assertSame('Senior / top agent', app(CommissionService::class)->resolveTier($agent)->name);
     }
 

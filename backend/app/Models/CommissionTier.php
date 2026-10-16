@@ -13,7 +13,7 @@ class CommissionTier extends Model
     protected function casts(): array
     {
         return [
-            'min_volume' => 'float',
+            'min_gross_commission' => 'float',
             'agent_split_percent' => 'float',
             'agency_split_percent' => 'float',
         ];

@@ -28,9 +28,9 @@ class ReferenceDataSeeder extends Seeder
         if (! CommissionTier::exists()) {
             // SA market norms (CLAUDE.md): junior 20–40%, experienced 40–60%, senior 60–70%+.
             CommissionTier::insert([
-                ['name' => 'Junior agent', 'min_deals' => null, 'min_volume' => null, 'agent_split_percent' => 40, 'agency_split_percent' => 60, 'position' => 0, 'created_at' => now(), 'updated_at' => now()],
-                ['name' => 'Experienced agent', 'min_deals' => 5, 'min_volume' => null, 'agent_split_percent' => 55, 'agency_split_percent' => 45, 'position' => 1, 'created_at' => now(), 'updated_at' => now()],
-                ['name' => 'Senior / top agent', 'min_deals' => 10, 'min_volume' => 10_000_000, 'agent_split_percent' => 70, 'agency_split_percent' => 30, 'position' => 2, 'created_at' => now(), 'updated_at' => now()],
+                ['name' => 'Junior agent', 'min_deals' => null, 'min_gross_commission' => null, 'agent_split_percent' => 40, 'agency_split_percent' => 60, 'position' => 0, 'created_at' => now(), 'updated_at' => now()],
+                ['name' => 'Experienced agent', 'min_deals' => 5, 'min_gross_commission' => null, 'agent_split_percent' => 55, 'agency_split_percent' => 45, 'position' => 1, 'created_at' => now(), 'updated_at' => now()],
+                ['name' => 'Senior / top agent', 'min_deals' => 10, 'min_gross_commission' => 600_000, 'agent_split_percent' => 70, 'agency_split_percent' => 30, 'position' => 2, 'created_at' => now(), 'updated_at' => now()],
             ]);
         }
 

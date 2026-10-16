@@ -162,7 +162,7 @@ class Component extends DCLogic {
       fields: [
         { name: 'name', label: 'Tier name', required: true, value: tier?.name },
         { name: 'min_deals', label: 'Minimum deals (12 months)', type: 'number', value: tier?.min_deals },
-        { name: 'min_volume', label: 'Or minimum sales volume (R)', type: 'number', value: tier?.min_volume },
+        { name: 'min_gross_commission', label: 'Or minimum gross commission volume (R, 12 months)', type: 'number', value: tier?.min_gross_commission, hint: 'Total commission (excl. VAT) on the agent’s deals closed in the last 12 months.' },
         { name: 'agent_split_percent', label: 'Agent split %', type: 'number', required: true, value: tier?.agent_split_percent, hint: 'Agency receives the remainder.' },
         ...(tier ? [{ name: 'delete', label: 'Delete this tier', type: 'checkbox' }] : []),
       ],
@@ -183,7 +183,7 @@ class Component extends DCLogic {
     const threshold = (t) => {
       const parts = [];
       if (t.min_deals != null) parts.push(t.min_deals + '+ deals');
-      if (t.min_volume != null) parts.push(app.randShort(t.min_volume, false) + ' volume');
+      if (t.min_gross_commission != null) parts.push(app.randShort(t.min_gross_commission, false) + ' gross commission');
       return parts.length ? parts.join(' or ') + ' / 12 months' : 'Entry tier';
     };
     const tiers = app ? s.tiers.map((t) => ({

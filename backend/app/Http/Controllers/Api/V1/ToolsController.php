@@ -25,7 +25,7 @@ class ToolsController extends Controller
         return [
             'base_rate_percent' => $s->base_rate_percent, 'vat_registered' => $s->vat_registered, 'vat_rate' => $s->vat_rate,
             'co_listing_split_default_percent' => $s->co_listing_split_default_percent, 'referral_fee_percent' => $s->referral_fee_percent,
-            'tiers' => CommissionTier::orderBy('position')->get(['id', 'name', 'agent_split_percent', 'agency_split_percent', 'min_deals', 'min_volume']),
+            'tiers' => CommissionTier::orderBy('position')->get(['id', 'name', 'agent_split_percent', 'agency_split_percent', 'min_deals', 'min_gross_commission']),
             'my_tier_id' => $myTier?->id,
             'transfer_duty' => config('morena.transfer_duty'), 'prime_rate' => config('morena.prime_rate'),
         ];

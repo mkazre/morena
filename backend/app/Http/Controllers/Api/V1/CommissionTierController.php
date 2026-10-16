@@ -42,7 +42,7 @@ class CommissionTierController extends Controller
         $data = $request->validate([
             'name' => [$req, 'string', 'max:100'],
             'min_deals' => ['nullable', 'integer', 'min:0'],
-            'min_volume' => ['nullable', 'numeric', 'min:0'],
+            'min_gross_commission' => ['nullable', 'numeric', 'min:0'],
             'agent_split_percent' => [$req, 'numeric', 'between:0,100'],
             'position' => ['sometimes', 'integer', 'min:0'],
         ]);
