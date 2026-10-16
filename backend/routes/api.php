@@ -67,6 +67,8 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('deals/{deal}', [V1\DealController::class, 'show']);
             Route::put('deals/{deal}', [V1\DealController::class, 'update']);
             Route::post('deals/{deal}/advance-stage', [V1\DealController::class, 'advance']);
+            Route::post('deals/{deal}/commission-rules', [V1\DealController::class, 'saveCommissionRule']);
+            Route::delete('deals/{deal}/commission-rules/{rule}', [V1\DealController::class, 'deleteCommissionRule']);
 
             Route::get('leads', [V1\LeadController::class, 'index']);
             Route::post('leads', [V1\LeadController::class, 'store']);

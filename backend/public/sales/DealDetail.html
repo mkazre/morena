@@ -97,11 +97,30 @@
             <div style="font-size:14px;font-weight:700;margin-bottom:14px">Commission breakdown</div>
             <div style="display:flex;flex-direction:column;gap:8px;font-size:13px">
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Sale price</span><span style="font-weight:600">R{{ c.sale }}</span></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Commission ({{ c.rate }}%)</span><span style="font-weight:600">R{{ c.amount }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Commission ({{ c.rate }}%) <a href="#" onClick="{{ onEditRate }}" style="font-size:12px;font-weight:600">Change</a></span><span style="font-weight:600">R{{ c.amount }}</span></div>
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">VAT ({{ c.vatRate }}%)</span><span style="font-weight:600">R{{ c.vat }}</span></div>
               <div style="height:1px;background:#f1ede9;margin:6px 0"></div>
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Agent split ({{ c.tierLabel }})</span><span style="font-weight:700;color:#7a1528">R{{ c.agentShare }}</span></div>
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Agency share ({{ c.agencyPct }}%)</span><span style="font-weight:600">R{{ c.agencyShare }}</span></div>
+              <sc-if value="{{ c.hasPaid }}">
+                <div style="height:1px;background:#f1ede9;margin:6px 0"></div>
+                <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Paid to agents so far (advances / bridging)</span><span style="font-weight:600;color:#2f7d5a">R{{ c.paid }}</span></div>
+                <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Balance still due to agents</span><span style="font-weight:700">R{{ c.outstanding }}</span></div>
+              </sc-if>
+            </div>
+            <sc-if value="{{ hasPayments }}">
+              <div style="margin-top:12px;border-top:1px solid #f1ede9;padding-top:10px">
+                <sc-for list="{{ payments }}" as="p"><div class="list-row" style="padding:6px 0"><div class="grow"><div class="small strong">{{ p.kind }} · {{ p.name }}</div><div class="muted small">{{ p.date }} · tax R{{ p.tax }} · net R{{ p.net }}</div></div><a class="link small" href="{{ p.url }}">{{ p.number }}</a></div></sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ c.canPay }}"><div class="btn-row" style="margin-top:12px"><button class="btn btn-sm btn-primary" onClick="{{ onPayAdvance }}">{{ payLabel }}</button></div></sc-if>
+
+            <div style="margin-top:16px;border-top:1px solid #f1ede9;padding-top:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:13px;font-weight:700">Custom commission</div><sc-if value="{{ canRules }}"><a href="#" onClick="{{ onAddRule }}" style="font-size:12.5px;font-weight:600">+ Set from a stage</a></sc-if></div>
+              <sc-if value="{{ noRules }}"><div class="muted small">{{ rulesHint }}</div></sc-if>
+              <sc-for list="{{ rules }}" as="r">
+                <div class="list-row" style="padding:6px 0;align-items:flex-start"><div class="grow"><div class="small strong">From {{ r.stage }}: {{ r.label }}</div><div class="muted small">= R{{ r.amount }}{{ r.note }}</div></div><span class="{{ r.cls }}">{{ r.state }}</span><sc-if value="{{ canRules }}"><a class="link small" style="color:#b42318" onClick="{{ r.onDelete }}">Remove</a></sc-if></div>
+              </sc-for>
             </div>
           </div>
           <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px">
@@ -231,6 +250,31 @@ class Component extends DCLogic {
     if (saved) { this.app.toast('Deal saved'); this.load(); }
   };
 
+  onEditRate = async (e) => {
+    e.preventDefault();
+    const x = this.state.detail;
+    const out = await this.app.form({ title: 'Commission on this deal', submitLabel: 'Save',
+      intro: 'The % of the selling price agreed for ' + x.deal.property + '. Only this deal changes. For a different amount from a later stage, use Custom commission below.',
+      fields: [{ name: 'commission_rate_percent', label: 'Commission % of selling price', type: 'number', step: '0.01', required: true, value: x.commission_rate_percent }],
+      onSubmit: (v) => this.app.api('/deals/' + x.deal.id, { method: 'PUT', body: v }) });
+    if (out) { this.app.toast('Commission updated'); this.load(); }
+  };
+  onAddRule = async (e) => {
+    e.preventDefault();
+    const x = this.state.detail;
+    const out = await this.forms.commissionRuleForm({ id: x.deal.id, property: x.deal.property, stage_id: x.deal.stage_id, rate: x.commission_rate_percent });
+    if (out) { this.app.toast('Custom commission saved'); this.setState({ detail: out }); }
+  };
+  deleteRule = async (r) => {
+    if (!confirm('Remove the custom commission from ' + r.stage + '?')) return;
+    const out = await this.app.run(() => this.app.api('/deals/' + this.state.detail.deal.id + '/commission-rules/' + r.id, { method: 'DELETE' }), 'Removed');
+    if (out) this.setState({ detail: out });
+  };
+  onPayAdvance = async () => {
+    const x = this.state.detail;
+    if (await this.forms.payCommission({ id: x.commission.id, deal_closed: x.deal.status === 'closed', paid_amount: x.commission.paid_total })) this.load();
+  };
+
   onUpload = async (e) => {
     e.preventDefault();
     const saved = await this.forms.documentForm({ linkedType: 'deal', linkedId: this.state.detail.deal.id });
@@ -247,7 +291,8 @@ class Component extends DCLogic {
     const app = this.app;
     const s = this.state;
     const x = s.detail;
-    const base = { ...(app ? app.shellVals(s) : {}), onEdit: this.onEdit, onAdvance: this.onAdvance, onUpload: this.onUpload,
+    const base = { ...(app ? app.shellVals(s) : {}), onEdit: this.onEdit, onAdvance: this.onAdvance, onUpload: this.onUpload, onAddRule: this.onAddRule, onPayAdvance: this.onPayAdvance, onEditRate: this.onEditRate,
+      rules: [], noRules: true, canRules: false, rulesHint: '', payments: [], hasPayments: false, payLabel: '',
       draft: s.draft || '', onDraft: this.onDraft, onPost: this.onPost, onAddTask: this.onAddTask, onAddAppt: this.onAddAppt,
       noComments: !(s.comments || []).length, noTasks: !(s.tasks || []).length,
       comments: app ? (s.comments || []).map((cm) => ({ by: cm.by || 'System', initials: cm.initials || '•', at: app.when(cm.at), body: cm.body })) : [],
@@ -305,7 +350,15 @@ class Component extends DCLogic {
         tierLabel: (c.tier ? c.tier.split(' ')[0] + ' — ' : '') + (c.agent_split_percent ?? '') + '%',
         agentShare: app.money(c.agent_share), agencyPct: c.agent_split_percent != null ? 100 - c.agent_split_percent : '',
         agencyShare: app.money(c.agency_share),
-      } : { sale: app.money(d.value), rate: '—', amount: '—', vatRate: '—', vat: '—', tierLabel: 'no agent', agentShare: '—', agencyPct: '—', agencyShare: '—' },
+        hasPaid: c.paid_total > 0, paid: app.money(c.paid_total), outstanding: app.money(c.outstanding), canPay: !!c.can_pay,
+      } : { sale: app.money(d.value), rate: '—', amount: '—', vatRate: '—', vat: '—', tierLabel: 'no agent', agentShare: '—', agencyPct: '—', agencyShare: '—', hasPaid: false, canPay: false },
+      canRules: !!x.can_set_commission_rules, noRules: !(x.commission_rules || []).length,
+      rulesHint: x.can_set_commission_rules ? 'None — the deal earns ' + x.commission_rate_percent + '% throughout. Use “Set from a stage” for a negotiated amount or % that kicks in at a stage.' : 'None — the deal earns ' + x.commission_rate_percent + '% throughout.',
+      rules: (x.commission_rules || []).map((r) => ({ stage: r.stage, label: r.label, amount: app.money(r.commission), note: r.note ? ' · ' + r.note : '',
+        state: r.active ? 'Applied' : r.reached ? 'Superseded' : 'From ' + r.stage, cls: 'badge ' + (r.active ? 'b-ok' : r.reached ? '' : 'b-info'), onDelete: () => this.deleteRule(r) })),
+      hasPayments: !!(c && c.payments && c.payments.length),
+      payments: c && c.payments ? c.payments.map((p) => ({ kind: p.kind_label, name: p.name, date: app.date(p.paid_on), tax: app.money(p.tax), net: app.money(p.net), number: p.number, url: '../work/Payslip.html?type=commission&id=' + p.id })) : [],
+      payLabel: d.status === 'closed' ? 'Pay commission' : 'Pay advance (bridging)',
     };
   }
 }

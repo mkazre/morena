@@ -95,12 +95,31 @@ class DealController extends Controller
                 'commission_amount' => $c->commission_amount,
                 'vat_amount' => $c->vat_amount,
                 'tier' => $c->tier?->name,
-                'agent_split_percent' => $c->tier?->agent_split_percent,
+                'agent_split_percent' => $c->agent_split_percent ?? $c->tier?->agent_split_percent,
                 'agent_share' => $c->agent_share + $c->co_agent_share,
                 'referral_fee_amount' => $c->referral_fee_amount,
                 'agency_share' => $c->agency_share,
                 'status' => $c->status,
+                'custom_rule_id' => $c->deal_commission_rule_id,
+                'id' => $c->id,
+                // Advances / bridging and payouts already made on this deal (gross, before tax).
+                'paid_total' => round((float) $c->payslips()->sum('gross'), 2),
+                'outstanding' => round(max(($c->agent_share + $c->co_agent_share + $c->referral_fee_amount) - (float) $c->payslips()->sum('gross'), 0), 2),
+                'payments' => $c->payslips()->with('staff.user')->orderBy('paid_on')->get()->map(fn ($p) => [
+                    'id' => $p->id, 'number' => $p->number, 'kind' => $p->kind, 'kind_label' => \App\Models\CommissionPayslip::KINDS[$p->kind],
+                    'paid_on' => $p->paid_on->toDateString(), 'name' => $p->staff?->user?->name, 'gross' => $p->gross, 'tax' => $p->tax, 'net' => $p->net,
+                    'mine' => $p->staff_id === $request->user()->staff?->id,
+                ])->filter(fn ($p) => $request->user()->hasAnyRole(['admin', 'finance', 'branch_manager']) || $p['mine'])->values(),
+                'can_pay' => $request->user()->hasAnyRole(['admin', 'finance']) && $c->status !== 'paid',
             ] : null,
+            // Custom commission rules: each applies once the deal reaches its stage; the furthest one reached wins.
+            'commission_rules' => $deal->commissionRules()->with('stage')->get()->sortBy(fn ($r) => $r->stage?->position)->values()->map(fn ($r) => [
+                'id' => $r->id, 'stage_id' => $r->pipeline_stage_id, 'stage' => $r->stage?->name, 'type' => $r->type, 'value' => $r->value,
+                'agent_split_percent' => $r->agent_split_percent, 'note' => $r->note, 'label' => $r->label(),
+                'commission' => $r->commissionFor((float) $deal->sale_value),
+                'reached' => $r->stage && $r->stage->position <= ($deal->stage?->position ?? -1), 'active' => $c?->deal_commission_rule_id === $r->id,
+            ]),
+            'can_set_commission_rules' => $request->user()->hasAnyRole(['admin', 'branch_manager']),
             'required_documents' => $required,
         ];
     }
@@ -142,6 +161,39 @@ class DealController extends Controller
         $deal = $this->deals->advance($deal, $request->user());
 
         return new DealResource($deal->load(['stage', 'sellingAgent.user', 'listingAgent.user', 'commission']));
+    }
+
+    /** POST /deals/{id}/commission-rules {pipeline_stage_id, type: percent|amount, value, agent_split_percent?, note?} (admin / branch manager) */
+    public function saveCommissionRule(Request $request, Deal $deal)
+    {
+        $this->authorizeDeal($request, $deal);
+        abort_unless($request->user()->hasAnyRole(['admin', 'branch_manager']), 403, 'Only an administrator or branch manager can set a custom commission.');
+        abort_if($deal->commission?->status === 'paid', 422, 'This commission has already been paid — it can no longer change.');
+        $d = $request->validate([
+            'pipeline_stage_id' => ['required', 'exists:pipeline_stages,id'],
+            'type' => ['required', Rule::in(['percent', 'amount'])],
+            'value' => ['required', 'numeric', 'min:0', $request->input('type') === 'percent' ? 'max:20' : 'max:100000000'],
+            'agent_split_percent' => ['nullable', 'numeric', 'between:0,100'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+        $rule = $deal->commissionRules()->updateOrCreate(['pipeline_stage_id' => $d['pipeline_stage_id']], $d + ['created_by' => $request->user()->id]);
+        $this->deals->log($deal, $request->user(), 'Custom commission set from '.$rule->stage->name.': '.$rule->label().($rule->note ? ' — '.$rule->note : ''));
+        $this->deals->recalculate($deal->fresh(), $request->user());
+
+        return $this->show($request, $deal->fresh());
+    }
+
+    public function deleteCommissionRule(Request $request, Deal $deal, \App\Models\DealCommissionRule $rule)
+    {
+        $this->authorizeDeal($request, $deal);
+        abort_unless($request->user()->hasAnyRole(['admin', 'branch_manager']), 403, 'Only an administrator or branch manager can change a custom commission.');
+        abort_unless($rule->deal_id === $deal->id, 404);
+        abort_if($deal->commission?->status === 'paid', 422, 'This commission has already been paid — it can no longer change.');
+        $this->deals->log($deal, $request->user(), 'Custom commission from '.$rule->stage?->name.' removed');
+        $rule->delete();
+        $this->deals->recalculate($deal->fresh(), $request->user());
+
+        return $this->show($request, $deal->fresh());
     }
 
     private function authorizeDeal(Request $request, Deal $deal): void

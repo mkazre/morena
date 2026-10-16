@@ -97,34 +97,10 @@ class Component extends DCLogic {
   };
 
   pay = async (c) => {
-    const app = this.app;
-    const info = await app.run(() => app.api('/commissions/' + c.id + '/payout'));
-    if (!info) return;
-    const owed = info.recipients.filter((r) => r.outstanding > 0);
-    if (!owed.length) { app.toast('Nothing outstanding on this deal'); return; }
-    const R = (n) => 'R ' + app.money(n);
-    const kind = c.deal_closed ? (c.paid_amount > 0 ? 'balance' : 'full') : 'advance';
-    const out = await app.form({
-      title: 'Pay commission — ' + info.deal.property,
-      intro: (c.deal_closed ? 'Registered — commission is payable.' : 'Not registered yet (' + (info.deal.stage || 'in progress') + ') — this will be an advance.') + ' Each agent gets a payslip with tax deducted.' + (info.warning ? ' IMPORTANT: ' + info.warning : ''),
-      submitLabel: 'Pay & issue payslips',
-      fields: [
-        { name: 'kind', label: 'Payment', type: 'select', value: kind, half: true, options: [{ value: 'advance', label: 'Commission advance' }, { value: 'balance', label: 'Balance on registration' }, { value: 'full', label: 'Full commission on registration' }] },
-        { name: 'paid_on', label: 'Paid on', type: 'date', value: new Date().toISOString().slice(0, 10), required: true, half: true },
-        { type: 'heading', label: 'Amounts (gross, before tax)' },
-        ...owed.map((r, i) => ({ name: 'amt_' + i, label: r.name + ' — ' + r.role_label, type: 'number', step: '0.01', value: r.outstanding,
-          hint: 'Share ' + R(r.share) + ' · paid ' + R(r.paid) + ' · outstanding ' + R(r.outstanding) + ' · tax ' + (r.tax_method === 'fixed' ? r.tax_percent + '% fixed' : 'per tax table')
-            + (r.preview_tax != null ? ' ≈ ' + R(r.preview_tax) + ' on the full outstanding' : '') })),
-        { name: 'notes', label: 'Note on the payslip (optional)', value: '' },
-      ],
-      onSubmit: (v) => {
-        const amounts = {};
-        owed.forEach((r, i) => { amounts[r.key] = v['amt_' + i] || 0; });
-        return app.api('/commissions/' + c.id + '/pay', { method: 'POST', body: { kind: v.kind, paid_on: v.paid_on, notes: v.notes, amounts } });
-      },
-    });
-    if (out) { app.toast(out.payslips.length + ' payslip' + (out.payslips.length === 1 ? '' : 's') + ' issued'); this.load(); }
+    this.forms ??= await import('../assets/forms.js');
+    if (await this.forms.payCommission(c)) this.load();
   };
+
 
   renderVals() {
     const app = this.app;

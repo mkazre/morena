@@ -15,7 +15,7 @@ class CommissionPayslip extends Model
 
     public const ROLES = ['agent' => 'Selling / listing agent', 'co_agent' => 'Co-listing agent', 'referral' => 'Referral fee'];
 
-    public const KINDS = ['advance' => 'Commission advance', 'balance' => 'Balance on registration', 'full' => 'Commission on registration'];
+    public const KINDS = ['advance' => 'Commission advance (bridging)', 'balance' => 'Balance on registration', 'full' => 'Commission on registration'];
 
     protected static function booted(): void
     {

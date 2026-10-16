@@ -88,6 +88,24 @@ class Deal extends Model
         return $this->morphMany(Document::class, 'linked_model');
     }
 
+    public function commissionRules(): HasMany
+    {
+        return $this->hasMany(DealCommissionRule::class);
+    }
+
+    /** The custom commission rule in force: the one for the furthest stage this deal has reached (null = normal rate). */
+    public function activeCommissionRule(): ?DealCommissionRule
+    {
+        $current = $this->stage?->position ?? PipelineStage::whereKey($this->pipeline_stage_id)->value('position');
+        if ($current === null) {
+            return null;
+        }
+
+        return $this->commissionRules()->with('stage')->get()
+            ->filter(fn ($r) => $r->stage && $r->stage->position <= $current)
+            ->sortByDesc(fn ($r) => $r->stage->position)->first();
+    }
+
     /** Commission % of the selling price agreed on this deal (default rate from Commission Settings if not set). */
     public function rate(): float
     {

@@ -1,6 +1,6 @@
 // Create/edit dialogs behind the "+ New …" / "Edit" buttons. Each returns the saved record, or null if
 // cancelled. They are shared where the same action appears on several pages (admin + agent portal).
-import { api, form, formData, me, options, toast, LEAD_SOURCES } from './app.js';
+import { api, form, formData, me, money, options, run, toast, LEAD_SOURCES } from './app.js';
 
 const YES_NO = [{ value: '1', label: 'Yes' }, { value: '0', label: 'No' }];
 const isOrgWide = (role) => role === 'admin' || role === 'hr';
@@ -446,5 +446,59 @@ export async function manageUserForm(u) {
       ...(u.two_factor_enabled ? [{ name: 'reset_two_factor', label: 'Reset two-factor — use if they lost their phone; they re-enrol after signing in', type: 'checkbox' }] : []),
     ],
     onSubmit: (v) => api('/users/' + u.id + '/role', { method: 'PUT', body: { ...v, branch_id: v.branch_id || null } }),
+  });
+}
+
+/**
+ * Pay commission on a deal (finance / admin): an advance or bridging payment before registration, the balance, or the
+ * full commission on registration. Each agent paid gets a payslip with tax. c = { id, deal_closed, paid_amount }.
+ * Resolves with the server result ({ payslips, status }) or null.
+ */
+export async function payCommission(c) {
+  const info = await run(() => api('/commissions/' + c.id + '/payout'));
+  if (!info) return null;
+  const owed = info.recipients.filter((r) => r.outstanding > 0);
+  if (!owed.length) { toast('Nothing outstanding on this deal'); return null; }
+  const R = (n) => 'R ' + money(n);
+  const kind = c.deal_closed ? (c.paid_amount > 0 ? 'balance' : 'full') : 'advance';
+  const out = await form({
+    title: 'Pay commission — ' + info.deal.property, wide: true,
+    intro: (c.deal_closed ? 'Registered — commission is payable.' : 'Not registered yet (' + (info.deal.stage || 'in progress') + ') — this is an advance / bridging payment against the commission.')
+      + ' Each agent gets a payslip with tax deducted.' + (info.warning ? ' IMPORTANT: ' + info.warning : ''),
+    submitLabel: 'Pay & issue payslips',
+    fields: [
+      { name: 'kind', label: 'Payment', type: 'select', value: kind, half: true, options: [{ value: 'advance', label: 'Commission advance (bridging)' }, { value: 'balance', label: 'Balance on registration' }, { value: 'full', label: 'Full commission on registration' }] },
+      { name: 'paid_on', label: 'Paid on', type: 'date', value: new Date().toISOString().slice(0, 10), required: true, half: true },
+      { type: 'heading', label: 'Amounts (gross, before tax)' },
+      ...owed.map((r, i) => ({ name: 'amt_' + i, label: r.name + ' — ' + r.role_label, type: 'number', step: '0.01', value: r.outstanding,
+        hint: 'Share ' + R(r.share) + ' · paid ' + R(r.paid) + ' · outstanding ' + R(r.outstanding) + ' · tax ' + (r.tax_method === 'fixed' ? r.tax_percent + '% fixed' : 'per tax table')
+          + (r.preview_tax != null ? ' ≈ ' + R(r.preview_tax) + ' on the full outstanding' : '') })),
+      { name: 'notes', label: 'Note on the payslip (optional)', value: '', hint: 'e.g. Bridging advance against OTP, or the bridging company / reference.' },
+    ],
+    onSubmit: (v) => {
+      const amounts = {};
+      owed.forEach((r, i) => { amounts[r.key] = v['amt_' + i] || 0; });
+      return api('/commissions/' + c.id + '/pay', { method: 'POST', body: { kind: v.kind, paid_on: v.paid_on, notes: v.notes, amounts } });
+    },
+  });
+  if (out) toast(out.payslips.length + ' payslip' + (out.payslips.length === 1 ? '' : 's') + ' issued');
+  return out;
+}
+
+/** Custom commission for one deal from a chosen stage (admin / branch manager). Resolves with the updated deal detail or null. */
+export async function commissionRuleForm(deal) {
+  const stages = await options('stages');
+  return form({
+    title: 'Custom commission — ' + deal.property,
+    intro: 'Applies once the deal reaches the chosen stage (and every stage after it). Before that the normal ' + deal.rate + '% applies. If you set more than one, the furthest stage reached wins.',
+    submitLabel: 'Save custom commission',
+    fields: [
+      { name: 'pipeline_stage_id', label: 'From stage', type: 'select', required: true, options: stages, value: deal.stage_id },
+      { name: 'type', label: 'Commission', type: 'select', half: true, value: 'percent', options: [{ value: 'percent', label: '% of selling price' }, { value: 'amount', label: 'Fixed amount (R, excl. VAT)' }] },
+      { name: 'value', label: 'Value', type: 'number', step: '0.01', required: true, half: true, hint: 'e.g. 5 (for 5%) or 150000' },
+      { name: 'agent_split_percent', label: 'Agent split % (optional)', type: 'number', step: '0.01', hint: 'Leave blank to keep the agent’s tier split.' },
+      { name: 'note', label: 'Reason (optional)', hint: 'e.g. Seller negotiated a fixed fee at OTP' },
+    ],
+    onSubmit: (v) => api('/deals/' + deal.id + '/commission-rules', { method: 'POST', body: { ...v, pipeline_stage_id: Number(v.pipeline_stage_id) } }),
   });
 }

@@ -93,9 +93,22 @@ class DealService
     }
 
     /** Recalculate commission; when the deal has just closed, raise the commission invoice in the books. */
+    /** Recalculate commission and note on the deal when a custom commission rule starts or stops applying. */
+    public function recalculate(Deal $deal, ?User $by): void
+    {
+        $before = $deal->commission()->value('deal_commission_rule_id');
+        $c = $this->commissions->calculateForDeal($deal->fresh());
+        if ($c && $c->deal_commission_rule_id !== $before && $c->status !== 'paid') {
+            $rule = $c->deal_commission_rule_id ? \App\Models\DealCommissionRule::with('stage')->find($c->deal_commission_rule_id) : null;
+            $this->log($deal, $by, $rule
+                ? 'Custom commission applied from '.$rule->stage?->name.': '.$rule->label().' = R'.number_format($c->commission_amount, 2)
+                : 'Commission back to the deal rate: R'.number_format($c->commission_amount, 2));
+        }
+    }
+
     private function afterChange(Deal $deal, ?User $by): void
     {
-        $this->commissions->calculateForDeal($deal->fresh());
+        $this->recalculate($deal, $by);
         $deal = $deal->fresh(['commission', 'seller', 'lead', 'listing']);
         rescue(fn () => app(ClientBook::class)->syncDeal($deal)); // buyer & seller into the client database
         if ($deal->status === 'closed') {

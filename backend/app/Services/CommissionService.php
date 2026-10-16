@@ -28,15 +28,17 @@ class CommissionService
         $settings = CommissionSetting::current();
         $sale = (float) $deal->sale_value;
 
-        // 1. Commission on the sale price, at the rate agreed on this deal (falls back to the default rate).
-        $commission = round($sale * $deal->rate() / 100, 2);
+        // 1. Commission on the sale price, at the rate agreed on this deal (falls back to the default rate) —
+        //    or a custom commission rule for this deal once it has reached that rule's stage.
+        $rule = $deal->activeCommissionRule();
+        $commission = $rule ? $rule->commissionFor($sale) : round($sale * $deal->rate() / 100, 2);
 
         // 2. VAT on top, if the agency is a VAT vendor.
         $vat = $settings->vat_registered ? round($commission * $settings->vat_rate / 100, 2) : 0.0;
 
         // 3. Agent tier from trailing-12-month performance.
         $tier = $this->resolveTier($agent);
-        $splitPct = $tier?->agent_split_percent ?? 50.0;
+        $splitPct = $rule?->agent_split_percent ?? $tier?->agent_split_percent ?? 50.0;
 
         // 4. Agent / agency split.
         $agentTotal = round($commission * $splitPct / 100, 2);
@@ -70,6 +72,8 @@ class CommissionService
             'referral_fee_amount' => $referralFee,
             'agency_share' => $agency,
             'commission_tier_id' => $tier?->id,
+            'deal_commission_rule_id' => $rule?->id,
+            'agent_split_percent' => $splitPct,
             'status' => $existing->status ?? 'pending',
         ]);
     }
