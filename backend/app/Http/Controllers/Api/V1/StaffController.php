@@ -64,6 +64,14 @@ class StaffController extends Controller
                 'training_total' => $assigned,
             ],
             'contract_type' => $staff->contracts->sortByDesc('start_date')->first()?->type,
+            // Current (latest) contract + history (kept 5 years after someone leaves).
+            'contracts' => $staff->contracts->sortByDesc('start_date')->values()->map(fn ($c) => [
+                'id' => $c->id, 'type' => $c->type, 'start_date' => $c->start_date->toDateString(), 'expiry_date' => $c->expiry_date?->toDateString(),
+                'status' => $c->status, 'has_file' => (bool) $c->file_path,
+                'days_left' => $c->expiry_date ? (int) now()->startOfDay()->diffInDays($c->expiry_date, false) : null,
+            ]),
+            'payroll' => $request->user()->hasAnyRole(['admin', 'hr', 'finance']) && ($pp = \App\Models\Accounting\PayrollProfile::where('staff_id', $staff->id)->first())
+                ? ['basic_salary' => $pp->basic_salary, 'taxable_allowances' => $pp->taxable_allowances, 'is_active' => $pp->is_active] : null,
             'commission_tier' => $tier ? ['name' => $tier->name, 'label' => $tier->splitLabel(), 'agent_split_percent' => $tier->agent_split_percent] : null,
             'documents' => DocumentResource::collection($staff->documents),
         ];

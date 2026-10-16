@@ -22,7 +22,13 @@ class ContractController extends Controller
     /** POST /contracts/{id}/renew — next term (12 months unless stated) from the day after this one ends. */
     public function renew(Request $request, Contract $contract)
     {
-        $data = $request->validate(['months' => ['nullable', 'integer', 'between:1,60']]);
+        $data = $request->validate(['months' => ['nullable', 'integer', 'between:1,60'], 'basic_salary' => ['nullable', 'numeric', 'min:0'],
+            'taxable_allowances' => ['nullable', 'numeric', 'min:0']]);
+        // Salaried staff: the renewal can carry new pay into Payroll (from the next payroll run).
+        if (isset($data['basic_salary'])) {
+            \App\Models\Accounting\PayrollProfile::updateOrCreate(['staff_id' => $contract->staff_id],
+                ['basic_salary' => $data['basic_salary'], 'is_active' => true] + (isset($data['taxable_allowances']) ? ['taxable_allowances' => $data['taxable_allowances']] : []));
+        }
         abort_if($contract->staff->status === 'terminated', 422, $contract->staff->user->name.' has left — reactivate them in the Staff Directory first.');
         $start = ($contract->expiry_date ?? now())->copy()->addDay();
         $next = Contract::create([

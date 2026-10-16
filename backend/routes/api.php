@@ -261,7 +261,14 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         Route::post('courses', [V1\CourseController::class, 'store'])->middleware($hr);
         Route::put('courses/{course}', [V1\CourseController::class, 'update'])->middleware($hr);
         Route::put('lessons/{lesson}/complete', [V1\CourseController::class, 'completeLesson'])->middleware($staffRoles);
-        Route::get('certifications', [V1\CertificationController::class, 'index'])->middleware('role:admin|hr');
+        Route::middleware('role:admin|hr')->group(function () {
+            Route::get('certifications', [V1\CertificationController::class, 'index']);
+            Route::put('certifications/{staff}', [V1\CertificationController::class, 'update']);
+            Route::post('certificates', [V1\CertificationController::class, 'store']);
+            Route::post('certificates/{certificate}', [V1\CertificationController::class, 'updateCertificate']); // multipart (file) — POST
+            Route::delete('certificates/{certificate}', [V1\CertificationController::class, 'destroy']);
+            Route::get('certificates/{certificate}/download', [V1\CertificationController::class, 'download']);
+        });
 
         // Finance / accounting (agency books — trust accounts stay in PayProp)
         Route::prefix('finance')->middleware('role:admin|finance')->group(function () {

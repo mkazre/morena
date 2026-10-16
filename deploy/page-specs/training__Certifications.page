@@ -1,0 +1,125 @@
+@@crumb
+Training / Certifications
+@@actions
+<button class="btn btn-primary" onClick="{{ onAddCert }}">+ Add certificate</button>
+@@body
+<div class="page-head">
+  <div><h1>Certifications &amp; CPD</h1><p>Each agent's Fidelity Fund Certificate (FFC) and PPRA CPD points, required every year to practise as an estate agent in South Africa. Capture certificates as <strong>CPD</strong> (points count towards the yearly target) or <strong>Non-CPD</strong> (other training and qualifications).</p></div>
+</div>
+<div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start">
+  <div class="card" style="padding:0"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Agent</th><th>FFC number</th><th>FFC expiry</th><th class="num">CPD {{ year }}</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <sc-if value="{{ empty }}"><tr><td colspan="6" class="empty">No agents yet.</td></tr></sc-if>
+      <sc-for list="{{ rows }}" as="r">
+        <tr class="click" style="{{ r.rowStyle }}" onClick="{{ r.onOpen }}">
+          <td class="strong">{{ r.name }}<div class="muted small">{{ r.certCount }}</div></td>
+          <td class="small" style="font-family:monospace">{{ r.ffc }}</td>
+          <td class="small">{{ r.expiry }}</td>
+          <td class="num">{{ r.cpd }}</td>
+          <td><span style="{{ r.badge }}">{{ r.status }}</span></td>
+          <td><a class="link small" onClick="{{ r.onEditFfc }}">Edit FFC</a></td>
+        </tr>
+      </sc-for>
+    </tbody>
+  </table></div></div>
+  <div class="card">
+    <sc-if value="{{ noSel }}"><div class="empty">Select an agent to see and add their certificates.</div></sc-if>
+    <sc-if value="{{ hasSel }}">
+      <div class="card-title">{{ sel.name }} <span class="btn-row"><button class="btn btn-sm btn-primary" onClick="{{ onAddForSel }}">+ Certificate</button></span></div>
+      <div class="muted small" style="margin-bottom:10px">{{ sel.summary }}</div>
+      <div class="toolbar" style="margin-bottom:6px"><sc-for list="{{ typeTabs }}" as="t"><span class="{{ t.cls }}" onClick="{{ t.onClick }}">{{ t.label }}</span></sc-for></div>
+      <sc-if value="{{ noCerts }}"><div class="muted small">No certificates captured yet.</div></sc-if>
+      <sc-for list="{{ certs }}" as="c">
+        <div class="list-row" style="align-items:flex-start">
+          <div class="grow"><div class="small strong">{{ c.title }} <span class="{{ c.typeCls }}">{{ c.type }}</span></div><div class="muted small">{{ c.meta }}</div></div>
+          <sc-if value="{{ c.hasFile }}"><a class="link small" href="{{ c.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ c.download }}">Download</a></sc-if>
+          <a class="link small" onClick="{{ c.onEdit }}">Edit</a><a class="link small" style="color:#b42318" onClick="{{ c.onDelete }}">Delete</a>
+        </div>
+      </sc-for>
+    </sc-if>
+  </div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], rows: [], selId: null, typeFilter: 'all' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    import('../assets/export.js').then((xp) => {
+      window.__morenaExport = () => [xp.records('Certifications', this.state.rows.map((r) => ({ agent: r.name, ffc_number: r.ffc_number || '', ffc_expiry: r.ffc_expiry || '', cpd_points: r.cpd_points, cpd_target: r.cpd_target, status: r.status }))),
+        xp.records('Certificates', this.state.rows.flatMap((r) => r.certificates.map((c) => ({ agent: r.name, title: c.title, type: c.type_label, points: c.points, provider: c.provider || '', completed: c.completed_on, expires: c.expires_on || '' }))))];
+    });
+    this.setState(await this.app.shell('certifications', ['admin', 'hr']));
+    this.load();
+  }
+
+  load = async () => {
+    const res = await this.app.run(() => this.app.api('/certifications'));
+    if (res) this.setState({ rows: res.data, selId: this.state.selId ?? (res.data[0] && res.data[0].staff_id) });
+  };
+
+  certForm = async (cert, staffId) => {
+    const app = this.app;
+    const out = await app.form({
+      title: cert ? 'Edit certificate' : 'Add certificate', submitLabel: 'Save',
+      fields: [
+        ...(cert || staffId ? [] : [{ name: 'staff_id', label: 'Agent', type: 'select', required: true, options: this.state.rows.map((r) => ({ value: r.staff_id, label: r.name })) }]),
+        { name: 'title', label: 'Certificate / course', required: true, value: cert?.title, hint: 'e.g. PPRA CPD: Property Law update, NQF 4 Real Estate, First Aid' },
+        { name: 'type', label: 'Type', type: 'select', half: true, value: cert?.type || 'cpd', options: [{ value: 'cpd', label: 'CPD (earns points)' }, { value: 'non_cpd', label: 'Non-CPD' }] },
+        { name: 'points', label: 'CPD points', type: 'number', step: '0.5', half: true, value: cert?.points ?? '', hint: 'Only for CPD.' },
+        { name: 'provider', label: 'Provider', value: cert?.provider, half: true },
+        { name: 'completed_on', label: 'Date completed', type: 'date', required: true, half: true, value: cert?.completed_on },
+        { name: 'expires_on', label: 'Expires (if any)', type: 'date', half: true, value: cert?.expires_on },
+        { name: 'file', label: cert?.has_file ? 'Replace certificate file (optional)' : 'Certificate (PDF / photo)', type: 'file', accept: '.pdf,.jpg,.jpeg,.png', half: true },
+        { name: 'notes', label: 'Notes', value: cert?.notes },
+      ],
+      onSubmit: (v) => {
+        const fd = app.formData({ ...v, staff_id: v.staff_id || staffId || cert?.staff_id });
+        return app.api(cert ? '/certificates/' + cert.id : '/certificates', { method: 'POST', form: fd });
+      },
+    });
+    if (out) { app.toast('Saved'); this.setState({ selId: out.staff_id }); this.load(); }
+  };
+
+  onAddCert = () => this.certForm(null, null);
+  onAddForSel = () => this.certForm(null, this.state.selId);
+
+  editFfc = async (r) => {
+    const out = await this.app.form({ title: 'FFC — ' + r.name, submitLabel: 'Save',
+      fields: [{ name: 'ffc_number', label: 'FFC number', value: r.ffc_number }, { name: 'ffc_expiry', label: 'FFC expiry', type: 'date', value: r.ffc_expiry },
+        { name: 'cpd_target', label: 'CPD points needed this year', type: 'number', value: r.cpd_target }],
+      onSubmit: (v) => this.app.api('/certifications/' + r.staff_id, { method: 'PUT', body: v }) });
+    if (out) { this.app.toast('Saved'); this.load(); }
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const base = { ...(app ? app.shellVals(s) : {}), onAddCert: this.onAddCert, onAddForSel: this.onAddForSel, year: new Date().getFullYear() };
+    if (!app) return { ...base, rows: [], certs: [], typeTabs: [], noSel: true, hasSel: false, sel: {} };
+    const sel = s.rows.find((r) => r.staff_id === s.selId);
+    const certs = sel ? sel.certificates.filter((c) => s.typeFilter === 'all' || c.type === s.typeFilter) : [];
+    return {
+      ...base, empty: !s.rows.length,
+      rows: s.rows.map((r) => {
+        const st = app.status('cert', r.status);
+        const n = r.certificates.length;
+        return { name: r.name, ffc: r.ffc_number || 'Pending', expiry: r.ffc_expiry ? app.date(r.ffc_expiry) : '—', cpd: r.cpd_points + ' / ' + r.cpd_target,
+          status: st.label, badge: st.style, certCount: n ? n + ' certificate' + (n === 1 ? '' : 's') : '', rowStyle: r.staff_id === s.selId ? { background: '#fbf6f7' } : {},
+          onOpen: () => this.setState({ selId: r.staff_id }), onEditFfc: (e) => { e.stopPropagation(); this.editFfc(r); } };
+      }),
+      noSel: !sel, hasSel: !!sel,
+      sel: sel ? { name: sel.name, summary: 'CPD ' + sel.cpd_points + ' of ' + sel.cpd_target + ' points this year · ' + sel.certificates.filter((c) => c.type === 'cpd').length + ' CPD · ' + sel.certificates.filter((c) => c.type !== 'cpd').length + ' non-CPD' } : {},
+      typeTabs: [['all', 'All'], ['cpd', 'CPD'], ['non_cpd', 'Non-CPD']].map(([k, label]) => ({ label, cls: 'chip' + (s.typeFilter === k ? ' on' : ''), onClick: () => this.setState({ typeFilter: k }) })),
+      noCerts: !certs.length,
+      certs: certs.map((c) => ({ title: c.title, type: c.type_label, typeCls: 'badge ' + (c.type === 'cpd' ? 'b-ok' : 'b-info'),
+        meta: [app.date(c.completed_on), c.type === 'cpd' ? c.points + ' points' : null, c.provider, c.expires_on ? 'expires ' + app.date(c.expires_on) : null].filter(Boolean).join(' · '),
+        hasFile: c.has_file, view: c.download_url ? c.download_url + '?inline=1' : '#', download: c.download_url || '#',
+        onEdit: () => this.certForm(c), onDelete: async () => {
+          if (!confirm('Delete "' + c.title + '"?')) return;
+          if (await app.run(() => app.api('/certificates/' + c.id, { method: 'DELETE' }), 'Deleted') !== undefined) this.load();
+        } })),
+    };
+  }
+}

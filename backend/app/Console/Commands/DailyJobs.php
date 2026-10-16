@@ -91,9 +91,19 @@ class DailyJobs extends Command
 
     private function contractAlerts(Notifier $notify): int
     {
+        // HR / admin and the person themselves, at 60, 30 and 7 days before the (latest) contract ends.
         $n = 0;
-        foreach (Contract::with('staff.user')->whereNotNull('expiry_date')->whereBetween('expiry_date', [now()->toDateString(), now()->addDays(60)->toDateString()])->get() as $c) {
-            $notify->send($notify->role(['admin', 'hr']), 'expiry', 'Contract renewal due: '.$c->staff->user->name, $c->type.' ends '.$c->expiry_date->format('j M Y'), '/hr/Contracts.html', 'contract-'.$c->id.'-'.$c->expiry_date->toDateString());
+        $latest = Contract::query()->selectRaw('max(id) as id')->groupBy('staff_id')->pluck('id');
+        foreach (Contract::with('staff.user')->whereIn('id', $latest)->whereNotNull('expiry_date')
+            ->whereBetween('expiry_date', [now()->toDateString(), now()->addDays(60)->toDateString()])
+            ->whereHas('staff', fn ($s) => $s->where('status', '!=', 'terminated'))->get() as $c) {
+            $days = (int) now()->startOfDay()->diffInDays($c->expiry_date);
+            $band = $days <= 7 ? 7 : ($days <= 30 ? 30 : 60);
+            $key = 'contract-'.$c->id.'-'.$band;
+            $notify->send($notify->role(['admin', 'hr']), 'expiry', 'Contract renewal due in '.$days.' days: '.$c->staff->user->name,
+                $c->type.' ends '.$c->expiry_date->format('j M Y').' — renew it on the Contracts page or the staff profile.', '/hr/StaffProfile.html?id='.$c->staff_id, $key);
+            $notify->send($c->staff->user_id, 'expiry', 'Your contract ends on '.$c->expiry_date->format('j M Y'),
+                'Speak to HR about renewing your '.$c->type.' contract.', null, $key.'-self');
             $n++;
         }
 
