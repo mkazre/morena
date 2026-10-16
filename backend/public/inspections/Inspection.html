@@ -44,6 +44,7 @@
   <sc-if value="{{ canReopen }}"><button class="btn" onClick="{{ onReopen }}">Reopen</button></sc-if>
   <button class="btn btn-primary" onClick="{{ onPrint }}"><span class="i i-printer"></span> Print / Save PDF</button>
 </sc-if>
+<sc-if value="{{ canDelete }}"><button class="btn" style="color:#b42318" onClick="{{ onDelete }}"><span class="i i-trash"></span> Delete</button></sc-if>
 <sc-if value="{{ isForm }}">
   <span class="muted small">{{ saveState }}</span>
   <button class="btn" onClick="{{ onPreview }}"><span class="i i-eye"></span> Preview report</button>
@@ -395,6 +396,12 @@ class Component extends DCLogic {
     const x = await this.app.run(() => this.app.api('/inspections/' + this.state.x.id + '/complete', { method: 'POST' }), 'Report completed');
     if (x) { this.apply(x); this.setState({ mode: 'report' }); window.scrollTo(0, 0); }
   };
+  onDelete = async () => {
+    const x = this.state.x;
+    if (!confirm('Delete ' + x.reference + ' with all its photos, videos and signatures? This cannot be undone.')) return;
+    if (await this.app.run(() => this.app.api('/inspections/' + x.id, { method: 'DELETE' }), 'Inspection deleted') !== undefined) location.href = './Inspections.html';
+  };
+
   onReopen = async () => {
     if (!confirm('Reopen this completed report for editing?')) return;
     const x = await this.app.run(() => this.app.api('/inspections/' + this.state.x.id + '/reopen', { method: 'POST' }), 'Reopened');
@@ -423,7 +430,7 @@ class Component extends DCLogic {
     const { app } = this;
     const s = this.state;
     const x = s.x;
-    const base = { ...(app ? app.shellVals(s) : {}), onPrint: this.onPrint, onPreview: this.onPreview, onEditMode: this.onEditMode, onReopen: this.onReopen };
+    const base = { ...(app ? app.shellVals(s) : {}), onPrint: this.onPrint, onPreview: this.onPreview, onEditMode: this.onEditMode, onReopen: this.onReopen, onDelete: this.onDelete, canDelete: !!(s.x && (s.x.can_edit || s.x.can_reopen)) };
     if (!app || !x || !s.tpl) return { ...base, loading: true, isForm: false, isReport: false, steps: [], r: {} };
     const tpl = s.tpl;
     const cmp = x.comparison;

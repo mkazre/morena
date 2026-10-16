@@ -32,7 +32,7 @@ Sales / Inspections
         <td><div class="small">{{ r.progressLabel }}</div><div class="progress"><div style="{{ r.progressBar }}"></div></div></td>
         <td class="num muted">{{ r.media }}</td>
         <td><span class="{{ r.statusCls }}">{{ r.statusLabel }}</span></td>
-        <td style="white-space:nowrap"><sc-if value="{{ r.canOutgoing }}"><a class="link small" onClick="{{ r.onOutgoing }}">Start outgoing</a></sc-if></td>
+        <td style="white-space:nowrap"><sc-if value="{{ r.canOutgoing }}"><a class="link small" onClick="{{ r.onOutgoing }}">Start outgoing</a> · </sc-if><a class="link small" onClick="{{ r.onOpen }}">{{ r.editLabel }}</a><sc-if value="{{ r.canDelete }}"> · <a class="link small" style="color:#b42318" onClick="{{ r.onDelete }}">Delete</a></sc-if></td>
       </tr>
     </sc-for>
   </tbody>
@@ -102,6 +102,13 @@ class Component extends DCLogic {
         media: r.media_count, statusLabel: r.status === 'completed' ? 'Completed' : 'In progress', statusCls: 'badge ' + (r.status === 'completed' ? 'b-ok' : 'b-warn'),
         canOutgoing: r.type === 'incoming' && r.status === 'completed',
         onOpen: () => { location.href = './Inspection.html?id=' + r.id; },
+        editLabel: r.status === 'completed' ? 'View' : 'Edit',
+        canDelete: r.status !== 'completed' || (s.me && s.me.role === 'admin'),
+        onDelete: async (e) => {
+          e.stopPropagation();
+          if (!confirm('Delete ' + r.reference + (r.property_address ? ' (' + r.property_address + ')' : '') + ' with all its photos, videos and signatures? This cannot be undone.')) return;
+          if (await app.run(() => app.api('/inspections/' + r.id, { method: 'DELETE' }), 'Inspection deleted') !== undefined) this.load();
+        },
         onOutgoing: (e) => { e.stopPropagation(); this.create({ type: 'outgoing', incoming_id: r.id }); },
       })) : [],
     };

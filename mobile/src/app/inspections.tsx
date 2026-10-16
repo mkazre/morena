@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, Text, TextInput, View } from 'react-native';
 import { Badge, Button, Chip, Empty, ErrorBox, Icon, Loading } from '../components/ui';
 import { api } from '../lib/api';
-import { notice } from '../lib/dialog';
+import { confirm, notice } from '../lib/dialog';
 import { date } from '../lib/format';
 import type { InspectionSummary } from '../lib/inspections';
 import { colors } from '../lib/theme';
@@ -31,6 +31,12 @@ export default function Inspections() {
     }
   };
 
+  const remove = async (r: InspectionSummary) => {
+    if (!(await confirm('Delete ' + r.reference + '?', 'All its photos, videos and signatures are removed. This cannot be undone.', 'Delete', true))) return;
+    try { await api('/inspections/' + r.id, { method: 'DELETE' }); reload(); }
+    catch (e: any) { notice('Not deleted', e.message); }
+  };
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <Stack.Screen options={{ title: 'Inspections' }} />
@@ -50,9 +56,9 @@ export default function Inspections() {
           keyExtractor={(r) => String(r.id)}
           contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 100, gap: 8 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.maroon} colors={[colors.maroon]} />}
-          ListEmptyComponent={<Empty icon="clipboard-outline" title="No inspections yet" text="Start an incoming inspection when a tenant moves in. Take photos and videos room by room." />}
+          ListEmptyComponent={<Empty icon="clipboard-outline" title="No inspections yet" text="Start an incoming inspection when a tenant moves in. Take photos and videos room by room. Long-press one to delete it." />}
           renderItem={({ item: r }) => (
-            <Pressable onPress={() => router.push(`/inspection/${r.id}`)} style={({ pressed }) => ({ backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 8, opacity: pressed ? 0.85 : 1 })}>
+            <Pressable onPress={() => router.push(`/inspection/${r.id}`)} onLongPress={() => remove(r)} style={({ pressed }) => ({ backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: colors.line, padding: 14, gap: 8, opacity: pressed ? 0.85 : 1 })}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={{ fontWeight: '800', color: colors.ink }}>{r.reference}</Text>
                 <Badge label={r.type === 'incoming' ? 'Incoming' : 'Outgoing'} tone={r.type === 'incoming' ? 'info' : 'brand'} />

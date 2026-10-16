@@ -79,6 +79,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('listings', [V1\ListingController::class, 'index']);
             Route::post('listings', [V1\ListingController::class, 'store']);
             Route::put('listings/{listing}', [V1\ListingController::class, 'update']);
+            Route::delete('listings/{listing}', [V1\ListingController::class, 'destroy']);
         });
 
         // Commissions

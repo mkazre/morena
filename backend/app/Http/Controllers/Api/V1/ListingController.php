@@ -56,6 +56,20 @@ class ListingController extends Controller
         return new ListingResource($listing->load('agent.user'));
     }
 
+    /** DELETE /listings/{id} — deals on it keep their property name; the listing (and photo) is removed. */
+    public function destroy(Request $request, Listing $listing)
+    {
+        abort_unless($this->scoped($request)->whereKey($listing->id)->exists(), 404);
+        $openDeals = \App\Models\Deal::where('listing_id', $listing->id)->where('status', 'open')->count();
+        abort_if($openDeals && ! $request->boolean('force'), 409, 'This listing has '.$openDeals.' open deal'.($openDeals === 1 ? '' : 's').'. Delete anyway? The deal'.($openDeals === 1 ? ' keeps' : 's keep').' the property name.');
+        if ($listing->photo_path) {
+            \Illuminate\Support\Facades\Storage::disk('public')->delete($listing->photo_path);
+        }
+        $listing->delete();
+
+        return response()->noContent();
+    }
+
     private function withPhoto(Request $request, array $data): array
     {
         unset($data['photo']);

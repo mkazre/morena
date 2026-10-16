@@ -231,6 +231,11 @@ export default function InspectionScreen() {
     catch (e: any) { notice('Could not start', e.message); }
     finally { setBusy(false); }
   };
+  const removeReport = async () => {
+    if (!(await confirm('Delete ' + x.reference + '?', 'All its photos, videos and signatures are removed. This cannot be undone.', 'Delete', true))) return;
+    try { await api('/inspections/' + x.id, { method: 'DELETE' }); router.back(); }
+    catch (e: any) { notice('Not deleted', e.message); }
+  };
   const openWeb = () => Linking.openURL(BASE_URL.replace(/\/$/, '') + '/inspections/Inspection.html?id=' + x.id);
 
   const title = x.reference;
@@ -246,6 +251,7 @@ export default function InspectionScreen() {
           {x.can_reopen ? <Button small variant="secondary" title="Reopen" icon="lock-open-outline" onPress={reopen} /> : null}
           {x.type === 'incoming' && x.status === 'completed' ? <Button small variant="secondary" title="Start outgoing" icon="exit-outline" loading={busy} onPress={startOutgoing} /> : null}
           <Button small variant="secondary" title="Print / PDF on web" icon="print-outline" onPress={openWeb} />
+          {x.can_edit || x.can_reopen ? <Button small variant="danger" title="Delete" icon="trash-outline" onPress={removeReport} /> : null}
         </View>
         <InspectionReport x={x} tpl={tpl} />
       </ScrollView>
