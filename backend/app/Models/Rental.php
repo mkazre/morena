@@ -27,7 +27,7 @@ class Rental extends Model
     {
         return ['lease_start' => DateOnly::class, 'lease_end' => DateOnly::class, 'stage_entered_at' => 'datetime',
             'monthly_rent' => 'float', 'deposit' => 'float', 'letting_fee_value' => 'float', 'management_fee_percent' => 'float',
-            'escalation_percent' => 'float', 'fees_vatable' => 'boolean', 'letting_fee_charged' => 'boolean'];
+            'escalation_percent' => 'float', 'fees_vatable' => 'boolean', 'letting_fee_charged' => 'boolean', 'letting_fee_taken' => 'float'];
     }
 
     public function stage(): BelongsTo

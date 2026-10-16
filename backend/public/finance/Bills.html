@@ -104,7 +104,7 @@ class Component extends DCLogic {
       rows: app ? s.rows.map((r) => ({
         number: r.number, contact: r.contact, date: app.date(r.date), due: app.date(r.due_date), reference: r.reference || '',
         total: fin.amt(r.total), balance: fin.amt(r.balance_due), status: fin.statusLabel(r.status), statusClass: fin.statusClass(r.status),
-        onOpen: () => { location.href = './Document.html?kind=' + this.kind + '&id=' + r.id; },
+        onOpen: () => { location.href = this.app.withBook('./Document.html?kind=' + this.kind + '&id=' + r.id); },
       })) : [],
     };
   }

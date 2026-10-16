@@ -1,0 +1,82 @@
+@@crumb
+Rentals / All Rentals & Leases
+@@actions
+<sc-if value="{{ canImport }}"><a class="btn" href="/api/v1/rentals/import-template">Import template</a><button class="btn" onClick="{{ onImport }}">Import past rentals</button></sc-if>
+<button class="btn btn-primary" onClick="{{ onNew }}">+ New rental</button>
+@@body
+<div class="page-head">
+  <div><h1>Rentals &amp; leases</h1><p>All rentals — in the pipeline, active leases, ended and lost. Kept apart from sales deals.</p></div>
+</div>
+<div class="tabs"><sc-for list="{{ tabs }}" as="t"><div class="{{ t.cls }}" onClick="{{ t.onClick }}">{{ t.label }}</div></sc-for></div>
+<div class="toolbar"><input class="inp" style="max-width:300px" value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search address, tenant, landlord, phone…" /></div>
+<div class="card flush"><div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Reference</th><th>Property</th><th>Stage</th><th>Landlord</th><th>Tenant</th><th class="num">Rent</th><th>Lease</th><th>Agent</th><th></th></tr></thead>
+  <tbody>
+    <sc-if value="{{ empty }}"><tr><td colspan="9" class="empty">No rentals yet. Use + New rental, or import your past rentals from Excel (CSV).</td></tr></sc-if>
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="9">
+      <tr class="click" onClick="{{ r.onOpen }}">
+        <td class="small" style="font-family:monospace">{{ r.reference }}</td>
+        <td class="strong">{{ r.title }}<div class="muted small">{{ r.mandate }}</div></td>
+        <td><span style="{{ r.dot }}"></span> {{ r.stage }} <span class="{{ r.statusCls }}">{{ r.status }}</span></td>
+        <td class="muted">{{ r.landlord }}</td><td class="muted">{{ r.tenant }}</td>
+        <td class="num">{{ r.rent }}</td><td class="muted small">{{ r.lease }}</td><td class="muted">{{ r.agent }}</td>
+        <td><a class="link small" href="{{ r.href }}">Open</a></td>
+      </tr>
+    </sc-for>
+  </tbody>
+</table></div></div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], rows: [], status: 'open,active', search: '', loaded: false };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.rentals = await import('../assets/rentals.js');
+    import('../assets/export.js').then((xp) => {
+      window.__morenaExport = () => [xp.records('Rentals', this.state.rows.map((r) => ({ reference: r.reference, property: r.title, stage: r.stage, status: r.status,
+        landlord: r.landlord || '', tenant: r.tenant || '', monthly_rent: r.monthly_rent, deposit: r.deposit, lease_start: r.lease_start || '', lease_end: r.lease_end || '', agent: r.agent || '' })))];
+    });
+    this.setState(await this.app.shell('rentals', ['admin', 'branch_manager', 'agent']));
+    this.load();
+  }
+
+  load = async () => {
+    const q = new URLSearchParams({ status: this.state.status });
+    if (this.state.search) q.set('search', this.state.search);
+    const res = await this.app.run(() => this.app.api('/rentals?' + q));
+    if (res) this.setState({ rows: res.data, loaded: true });
+  };
+
+  onNew = async () => { const r = await this.rentals.rentalForm(null); if (r) location.href = './Rental.html?id=' + r.id; };
+  onSearch = (e) => { this.setState({ search: e.target.value }); clearTimeout(this.t); this.t = setTimeout(this.load, 250); };
+  onImport = async () => {
+    const app = this.app;
+    const out = await app.form({ title: 'Import past rentals', submitLabel: 'Import',
+      intro: 'Download the Import template, fill one row per rental in Excel and save as CSV. Put the date each pipeline stage was reached under its stage column (leave later stages empty). Comma, semicolon or tab separated files all work.',
+      fields: [{ name: 'file', label: 'CSV file', type: 'file', accept: '.csv,.txt', required: true }],
+      onSubmit: (v) => app.api('/rentals/import', { method: 'POST', form: app.formData(v) }) });
+    if (out) {
+      alert('Import finished: ' + out.created + ' rental' + (out.created === 1 ? '' : 's') + ' imported.' + (out.errors.length ? '\n\nNot imported:\n' + out.errors.join('\n') : ''));
+      this.load();
+    }
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const tabs = [['open,active', 'Open & active'], ['open', 'In pipeline'], ['active', 'Active leases'], ['ended', 'Ended'], ['lost', 'Lost'], ['open,active,ended,lost', 'All']];
+    const st = this.rentals ? this.rentals.STATUS : {};
+    return {
+      ...(app ? app.shellVals(s) : {}), onNew: this.onNew, onImport: this.onImport, onSearch: this.onSearch, search: s.search,
+      canImport: !!(s.me && ['admin', 'branch_manager'].includes(s.me.role)), empty: s.loaded && !s.rows.length,
+      tabs: tabs.map(([k, label]) => ({ label, cls: 'tab' + (s.status === k ? ' on' : ''), onClick: () => this.setState({ status: k }, this.load) })),
+      rows: app ? s.rows.map((r) => ({
+        reference: r.reference, title: r.title, mandate: r.mandate_type === 'managed' ? 'Managed' : 'Letting only', stage: r.stage,
+        dot: { display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: r.stage_color, marginRight: 4 },
+        status: st[r.status].label, statusCls: st[r.status].cls, landlord: r.landlord || '—', tenant: r.tenant || '—', rent: r.monthly_rent ? app.money(r.monthly_rent) : '—',
+        lease: r.lease_start ? app.date(r.lease_start) + ' – ' + (r.lease_end ? app.date(r.lease_end) : 'open') : '—', agent: r.agent || '—',
+        href: './Rental.html?id=' + r.id, onOpen: () => { location.href = './Rental.html?id=' + r.id; },
+      })) : [],
+    };
+  }
+}

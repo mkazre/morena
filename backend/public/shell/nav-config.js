@@ -114,6 +114,7 @@ export function getNavForRole(role) {
       { title: 'My Workspace', items: [
         { key: 'dashboard', label: 'My Dashboard', href: '../portal/Dashboard.html' },
         { key: 'deals', label: 'My Deals', href: '../portal/MyDeals.html' },
+        { key: 'rentals-board', label: 'My Rentals', href: '../rentals/Board.html' },
         { key: 'leads', label: 'My Leads', href: '../portal/MyLeads.html' },
         { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },
         { key: 'commission', label: 'My Commission', href: '../portal/MyCommission.html' },
@@ -133,6 +134,7 @@ export function getNavForRole(role) {
         { key: 'top-agents', label: 'Top Agents', href: '../sales/TopAgents.html' },
         { key: 'clients', label: 'Client Database', href: '../sales/Clients.html' },
         { key: 'pipeline', label: 'Pipeline Board', href: '../sales/Pipeline.html' },
+        { key: 'rentals-board', label: 'Rentals Pipeline', href: '../rentals/Board.html' },
         { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },
         { key: 'leave-approvals', label: 'Leave Approvals', href: '../manager/LeaveApprovals.html' },
         { key: 'targets', label: 'Targets', href: '../sales/Targets.html' },

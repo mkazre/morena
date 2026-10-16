@@ -138,6 +138,35 @@ class RentalsTest extends TestCase
         $this->deleteJson("/api/v1/rentals/$id")->assertUnprocessable();
     }
 
+    public function test_a_large_letting_fee_is_recovered_from_rent_over_several_payouts(): void
+    {
+        $this->actingAs($this->makeUser('admin'));
+        $id = $this->postJson('/api/v1/rentals', ['property_address' => '3 Fee Rd', 'landlord_name' => 'L', 'tenant_name' => 'T', 'monthly_rent' => 10000,
+            'management_fee_percent' => 10, 'letting_fee_type' => 'amount', 'letting_fee_value' => 12000])->json('id');
+        $bank = $this->account('trust', 'bank_main');
+        $payMonth = function (string $period) use ($id, $bank) {
+            $this->postJson("/api/v1/rentals/$id/bill-rent", ['period' => $period])->assertOk();
+            $inv = Book::run('trust', fn () => Invoice::latest('id')->first());
+            $this->withHeader('X-Book', 'trust')->postJson('/api/v1/finance/payments', ['direction' => 'received', 'bank_account_id' => $bank, 'date' => now()->toDateString(),
+                'allocations' => [['type' => 'invoice', 'id' => $inv->id, 'amount' => $inv->total]]])->assertSuccessful();
+            $this->withHeader('X-Book', 'sales');
+
+            return $this->postJson("/api/v1/rentals/$id/pay-landlord", ['date' => now()->toDateString()])->assertOk()->json();
+        };
+
+        // Month 1: R10 000 in — management R1 000 + as much letting fee as fits (all incl. VAT), landlord gets ~nothing.
+        $m1 = $payMonth(now()->subMonth()->format('Y-m'));
+        $this->assertEqualsWithDelta(10000, $m1['result']['fees'] + $m1['result']['paid'], 0.01);
+        $this->assertGreaterThan(0, $m1['trust']['fees_due']['letting'] + Rental::find($id)->letting_fee_taken);
+        // Month 2: the rest of the letting fee, then the landlord is paid the balance.
+        $m2 = $payMonth(now()->format('Y-m'));
+        $r = Rental::find($id);
+        $this->assertTrue($r->letting_fee_charged);
+        $this->assertEqualsWithDelta(12000, $r->letting_fee_taken, 0.01);
+        $this->assertEqualsWithDelta(20000 - (2000 + 12000) * 1.15, $m1['result']['paid'] + $m2['result']['paid'], 0.02);
+        $this->assertEquals(0, $this->getJson('/api/v1/trust/overview')->json('difference'));
+    }
+
     public function test_agents_only_see_their_own_rentals_and_cannot_touch_trust_money(): void
     {
         $a = $this->makeAgent(null, 'A');

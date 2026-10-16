@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Rentals / <span style="color:#1c1a19;font-weight:700">Rental</span></div>
+      <div class="btn-row"><sc-if value="{{ loaded }}">
+  <button class="btn" onClick="{{ onEdit }}"><span class="i i-pen"></span> Edit</button>
+  <sc-if value="{{ isOpen }}"><button class="btn" onClick="{{ onLose }}">Mark lost</button></sc-if>
+  <sc-if value="{{ isLost }}"><button class="btn" onClick="{{ onReopen }}">Reopen</button></sc-if>
+  <sc-if value="{{ can.delete }}"><button class="btn" style="color:#b42318" onClick="{{ onDelete }}"><span class="i i-trash"></span> Delete</button></sc-if>
+</sc-if></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>{{ r.title }}</h1><p><a href="./Rentals.html">← All rentals</a> · <span style="font-family:monospace">{{ r.reference }}</span> · {{ r.mandate }} · Agent: {{ r.agent }}</p></div>
+  <div><span class="{{ r.statusCls }}">{{ r.status }}</span></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div class="card-title">Rentals pipeline <span class="btn-row"><sc-if value="{{ can.edit_dates }}"><button class="btn btn-sm" onClick="{{ onDates }}"><span class="i i-calendar"></span> Edit dates</button></sc-if></span></div>
+  <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px">
+    <sc-for list="{{ stages }}" as="st">
+      <div onClick="{{ st.onClick }}" title="{{ st.tip }}" style="{{ st.style }}">
+        <div style="font-size:12px;font-weight:700">{{ st.name }}</div>
+        <div style="font-size:11px;opacity:.85;margin-top:2px">{{ st.date }}</div>
+      </div>
+    </sc-for>
+  </div>
+  <div class="muted small" style="margin-top:6px">Click a stage to move the rental there. Started {{ r.started }} · {{ r.days }} days in the current stage.</div>
+</div>
+
+<div class="grid grid-2" style="margin-bottom:16px;align-items:start">
+  <div class="card">
+    <div class="card-title">Landlord &amp; tenant</div>
+    <sc-for list="{{ parties }}" as="p">
+      <div class="list-row" style="align-items:flex-start">
+        <div class="grow"><div class="muted small" style="font-weight:700;text-transform:uppercase;letter-spacing:.04em">{{ p.role }}</div><div style="font-size:14px;font-weight:600;margin-top:2px">{{ p.name }}</div><div class="muted small">{{ p.meta }}</div></div>
+        <div class="btn-row"><sc-if value="{{ p.hasPhone }}"><a class="btn btn-sm" href="{{ p.tel }}"><span class="i i-phone"></span> {{ p.phone }}</a></sc-if><sc-if value="{{ p.hasEmail }}"><a class="btn btn-sm" href="{{ p.mailto }}"><span class="i i-mail"></span> Email</a></sc-if></div>
+      </div>
+    </sc-for>
+  </div>
+  <div class="card">
+    <div class="card-title">Lease &amp; fees</div>
+    <sc-for list="{{ lease }}" as="l"><div class="list-row" style="padding:7px 0"><div class="grow muted small">{{ l.label }}</div><div class="small strong">{{ l.value }}</div></div></sc-for>
+  </div>
+</div>
+
+<sc-if value="{{ can.money }}">
+  <div class="card" style="margin-bottom:16px;border-color:#b9d3ef">
+    <div class="card-title">Trust account <span class="btn-row">
+      <button class="btn btn-sm" onClick="{{ onBillDeposit }}">Invoice deposit</button>
+      <button class="btn btn-sm" onClick="{{ onBillRent }}">Invoice rent</button>
+      <button class="btn btn-sm btn-primary" onClick="{{ onPayLandlord }}">Pay landlord</button>
+      <button class="btn btn-sm" onClick="{{ onRefund }}">Refund deposit</button>
+    </span></div>
+    <div class="grid grid-4" style="margin-bottom:12px">
+      <sc-for list="{{ trustKpis }}" as="k"><div class="kpi"><div class="kpi-label">{{ k.label }}</div><div class="kpi-value" style="font-size:20px">{{ k.value }}</div><div class="muted small">{{ k.hint }}</div></div></sc-for>
+    </div>
+    <div class="muted small" style="margin-bottom:8px">Tenant payments are captured on the trust invoice (Receive payment). Paying the landlord takes the management / letting fee (plus VAT) and moves it to the Rentals Accounting books automatically.</div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Date</th><th>What</th><th>Invoice</th><th class="num">Amount</th><th class="num">Still due</th></tr></thead>
+      <tbody>
+        <sc-if value="{{ noCharges }}"><tr><td colspan="5" class="empty">No trust transactions yet.</td></tr></sc-if>
+        <sc-for list="{{ charges }}" as="c"><tr><td class="muted small">{{ c.date }}</td><td>{{ c.label }}</td><td><sc-if value="{{ c.hasInvoice }}"><a class="link small" href="{{ c.href }}">{{ c.invoice }}</a> <span class="muted small">{{ c.invStatus }}</span></sc-if></td><td class="num">{{ c.amount }}</td><td class="num">{{ c.due }}</td></tr></sc-for>
+      </tbody>
+    </table></div>
+  </div>
+</sc-if>
+
+<div class="grid grid-2" style="margin-bottom:16px;align-items:start">
+  <div class="card">
+    <div class="card-title">Documents <span><button class="btn btn-sm" onClick="{{ onUpload }}">+ Upload</button></span></div>
+    <sc-for list="{{ required }}" as="doc">
+      <div class="list-row" style="padding:7px 0"><div class="grow small strong">{{ doc.name }}</div>
+        <span class="small btn-row"><sc-if value="{{ doc.hasFile }}"><a class="link small" href="{{ doc.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ doc.download }}">Download</a><a class="link small" href="#" onClick="{{ doc.onReplace }}">Replace</a></sc-if>
+        <sc-if value="{{ doc.canUpload }}"><a class="link small" href="#" onClick="{{ doc.onUpload }}">Upload</a></sc-if>
+        <sc-if value="{{ doc.hasTemplate }}"><a class="link small muted" href="{{ doc.template }}">Template</a></sc-if></span>
+        <span class="{{ doc.cls }}">{{ doc.status }}</span></div>
+    </sc-for>
+    <sc-if value="{{ noRequired }}"><div class="muted small">No documents required at this stage yet.</div></sc-if>
+    <div style="margin-top:14px;border-top:1px solid #f1ede9;padding-top:10px">
+      <div class="small strong" style="margin-bottom:6px">All files on this rental {{ fileCount }}</div>
+      <sc-if value="{{ noFiles }}"><div class="muted small">Nothing uploaded yet.</div></sc-if>
+      <sc-for list="{{ files }}" as="f"><div class="list-row" style="padding:5px 0"><div class="grow"><div class="small strong">{{ f.name }}</div><div class="muted small">{{ f.meta }}</div></div><span class="small btn-row"><a class="link small" href="{{ f.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ f.download }}">Download</a></span></div></sc-for>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Notes &amp; activity</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input class="inp" value="{{ note }}" onChange="{{ onNoteText }}" placeholder="Add a note…" /><button class="btn btn-primary" onClick="{{ onNote }}">Add</button></div>
+    <sc-for list="{{ activity }}" as="a"><div class="list-row" style="align-items:flex-start;padding:7px 0"><div class="grow"><div class="small" style="{{ a.style }}">{{ a.body }}</div><div class="muted small">{{ a.meta }}</div></div></div></sc-for>
+  </div>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], x: null, note: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.rentals = await import('../assets/rentals.js');
+    this.forms = await import('../assets/forms.js');
+    this.setState(await this.app.shell('rentals', ['admin', 'branch_manager', 'agent', 'finance']));
+    this.load();
+  }
+
+  load = async () => {
+    const id = this.app.param('id');
+    const res = await this.app.run(() => this.app.api('/rentals/' + id + (this.state.me && this.state.me.role === 'finance' ? '/money' : '')));
+    if (res) this.setState({ x: res });
+  };
+
+  call = async (path, body, done) => {
+    const res = await this.app.run(() => this.app.api('/rentals/' + this.state.x.id + path, { method: 'POST', body }), done);
+    if (res) this.setState({ x: res });
+    return res;
+  };
+
+  onEdit = async () => { const r = await this.rentals.rentalForm(this.state.x); if (r) { this.app.toast('Saved'); this.setState({ x: r }); } };
+  onLose = async () => {
+    const x = this.state.x;
+    const v = await this.app.form({ title: 'Mark as lost', submitLabel: 'Mark lost', fields: [{ name: 'reason', label: 'Reason', type: 'select', required: true, options: Object.entries(x.lost_reasons).map(([value, label]) => ({ value, label })) }],
+      onSubmit: (v) => this.app.api('/rentals/' + x.id + '/lose', { method: 'POST', body: v }) });
+    if (v) this.setState({ x: v });
+  };
+  onReopen = () => this.call('/reopen', {}, 'Reopened');
+  onDelete = async () => {
+    const x = this.state.x;
+    if (await this.app.deleteRecords({ type: 'rental', ids: [x.id], what: 'rental ' + x.reference + ' (' + x.title + ') with its stage history, notes and documents' })) location.href = './Rentals.html';
+  };
+
+  moveTo = async (st) => {
+    const x = this.state.x;
+    if (st.id === x.stage_id) return;
+    const v = await this.app.form({ title: 'Move to ' + st.name, submitLabel: 'Move',
+      intro: st.effect === 'active' ? 'Reaching this stage makes the lease active — managed leases are then invoiced rent every month in the trust account.' : st.effect === 'ended' ? 'Reaching this stage ends the rental.' : '',
+      fields: [{ name: 'date', label: 'Date reached', type: 'date', value: new Date().toISOString().slice(0, 10), hint: 'Back-date it if the stage was reached earlier.' }],
+      onSubmit: (v) => this.app.api('/rentals/' + x.id + '/move', { method: 'POST', body: { rental_stage_id: st.id, date: v.date || null } }) });
+    if (v) { this.app.toast('Moved to ' + st.name); this.setState({ x: v }); }
+  };
+
+  onDates = async () => {
+    const x = this.state.x;
+    const v = await this.app.form({ title: 'Pipeline dates', submitLabel: 'Save dates', wide: true,
+      intro: 'Set when the rental started and the date each stage was reached (e.g. when capturing past rentals). Leave stages that were not reached empty. The latest dated stage becomes the current stage.',
+      fields: [{ name: 'started_on', label: 'Rental started', type: 'date', value: x.started_on },
+        ...x.stages.map((s) => ({ name: 's' + s.id, label: s.name, type: 'date', value: s.reached_on || '', half: true }))],
+      onSubmit: (vals) => {
+        const stages = {};
+        x.stages.forEach((s) => { stages[s.id] = vals['s' + s.id] || null; });
+        return this.app.api('/rentals/' + x.id + '/timeline', { method: 'PUT', body: { started_on: vals.started_on || null, stages } });
+      } });
+    if (v) { this.app.toast('Dates saved'); this.setState({ x: v }); }
+  };
+
+  onBillDeposit = async () => {
+    const x = this.state.x;
+    const v = await this.app.form({ title: 'Invoice the deposit', submitLabel: 'Create trust invoice',
+      intro: 'A trust-account invoice to ' + (x.tenant || 'the tenant') + '. When paid, the deposit is held in trust for the tenant (and earns interest for them).',
+      fields: [{ name: 'amount', label: 'Deposit (R)', type: 'number', step: '0.01', value: x.deposit, required: true }, { name: 'date', label: 'Invoice date', type: 'date', value: new Date().toISOString().slice(0, 10) }],
+      onSubmit: (vals) => this.app.api('/rentals/' + x.id + '/bill-deposit', { method: 'POST', body: vals }) });
+    if (v) { this.app.toast('Deposit invoiced'); this.setState({ x: v }); }
+  };
+  onBillRent = async () => {
+    const x = this.state.x;
+    const v = await this.app.form({ title: 'Invoice rent', submitLabel: 'Create trust invoice',
+      intro: 'Managed leases are invoiced automatically each month once the lease is active. Use this for the first month, or a missed month.',
+      fields: [{ name: 'period', label: 'Month', type: 'month', value: new Date().toISOString().slice(0, 7), required: true }],
+      onSubmit: (vals) => this.app.api('/rentals/' + x.id + '/bill-rent', { method: 'POST', body: vals }) });
+    if (v) { this.app.toast('Rent invoiced'); this.setState({ x: v }); }
+  };
+  onPayLandlord = async () => {
+    const { app } = this;
+    const x = this.state.x;
+    const t = x.trust;
+    const f = t.fees_due;
+    const v = await app.form({ title: 'Pay the landlord', submitLabel: 'Pay landlord',
+      intro: 'Held in trust for ' + (x.landlord || 'the landlord') + ': R' + app.money(t.landlord_balance) + '\n'
+        + (f.total > 0 ? 'Fees to take now: R' + app.money(f.total) + (f.management ? '\n  • management fee R' + app.money(f.management) : '') + (f.letting ? '\n  • letting fee R' + app.money(f.letting) + (f.letting_outstanding > 0 ? ' (R' + app.money(f.letting_outstanding) + ' still to recover from later rent)' : '') : '') + (f.vat ? '\n  • VAT R' + app.money(f.vat) : '') + '\n' : '')
+        + 'Available to pay out: R' + app.money(t.payable_to_landlord) + '\n\nThe fees get a tax invoice in the Rentals Accounting books and move to the rentals business account.',
+      fields: [{ name: 'date', label: 'Payment date', type: 'date', value: new Date().toISOString().slice(0, 10), required: true },
+        { name: 'amount', label: 'Amount to pay the landlord (R)', type: 'number', step: '0.01', value: t.payable_to_landlord, hint: 'Leave as is to pay everything available.' },
+        { name: 'reference', label: 'Bank reference', value: x.reference }],
+      onSubmit: (vals) => app.api('/rentals/' + x.id + '/pay-landlord', { method: 'POST', body: { ...vals, amount: vals.amount === '' ? null : vals.amount } }) });
+    if (v) { app.toast('Landlord paid R' + app.money(v.result.paid) + (v.result.fees ? ' · fees R' + app.money(v.result.fees) : '')); this.setState({ x: v }); }
+  };
+  onRefund = async () => {
+    const { app } = this;
+    const x = this.state.x;
+    const t = x.trust;
+    const v = await app.form({ title: 'Refund the deposit', submitLabel: 'Refund',
+      intro: 'Deposit held: R' + app.money(t.deposit_held) + ' · interest earned: R' + app.money(t.deposit_interest) + '\nDeductions (e.g. damage, unpaid rent) go to the landlord; the rest plus interest is paid to the tenant.',
+      fields: [{ name: 'date', label: 'Refund date', type: 'date', value: new Date().toISOString().slice(0, 10), required: true },
+        { name: 'deductions', label: 'Deductions (R)', type: 'number', step: '0.01', value: 0 }, { name: 'note', label: 'Reason for deductions' }],
+      onSubmit: (vals) => app.api('/rentals/' + x.id + '/refund-deposit', { method: 'POST', body: vals }) });
+    if (v) { app.toast('Deposit refunded: R' + app.money(v.result.refund)); this.setState({ x: v }); }
+  };
+
+  onUpload = async (e, name) => {
+    if (e && e.preventDefault) e.preventDefault();
+    const saved = await this.forms.documentForm({ linkedType: 'rental', linkedId: this.state.x.id });
+    if (saved) { this.app.toast('Document uploaded'); this.load(); }
+  };
+  replaceDoc = async (e, id, name) => {
+    e.preventDefault();
+    const out = await this.app.form({ title: 'Replace ' + name, submitLabel: 'Upload new version', fields: [{ name: 'file', label: 'File', type: 'file', required: true }],
+      onSubmit: (v) => this.app.api('/records/documents/' + id + '/versions', { method: 'POST', form: this.app.formData(v) }) });
+    if (out) { this.app.toast(name + ' replaced'); this.load(); }
+  };
+  onNoteText = (e) => this.setState({ note: e.target.value });
+  onNote = async () => {
+    if (!this.state.note.trim()) return;
+    const res = await this.call('/notes', { body: this.state.note });
+    if (res) this.setState({ note: '' });
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const x = s.x;
+    const base = { ...(app ? app.shellVals(s) : {}), onEdit: this.onEdit, onLose: this.onLose, onReopen: this.onReopen, onDelete: this.onDelete, onDates: this.onDates,
+      onBillDeposit: this.onBillDeposit, onBillRent: this.onBillRent, onPayLandlord: this.onPayLandlord, onRefund: this.onRefund, onUpload: this.onUpload,
+      onNote: this.onNote, onNoteText: this.onNoteText, note: s.note };
+    if (!app || !x) return { ...base, loaded: false, r: {}, can: {}, stages: [], parties: [], lease: [], trustKpis: [], charges: [], required: [], files: [], activity: [] };
+    const d = x.detail;
+    const st = this.rentals.STATUS[x.status];
+    const R = (n) => 'R' + app.money(n || 0);
+    const curIdx = x.stages.findIndex((q) => q.id === x.stage_id);
+    const feeBasis = { percent: d.letting_fee_value + '% of the lease value', months: d.letting_fee_value + " month's rent", amount: R(d.letting_fee_value) }[d.letting_fee_type];
+    return {
+      ...base, loaded: true, can: x.can, isOpen: x.status === 'open' || x.status === 'active', isLost: x.status === 'lost',
+      r: { title: x.title, reference: x.reference, mandate: x.mandate_type === 'managed' ? 'Full management' : 'Letting only', agent: x.agent || '—',
+        status: st.label, statusCls: st.cls, started: x.started_on ? app.date(x.started_on) : '—', days: x.days_in_stage },
+      stages: x.stages.map((q, i) => {
+        const done = i <= curIdx;
+        return { name: q.name, date: q.reached_on ? app.date(q.reached_on) : (i === curIdx ? 'now' : ''), tip: q.effect === 'active' ? 'Lease goes live here' : q.effect === 'ended' ? 'Rental ends here' : '',
+          style: { minWidth: 120, flex: '0 0 auto', padding: '9px 11px', borderRadius: 9, cursor: 'pointer', border: '1px solid ' + (done ? q.color_hex : '#e8e3e0'),
+            background: i === curIdx ? q.color_hex : done ? q.color_hex + '22' : '#fff', color: i === curIdx ? '#fff' : '#1c1a19' },
+          onClick: () => this.moveTo(q) };
+      }),
+      parties: [['Landlord', d.landlord_name, d.landlord_phone, d.landlord_email, [d.landlord_id_number ? 'ID ' + d.landlord_id_number : null, d.landlord_bank_details].filter(Boolean).join(' · ')],
+        ['Tenant', d.tenant_name, d.tenant_phone, d.tenant_email, d.tenant_id_number ? 'ID ' + d.tenant_id_number : '']].map(([role, name, phone, email, meta]) => ({
+        role, name: name || 'Not captured yet', meta, hasPhone: !!phone, phone, tel: 'tel:' + (phone || ''), hasEmail: !!email, mailto: 'mailto:' + (email || '') })),
+      lease: [['Monthly rent', d.monthly_rent ? R(d.monthly_rent) + ' (due day ' + d.rent_due_day + ')' : '—'], ['Deposit', d.deposit ? R(d.deposit) : '—'],
+        ['Lease', d.lease_start ? app.date(d.lease_start) + ' – ' + (d.lease_end ? app.date(d.lease_end) : 'month-to-month') : '—'],
+        ['Escalation', d.escalation_percent ? d.escalation_percent + '% a year' : '—'],
+        ['Management fee', d.management_fee_percent ? d.management_fee_percent + '% of rent' + (d.fees_vatable ? ' + VAT' : '') : '—'],
+        ['Letting fee', feeBasis + ' = ' + R(x.letting_fee) + (d.fees_vatable ? ' + VAT' : '') + (d.letting_fee_charged ? ' (taken)' : Number(d.letting_fee_taken) > 0 ? ' (R' + app.money(d.letting_fee_taken) + ' recovered so far)' : '')]].map(([label, value]) => ({ label, value })),
+      trustKpis: x.trust ? [
+        { label: 'Held for landlord', value: R(x.trust.landlord_balance), hint: 'Payable now: ' + R(x.trust.payable_to_landlord) },
+        { label: 'Tenant owes', value: R(x.trust.arrears), hint: 'Unpaid rent / deposit invoices' },
+        { label: 'Deposit held', value: R(x.trust.deposit_held), hint: 'Interest: ' + R(x.trust.deposit_interest) },
+        { label: 'Fees due to agency', value: R(x.trust.fees_due.total), hint: 'Taken when the landlord is paid' }] : [],
+      noCharges: !x.charges.length,
+      charges: x.charges.map((c) => ({ date: app.date(c.date), label: c.label + (c.period ? ' ' + c.period : ''), hasInvoice: !!c.invoice_id, invoice: c.invoice,
+        invStatus: c.invoice_status, href: '../finance/Document.html?kind=invoices&id=' + c.invoice_id + '&book=trust', amount: R(c.amount), due: c.balance_due ? R(c.balance_due) : '' })),
+      required: x.required_documents.map((q) => ({ name: q.name, status: q.received ? 'Received' : 'Outstanding', cls: 'badge ' + (q.received ? 'b-ok' : 'b-warn'),
+        hasFile: !!q.download_url, view: q.download_url ? q.download_url + '?inline=1' : '#', download: q.download_url || '#', canUpload: !q.received,
+        onUpload: (e) => this.onUpload(e, q.name), onReplace: (e) => this.replaceDoc(e, q.document_id, q.name), hasTemplate: !q.received && !!q.template_url, template: q.template_url || '#' })),
+      noRequired: !x.required_documents.length,
+      noFiles: !x.documents.length, fileCount: x.documents.length ? '(' + x.documents.length + ')' : '',
+      files: x.documents.map((f) => ({ name: f.name, meta: [f.category, app.date(f.uploaded)].filter(Boolean).join(' · '), view: f.download_url + '?inline=1', download: f.download_url })),
+      activity: x.activity.map((a) => ({ body: a.body, meta: [a.by || 'System', app.when(a.at)].join(' · '), style: a.type === 'note' ? { fontWeight: 600 } : { color: '#6b6660' } })),
+    };
+  }
+}
+</script>
+</body>
+</html>

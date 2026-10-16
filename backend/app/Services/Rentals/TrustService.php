@@ -177,28 +177,32 @@ class TrustService
             ->get()->sum(fn ($i) => $i->balanceDue()), 2));
     }
 
-    /** Fees the agency may now take from the landlord's money (incl. VAT): management fee on rent collected + the letting fee once. */
-    public function feesDue(Rental $rental): array
+    /**
+     * Fees the agency takes from the landlord's money now (incl. VAT): the management fee on rent collected, then as much of
+     * the letting fee as the landlord's balance allows — the rest is recovered from the next rent (common SA practice).
+     */
+    public function feesDue(Rental $rental, ?float $held = null): array
     {
+        $held ??= $this->balance('landlord_payable', $rental->landlord_contact_id);
         $vat = $rental->fees_vatable ? (float) (TaxRate::where('code', 'STD')->value('rate') ?? 15) : 0;
         $rent = $rental->charges()->where('kind', 'rent')->where('fee_taken', false)->with('invoice')->get()
             ->filter(fn ($c) => $c->invoice && $c->invoice->status === 'paid');
         $mgmt = round($rent->sum('amount') * $rental->management_fee_percent / 100, 2);
-        $letting = $rental->letting_fee_charged ? 0.0 : $rental->lettingFee();
         // The letting fee is earned once the tenant has paid in (first rent or deposit).
         $paidIn = $rental->charges()->whereIn('kind', ['rent', 'deposit'])->with('invoice')->get()->contains(fn ($c) => $c->invoice && in_array($c->invoice->status, ['paid', 'partial'], true));
-        if (! $paidIn) {
-            $letting = 0.0;
-        }
+        $lettingLeft = $paidIn ? round(max(0, $rental->lettingFee() - (float) $rental->letting_fee_taken), 2) : 0.0;
+        $room = max(0, floor($held / (1 + $vat / 100) * 100) / 100 - $mgmt); // excl. VAT, after the management fee
+        $letting = round(min($lettingLeft, $room), 2);
 
-        return ['management' => $mgmt, 'letting' => $letting, 'vat_rate' => $vat, 'vat' => round(($mgmt + $letting) * $vat / 100, 2),
-            'total' => round(($mgmt + $letting) * (1 + $vat / 100), 2), 'rent_charge_ids' => $rent->pluck('id')->all()];
+        return ['management' => $mgmt, 'letting' => $letting, 'letting_outstanding' => round($lettingLeft - $letting, 2), 'vat_rate' => $vat,
+            'vat' => round(($mgmt + $letting) * $vat / 100, 2), 'total' => round(($mgmt + $letting) * (1 + $vat / 100), 2),
+            'rent_charge_ids' => $rent->pluck('id')->all()];
     }
 
     public function summary(Rental $rental): array
     {
-        $fees = $this->feesDue($rental);
         $held = $this->balance('landlord_payable', $rental->landlord_contact_id);
+        $fees = $this->feesDue($rental, $held);
 
         return ['landlord_balance' => $held, 'deposit_held' => $this->balance('tenant_deposits', $rental->tenant_contact_id),
             'deposit_interest' => $this->balance('deposit_interest', $rental->tenant_contact_id), 'arrears' => $this->arrears($rental),
@@ -214,14 +218,8 @@ class TrustService
     public function payLandlord(Rental $rental, string $date, ?float $amount, ?User $by, ?string $reference = null): array
     {
         $this->needParties($rental, false);
-        $fees = $this->feesDue($rental);
         $held = $this->balance('landlord_payable', $rental->landlord_contact_id);
-        if ($fees['total'] > $held + 0.004 && $fees['letting'] > 0) {
-            // Not enough yet for the letting fee too: take the management fee now, the letting fee from a later payout.
-            $fees['letting'] = 0.0;
-            $fees['vat'] = round($fees['management'] * $fees['vat_rate'] / 100, 2);
-            $fees['total'] = round($fees['management'] * (1 + $fees['vat_rate'] / 100), 2);
-        }
+        $fees = $this->feesDue($rental, $held);
         if ($fees['total'] > $held + 0.004) {
             throw ValidationException::withMessages(['amount' => 'The landlord only has R'.number_format($held, 2).' in trust — not enough for fees of R'.number_format($fees['total'], 2).'.']);
         }
@@ -290,7 +288,8 @@ class TrustService
         }
         if ($fees['letting'] > 0) {
             $rental->charges()->create(['kind' => 'letting_fee', 'amount' => round($fees['letting'] * (1 + $fees['vat_rate'] / 100), 2), 'journal_entry_id' => $entry->id, 'created_by' => $by?->id]);
-            $rental->forceFill(['letting_fee_charged' => true])->saveQuietly();
+            $taken = round((float) $rental->letting_fee_taken + $fees['letting'], 2);
+            $rental->forceFill(['letting_fee_taken' => $taken, 'letting_fee_charged' => $taken + 0.004 >= $rental->lettingFee()])->saveQuietly();
         }
         $this->rentals->log($rental, $by, ucfirst($label).' of R'.number_format($fees['total'], 2).' taken and moved to the rentals business account');
     }

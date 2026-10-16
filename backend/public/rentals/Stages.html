@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Rentals / <span style="color:#1c1a19;font-weight:700">Rentals Pipeline Settings</span></div>
+      <div class="btn-row"><sc-if value="{{ isAdmin }}"><button class="btn" onClick="{{ onReset }}">Add missing default stages</button><button class="btn btn-primary" onClick="{{ onAdd }}">+ Add stage</button></sc-if></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>Rentals pipeline stages</h1><p>The template every rental follows — separate from the sales pipeline. Add, rename, reorder or remove stages and choose the documents each stage needs. One stage makes the lease <strong>active</strong> (monthly rent invoicing starts) and one <strong>ends</strong> the rental.</p></div>
+</div>
+<div class="card flush"><div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th style="width:70px">Order</th><th>Stage</th><th>What it does</th><th>Required documents</th><th class="num">Rentals</th><th></th></tr></thead>
+  <tbody>
+    <sc-for list="{{ rows }}" as="s" hint-placeholder-count="6">
+      <tr>
+        <td style="white-space:nowrap"><sc-if value="{{ isAdmin }}"><a class="link small" onClick="{{ s.onUp }}">▲</a> <a class="link small" onClick="{{ s.onDown }}">▼</a></sc-if> <span class="muted small">{{ s.pos }}</span></td>
+        <td class="strong"><span style="{{ s.dot }}"></span> {{ s.name }}</td>
+        <td class="muted small">{{ s.effect }}</td>
+        <td class="muted small">{{ s.docs }}</td>
+        <td class="num">{{ s.count }}</td>
+        <td style="white-space:nowrap"><sc-if value="{{ isAdmin }}"><a class="link small" onClick="{{ s.onEdit }}">Edit</a> · <a class="link small" style="color:#b42318" onClick="{{ s.onDelete }}">Delete</a></sc-if></td>
+      </tr>
+    </sc-for>
+  </tbody>
+</table></div></div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], rows: [] };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('rental-stages', ['admin', 'branch_manager', 'agent']));
+    this.load();
+  }
+
+  load = async () => { const r = await this.app.run(() => this.app.api('/rentals/stages')); if (r) this.setState({ rows: r.data }); };
+
+  EFFECTS = [{ value: 'none', label: 'Nothing (a normal step)' }, { value: 'active', label: 'Lease goes live (rent invoicing starts)' }, { value: 'ended', label: 'Rental ends (moved out)' }];
+
+  edit = async (st) => {
+    const app = this.app;
+    const out = await app.form({ title: st ? 'Edit ' + st.name : 'Add stage', submitLabel: 'Save',
+      fields: [{ name: 'name', label: 'Stage name', value: st?.name, required: true },
+        { name: 'color_hex', label: 'Colour', type: 'color', value: st?.color_hex || '#2f6f4f', half: true },
+        { name: 'effect', label: 'What reaching it does', type: 'select', options: this.EFFECTS, value: st?.effect || 'none', half: true },
+        { name: 'documents', label: 'Required documents (one per line)', type: 'textarea', rows: 4, value: st ? st.documents.join('\n') : '', hint: 'Each becomes a Rental template; a file uploaded to the rental with that name ticks it off.' }],
+      onSubmit: (v) => app.api(st ? '/rentals/stages/' + st.id : '/rentals/stages', { method: st ? 'PUT' : 'POST',
+        body: { ...v, documents: String(v.documents || '').split('\n').map((x) => x.trim()).filter(Boolean) } }) });
+    if (out) { app.toast('Stage saved'); this.load(); }
+  };
+  onAdd = () => this.edit(null);
+  onReset = async () => { if (await this.app.run(() => this.app.api('/rentals/stages/reset', { method: 'POST' }), 'Default stages checked')) this.load(); };
+  move = async (i, dir) => {
+    const ids = this.state.rows.map((r) => r.id);
+    const j = i + dir;
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    const r = await this.app.run(() => this.app.api('/rentals/stages/reorder', { method: 'POST', body: { ids } }));
+    if (r) this.setState({ rows: r.data });
+  };
+  remove = async (st) => {
+    if (!confirm('Delete the stage "' + st.name + '"?')) return;
+    await this.app.run(() => this.app.api('/rentals/stages/' + st.id, { method: 'DELETE' }), 'Stage deleted');
+    this.load();
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const eff = { none: 'Normal step', active: 'Lease goes live — rent invoiced monthly', ended: 'Ends the rental' };
+    return {
+      ...(app ? app.shellVals(s) : {}), onAdd: this.onAdd, onReset: this.onReset, isAdmin: !!(s.me && s.me.role === 'admin'),
+      rows: s.rows.map((st, i) => ({ pos: i + 1, name: st.name, effect: eff[st.effect], docs: st.documents.join(', ') || '—', count: st.rentals_count ?? 0,
+        dot: { display: 'inline-block', width: 10, height: 10, borderRadius: '50%', background: st.color_hex, marginRight: 6 },
+        onUp: () => this.move(i, -1), onDown: () => this.move(i, 1), onEdit: () => this.edit(st), onDelete: () => this.remove(st) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

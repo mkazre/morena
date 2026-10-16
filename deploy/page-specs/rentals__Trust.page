@@ -1,0 +1,86 @@
+@@crumb
+Trust Account / Trust Overview
+@@actions
+<button class="btn" onClick="{{ onBillAll }}">Invoice this month's rent</button>
+<button class="btn" onClick="{{ onInterest }}">Allocate deposit interest</button>
+<a class="btn btn-primary" href="../finance/Payments.html?book=trust">Receipts &amp; payments</a>
+@@body
+<div class="page-head">
+  <div><h1>Rental trust account</h1><p>Money held for landlords and tenants (Property Practitioners Act, section 54). Everything in the trust bank is owed to someone, so the two totals below must always be equal. These books are completely separate from the sales and rentals agency books.</p></div>
+</div>
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">Trust bank</div><div class="kpi-value">{{ bank }}</div><div class="muted small">+ tenants owing {{ receivable }}</div></div>
+  <div class="kpi"><div class="kpi-label">Owed to others</div><div class="kpi-value">{{ owed }}</div><div class="muted small">landlords, deposits, fees, suppliers</div></div>
+  <div class="kpi"><div class="kpi-label">Difference</div><div class="kpi-value" style="{{ diffStyle }}">{{ difference }}</div><div class="muted small">{{ diffHint }}</div></div>
+  <div class="kpi"><div class="kpi-label">Deposits held</div><div class="kpi-value">{{ deposits }}</div><div class="muted small">+ interest due {{ interest }}</div></div>
+</div>
+<div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start">
+  <div class="card flush"><div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Rental</th><th>Landlord / tenant</th><th class="num">Held for landlord</th><th class="num">Fees due</th><th class="num">Tenant owes</th><th class="num">Deposit</th></tr></thead>
+    <tbody>
+      <sc-if value="{{ empty }}"><tr><td colspan="6" class="empty">No rentals in the trust account yet. Invoice a deposit or rent from a rental to start.</td></tr></sc-if>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+        <tr class="click" onClick="{{ r.onOpen }}">
+          <td class="strong">{{ r.title }}<div class="muted small">{{ r.reference }} · {{ r.status }}</div></td>
+          <td class="small">{{ r.landlord }}<div class="muted small">{{ r.tenant }}</div></td>
+          <td class="num">{{ r.held }}</td><td class="num">{{ r.fees }}</td><td class="num" style="{{ r.arrearsStyle }}">{{ r.arrears }}</td><td class="num">{{ r.deposit }}</td>
+        </tr>
+      </sc-for>
+    </tbody>
+  </table></div></div>
+  <div class="card">
+    <div class="card-title">Trust balances</div>
+    <div class="muted small strong" style="margin:4px 0">Held (assets)</div>
+    <sc-for list="{{ assets }}" as="a"><div class="list-row" style="padding:5px 0"><div class="grow small">{{ a.code }} {{ a.name }}</div><div class="small strong">{{ a.balance }}</div></div></sc-for>
+    <div class="muted small strong" style="margin:12px 0 4px">Owed to</div>
+    <sc-for list="{{ liabilities }}" as="a"><div class="list-row" style="padding:5px 0"><div class="grow small">{{ a.code }} {{ a.name }}</div><div class="small strong">{{ a.balance }}</div></div></sc-for>
+    <div style="margin-top:12px" class="btn-row"><a class="btn btn-sm" href="../finance/Reports.html?book=trust">Trust reports</a><a class="btn btn-sm" href="../finance/Banking.html?book=trust">Trust banking</a></div>
+  </div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], o: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('trust-overview', ['admin', 'finance']));
+    this.load();
+  }
+
+  load = async () => {
+    const o = await this.app.run(() => this.app.api('/trust/overview'));
+    if (o) this.setState({ o });
+    window.__morenaExport = () => [{ title: 'Trust account', columns: ['Reference', 'Property', 'Landlord', 'Tenant', 'Held for landlord', 'Fees due', 'Tenant owes', 'Deposit held', 'Deposit interest'],
+      rows: (this.state.o?.rentals || []).map((r) => [r.reference, r.title, r.landlord || '', r.tenant || '', r.landlord_balance, r.fees_due.total, r.arrears, r.deposit_held, r.deposit_interest]) }];
+  };
+
+  onBillAll = async () => { const r = await this.app.run(() => this.app.api('/trust/bill-rent', { method: 'POST' })); if (r) { this.app.toast(r.billed + ' rent invoice' + (r.billed === 1 ? '' : 's') + ' created'); this.load(); } };
+  onInterest = async () => {
+    const app = this.app;
+    const out = await app.form({ title: 'Allocate deposit interest', submitLabel: 'Allocate',
+      intro: 'Enter the interest the bank paid on the deposit investment account. It is shared over every tenant\'s deposit held, in proportion, and is refunded to them with their deposit.',
+      fields: [{ name: 'date', label: 'Date', type: 'date', value: new Date().toISOString().slice(0, 10), required: true }, { name: 'amount', label: 'Interest received (R)', type: 'number', step: '0.01', required: true }],
+      onSubmit: (v) => app.api('/trust/interest', { method: 'POST', body: v }) });
+    if (out) { app.toast('Interest shared over ' + out.tenants + ' deposit' + (out.tenants === 1 ? '' : 's')); this.load(); }
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const o = s.o;
+    const base = { ...(app ? app.shellVals(s) : {}), onBillAll: this.onBillAll, onInterest: this.onInterest };
+    if (!app || !o) return { ...base, rows: [], assets: [], liabilities: [], bank: '—', owed: '—', difference: '—', deposits: '—', interest: '—', receivable: '—' };
+    const R = (n) => 'R' + app.money(n || 0);
+    const ok = Math.abs(o.difference) < 0.005;
+    return {
+      ...base, bank: R(o.bank), receivable: R(o.receivable), owed: R(o.liabilities), difference: ok ? 'R0.00 ✓' : R(o.difference),
+      diffStyle: { color: ok ? '#2f855a' : '#b42318' }, diffHint: ok ? 'Balanced' : 'Not balanced — check postings to non-trust accounts',
+      deposits: R(o.totals.deposits), interest: R(o.totals.interest), empty: !o.rentals.length,
+      rows: o.rentals.map((r) => ({ title: r.title, reference: r.reference, status: r.status, landlord: r.landlord || '—', tenant: r.tenant || '',
+        held: R(r.landlord_balance), fees: R(r.fees_due.total), arrears: R(r.arrears), arrearsStyle: r.arrears > 0 ? { color: '#b42318', fontWeight: 700 } : {},
+        deposit: R(r.deposit_held + r.deposit_interest), onOpen: () => { location.href = './Rental.html?id=' + r.id; } })),
+      assets: o.assets.map((a) => ({ code: a.code, name: a.name, balance: R(a.balance) })),
+      liabilities: o.owed.map((a) => ({ code: a.code, name: a.name, balance: R(a.balance) })),
+    };
+  }
+}

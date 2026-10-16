@@ -75,6 +75,7 @@
   <div class="card" style="max-width:760px">
     <div class="card-title">{{ bulkTitle }}</div>
     <p class="small muted" style="margin-top:0">{{ bulkIntro }}</p>
+    <sc-if value="{{ isFinance }}"><div class="toolbar" style="margin-bottom:4px"><span class="small strong">Which books:</span><sc-for list="{{ bookTabs }}" as="b"><span class="{{ b.cls }}" onClick="{{ b.onClick }}">{{ b.label }}</span></sc-for></div></sc-if>
     <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0">
       <sc-for list="{{ targets }}" as="t"><label style="display:flex;gap:10px;align-items:flex-start;font-size:13.5px"><input type="checkbox" checked="{{ t.on }}" onChange="{{ t.onToggle }}" /> <span>{{ t.label }}</span></label></sc-for>
     </div>
@@ -127,17 +128,18 @@ class Component extends DCLogic {
   onBulk = async () => {
     const app = this.app;
     const kind = this.state.tab === 'finance' ? 'finance_reset' : 'cleanup';
+    const book = kind === 'finance_reset' ? (this.state.book || 'sales') : 'sales';
     const targets = this.list().map(([k]) => k).filter((k) => this.state.picked[k]);
     if (!targets.length) { app.toast('Tick what to clear first', 'warn'); return; }
-    const p = await app.run(() => app.api('/archive/bulk-preview', { method: 'POST', body: { kind, targets } }));
+    const p = await app.run(() => app.api('/archive/bulk-preview', { method: 'POST', body: { kind, targets }, book }));
     if (!p) return;
     if (!p.total) { app.toast('There is nothing to clear in what you ticked'); return; }
-    const intro = (kind === 'finance_reset' ? 'This clears the selected finance records. The chart of accounts, tax rates, SARS tax tables and finance settings stay.' : 'This clears all of the selected data.')
+    const intro = (kind === 'finance_reset' ? 'This clears the selected finance records in the ' + app.BOOKS[book] + ' only — the other books are not touched. The chart of accounts, tax rates, SARS tax tables and finance settings stay.' : 'This clears all of the selected data.')
       + '\n\n' + p.tables.map((t) => '• ' + t.count + ' ' + t.label).join('\n') + '\n\nTotal: ' + p.total + ' records.'
       + (p.links ? ' ' + p.links + ' other records keep existing and just lose their link.' : '')
       + '\n\nEverything goes to the Archive as one item and can be restored in one click.';
     const out = await app.confirmDeletion({ title: kind === 'finance_reset' ? 'Finance reset' : 'Data clean-up', intro, secure: true, purpose: kind,
-      send: (extra) => app.api('/archive/bulk', { method: 'POST', body: { kind, targets, ...extra } }) });
+      send: (extra) => app.api('/archive/bulk', { method: 'POST', body: { kind, targets, ...extra }, book }) });
     if (out) this.setState({ tab: 'list', picked: {} }, this.load);
   };
 
@@ -154,7 +156,9 @@ class Component extends DCLogic {
         by: r.deleted_by || '—', ip: r.ip || '', count: r.item_count, status: r.restored_at ? 'Restored' : r.kind === 'finance_reset' ? 'Finance reset' : r.kind === 'cleanup' ? 'Clean-up' : 'Deleted',
         cls: 'badge ' + (r.restored_at ? 'b-ok' : 'b-warn'), restoredLine: r.restored_at ? app.when(r.restored_at) + ' by ' + (r.restored_by || '—') : '',
         canRestore: !r.restored_at, onRestore: () => this.restore(r) })),
-      bulkTitle: s.tab === 'finance' ? 'Finance reset' : 'Data clean-up',
+      isFinance: s.tab === 'finance',
+      bookTabs: Object.entries(app.BOOKS).map(([k, label]) => ({ label, cls: 'chip' + ((s.book || 'sales') === k ? ' on' : ''), onClick: () => this.setState({ book: k, picked: {} }) })),
+      bulkTitle: s.tab === 'finance' ? 'Finance reset — ' + app.BOOKS[s.book || 'sales'] : 'Data clean-up',
       bulkIntro: s.tab === 'finance' ? 'Clear test transactions so you can start capturing real data. Tick what to clear.' : 'Clear demo or test data. Tick what to clear — related records go with them (e.g. deals take their commission, documents and tasks).',
       bulkButton: s.tab === 'finance' ? 'Reset selected finance data' : 'Clear selected data',
       targets: this.list().map(([k, label]) => ({ label, on: !!s.picked[k], onToggle: (e) => this.setState({ picked: { ...s.picked, [k]: e.target.checked } }) })),

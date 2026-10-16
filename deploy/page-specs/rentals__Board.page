@@ -1,0 +1,85 @@
+@@crumb
+Rentals / Rentals Pipeline
+@@actions
+<a class="btn" href="./Stages.html"><span class="i i-settings"></span> Edit stages</a>
+<button class="btn btn-primary" onClick="{{ onNew }}">+ New rental</button>
+@@body
+<div class="page-head">
+  <div><h1>Rentals pipeline</h1><p>Every rental from landlord mandate to move-out — separate from the sales pipeline. Open a card to move it on, record dates, add documents and run the trust money.</p></div>
+</div>
+<div class="toolbar" style="margin-bottom:12px">
+  <sc-for list="{{ tabs }}" as="t"><span class="{{ t.cls }}" onClick="{{ t.onClick }}">{{ t.label }}</span></sc-for>
+  <input class="inp" style="max-width:260px" value="{{ search }}" onChange="{{ onSearch }}" placeholder="Search address, tenant, landlord…" />
+</div>
+<div style="overflow-x:auto;padding-bottom:10px">
+  <div style="display:flex;gap:14px;min-width:max-content;align-items:flex-start">
+    <sc-for list="{{ columns }}" as="col" hint-placeholder-count="6">
+      <div style="width:270px;flex-shrink:0">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 4px">
+          <div style="display:flex;align-items:center;gap:8px"><span style="{{ col.dot }}"></span><span style="font-size:13.5px;font-weight:700">{{ col.name }}</span></div>
+          <span class="muted small strong">{{ col.count }}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <sc-for list="{{ col.cards }}" as="c" hint-placeholder-count="2">
+            <a href="{{ c.href }}" style="display:block;background:#fff;border:1px solid #e8e3e0;border-radius:12px;padding:13px;color:inherit">
+              <div style="font-size:13.5px;font-weight:700;margin-bottom:3px">{{ c.title }}</div>
+              <div class="muted small">{{ c.people }}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+                <span style="font-size:13.5px;font-weight:700;color:#2f6f4f">{{ c.rent }}</span>
+                <span class="muted" style="font-size:11px">{{ c.days }}</span>
+              </div>
+              <sc-if value="{{ c.hasBadge }}"><div style="margin-top:6px"><span class="{{ c.badgeCls }}">{{ c.badge }}</span></div></sc-if>
+            </a>
+          </sc-for>
+          <sc-if value="{{ col.empty }}"><div class="muted small" style="padding:10px 4px">Nothing here</div></sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], rows: [], stages: [], view: 'pipeline', search: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.rentals = await import('../assets/rentals.js');
+    this.setState(await this.app.shell('rentals-board', ['admin', 'branch_manager', 'agent']));
+    this.load();
+  }
+
+  load = async () => {
+    const q = new URLSearchParams({ status: this.state.view === 'pipeline' ? 'open,active' : this.state.view === 'active' ? 'active' : 'open,active,ended,lost' });
+    if (this.state.search) q.set('search', this.state.search);
+    const res = await this.app.run(() => this.app.api('/rentals?' + q));
+    if (res) this.setState({ rows: res.data, stages: res.stages });
+    window.__morenaExport = () => [{ title: 'Rentals pipeline', columns: ['Reference', 'Property', 'Stage', 'Status', 'Landlord', 'Tenant', 'Rent (R)', 'Agent'],
+      rows: this.state.rows.map((r) => [r.reference, r.title, r.stage || '', r.status, r.landlord || '', r.tenant || '', Number(r.monthly_rent || 0).toFixed(2), r.agent || '']) }];
+  };
+
+  onNew = async () => {
+    const r = await this.rentals.rentalForm(null);
+    if (r) location.href = './Rental.html?id=' + r.id;
+  };
+  onSearch = (e) => { this.setState({ search: e.target.value }); clearTimeout(this.t); this.t = setTimeout(this.load, 250); };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const base = { ...(app ? app.shellVals(s) : {}), onNew: this.onNew, onSearch: this.onSearch, search: s.search,
+      tabs: [['pipeline', 'Open & active'], ['active', 'Active leases'], ['all', 'All (incl. ended & lost)']].map(([k, label]) => ({ label, cls: 'chip' + (s.view === k ? ' on' : ''), onClick: () => this.setState({ view: k }, this.load) })) };
+    if (!app) return { ...base, columns: [] };
+    const st = this.rentals.STATUS;
+    return {
+      ...base,
+      columns: s.stages.map((stage) => {
+        const cards = s.rows.filter((r) => r.stage_id === stage.id).map((r) => ({
+          title: r.title, href: './Rental.html?id=' + r.id, rent: this.rentals.fmtRent(r.monthly_rent),
+          people: [r.tenant ? 'Tenant: ' + r.tenant : null, r.landlord ? 'Landlord: ' + r.landlord : null].filter(Boolean).join(' · ') || r.reference,
+          days: r.days_in_stage + 'd in stage', hasBadge: r.status === 'lost' || r.status === 'ended', badge: st[r.status].label, badgeCls: st[r.status].cls,
+        }));
+        return { name: stage.name, dot: { width: 9, height: 9, borderRadius: '50%', background: stage.color_hex }, count: cards.length, cards, empty: !cards.length };
+      }),
+    };
+  }
+}
