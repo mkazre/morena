@@ -64,9 +64,12 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         Route::middleware($sales)->group(function () {
             Route::get('deals', [V1\DealController::class, 'index']);
             Route::post('deals', [V1\DealController::class, 'store']);
-            Route::get('deals/{deal}', [V1\DealController::class, 'show']);
+            Route::get('deals/import-template', [V1\DealController::class, 'importTemplate']);
+            Route::get('deals/{deal}', [V1\DealController::class, 'show'])->whereNumber('deal');
             Route::put('deals/{deal}', [V1\DealController::class, 'update']);
             Route::post('deals/{deal}/advance-stage', [V1\DealController::class, 'advance']);
+            Route::put('deals/{deal}/timeline', [V1\DealController::class, 'timeline']);
+            Route::post('deals/import', [V1\DealController::class, 'import']);
             Route::post('deals/{deal}/commission-rules', [V1\DealController::class, 'saveCommissionRule']);
             Route::delete('deals/{deal}/commission-rules/{rule}', [V1\DealController::class, 'deleteCommissionRule']);
 

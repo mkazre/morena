@@ -93,6 +93,48 @@ class DealService
     }
 
     /** Recalculate commission; when the deal has just closed, raise the commission invoice in the books. */
+    /**
+     * Set when a deal started and the date each stage was reached (back-dating historical pipelines, or correcting dates).
+     * $dates = [stage_id => 'YYYY-MM-DD' | null]; the latest dated stage becomes the deal's current stage. Reaching the final
+     * stage closes the deal on that date (registration date defaults to it). Commission is recalculated; nothing is notified.
+     */
+    public function setTimeline(Deal $deal, ?string $startedOn, array $dates, ?User $by): Deal
+    {
+        $stages = PipelineStage::ordered()->get()->keyBy('id');
+        $dated = collect($dates)->filter()->map(fn ($d) => \Carbon\Carbon::parse($d)->setTime(9, 0))
+            ->filter(fn ($d, $id) => $stages->has($id))->sortBy(fn ($d, $id) => [$d->timestamp, $stages[$id]->position]);
+        if ($dated->isEmpty()) {
+            throw ValidationException::withMessages(['stages' => 'Give at least the date the deal entered its first stage.']);
+        }
+        $started = $startedOn ? \Carbon\Carbon::parse($startedOn)->setTime(9, 0) : $dated->first();
+        if ($started->gt($dated->first())) {
+            throw ValidationException::withMessages(['started_on' => 'The start date can’t be after the first stage date.']);
+        }
+        if ($dated->last()->isFuture()) {
+            throw ValidationException::withMessages(['stages' => 'Stage dates can’t be in the future.']);
+        }
+
+        return DB::transaction(function () use ($deal, $stages, $dated, $started, $by) {
+            $deal->stageHistory()->delete();
+            $ids = $dated->keys()->values();
+            foreach ($ids as $i => $stageId) {
+                $next = $ids[$i + 1] ?? null;
+                $deal->stageHistory()->create(['pipeline_stage_id' => $stageId, 'entered_at' => $dated[$stageId], 'exited_at' => $next ? $dated[$next] : null]);
+            }
+            $current = $stages[$ids->last()];
+            $isFinal = PipelineStage::finalStage()?->id === $current->id;
+            $deal->forceFill(['pipeline_stage_id' => $current->id, 'created_at' => $started,
+                'status' => $deal->status === 'lost' ? 'lost' : ($isFinal ? 'closed' : 'open'),
+                'closed_at' => $isFinal ? $dated[$current->id] : null,
+                'registration_date' => $isFinal ? ($deal->registration_date ?? $dated[$current->id]->toDateString()) : $deal->registration_date])->save();
+            $this->log($deal, $by, 'Pipeline dates set: started '.$started->format('j M Y').', now at '.$current->name.' since '.$dated[$current->id]->format('j M Y'));
+            $this->recalculate($deal->fresh(), $by);
+            rescue(fn () => app(ClientBook::class)->syncDeal($deal->fresh(['lead', 'seller', 'listing'])));
+
+            return $deal->fresh();
+        });
+    }
+
     /** Recalculate commission and note on the deal when a custom commission rule starts or stops applying. */
     public function recalculate(Deal $deal, ?User $by): void
     {

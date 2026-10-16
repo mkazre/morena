@@ -39,7 +39,7 @@
   <div style="flex:1;display:flex;flex-direction:column;min-width:0">
     <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
       <div style="font-size:13px;color:#6b6660;font-weight:500">Sales / <span style="color:#1c1a19;font-weight:700">All Deals</span></div>
-      <a href="./Pipeline.html" style="font-size:13px;font-weight:600">View as board →</a>
+      <div class="btn-row"><sc-if value="{{ canImport }}"><a class="btn" href="/api/v1/deals/import-template"><span class="i i-download"></span> Import template</a><button class="btn" onClick="{{ onImport }}"><span class="i i-upload"></span> Import past deals</button></sc-if><a href="./Pipeline.html" style="font-size:13px;font-weight:600">View as board →</a></div>
     </header>
     <main style="flex:1;padding:28px 32px">
       <div style="display:flex;gap:10px;margin-bottom:18px">
@@ -103,6 +103,25 @@ class Component extends DCLogic {
   onStage = (e) => this.setState({ stageFilter: e.target.value }, this.load);
   onAgent = (e) => this.setState({ agentFilter: e.target.value }, this.load);
 
+  onImport = async () => {
+    const app = this.app;
+    const out = await app.form({ title: 'Import past deals (CSV)', submitLabel: 'Import',
+      intro: 'Load historical deals from Excel with their dates. Download the template — it has one date column per pipeline stage (the date the deal reached it). Fill in what you have, save as CSV and upload. Nobody is notified and nothing is posted to the books.',
+      fields: [{ name: 'file', label: 'CSV file', type: 'file', accept: '.csv,text/csv', required: true, hint: 'Columns: property, price, commission %, started, seller, seller id, buyer, buyer id, agent email, status, then one column per stage.' }],
+      onSubmit: (v) => app.api('/deals/import', { method: 'POST', form: app.formData(v) }) });
+    if (!out) return;
+    const sk = out.skipped || [];
+    alert('Imported ' + out.created + ' deal' + (out.created === 1 ? '' : 's') + '.' + (out.stage_columns.length ? '
+Stage dates read from: ' + out.stage_columns.join(', ') : '
+No stage date columns matched — check the column names match your stages.')
+      + (sk.length ? '
+
+Skipped ' + sk.length + ':
+' + sk.slice(0, 15).map((x) => 'Row ' + x.row + ' (' + x.property + '): ' + x.reason).join('
+') : ''));
+    this.load();
+  };
+
   renderVals() {
     const app = this.app;
     const s = this.state;
@@ -113,7 +132,7 @@ class Component extends DCLogic {
       closeDate: d.status === 'closed' ? 'Closed' : d.status === 'lost' ? 'Lost' : app.date(d.expected_close_date, 'TBC'),
     })) : [];
     return {
-      ...(app ? app.shellVals(s) : {}),
+      ...(app ? app.shellVals(s) : {}), onImport: this.onImport, canImport: !!(s.me && ['admin', 'branch_manager'].includes(s.me.role)),
       deals, empty: s.loaded && !deals.length,
       search: s.search, stageFilter: s.stageFilter, agentFilter: s.agentFilter,
       stageOptions: s.stageOptions, agentOptions: s.agentOptions,

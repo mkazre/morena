@@ -11,6 +11,7 @@ use App\Services\DealService;
 use App\Support\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class DealController extends Controller
@@ -90,6 +91,10 @@ class DealController extends Controller
                 'done' => $i < $currentIdx, 'active' => $i === $currentIdx,
             ]),
             'is_final_stage' => $currentIdx === $stages->count() - 1,
+            // When the deal started and first reached each stage (editable: Pipeline dates).
+            'started_on' => $deal->created_at?->toDateString(),
+            'stage_dates' => $deal->stageHistory->groupBy('pipeline_stage_id')->map(fn ($h) => $h->min('entered_at')?->toDateString()),
+            'can_edit_dates' => $request->user()->hasAnyRole(['admin', 'branch_manager']),
             'activity' => $deal->activity->take(20)->map(fn ($a) => ['text' => $a->text, 'at' => $a->created_at->toIso8601String()]),
             'commission' => $c ? [
                 'rate_percent' => $deal->sale_value > 0 ? round($c->commission_amount / $deal->sale_value * 100, 2) : $deal->rate(),
@@ -170,6 +175,99 @@ class DealController extends Controller
         $deal = $this->deals->advance($deal, $request->user());
 
         return new DealResource($deal->load(['stage', 'sellingAgent.user', 'listingAgent.user', 'commission']));
+    }
+
+    /** PUT /deals/{id}/timeline {started_on, stages: {stage_id: date|null}} — back-date / correct pipeline dates (admin, branch manager). */
+    public function timeline(Request $request, Deal $deal)
+    {
+        $this->authorizeDeal($request, $deal);
+        abort_unless($request->user()->hasAnyRole(['admin', 'branch_manager']), 403, 'Only an administrator or branch manager can change pipeline dates.');
+        $d = $request->validate(['started_on' => ['nullable', 'date', 'before_or_equal:today'], 'stages' => ['required', 'array'], 'stages.*' => ['nullable', 'date', 'before_or_equal:today']]);
+        $this->deals->setTimeline($deal, $d['started_on'] ?? null, $d['stages'], $request->user());
+
+        return $this->show($request, $deal->fresh());
+    }
+
+    /**
+     * POST /deals/import (CSV) — load historical deals with their dates. Columns (headings matched loosely):
+     * property, price, commission % (rate), stage (current, optional), started, seller, seller id, seller phone, seller email,
+     * buyer, buyer id, buyer phone, buyer email, agent email (selling), listing agent email, status (open/lost),
+     * and one column per pipeline stage named exactly like the stage holding the date it was reached.
+     */
+    public function import(Request $request)
+    {
+        abort_unless($request->user()->hasAnyRole(['admin', 'branch_manager']), 403, 'Only an administrator or branch manager can import deals.');
+        $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:10240']]);
+        @set_time_limit(300);
+        $rows = array_map('str_getcsv', preg_split('/\r\n|\n|\r/', trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) file_get_contents($request->file('file')->getRealPath())))));
+        $rawHead = array_shift($rows) ?? [];
+        $norm = fn ($h) => preg_replace('/\s+/', ' ', strtolower(trim(preg_replace('/[^a-z0-9%\/ ]/i', ' ', (string) $h))));
+        $head = array_map($norm, $rawHead);
+        $col = fn (array $names) => collect($names)->map(fn ($n) => array_search($n, $head, true))->first(fn ($i) => $i !== false);
+        $stages = PipelineStage::ordered()->get();
+        $stageCols = $stages->mapWithKeys(fn ($s) => [$s->id => array_search($norm($s->name), $head, true)])->filter(fn ($i) => $i !== false);
+        $idx = ['property' => $col(['property', 'property title', 'address', 'deal']), 'price' => $col(['price', 'sale value', 'selling price', 'sale price', 'value']),
+            'rate' => $col(['commission %', 'commission', 'rate', 'commission rate', 'commission percent']), 'stage' => $col(['stage', 'current stage']),
+            'started' => $col(['started', 'start date', 'date started', 'created']), 'status' => $col(['status']),
+            'seller' => $col(['seller', 'seller name']), 'seller_id' => $col(['seller id', 'seller id number', 'seller registration']), 'seller_phone' => $col(['seller phone']), 'seller_email' => $col(['seller email']),
+            'buyer' => $col(['buyer', 'buyer name']), 'buyer_id' => $col(['buyer id', 'buyer id number', 'buyer registration']), 'buyer_phone' => $col(['buyer phone']), 'buyer_email' => $col(['buyer email']),
+            'agent' => $col(['agent email', 'selling agent email', 'agent']), 'lister' => $col(['listing agent email', 'listing agent']),
+            'registered' => $col(['registration date', 'registered'])];
+        abort_if($idx['property'] === null || $idx['price'] === null, 422, 'The file needs at least "property" and "price" columns.');
+        $agents = \App\Models\Staff::with('user')->get();
+        $findAgent = fn ($v) => $v ? $agents->first(fn ($s) => strcasecmp($s->user->email, trim($v)) === 0 || strcasecmp($s->user->name, trim($v)) === 0) : null;
+        $date = fn ($v) => trim((string) $v) === '' ? null : rescue(fn () => \Carbon\Carbon::parse(str_replace('/', '-', trim($v)))->toDateString(), null, false);
+        $created = 0;
+        $errors = [];
+        foreach ($rows as $n => $r) {
+            $get = fn ($k) => $idx[$k] !== null ? trim((string) ($r[$idx[$k]] ?? '')) : '';
+            if ($get('property') === '') {
+                continue;
+            }
+            try {
+                DB::transaction(function () use ($get, $r, $stages, $stageCols, $findAgent, $date, $request) {
+                    $dates = $stageCols->map(fn ($i) => $date($r[$i] ?? ''))->filter()->all();
+                    if (! $dates && $get('stage')) { // only a current stage given: date it on the start date
+                        $st = $stages->first(fn ($s) => strcasecmp($s->name, $get('stage')) === 0);
+                        abort_unless($st, 422, 'unknown stage "'.$get('stage').'"');
+                        $dates = [$st->id => $date($get('started')) ?? now()->toDateString()];
+                    }
+                    $dates = $dates ?: [$stages->first()->id => $date($get('started')) ?? now()->toDateString()];
+                    $type = fn ($id, $name) => preg_match('/trust/i', $name) ? 'trust' : (preg_match('/\(pty\)|ltd|cc\b|inc\b|company/i', $name) ? 'company' : 'individual');
+                    $selling = $findAgent($get('agent'));
+                    $deal = Deal::create([
+                        'property_title' => $get('property'), 'sale_value' => (float) preg_replace('/[^\d.]/', '', $get('price')),
+                        'commission_rate_percent' => $get('rate') !== '' ? (float) preg_replace('/[^\d.,]/', '', str_replace(',', '.', $get('rate'))) : \App\Models\CommissionSetting::current()->base_rate_percent,
+                        'pipeline_stage_id' => array_key_first($dates), 'selling_agent_id' => $selling?->id, 'listing_agent_id' => $findAgent($get('lister'))?->id ?? $selling?->id,
+                        'branch_id' => $selling?->branch_id ?? $request->user()->branch_id,
+                        'seller_name' => $get('seller') ?: null, 'seller_type' => $type($get('seller_id'), $get('seller')), 'seller_id_number' => $get('seller_id') ?: null,
+                        'seller_phone' => $get('seller_phone') ?: null, 'seller_email' => filter_var($get('seller_email'), FILTER_VALIDATE_EMAIL) ?: null,
+                        'buyer_name' => $get('buyer') ?: null, 'buyer_type' => $type($get('buyer_id'), $get('buyer')), 'buyer_id_number' => $get('buyer_id') ?: null,
+                        'buyer_phone' => $get('buyer_phone') ?: null, 'buyer_email' => filter_var($get('buyer_email'), FILTER_VALIDATE_EMAIL) ?: null,
+                        'registration_date' => $date($get('registered')),
+                        'status' => strtolower($get('status')) === 'lost' ? 'lost' : 'open', 'lost_reason' => strtolower($get('status')) === 'lost' ? 'buyer_withdrew' : null,
+                    ]);
+                    $this->deals->setTimeline($deal, $date($get('started')), $dates, $request->user());
+                });
+                $created++;
+            } catch (\Throwable $e) {
+                $errors[] = ['row' => $n + 2, 'property' => $get('property'), 'reason' => $e instanceof \Illuminate\Validation\ValidationException ? collect($e->errors())->flatten()->first() : $e->getMessage()];
+            }
+        }
+
+        return ['created' => $created, 'skipped' => $errors, 'stage_columns' => $stages->filter(fn ($s) => $stageCols->has($s->id))->pluck('name')->values()];
+    }
+
+    /** GET /deals/import-template — sample CSV with every stage as a date column. */
+    public function importTemplate()
+    {
+        $stages = PipelineStage::ordered()->pluck('name')->all();
+        $head = array_merge(['property', 'price', 'commission %', 'started', 'seller', 'seller id', 'seller phone', 'seller email', 'buyer', 'buyer id', 'buyer phone', 'buyer email', 'agent email', 'listing agent email', 'status', 'registration date'], $stages);
+        $example = array_merge(['12 Oak Ave, Akasia', '1850000', '7', '2025-03-02', 'Mokoena Family Trust', 'IT 1234/2015', '082 000 0001', '', 'Sipho Dlamini', '8001015009087', '082 000 0002', '', '', '', 'open', ''],
+            array_map(fn ($i) => $i < 6 ? \Carbon\Carbon::parse('2025-03-02')->addDays($i * 9)->toDateString() : '', array_keys($stages)));
+        $csv = implode("\r\n", array_map(fn ($row) => implode(',', array_map(fn ($v) => preg_match('/[",]/', $v) ? '"'.str_replace('"', '""', $v).'"' : $v, $row)), [$head, $example]));
+
+        return response("\xEF\xBB\xBF".$csv, 200, ['Content-Type' => 'text/csv', 'Content-Disposition' => 'attachment; filename="deals-import-template.csv"']);
     }
 
     /** POST /deals/{id}/commission-rules {pipeline_stage_id, type: percent|amount, value, agent_split_percent?, note?} (admin / branch manager) */

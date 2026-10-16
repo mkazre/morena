@@ -57,12 +57,12 @@
       </div>
 
       <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;margin-bottom:18px">
-        <div style="font-size:13.5px;font-weight:700;margin-bottom:16px">Pipeline progress</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div style="font-size:13.5px;font-weight:700">Pipeline progress <span class="muted small" style="font-weight:500">{{ startedLabel }}</span></div><sc-if value="{{ canEditDates }}"><a href="#" onClick="{{ onEditDates }}" style="font-size:12.5px;font-weight:600">Edit dates</a></sc-if></div>
         <div class="stage-track" style="display:flex;align-items:center">
           <sc-for list="{{ stages }}" as="stage" hint-placeholder-count="6">
             <div style="flex:1;display:flex;flex-direction:column;align-items:center;position:relative">
               <div style="{{ stage.circleStyle }}">{{ stage.icon }}</div>
-              <div style="font-size:11px;font-weight:600;text-align:center;margin-top:8px;color:#6b6660;max-width:90px">{{ stage.name }}</div>
+              <div style="font-size:11px;font-weight:600;text-align:center;margin-top:8px;color:#6b6660;max-width:90px">{{ stage.name }}</div><div style="font-size:10.5px;color:#9a948e;text-align:center;margin-top:2px">{{ stage.date }}</div>
             </div>
           </sc-for>
         </div>
@@ -268,6 +268,21 @@ class Component extends DCLogic {
       onSubmit: (v) => this.app.api('/deals/' + x.deal.id, { method: 'PUT', body: v }) });
     if (out) { this.app.toast('Commission updated'); this.load(); }
   };
+  onEditDates = async (e) => {
+    e.preventDefault();
+    const x = this.state.detail;
+    const out = await this.app.form({ title: 'Pipeline dates — ' + x.deal.property, submitLabel: 'Save dates', wide: true,
+      intro: 'Set when the deal started and the date it reached each stage (leave later stages blank if not reached yet). The latest dated stage becomes the current stage; dating the last stage closes the deal on that date. Nobody is notified.',
+      fields: [{ name: 'started_on', label: 'Deal started', type: 'date', value: x.started_on },
+        { type: 'heading', label: 'Date each stage was reached' },
+        ...x.stages.map((st) => ({ name: 's_' + st.id, label: st.name, type: 'date', half: true, value: (x.stage_dates || {})[st.id] || '' }))],
+      onSubmit: (v) => {
+        const stages = {};
+        x.stages.forEach((st) => { stages[st.id] = v['s_' + st.id] || null; });
+        return this.app.api('/deals/' + x.deal.id + '/timeline', { method: 'PUT', body: { started_on: v.started_on, stages } });
+      } });
+    if (out) { this.app.toast('Pipeline dates saved'); this.setState({ detail: out }); }
+  };
   onAddRule = async (e) => {
     e.preventDefault();
     const x = this.state.detail;
@@ -300,7 +315,7 @@ class Component extends DCLogic {
     const app = this.app;
     const s = this.state;
     const x = s.detail;
-    const base = { ...(app ? app.shellVals(s) : {}), onEdit: this.onEdit, onAdvance: this.onAdvance, onUpload: this.onUpload, onAddRule: this.onAddRule, onPayAdvance: this.onPayAdvance, onEditRate: this.onEditRate,
+    const base = { ...(app ? app.shellVals(s) : {}), onEdit: this.onEdit, onAdvance: this.onAdvance, onUpload: this.onUpload, onAddRule: this.onAddRule, onPayAdvance: this.onPayAdvance, onEditRate: this.onEditRate, onEditDates: this.onEditDates,
       rules: [], noRules: true, canRules: false, rulesHint: '', payments: [], hasPayments: false, payLabel: '',
       draft: s.draft || '', onDraft: this.onDraft, onPost: this.onPost, onAddTask: this.onAddTask, onAddAppt: this.onAddAppt,
       noComments: !(s.comments || []).length, noTasks: !(s.tasks || []).length,
@@ -344,7 +359,9 @@ class Component extends DCLogic {
       mandate: x.mandate_type === 'open' ? 'Open mandate' : 'Sole mandate',
       bond: x.bond_required ? 'Yes' + (x.bond_ltv_percent ? ' — ' + x.bond_ltv_percent + '% LTV' : '') : 'No — cash',
       canAdvance: d.status === 'open' && !x.is_final_stage,
-      stages: x.stages.map((st, i) => ({ name: st.name, icon: st.done ? '✓' : st.active ? '●' : String(i + 1), circleStyle: circle(st.done, st.active) })),
+      stages: x.stages.map((st, i) => ({ name: st.name, icon: st.done ? '✓' : st.active ? '●' : String(i + 1), circleStyle: circle(st.done, st.active),
+        date: (x.stage_dates || {})[st.id] ? app.date(x.stage_dates[st.id]) : '' })),
+      startedLabel: x.started_on ? 'Started ' + app.date(x.started_on) : '', canEditDates: !!x.can_edit_dates,
       activity: x.activity.map((a) => ({ text: a.text, when: app.when(a.at) })),
       docs: x.required_documents.length
         ? x.required_documents.map((r) => ({ name: r.name, status: r.received ? 'Received' : 'Pending', badge: docBadge(r.received),
