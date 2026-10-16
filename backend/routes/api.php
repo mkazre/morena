@@ -94,6 +94,18 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('commission-payslips', [V1\PayslipController::class, 'commissionIndex']);
             Route::put('staff/{staff}/commission-tax', [V1\PayslipController::class, 'saveTaxSettings']);
         });
+        // Archive: delete anything (admin, with a reason; finance / clean-ups also typed DELETE + emailed code) and restore it.
+        Route::prefix('archive')->middleware('role:admin')->group(function () {
+            Route::post('preview', [V1\ArchiveController::class, 'preview']);
+            Route::post('delete', [V1\ArchiveController::class, 'delete']);
+            Route::post('bulk-preview', [V1\ArchiveController::class, 'bulkPreview']);
+            Route::post('bulk', [V1\ArchiveController::class, 'bulk']);
+            Route::post('code', [V1\ArchiveController::class, 'sendCode'])->middleware('throttle:10,1');
+            Route::get('/', [V1\ArchiveController::class, 'index']);
+            Route::get('{batch}', [V1\ArchiveController::class, 'show'])->whereNumber('batch');
+            Route::post('{batch}/restore', [V1\ArchiveController::class, 'restore'])->whereNumber('batch');
+        });
+
         // Monthly top 3 selling / listing agents by gross commission.
         Route::get('top-agents', [V1\TopAgentsController::class, 'index'])->middleware('role:admin|branch_manager');
         Route::put('top-agents/settings', [V1\TopAgentsController::class, 'saveSettings'])->middleware('role:admin');
