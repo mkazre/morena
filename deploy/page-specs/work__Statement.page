@@ -1,0 +1,91 @@
+@@crumb
+Workspace / My payslips / Commission statement
+@@actions
+<a class="btn" href="{{ backUrl }}">← Payslips</a>
+<button class="btn btn-primary" onClick="{{ onPrint }}"><span class="i i-printer"></span> Print / PDF</button>
+@@body
+<div class="toolbar no-print" style="margin-bottom:14px">
+  <label class="small muted">From <input class="txt" type="date" style="width:160px" value="{{ from }}" onChange="{{ onFrom }}" /></label>
+  <label class="small muted">To <input class="txt" type="date" style="width:160px" value="{{ to }}" onChange="{{ onTo }}" /></label>
+  <sc-for list="{{ presets }}" as="p"><span class="chip" onClick="{{ p.onClick }}">{{ p.label }}</span></sc-for>
+</div>
+<sc-if value="{{ ready }}">
+<div class="sheet">
+  <div class="sheet-head">
+    <div><img src="../assets/logo.png" alt="" style="width:180px;height:auto;margin-bottom:8px" /><div class="strong">{{ company }}</div></div>
+    <div style="text-align:right"><h2>COMMISSION STATEMENT</h2><div class="strong">{{ name }}</div><div class="muted small">{{ period }}</div></div>
+  </div>
+  <div class="grid grid-4" style="margin-bottom:18px">
+    <div class="kpi"><div class="kpi-label">Gross paid</div><div class="kpi-value">{{ tGross }}</div></div>
+    <div class="kpi"><div class="kpi-label">Tax deducted</div><div class="kpi-value">{{ tTax }}</div></div>
+    <div class="kpi"><div class="kpi-label">Net paid</div><div class="kpi-value">{{ tNet }}</div></div>
+    <div class="kpi"><div class="kpi-label">Still to be paid</div><div class="kpi-value">{{ tOwed }}</div></div>
+  </div>
+  <div class="card-title">Payments in this period</div>
+  <div class="tbl-wrap" style="margin-bottom:18px"><table class="tbl"><thead><tr><th>Date</th><th>Payslip</th><th>Deal</th><th>Payment</th><th class="num">Gross</th><th class="num">Tax</th><th class="num">Net</th></tr></thead><tbody>
+    <sc-if value="{{ noPaid }}"><tr><td colspan="7" class="muted">No commission paid in this period.</td></tr></sc-if>
+    <sc-for list="{{ paid }}" as="r"><tr><td>{{ r.date }}</td><td>{{ r.number }}</td><td>{{ r.property }}</td><td class="small">{{ r.kind }}</td><td class="num">{{ r.gross }}</td><td class="num">{{ r.tax }}</td><td class="num strong">{{ r.net }}</td></tr></sc-for>
+    <tr class="total"><td colspan="4">Total</td><td class="num">{{ tGross }}</td><td class="num">{{ tTax }}</td><td class="num">{{ tNet }}</td></tr>
+  </tbody></table></div>
+  <div class="card-title">Commission earned, not yet fully paid</div>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Deal</th><th>Stage</th><th class="num">Your share</th><th class="num">Paid so far</th><th class="num">Outstanding</th></tr></thead><tbody>
+    <sc-if value="{{ noOwed }}"><tr><td colspan="5" class="muted">Nothing outstanding.</td></tr></sc-if>
+    <sc-for list="{{ owed }}" as="r"><tr><td>{{ r.property }}</td><td class="small">{{ r.stage }}</td><td class="num">{{ r.share }}</td><td class="num">{{ r.paid }}</td><td class="num strong">{{ r.left }}</td></tr></sc-for>
+  </tbody></table></div>
+  <div class="muted small" style="margin-top:16px">Amounts in rand. Gross is before tax; tax is deducted per your tax method (SARS tax table or directive). Outstanding commission is paid as advances or on registration.</div>
+</div>
+</sc-if>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], slips: null, comms: [], from: '', to: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.fin = await import('../assets/finance.js');
+    this.setState(await this.app.shell('payslips', ['admin', 'branch_manager', 'hr', 'finance', 'agent']));
+    const y = new Date();
+    // Default: the current SARS tax year (1 March – end February).
+    const start = new Date(y.getMonth() >= 2 ? y.getFullYear() : y.getFullYear() - 1, 2, 1);
+    this.setState({ from: this.app.param('from') || this.iso(start), to: this.app.param('to') || this.iso(y) });
+    const staff = this.app.param('staff_id');
+    const [slips, comms] = await Promise.all([
+      this.app.run(() => this.app.api('/my-payslips' + (staff ? '?staff_id=' + staff : ''))),
+      this.app.api('/commissions' + (staff ? '?agent_id=' + staff : '')).catch(() => ({ data: [] })),
+    ]);
+    this.setState({ slips, comms: comms.data || [] });
+  }
+
+  iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  onFrom = (e) => this.setState({ from: e.target.value });
+  onTo = (e) => this.setState({ to: e.target.value });
+  onPrint = () => window.print();
+
+  renderVals() {
+    const { app, fin } = this;
+    const s = this.state;
+    const base = { ...(app ? app.shellVals(s) : {}), onPrint: this.onPrint, onFrom: this.onFrom, onTo: this.onTo, from: s.from, to: s.to,
+      backUrl: './Payslips.html' + (app && app.param('staff_id') ? '?staff_id=' + app.param('staff_id') : '') };
+    if (!app || !s.slips) return { ...base, ready: false, presets: [] };
+    const now = new Date();
+    const taxYear = now.getMonth() >= 2 ? now.getFullYear() : now.getFullYear() - 1;
+    const presets = [
+      ['This month', new Date(now.getFullYear(), now.getMonth(), 1), now],
+      ['Last month', new Date(now.getFullYear(), now.getMonth() - 1, 1), new Date(now.getFullYear(), now.getMonth(), 0)],
+      ['This tax year', new Date(taxYear, 2, 1), now],
+      ['Last tax year', new Date(taxYear - 1, 2, 1), new Date(taxYear, 1, 28 + (taxYear % 4 === 0 ? 1 : 0))],
+    ].map(([label, a, b]) => ({ label, onClick: () => this.setState({ from: this.iso(a), to: this.iso(b) }) }));
+    const paid = (s.slips.data || []).filter((r) => r.type === 'commission' && r.paid_on >= s.from && r.paid_on <= s.to).sort((a, b) => a.paid_on.localeCompare(b.paid_on));
+    const sum = (k) => paid.reduce((n, r) => n + (r[k] || 0), 0);
+    const mine = (c) => (c.my_share != null ? c.my_share : c.agent_share + c.co_agent_share);
+    const owed = s.comms.filter((c) => c.status !== 'paid').map((c) => ({ c, share: mine(c), done: c.my_paid != null ? c.my_paid : c.paid_amount }))
+      .filter((x) => x.share - x.done > 0.01);
+    return {
+      ...base, ready: true, presets,
+      company: 'Morena Properties', name: (s.slips.staff || {}).name || '', period: app.date(s.from) + ' – ' + app.date(s.to),
+      tGross: fin.rand(sum('gross')), tTax: fin.rand(sum('tax')), tNet: fin.rand(sum('net')), tOwed: fin.rand(owed.reduce((n, x) => n + x.share - x.done, 0)),
+      noPaid: !paid.length, noOwed: !owed.length,
+      paid: paid.map((r) => ({ date: app.date(r.paid_on), number: r.number, property: r.property || '', kind: r.kind_label, gross: fin.amt(r.gross), tax: fin.amt(r.tax), net: fin.amt(r.net) })),
+      owed: owed.map((x) => ({ property: x.c.property, stage: x.c.deal_closed ? 'Registered' : x.c.stage || '', share: fin.amt(x.share), paid: fin.amt(x.done), left: fin.amt(x.share - x.done) })),
+    };
+  }
+}

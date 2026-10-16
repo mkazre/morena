@@ -36,7 +36,7 @@ const FINANCE_SECTION = { title: 'Finance', items: [
 const WORK_SECTION = { title: 'Workspace', items: [
   { key: 'tasks', label: 'Tasks', href: '../work/Tasks.html' },
   { key: 'calendar', label: 'Calendar', href: '../work/Calendar.html' },
-  { key: 'payslips', label: 'My Payslips', href: '../work/Payslips.html' },
+  { key: 'payslips', label: 'My Payslips & Statements', href: '../work/Payslips.html' },
   { key: 'policies', label: 'Policies & Templates', href: '../work/Policies.html' },
   { key: 'tools', label: 'Calculators & CMA', href: '../work/Tools.html' },
   { key: 'security', label: 'Account Security', href: '../work/Security.html' },

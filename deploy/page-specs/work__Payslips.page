@@ -1,6 +1,7 @@
 @@crumb
 Workspace / My payslips
 @@actions
+<a class="btn" href="{{ statementUrl }}"><span class="i i-reports"></span> Commission statement</a>
 <sc-if value="{{ canTax }}"><button class="btn" onClick="{{ onTax }}"><span class="i i-sliders"></span> Tax &amp; banking</button></sc-if>
 @@body
 <div class="page-head">
@@ -78,7 +79,7 @@ class Component extends DCLogic {
   renderVals() {
     const { app, fin } = this;
     const s = this.state;
-    const base = { ...(app ? app.shellVals(s) : {}), canPick: !!s.canPick, staffId: s.staffId, onTax: this.onTax, canTax: !!(s.canPick && s.me && ['admin', 'finance'].includes(s.me.role) && s.data && s.data.staff), onStaff: this.onStaff, staffOptions: s.staffOptions || [] };
+    const base = { ...(app ? app.shellVals(s) : {}), statementUrl: './Statement.html' + (s.staffId ? '?staff_id=' + s.staffId : ''), canPick: !!s.canPick, staffId: s.staffId, onTax: this.onTax, canTax: !!(s.canPick && s.me && ['admin', 'finance'].includes(s.me.role) && s.data && s.data.staff), onStaff: this.onStaff, staffOptions: s.staffOptions || [] };
     const d = s.data;
     if (!app || !d) return { ...base, heading: 'My payslips', rows: [], filters: [], empty: false, hasRows: false };
     const rows = (d.data || []).filter((r) => s.filter === 'all' || r.type === s.filter);
