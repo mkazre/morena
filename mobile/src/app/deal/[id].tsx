@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { Badge, Button, Card, Field, H2, Icon, Loading, Muted, Row, Screen, ErrorBox } from '../../components/ui';
-import { api } from '../../lib/api';
+import { api, openFile } from '../../lib/api';
 import { confirm, notice } from '../../lib/dialog';
 import { ago, date, rand, telUrl, waUrl } from '../../lib/format';
 import { colors } from '../../lib/theme';
@@ -21,7 +21,8 @@ export type DealDetail = {
   listing_agent: string | null; selling_agent: string | null; mandate_type: string; bond_required: boolean;
   stages: { name: string; done: boolean; active: boolean }[];
   activity: { text: string; at: string }[];
-  required_documents: { name: string; received: boolean }[];
+  required_documents: { name: string; received: boolean; download_url: string | null }[];
+  documents: { id: number; name: string; category: string | null; type: string; version: number; uploaded_at: string; download_url: string }[];
   commission: { commission_amount: number; vat_amount: number; agent_share: number; agency_share: number; rate_percent: number; tier: string | null } | null;
   is_final_stage: boolean;
 };
@@ -64,6 +65,7 @@ export default function DealScreen() {
   const email = (to: string, name: string | null) => router.push({ pathname: '/compose',
     params: { to, name: name ?? '', subject: d.property, related_type: 'deal', related_id: String(d.id), context: 'this deal' } });
   const edit = () => router.push(`/deal/edit/${d.id}`);
+  const open = async (url: string, name: string) => { try { await openFile(url, name); } catch (e: any) { notice('Could not open', e.message); } };
   const contacts = (name: string | null, phone: string | null, mail: string | null) => (phone || mail ? (
     <View style={{ flexDirection: 'row', gap: 16 }}>
       {mail ? <Pressable hitSlop={10} onPress={() => email(mail, name)} accessibilityLabel="Email"><Icon name="mail-outline" /></Pressable> : null}
@@ -146,7 +148,17 @@ export default function DealScreen() {
       <Card>
         <H2>Required documents</H2>
         {x.required_documents.length === 0 ? <Muted>No documents required at this stage yet.</Muted> : x.required_documents.map((r, i) => (
-          <Row key={r.name} title={r.name} last={i === x.required_documents.length - 1} right={<Badge label={r.received ? 'Received' : 'Pending'} tone={r.received ? 'success' : 'warning'} />} />
+          <Row key={r.name} title={r.name} last={i === x.required_documents.length - 1} subtitle={r.download_url ? 'Tap to open' : undefined}
+            onPress={r.download_url ? () => open(r.download_url!, r.name) : undefined}
+            right={<Badge label={r.received ? 'Received' : 'Pending'} tone={r.received ? 'success' : 'warning'} />} />
+        ))}
+      </Card>
+
+      <Card>
+        <H2>All files on this deal</H2>
+        {(x.documents ?? []).length === 0 ? <Muted>Nothing uploaded yet.</Muted> : (x.documents ?? []).map((f, i, all) => (
+          <Row key={f.id} last={i === all.length - 1} title={f.name} subtitle={[f.category, f.type, date(f.uploaded_at)].filter(Boolean).join(' · ')}
+            left={<Icon name="document-text-outline" />} right={<Icon name="download-outline" size={20} />} onPress={() => open(f.download_url, f.name + '.' + f.type.toLowerCase())} />
         ))}
       </Card>
 

@@ -40,7 +40,7 @@ class DealController extends Controller
     public function show(Request $request, Deal $deal)
     {
         $this->authorizeDeal($request, $deal);
-        $deal->load(['stage', 'listing', 'listingAgent.user', 'sellingAgent.user', 'commission.tier', 'activity', 'documents', 'stageHistory']);
+        $deal->load(['stage', 'listing', 'listingAgent.user', 'sellingAgent.user', 'commission.tier', 'activity', 'documents.category', 'stageHistory']);
 
         $stages = PipelineStage::ordered()->with('documentTemplates')->get();
         $currentIdx = $stages->search(fn ($s) => $s->id === $deal->pipeline_stage_id);
@@ -49,12 +49,14 @@ class DealController extends Controller
 
         // Required docs = templates attached to every stage reached so far; "received" when a
         // document filed against this deal carries the template's name.
-        $docNames = $deal->documents->pluck('name')->map(fn ($n) => mb_strtolower($n));
         $required = $stages->take($currentIdx + 1)->flatMap->documentTemplates->unique('id')->values()
-            ->map(fn ($t) => [
-                'name' => $t->name,
-                'received' => $docNames->contains(fn ($n) => str_contains($n, mb_strtolower($t->name))),
-            ]);
+            ->map(function ($t) use ($deal) {
+                $doc = $deal->documents->sortByDesc('id')->first(fn ($d) => str_contains(mb_strtolower($d->name), mb_strtolower($t->name)));
+
+                return ['name' => $t->name, 'received' => (bool) $doc, 'document_id' => $doc?->id,
+                    'download_url' => $doc ? '/api/v1/documents/'.$doc->id.'/download' : null,
+                    'template_url' => $t->current_version_id ? '/api/v1/document-templates/'.$t->id.'/download' : null];
+            });
 
         return [
             'deal' => new DealResource($deal),
@@ -121,6 +123,13 @@ class DealController extends Controller
             ]),
             'can_set_commission_rules' => $request->user()->hasAnyRole(['admin', 'branch_manager']),
             'required_documents' => $required,
+            // Every file uploaded against this deal (view / download), newest first.
+            'documents' => $deal->documents->sortByDesc('id')->values()->map(fn ($d) => [
+                'id' => $d->id, 'name' => $d->name, 'category' => $d->category?->name, 'version' => $d->version,
+                'type' => strtoupper(pathinfo((string) $d->file_path, PATHINFO_EXTENSION)) ?: 'FILE', 'size' => $d->size_bytes,
+                'uploaded_at' => $d->created_at?->toIso8601String(), 'download_url' => '/api/v1/documents/'.$d->id.'/download',
+                'view_url' => '/api/v1/documents/'.$d->id.'/download?inline=1',
+            ]),
         ];
     }
 

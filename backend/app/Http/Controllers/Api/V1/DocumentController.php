@@ -128,6 +128,6 @@ class DocumentController extends Controller
         abort_unless(self::scoped($request->user())->whereKey($document->id)->exists(), 404);
         \App\Models\DocumentAccessLog::record($document, 'downloaded', $request->user(), 'v'.$document->version);
 
-        return $files->download($document->file_path, $document->name);
+        return $files->download($document->file_path, $document->name, $request->boolean('inline'));
     }
 }
