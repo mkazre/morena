@@ -40,6 +40,7 @@
     <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
       <div style="font-size:13px;color:#6b6660;font-weight:500">Sales / <span style="color:#1c1a19;font-weight:700">Client database</span></div>
       <div class="btn-row"><button class="btn" onClick="{{ onSync }}"><span class="i i-refresh"></span> Pull from deals &amp; leads</button>
+<a class="btn" href="/api/v1/clients/import-template"><span class="i i-download"></span> Sample CSV</a>
 <button class="btn" onClick="{{ onImport }}"><span class="i i-upload"></span> Import CSV</button>
 <button class="btn btn-primary" onClick="{{ onNew }}">+ Add client</button></div>
     </header>
@@ -266,7 +267,7 @@ class Component extends DCLogic {
   };
   onImport = async () => {
     const out = await this.app.form({ title: 'Import clients (CSV)', submitLabel: 'Import',
-      intro: 'Property24: export your leads from the Property24 agent portal (Excel → File → Save as CSV). Columns are recognised automatically — name (or first name + surname), email, phone / contact number, ID, area / suburb, birthday, message.',
+      intro: 'Use the Sample CSV button for the layout, or a Property24 lead export (in Excel: File → Save As → CSV). Columns are recognised automatically — name (or first name + surname), email, phone / contact number, ID, area / suburb, group, birthday, consent, message. Comma or semicolon separated both work.',
       fields: [
         { name: 'file', label: 'CSV file', type: 'file', accept: '.csv,text/csv', required: true },
         { name: 'source', label: 'Where are these from?', type: 'select', value: 'property24', options: [{ value: 'property24', label: 'Property24 enquiries' }, { value: 'import', label: 'Other list' }] },
@@ -274,7 +275,16 @@ class Component extends DCLogic {
         { name: 'consent', label: 'These people agreed to receive marketing from us', type: 'checkbox', value: false, hint: 'Only tick if they opted in (e.g. ticked a box on the enquiry). Otherwise they are kept for follow-up but get no mailings.' },
       ],
       onSubmit: (v) => this.app.api('/clients/import', { method: 'POST', form: this.app.formData(v) }) });
-    if (out) { this.app.toast(out.added + ' added · ' + out.updated + ' updated' + (out.skipped.length ? ' · ' + out.skipped.length + ' skipped (no email or phone)' : '')); this.load(); }
+    if (out) {
+      const sk = out.skipped || [];
+      alert('Import finished: ' + out.added + ' new client' + (out.added === 1 ? '' : 's') + ', ' + out.updated + ' existing updated (matched by ID, email or phone).'
+        + (sk.length ? '
+
+Skipped ' + sk.length + ':
+' + sk.slice(0, 15).map((x) => 'Row ' + x.row + ' (' + x.name + '): ' + x.reason).join('
+') : ''));
+      this.load();
+    }
   };
 
   onNewMailing = async () => {

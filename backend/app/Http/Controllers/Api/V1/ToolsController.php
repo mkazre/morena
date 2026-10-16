@@ -84,7 +84,7 @@ class ToolsController extends Controller
     public function importListings(Request $request)
     {
         $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:5120']]);
-        $rows = array_map('str_getcsv', preg_split('/\r\n|\n|\r/', trim(file_get_contents($request->file('file')->getRealPath()))));
+        $rows = \App\Support\Csv::rows($request->file('file')->getRealPath());
         $head = array_map(fn ($h) => strtolower(trim($h)), array_shift($rows) ?? []);
         $at = fn (...$names) => collect($names)->map(fn ($n) => array_search($n, $head, true))->first(fn ($i) => $i !== false);
         $i = ['title' => $at('title', 'address', 'property'), 'suburb' => $at('suburb', 'area'), 'price' => $at('price', 'asking price'),

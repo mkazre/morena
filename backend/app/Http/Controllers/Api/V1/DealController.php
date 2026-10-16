@@ -199,7 +199,7 @@ class DealController extends Controller
         abort_unless($request->user()->hasAnyRole(['admin', 'branch_manager']), 403, 'Only an administrator or branch manager can import deals.');
         $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:10240']]);
         @set_time_limit(300);
-        $rows = array_map('str_getcsv', preg_split('/\r\n|\n|\r/', trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) file_get_contents($request->file('file')->getRealPath())))));
+        $rows = \App\Support\Csv::rows($request->file('file')->getRealPath());
         $rawHead = array_shift($rows) ?? [];
         $norm = fn ($h) => preg_replace('/\s+/', ' ', strtolower(trim(preg_replace('/[^a-z0-9%\/ ]/i', ' ', (string) $h))));
         $head = array_map($norm, $rawHead);

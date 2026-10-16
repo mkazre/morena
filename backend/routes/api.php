@@ -103,6 +103,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('/', [V1\ClientController::class, 'index']);
             Route::post('/', [V1\ClientController::class, 'store']);
             Route::post('import', [V1\ClientController::class, 'import']);
+            Route::get('import-template', [V1\ClientController::class, 'importTemplate']);
             Route::post('sync', [V1\ClientController::class, 'sync']);
             Route::get('celebrations', [V1\ClientController::class, 'celebrations']);
             Route::get('messages', [V1\ClientController::class, 'messages']);

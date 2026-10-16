@@ -118,6 +118,20 @@ class ClientController extends Controller
         return $this->book->importCsv($request->file('file')->getRealPath(), $d['source'] ?? 'import', $d['group'] ?? null, (bool) ($d['consent'] ?? false), $request->user()->id);
     }
 
+    /** GET /clients/import-template — sample CSV (opens in Excel; save as CSV after filling in). */
+    public function importTemplate()
+    {
+        $rows = [
+            ['First Name', 'Surname', 'Email Address', 'Contact Number', 'ID Number', 'Suburb', 'Group', 'Birthday', 'Consent', 'Message'],
+            ['Thandi', 'Mokoena', 'thandi@example.com', '082 123 4567', '8501015009087', 'Akasia', 'buyer', '1985-01-01', 'yes', 'Looking for a 3-bed house under R1.5m'],
+            ['Venter Family Trust', '', 'trustees@example.com', '012 345 6789', 'IT 1234/2015', 'Montana', 'seller', '', 'no', ''],
+            ['Sipho', 'Dlamini', 'sipho@example.com', '073 555 0101', '', 'Pretoria North', 'investor', '1979-06-15', 'yes', 'Buy-to-let flats'],
+        ];
+        $csv = implode("\r\n", array_map(fn ($r) => implode(',', array_map(fn ($v) => preg_match('/[",]/', $v) ? '"'.str_replace('"', '""', $v).'"' : $v, $r)), $rows));
+
+        return response("\xEF\xBB\xBF".$csv, 200, ['Content-Type' => 'text/csv', 'Content-Disposition' => 'attachment; filename="clients-import-sample.csv"']);
+    }
+
     /** POST /clients/sync {leads: portal|all|none} — pull buyers & sellers from every deal, and leads. */
     public function sync(Request $request)
     {

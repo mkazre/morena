@@ -78,7 +78,7 @@ class LeadController extends Controller
     public function import(Request $request)
     {
         $request->validate(['file' => ['required', 'file', 'mimes:csv,txt', 'max:5120']]);
-        $rows = array_map('str_getcsv', preg_split('/\r\n|\n|\r/', trim(file_get_contents($request->file('file')->getRealPath()))));
+        $rows = \App\Support\Csv::rows($request->file('file')->getRealPath());
         $head = array_map(fn ($h) => strtolower(trim(preg_replace('/[^a-z_ ]/i', '', $h))), array_shift($rows) ?? []);
         $col = fn ($names) => collect((array) $names)->map(fn ($n) => array_search($n, $head, true))->first(fn ($i) => $i !== false);
         $idx = ['name' => $col(['name', 'full name', 'client']), 'phone' => $col(['phone', 'cell', 'mobile', 'phone number']), 'email' => $col(['email', 'email address']),

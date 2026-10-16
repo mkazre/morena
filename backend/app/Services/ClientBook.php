@@ -124,7 +124,7 @@ class ClientBook
      */
     public function importCsv(string $path, string $source, ?string $group, bool $consentGiven, ?int $by): array
     {
-        $rows = array_map('str_getcsv', preg_split('/\r\n|\n|\r/', trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) file_get_contents($path)))));
+        $rows = \App\Support\Csv::rows($path);
         $head = array_map(fn ($h) => strtolower(trim(preg_replace('/[^a-z0-9 ]/i', ' ', $h))), array_shift($rows) ?? []);
         $head = array_map(fn ($h) => preg_replace('/\s+/', ' ', $h), $head);
         $col = fn (array $names) => collect($names)->map(fn ($n) => array_search($n, $head, true))->first(fn ($i) => $i !== false);

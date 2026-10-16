@@ -129,7 +129,7 @@
               <sc-for list="{{ docs }}" as="doc" hint-placeholder-count="4">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px">
                   <span class="grow">{{ doc.name }}</span>
-                  <sc-if value="{{ doc.hasFile }}"><a class="link small" href="{{ doc.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ doc.download }}">Download</a></sc-if>
+                  <sc-if value="{{ doc.hasFile }}"><a class="link small" href="{{ doc.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ doc.download }}">Download</a><a class="link small" href="#" onClick="{{ doc.onReplace }}">Replace</a></sc-if>
                   <sc-if value="{{ doc.hasTemplate }}"><a class="link small muted" href="{{ doc.template }}" title="Blank template">Template</a></sc-if>
                   <span style="{{ doc.badge }}">{{ doc.status }}</span>
                 </div>
@@ -139,7 +139,7 @@
               <div style="font-size:13px;font-weight:700;margin-bottom:8px">All files on this deal <span class="muted small" style="font-weight:500">{{ fileCount }}</span></div>
               <sc-if value="{{ noFiles }}"><div class="muted small">Nothing uploaded yet. Use + Upload, or send the client an upload link.</div></sc-if>
               <sc-for list="{{ files }}" as="f">
-                <div class="list-row" style="padding:6px 0"><span class="i i-documents" style="color:#7a1528"></span><div class="grow"><div class="small strong">{{ f.name }}</div><div class="muted small">{{ f.meta }}</div></div><a class="link small" href="{{ f.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ f.download }}">Download</a></div>
+                <div class="list-row" style="padding:6px 0"><span class="i i-documents" style="color:#7a1528"></span><div class="grow"><div class="small strong">{{ f.name }}</div><div class="muted small">{{ f.meta }}</div></div><a class="link small" href="{{ f.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ f.download }}">Download</a><a class="link small" href="#" onClick="{{ f.onReplace }}">Replace</a></div>
               </sc-for>
             </div>
           </div>
@@ -299,6 +299,15 @@ class Component extends DCLogic {
     if (await this.forms.payCommission({ id: x.commission.id, deal_closed: x.deal.status === 'closed', paid_amount: x.commission.paid_total })) this.load();
   };
 
+  replaceDoc = async (e, id, name) => {
+    e.preventDefault();
+    const out = await this.app.form({ title: 'Replace ' + name, submitLabel: 'Upload new version',
+      intro: 'The new file becomes the current version. The old one stays in the version history (Records Hub) and can be restored.',
+      fields: [{ name: 'file', label: 'File', type: 'file', required: true }, { name: 'note', label: 'What changed? (optional)', hint: 'e.g. Signed copy, corrected ID number' }],
+      onSubmit: (v) => this.app.api('/records/documents/' + id + '/versions', { method: 'POST', form: this.app.formData(v) }) });
+    if (out) { this.app.toast(name + ' replaced'); this.load(); }
+  };
+
   onUpload = async (e) => {
     e.preventDefault();
     const saved = await this.forms.documentForm({ linkedType: 'deal', linkedId: this.state.detail.deal.id });
@@ -365,10 +374,10 @@ class Component extends DCLogic {
       activity: x.activity.map((a) => ({ text: a.text, when: app.when(a.at) })),
       docs: x.required_documents.length
         ? x.required_documents.map((r) => ({ name: r.name, status: r.received ? 'Received' : 'Pending', badge: docBadge(r.received),
-          hasFile: !!r.download_url, view: r.download_url ? r.download_url + '?inline=1' : '#', download: r.download_url || '#', hasTemplate: !r.received && !!r.template_url, template: r.template_url || '#' }))
+          hasFile: !!r.download_url, view: r.download_url ? r.download_url + '?inline=1' : '#', download: r.download_url || '#', hasTemplate: !r.received && !!r.template_url, template: r.template_url || '#', onReplace: (e) => this.replaceDoc(e, r.document_id, r.name) }))
         : [{ name: 'No documents required at this stage yet', status: '', badge: {}, hasFile: false, hasTemplate: false }],
       noFiles: !(x.documents || []).length, fileCount: (x.documents || []).length ? '(' + x.documents.length + ')' : '',
-      files: (x.documents || []).map((f) => ({ name: f.name, meta: [f.category, f.type, 'v' + f.version, app.date(f.uploaded_at)].filter(Boolean).join(' · '), view: f.view_url, download: f.download_url })),
+      files: (x.documents || []).map((f) => ({ name: f.name, meta: [f.category, f.type, 'v' + f.version, app.date(f.uploaded_at)].filter(Boolean).join(' · '), view: f.view_url, download: f.download_url, onReplace: (e) => this.replaceDoc(e, f.id, f.name) })),
       hasParties: !!(x.buyer_phone || x.buyer_email || x.seller_phone || x.seller_email),
       parties: [['Buyer', x.buyer_name, x.buyer_phone, x.buyer_email], ['Seller', x.seller_name, x.seller_phone, x.seller_email]]
         .filter((q) => q[2] || q[3]).map(([role, name, phone, email]) => ({ label: role + (name ? ' · ' + name.split(' ')[0] : ''),
