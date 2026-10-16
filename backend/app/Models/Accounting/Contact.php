@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** Customers (e.g. sellers paying commission) and suppliers (incl. agents paid as contractors). */
 class Contact extends Model
 {
+    use \App\Models\Concerns\InBook;
     protected $guarded = ['id'];
 
     protected function casts(): array

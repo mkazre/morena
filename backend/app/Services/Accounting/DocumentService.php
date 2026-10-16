@@ -40,7 +40,7 @@ class DocumentService
             $lines[] = [
                 'account_id' => $l['account_id'], 'tax_rate_id' => $l['tax_rate_id'] ?? null,
                 'description' => $l['description'], 'quantity' => $l['quantity'], 'unit_price' => $l['unit_price'],
-                'line_total' => $net / 100, 'vat_amount' => $tax / 100, 'position' => $i,
+                'line_total' => $net / 100, 'vat_amount' => $tax / 100, 'position' => $i, 'contact_id' => $l['contact_id'] ?? null,
             ];
         }
         $total = ($subtotal + $vat) / 100;
@@ -64,7 +64,7 @@ class DocumentService
             }
             $doc->save();
             if (! $doc->number) {
-                $prefix = $doc instanceof Invoice ? AccountingSetting::current()->invoice_prefix : 'BILL-';
+                $prefix = $doc instanceof Invoice ? AccountingSetting::current()->invoice_prefix : \App\Support\Book::prefix('BILL-');
                 $doc->update(['number' => $prefix.str_pad((string) $doc->id, 5, '0', STR_PAD_LEFT)]);
             }
             $doc->lines()->delete();
@@ -127,7 +127,7 @@ class DocumentService
             'description' => ($isInvoice ? 'Invoice ' : 'Bill ').$doc->number,
         ]];
         foreach ($doc->lines as $l) {
-            $lines[] = ['account_id' => $l->account_id, 'contact_id' => $doc->contact_id, 'tax_rate_id' => $l->tax_rate_id,
+            $lines[] = ['account_id' => $l->account_id, 'contact_id' => $l->contact_id ?? $doc->contact_id, 'tax_rate_id' => $l->tax_rate_id,
                 'description' => $l->description, $side => $l->line_total];
         }
         // One VAT line per rate so the VAT report can show the base each rate applied to.

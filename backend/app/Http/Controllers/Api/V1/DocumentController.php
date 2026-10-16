@@ -23,7 +23,7 @@ class DocumentController extends Controller
     /** Morph aliases the API accepts for linked_model_type. */
     public const LINKABLE = [
         'deal' => Deal::class, 'lead' => Lead::class, 'listing' => Listing::class,
-        'staff' => Staff::class, 'tenancy' => Tenancy::class,
+        'staff' => Staff::class, 'tenancy' => Tenancy::class, 'rental' => \App\Models\Rental::class,
     ];
 
     public static function scoped(User $user): Builder
@@ -59,6 +59,7 @@ class DocumentController extends Controller
             ->orWhereHasMorph('linkedModel', [Deal::class], $dealScope)
             ->orWhereHasMorph('linkedModel', [Lead::class], fn ($l) => $l->where('assigned_agent_id', $staffId))
             ->orWhereHasMorph('linkedModel', [Listing::class], fn ($l) => $l->where('agent_id', $staffId))
+            ->orWhereHasMorph('linkedModel', [\App\Models\Rental::class], fn ($l) => $l->where('agent_id', $staffId))
             ->orWhere(fn ($s) => $s->where('linked_model_type', Staff::class)->where('linked_model_id', $staffId)));
     }
 

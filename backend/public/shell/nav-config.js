@@ -13,11 +13,12 @@ export const NAV_ICONS = {
   'fin-dashboard': 'finance', 'fin-invoices': 'invoice-out', 'fin-bills': 'invoice-in', 'fin-payments': 'payments', 'fin-banking': 'bank',
   'fin-journals': 'journal', 'fin-accounts': 'accounts', 'fin-contacts': 'contacts', 'fin-payroll': 'payroll', 'fin-reports': 'reports',
   'fin-planning': 'recurring', 'fin-settings': 'sliders', commission: 'wallet', documents: 'documents', training: 'courses',
+  'rentals-board': 'pipeline', rentals: 'listings', 'rental-stages': 'settings', 'trust-overview': 'shield',
   profile: 'profile', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection',
 };
 
 // Accounting module — shared by admins and the "finance" role.
-const FINANCE_SECTION = { title: 'Finance', items: [
+const FINANCE_SECTION = { title: 'Sales Accounting', items: [
   { key: 'fin-dashboard', label: 'Finance Overview', href: '../finance/Dashboard.html' },
   { key: 'fin-invoices', label: 'Invoices', href: '../finance/Invoices.html' },
   { key: 'fin-bills', label: 'Bills', href: '../finance/Bills.html' },
@@ -30,6 +31,20 @@ const FINANCE_SECTION = { title: 'Finance', items: [
   { key: 'fin-reports', label: 'Financial Reports', href: '../finance/Reports.html' },
   { key: 'fin-planning', label: 'Budgets & Recurring', href: '../finance/Planning.html' },
   { key: 'fin-settings', label: 'Finance Settings', href: '../finance/Settings.html' },
+]};
+
+// The same accounting engine, run on separate and independent sets of books (?book=… → X-Book). Records never mix.
+const bookItems = (book, prefix, skip) => FINANCE_SECTION.items.filter((i) => !skip.includes(i.key))
+  .map((i) => ({ ...i, key: prefix + i.key, href: i.href + '?book=' + book }));
+const RENTALS_SECTION = { title: 'Rentals', items: [
+  { key: 'rentals-board', label: 'Rentals Pipeline', href: '../rentals/Board.html' },
+  { key: 'rentals', label: 'All Rentals & Leases', href: '../rentals/Rentals.html' },
+  { key: 'rental-stages', label: 'Rentals Pipeline Settings', href: '../rentals/Stages.html' },
+]};
+const RENTAL_BOOKS_SECTION = { title: 'Rentals Accounting', items: bookItems('rentals', 'r', ['fin-payroll']) };
+const TRUST_SECTION = { title: 'Trust Account', items: [
+  { key: 'trust-overview', label: 'Trust Overview', href: '../rentals/Trust.html' },
+  ...bookItems('trust', 't', ['fin-dashboard', 'fin-payroll', 'fin-planning']).map((i) => i.key === 'tfin-contacts' ? { ...i, label: 'Tenants & Landlords' } : i.key === 'tfin-payments' ? { ...i, label: 'Receipts & Payments' } : i),
 ]};
 
 // Every staff role gets the same personal workspace.
@@ -83,7 +98,10 @@ export function getNavForRole(role) {
         { key: 'courses', label: 'Courses', href: '../training/Courses.html' },
         { key: 'certifications', label: 'Certifications', href: '../training/Certifications.html' },
       ]},
+      RENTALS_SECTION,
       FINANCE_SECTION,
+      RENTAL_BOOKS_SECTION,
+      TRUST_SECTION,
       { title: 'System', items: [
         { key: 'users', label: 'Users & Roles', href: '../admin/Users.html' },
         { key: 'audit', label: 'Audit Log', href: '../admin/Audit.html' },
@@ -91,7 +109,7 @@ export function getNavForRole(role) {
         { key: 'settings', label: 'Settings', href: '../admin/Settings.html' },
       ]},
     ],
-    finance: [{ ...FINANCE_SECTION, items: [...FINANCE_SECTION.items, { key: 'commissions', label: 'Commission Payouts', href: '../sales/Commissions.html' }] }, { title: 'Records', items: [{ key: 'records', label: 'Records Hub', href: '../docs/Records.html' }] }, WORK_SECTION],
+    finance: [{ ...FINANCE_SECTION, items: [...FINANCE_SECTION.items, { key: 'commissions', label: 'Commission Payouts', href: '../sales/Commissions.html' }] }, RENTAL_BOOKS_SECTION, TRUST_SECTION, { title: 'Records', items: [{ key: 'records', label: 'Records Hub', href: '../docs/Records.html' }] }, WORK_SECTION],
     agent: [
       { title: 'My Workspace', items: [
         { key: 'dashboard', label: 'My Dashboard', href: '../portal/Dashboard.html' },
@@ -159,7 +177,7 @@ export function decorateNav(role, activeKey) {
     title: section.title,
     items: section.items.map(item => {
       const active = item.key === activeKey;
-      const mask = iconMask(NAV_ICONS[item.key] || 'square') + ' center / contain no-repeat';
+      const mask = iconMask(NAV_ICONS[item.key] || NAV_ICONS[item.key.replace(/^[rt](?=fin-)/, '')] || 'square') + ' center / contain no-repeat';
       return {
         ...item,
         // drawn by iconStyle's mask, so no emoji/glyph text

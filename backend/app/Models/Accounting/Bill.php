@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A supplier invoice (accounts payable). */
 class Bill extends Model
 {
+    use \App\Models\Concerns\InBook;
     use \App\Models\Concerns\Audited;
 
     use AccountingDocument;

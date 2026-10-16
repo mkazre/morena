@@ -87,7 +87,7 @@ class Archiver
     public function previewTables(array $tables): array
     {
         foreach ($tables as $t) {
-            $this->collectFrom($t, DB::table($t)->pluck('id')->all());
+            $this->collectFrom($t, DB::table($t)->when(Schema::hasColumn($t, 'book'), fn ($q) => $q->where('book', \App\Support\Book::current()))->pluck('id')->all());
         }
 
         return $this->summary();
@@ -103,7 +103,7 @@ class Archiver
     public function deleteTables(array $tables, string $label, string $reason, ?User $by, string $kind): ArchiveBatch
     {
         foreach ($tables as $t) {
-            $this->collectFrom($t, DB::table($t)->pluck('id')->all());
+            $this->collectFrom($t, DB::table($t)->when(Schema::hasColumn($t, 'book'), fn ($q) => $q->where('book', \App\Support\Book::current()))->pluck('id')->all());
         }
 
         return $this->commit($label, $reason, $by, $kind, null);

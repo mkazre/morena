@@ -38,14 +38,14 @@ class ExtrasController extends Controller
     {
         $data = $request->validate([
             'kind' => [$recurring ? 'sometimes' : 'required', Rule::in(['invoice', 'bill'])],
-            'contact_id' => [$recurring ? 'sometimes' : 'required', 'exists:contacts,id'],
+            'contact_id' => [$recurring ? 'sometimes' : 'required', 'exists:contacts,id,book,'.\App\Support\Book::current()],
             'reference' => ['nullable', 'string', 'max:100'],
             'frequency' => ['sometimes', Rule::in(['monthly', 'quarterly', 'yearly'])],
             'day_of_month' => ['sometimes', 'integer', 'between:1,28'], 'due_days' => ['sometimes', 'integer', 'between:0,120'],
             'next_run_on' => [$recurring ? 'sometimes' : 'required', 'date'], 'ends_on' => ['nullable', 'date'],
             'auto_approve' => ['sometimes', 'boolean'], 'is_active' => ['sometimes', 'boolean'],
             'lines' => [$recurring ? 'sometimes' : 'required', 'array', 'min:1'],
-            'lines.*.description' => ['required', 'string', 'max:255'], 'lines.*.account_id' => ['required', 'exists:accounts,id'],
+            'lines.*.description' => ['required', 'string', 'max:255'], 'lines.*.account_id' => ['required', 'exists:accounts,id,book,'.\App\Support\Book::current()],
             'lines.*.tax_rate_id' => ['nullable', 'exists:tax_rates,id'], 'lines.*.quantity' => ['required', 'numeric', 'min:0.01'],
             'lines.*.unit_price' => ['required', 'numeric'],
         ]);
@@ -103,7 +103,7 @@ class ExtrasController extends Controller
     /** PUT /finance/budgets { account_id, amounts: {"2026-03": 1000, …} } */
     public function saveBudget(Request $request)
     {
-        $data = $request->validate(['account_id' => ['required', 'exists:accounts,id'], 'amounts' => ['required', 'array'], 'amounts.*' => ['nullable', 'numeric']]);
+        $data = $request->validate(['account_id' => ['required', 'exists:accounts,id,book,'.\App\Support\Book::current()], 'amounts' => ['required', 'array'], 'amounts.*' => ['nullable', 'numeric']]);
         foreach ($data['amounts'] as $period => $amount) {
             abort_unless(preg_match('/^\d{4}-\d{2}$/', $period), 422, 'Bad period '.$period);
             $amount === null || $amount === ''

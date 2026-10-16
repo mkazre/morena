@@ -76,7 +76,7 @@ class Component extends DCLogic {
   onParam = (e) => this.setState({ [e.target.name === 'as_at' ? 'asAt' : e.target.name === 'account_id' ? 'accountId' : e.target.name]: e.target.value, preset: '' }, this.load);
   onPreset = (e) => { const v = e.target.value; if (!v) return this.setState({ preset: '' }); const [from, to] = this.presets[v]; this.setState({ preset: v, from, to }, this.load); };
   onCompare = (e) => this.setState({ compare: e.target.checked }, this.load);
-  onCsv = () => { location.href = '/api/v1/finance/reports/' + this.state.report + '?' + this.query({ format: 'csv' }); };
+  onCsv = () => { location.href = '/api/v1/finance/reports/' + this.state.report + '?' + this.query({ format: 'csv' }) + (this.app.BOOK ? '&book=' + this.app.BOOK : ''); };
   onPrint = () => window.print();
 
   // ---- report → generic rows -------------------------------------------------------------

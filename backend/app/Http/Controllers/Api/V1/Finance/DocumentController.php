@@ -91,13 +91,13 @@ class DocumentController extends Controller
     private function validated(Request $request, string $kind): array
     {
         return $request->validate([
-            'contact_id' => ['required', 'exists:contacts,id'],
+            'contact_id' => ['required', 'exists:contacts,id,book,'.\App\Support\Book::current()],
             'date' => ['required', 'date'], 'due_date' => ['required', 'date', 'after_or_equal:date'],
             'reference' => ['nullable', 'string', 'max:100'], 'notes' => ['nullable', 'string', 'max:2000'],
             'deal_id' => [$kind === 'invoices' ? 'nullable' : 'prohibited', 'exists:deals,id'],
             'lines' => ['required', 'array', 'min:1', 'max:100'],
             'lines.*.description' => ['required', 'string', 'max:255'],
-            'lines.*.account_id' => ['required', 'exists:accounts,id'],
+            'lines.*.account_id' => ['required', 'exists:accounts,id,book,'.\App\Support\Book::current()],
             'lines.*.tax_rate_id' => ['nullable', 'exists:tax_rates,id'],
             'lines.*.quantity' => ['required', 'numeric', 'min:0.01'],
             'lines.*.unit_price' => ['required', 'numeric'],

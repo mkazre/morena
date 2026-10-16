@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Template that raises an invoice or bill on a schedule (e.g. monthly office rent). */
 class RecurringDocument extends Model
 {
+    use \App\Models\Concerns\InBook;
     protected $guarded = ['id'];
 
     protected function casts(): array

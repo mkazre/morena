@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class JournalEntry extends Model
 {
+    use \App\Models\Concerns\InBook;
     protected $guarded = ['id'];
 
     protected function casts(): array

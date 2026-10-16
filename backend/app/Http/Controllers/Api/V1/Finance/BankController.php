@@ -45,7 +45,7 @@ class BankController extends Controller
 
     public function import(Request $request)
     {
-        $request->validate(['bank_account_id' => ['required', 'exists:accounts,id'], 'file' => ['required', 'file', 'mimes:csv,txt', 'max:5120']]);
+        $request->validate(['bank_account_id' => ['required', 'exists:accounts,id,book,'.\App\Support\Book::current()], 'file' => ['required', 'file', 'mimes:csv,txt', 'max:5120']]);
         $account = Account::bank()->findOrFail($request->integer('bank_account_id'));
 
         return $this->bank->import($account, file_get_contents($request->file('file')->getRealPath()));
@@ -58,7 +58,7 @@ class BankController extends Controller
 
     public function match(Request $request, BankTransaction $transaction)
     {
-        $id = $request->validate(['journal_entry_id' => ['required', 'exists:journal_entries,id']])['journal_entry_id'];
+        $id = $request->validate(['journal_entry_id' => ['required', 'exists:journal_entries,id,book,'.\App\Support\Book::current()]])['journal_entry_id'];
 
         return $this->bank->match($transaction, $id);
     }
@@ -66,8 +66,8 @@ class BankController extends Controller
     public function create(Request $request, BankTransaction $transaction)
     {
         $data = $request->validate([
-            'document_id' => ['nullable', 'integer'], 'account_id' => ['required_without:document_id', 'nullable', 'exists:accounts,id'],
-            'tax_rate_id' => ['nullable', 'exists:tax_rates,id'], 'contact_id' => ['nullable', 'exists:contacts,id'],
+            'document_id' => ['nullable', 'integer'], 'account_id' => ['required_without:document_id', 'nullable', 'exists:accounts,id,book,'.\App\Support\Book::current()],
+            'tax_rate_id' => ['nullable', 'exists:tax_rates,id'], 'contact_id' => ['nullable', 'exists:contacts,id,book,'.\App\Support\Book::current()],
             'description' => ['nullable', 'string', 'max:255'],
         ]);
 
@@ -90,7 +90,7 @@ class BankController extends Controller
     public function reconcile(Request $request)
     {
         $data = $request->validate([
-            'bank_account_id' => ['required', 'exists:accounts,id'], 'statement_date' => ['required', 'date'],
+            'bank_account_id' => ['required', 'exists:accounts,id,book,'.\App\Support\Book::current()], 'statement_date' => ['required', 'date'],
             'statement_balance' => ['required', 'numeric'],
         ]);
 

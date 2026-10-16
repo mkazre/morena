@@ -4,6 +4,27 @@
 
 const API = '/api/v1';
 
+// ---- Sets of books ---------------------------------------------------------------------------
+// The finance pages work on one set of books at a time: ?book=rentals (rentals agency) or ?book=trust (rental trust
+// account); no parameter = the sales books. The API is told with X-Book, and links between finance pages keep it.
+export const BOOKS = { sales: 'Sales books', rentals: 'Rentals agency books', trust: 'Rental trust account' };
+export const BOOK = (() => { const b = new URLSearchParams(location.search).get('book'); return BOOKS[b] && b !== 'sales' ? b : ''; })();
+export const withBook = (href) => {
+  if (!BOOK || !href || /[?&]book=/.test(href) || !/(^|\/)finance\/|^\.\/[A-Z]/.test(href)) return href;
+  const [path, hash] = href.split('#');
+  return path + (path.includes('?') ? '&' : '?') + 'book=' + BOOK + (hash !== undefined ? '#' + hash : '');
+};
+if (BOOK && typeof document !== 'undefined') {
+  // Links inside the finance pages (and Edit / View buttons that navigate) stay in the same book.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    const raw = a.getAttribute('href');
+    const next = withBook(raw);
+    if (next !== raw) a.setAttribute('href', next);
+  }, true);
+}
+
 // Installable app (PWA): the service worker caches only static files, never API data.
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 
@@ -31,9 +52,10 @@ export async function csrf() {
  * api('/leads', { method: 'POST', body: {...} })
  * api('/documents', { method: 'POST', form: formData })
  */
-export async function api(path, { method = 'GET', body, form, retry = true, redirectOn401 = true } = {}) {
+export async function api(path, { method = 'GET', body, form, retry = true, redirectOn401 = true, book } = {}) {
   if (method !== 'GET' && !cookie('XSRF-TOKEN')) await csrf();
   const headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+  if (book || BOOK) headers['X-Book'] = book || BOOK;
   const xsrf = cookie('XSRF-TOKEN');
   if (xsrf) headers['X-XSRF-TOKEN'] = xsrf;
   let payload;
@@ -46,7 +68,7 @@ export async function api(path, { method = 'GET', body, form, retry = true, redi
   const res = await fetch(API + path, { method, headers, body: payload, credentials: 'same-origin' });
   if (res.status === 419 && retry) {
     await csrf();
-    return api(path, { method, body, form, retry: false, redirectOn401 });
+    return api(path, { method, body, form, retry: false, redirectOn401, book });
   }
   if (res.status === 401 && redirectOn401) {
     location.href = '/auth/Login.html?next=' + encodeURIComponent(location.pathname + location.search);
@@ -96,7 +118,9 @@ export async function shell(activeKey, roles) {
   mobileNav();
   mountFooter(session.settings);
   setTimeout(() => mountFooter(session.settings), 1500); // in case <main> rendered after this
-  const navSections = nav.decorateNav(u.nav_role, activeKey);
+  const key = BOOK && /^fin-/.test(activeKey) ? (BOOK === 'rentals' ? 'r' : 't') + activeKey : activeKey;
+  const navSections = nav.decorateNav(u.nav_role, key);
+  if (BOOK) bookBanner();
   import('./extras.js').then((x) => x.install(session, navSections)).catch(() => {});
   return {
     me: u,
@@ -106,6 +130,24 @@ export async function shell(activeKey, roles) {
     userInitials: u.initials,
     onSignOut: signOut,
   };
+}
+
+/** A coloured strip on every finance page that is not in the sales books, so nobody captures into the wrong books. */
+function bookBanner() {
+  if (document.querySelector('.book-banner')) return;
+  const place = () => {
+    const main = document.querySelector('main') || document.querySelector('.page-head');
+    if (!main) return false;
+    const el = document.createElement('div');
+    el.className = 'book-banner no-print';
+    el.style.cssText = 'margin:0 0 14px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;display:flex;gap:8px;align-items:center;'
+      + (BOOK === 'trust' ? 'background:#e8f1fb;color:#174a7c;border:1px solid #b9d3ef' : 'background:#eef7ee;color:#22543d;border:1px solid #bfdcc4');
+    el.textContent = (BOOK === 'trust' ? '🛡 ' : '🏠 ') + BOOKS[BOOK] + (BOOK === 'trust' ? ' — money held for landlords and tenants. Kept completely separate from the agency books.' : ' — separate from the sales books. Nothing here mixes with sales.');
+    const head = document.querySelector('.page-head');
+    if (head) head.parentNode.insertBefore(el, head); else main.prepend(el);
+    return true;
+  };
+  if (!place()) { let n = 0; const t = setInterval(() => { if (place() || ++n > 40) clearInterval(t); }, 100); }
 }
 
 /**

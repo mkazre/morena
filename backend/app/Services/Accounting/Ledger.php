@@ -37,7 +37,7 @@ class Ledger
                 'reverses_id' => $header['reverses_id'] ?? null,
                 'created_by' => $by?->id,
             ]);
-            $entry->update(['number' => 'JE-'.str_pad((string) $entry->id, 6, '0', STR_PAD_LEFT)]);
+            $entry->update(['number' => \App\Support\Book::prefix('JE-').str_pad((string) $entry->id, 6, '0', STR_PAD_LEFT)]);
             $entry->lines()->createMany($lines);
 
             return $entry->load('lines');

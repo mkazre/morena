@@ -57,9 +57,9 @@ class JournalController extends Controller
         $data = $request->validate([
             'date' => ['required', 'date'], 'reference' => ['nullable', 'string', 'max:100'], 'memo' => ['required', 'string', 'max:255'],
             'lines' => ['required', 'array', 'min:2'],
-            'lines.*.account_id' => ['required', 'exists:accounts,id'],
+            'lines.*.account_id' => ['required', 'exists:accounts,id,book,'.\App\Support\Book::current()],
             'lines.*.debit' => ['nullable', 'numeric', 'min:0'], 'lines.*.credit' => ['nullable', 'numeric', 'min:0'],
-            'lines.*.description' => ['nullable', 'string', 'max:255'], 'lines.*.contact_id' => ['nullable', 'exists:contacts,id'],
+            'lines.*.description' => ['nullable', 'string', 'max:255'], 'lines.*.contact_id' => ['nullable', 'exists:contacts,id,book,'.\App\Support\Book::current()],
         ]);
         $entry = $ledger->post($data, $data['lines'], null, $request->user());
 

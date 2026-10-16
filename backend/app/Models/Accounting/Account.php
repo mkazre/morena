@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Account extends Model
 {
+    use \App\Models\Concerns\InBook;
     use \App\Models\Concerns\Audited;
 
     protected $guarded = ['id'];

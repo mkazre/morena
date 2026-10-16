@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Budget extends Model
 {
+    use \App\Models\Concerns\InBook;
     protected $guarded = ['id'];
 
     protected function casts(): array

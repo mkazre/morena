@@ -61,6 +61,41 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         });
 
         // Deals / leads / listings (auto-scoped by role)
+        // Rentals pipeline — separate from sales deals (agents see their own, branch managers their branch).
+        Route::middleware($sales)->prefix('rentals')->group(function () {
+            Route::get('/', [V1\RentalController::class, 'index']);
+            Route::post('/', [V1\RentalController::class, 'store']);
+            Route::get('import-template', [V1\RentalController::class, 'importTemplate']);
+            Route::post('import', [V1\RentalController::class, 'import']);
+            Route::get('stages', [V1\RentalStageController::class, 'index']);
+            Route::middleware('role:admin')->group(function () {
+                Route::post('stages', [V1\RentalStageController::class, 'store']);
+                Route::post('stages/reorder', [V1\RentalStageController::class, 'reorder']);
+                Route::post('stages/reset', [V1\RentalStageController::class, 'reset']);
+                Route::put('stages/{stage}', [V1\RentalStageController::class, 'update']);
+                Route::delete('stages/{stage}', [V1\RentalStageController::class, 'destroy']);
+            });
+            Route::get('{id}', [V1\RentalController::class, 'show'])->whereNumber('id');
+            Route::put('{id}', [V1\RentalController::class, 'update'])->whereNumber('id');
+            Route::delete('{id}', [V1\RentalController::class, 'destroy'])->whereNumber('id');
+            Route::post('{id}/move', [V1\RentalController::class, 'move'])->whereNumber('id');
+            Route::put('{id}/timeline', [V1\RentalController::class, 'timeline'])->whereNumber('id');
+            Route::post('{id}/notes', [V1\RentalController::class, 'note'])->whereNumber('id');
+            Route::post('{id}/lose', [V1\RentalController::class, 'lose'])->whereNumber('id');
+            Route::post('{id}/reopen', [V1\RentalController::class, 'reopen'])->whereNumber('id');
+        });
+        // Rental money in the trust account — admin and finance.
+        Route::middleware('role:admin|finance')->group(function () {
+            Route::get('rentals/{id}/money', [V1\RentalController::class, 'show'])->whereNumber('id');
+            Route::post('rentals/{id}/bill-rent', [V1\RentalController::class, 'billRent'])->whereNumber('id');
+            Route::post('rentals/{id}/bill-deposit', [V1\RentalController::class, 'billDeposit'])->whereNumber('id');
+            Route::post('rentals/{id}/pay-landlord', [V1\RentalController::class, 'payLandlord'])->whereNumber('id');
+            Route::post('rentals/{id}/refund-deposit', [V1\RentalController::class, 'refundDeposit'])->whereNumber('id');
+            Route::get('trust/overview', [V1\TrustController::class, 'overview']);
+            Route::post('trust/interest', [V1\TrustController::class, 'interest']);
+            Route::post('trust/bill-rent', [V1\TrustController::class, 'billAll']);
+        });
+
         Route::middleware($sales)->group(function () {
             Route::get('deals', [V1\DealController::class, 'index']);
             Route::post('deals', [V1\DealController::class, 'store']);

@@ -44,7 +44,7 @@ class PaymentService
                 'date' => $data['date'], 'amount' => $amount, 'method' => $data['method'] ?? 'eft',
                 'reference' => $data['reference'] ?? null, 'created_by' => $by?->id,
             ]);
-            $payment->update(['number' => ($received ? 'RCT-' : 'PAY-').str_pad((string) $payment->id, 5, '0', STR_PAD_LEFT)]);
+            $payment->update(['number' => \App\Support\Book::prefix($received ? 'RCT-' : 'PAY-').str_pad((string) $payment->id, 5, '0', STR_PAD_LEFT)]);
 
             $lines[] = ['account_id' => $bank->id, 'contact_id' => $payment->contact_id,
                 'description' => ($received ? 'Received ' : 'Paid ').($data['reference'] ?? ''), ($received ? 'debit' : 'credit') => $amount];

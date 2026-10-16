@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BankReconciliation extends Model
 {
+    use \App\Models\Concerns\InBook;
     protected $guarded = ['id'];
 
     protected function casts(): array

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class JournalLine extends Model
 {
+    use \App\Models\Concerns\InBook;
     public $timestamps = false;
 
     protected $guarded = ['id'];

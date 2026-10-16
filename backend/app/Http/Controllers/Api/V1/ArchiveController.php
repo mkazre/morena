@@ -19,7 +19,7 @@ class ArchiveController extends Controller
 {
     /** type => [table, label column, finance (needs typed DELETE + emailed code)] */
     public const TYPES = [
-        'deal' => ['deals', 'property_title', false], 'lead' => ['leads', 'name', false], 'listing' => ['listings', 'title', false],
+        'deal' => ['deals', 'property_title', false], 'lead' => ['leads', 'name', false], 'listing' => ['listings', 'title', false], 'rental' => ['rentals', 'reference', false],
         'client' => ['clients', 'name', false], 'staff' => ['users', 'name', false], 'user' => ['users', 'name', false], 'task' => ['tasks', 'title', false],
         'appointment' => ['appointments', 'title', false], 'inspection' => ['inspections', 'reference', false], 'document' => ['documents', 'name', false],
         'template' => ['document_templates', 'name', false], 'contract' => ['contracts', 'type', false], 'campaign' => ['campaigns', 'subject', false],
@@ -83,7 +83,7 @@ class ArchiveController extends Controller
         if ($finance) {
             $this->verify($request, 'delete:'.$type);
         }
-        $label = ucfirst(str_replace('_', ' ', $type)).': '.$names->take(3)->implode(', ').($names->count() > 3 ? ' +'.($names->count() - 3).' more' : '');
+        $label = ($finance && \App\Support\Book::current() !== 'sales' ? \App\Support\Book::label().' — ' : '').ucfirst(str_replace('_', ' ', $type)).': '.$names->take(3)->implode(', ').($names->count() > 3 ? ' +'.($names->count() - 3).' more' : '');
         $batch = Archiver::make()->delete($table, $ids, $label, $reason, $request->user(), 'record', $type);
 
         return $this->row($batch);
@@ -104,7 +104,7 @@ class ArchiveController extends Controller
         $reason = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:1000']])['reason'];
         $this->verify($request, $kind);
         $labels = collect($targets)->map(fn ($t) => strtok((self::CLEANUP + self::FINANCE)[$t], ' ('));
-        $batch = Archiver::make()->deleteTables($targets, ($kind === 'finance_reset' ? 'Finance reset: ' : 'Data clean-up: ').$labels->implode(', '), $reason, $request->user(), $kind);
+        $batch = Archiver::make()->deleteTables($targets, ($kind === 'finance_reset' ? 'Finance reset ('.\App\Support\Book::label().'): ' :'Data clean-up: ').$labels->implode(', '), $reason, $request->user(), $kind);
 
         return $this->row($batch);
     }

@@ -29,9 +29,11 @@ class DailyJobs extends Command
     public function handle(Notifier $notify, Mailer $mailer): int
     {
         $steps = [
-            'Recurring invoices & bills' => fn () => ExtrasController::runRecurring(),
+            // Each set of books on its own (sales, rentals agency, trust).
+            'Recurring invoices & bills' => fn () => $this->eachBook(fn () => ExtrasController::runRecurring()),
             'Lead scores refreshed' => fn () => \App\Services\LeadScoring::rescoreAll(),
-            'Overdue invoice reminders' => fn () => $this->overdueReminders($mailer),
+            'Overdue invoice reminders' => fn () => $this->eachBook(fn () => $this->overdueReminders($mailer)),
+            'Rent invoices (active leases)' => fn () => \App\Services\Rentals\TrustService::billDueRent(),
             'FFC / CPD alerts' => fn () => $this->ffcAlerts($notify),
             'Contract renewals' => fn () => $this->contractAlerts($notify),
             'Mandate expiries' => fn () => $this->mandateAlerts($notify),
@@ -53,6 +55,11 @@ class DailyJobs extends Command
     }
 
     /** Email customers with overdue invoices, at most once every 7 days per invoice. */
+    private function eachBook(\Closure $fn): string
+    {
+        return collect(\App\Support\Book::BOOKS)->keys()->map(fn ($b) => $b.': '.\App\Support\Book::run($b, $fn))->implode(', ');
+    }
+
     private function overdueReminders(Mailer $mailer): int
     {
         $sent = 0;

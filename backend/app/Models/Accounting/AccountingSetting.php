@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class AccountingSetting extends Model
 {
+    use \App\Models\Concerns\InBook;
     use \App\Models\Concerns\Audited;
 
     protected $guarded = ['id'];
@@ -20,7 +21,9 @@ class AccountingSetting extends Model
 
     public static function current(): self
     {
-        $s = static::query()->firstOrCreate(['id' => 1]);
+        // One row per set of books (the global scope picks the current book).
+        $book = \App\Support\Book::current();
+        $s = static::query()->firstOrCreate([], $book === 'sales' ? [] : ['invoice_prefix' => \App\Support\Book::prefix('INV-'), 'auto_invoice_on_deal_close' => false]);
 
         // A just-created row has no DB defaults loaded yet.
         return $s->wasRecentlyCreated ? $s->fresh() : $s;

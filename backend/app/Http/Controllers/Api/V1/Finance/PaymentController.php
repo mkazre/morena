@@ -30,12 +30,12 @@ class PaymentController extends Controller
     {
         $data = $request->validate([
             'direction' => ['required', Rule::in(['received', 'made'])],
-            'bank_account_id' => ['required', 'exists:accounts,id'],
-            'date' => ['required', 'date'], 'contact_id' => ['nullable', 'exists:contacts,id'],
+            'bank_account_id' => ['required', 'exists:accounts,id,book,'.\App\Support\Book::current()],
+            'date' => ['required', 'date'], 'contact_id' => ['nullable', 'exists:contacts,id,book,'.\App\Support\Book::current()],
             'method' => ['nullable', Rule::in(['eft', 'cash', 'card', 'cheque', 'debit_order'])],
             'reference' => ['nullable', 'string', 'max:100'], 'memo' => ['nullable', 'string', 'max:255'],
             'allocations' => ['nullable', 'array'], 'allocations.*.id' => ['required', 'integer'], 'allocations.*.amount' => ['required', 'numeric', 'min:0.01'],
-            'lines' => ['nullable', 'array'], 'lines.*.account_id' => ['required', 'exists:accounts,id'],
+            'lines' => ['nullable', 'array'], 'lines.*.account_id' => ['required', 'exists:accounts,id,book,'.\App\Support\Book::current()],
             'lines.*.amount' => ['required', 'numeric', 'min:0.01'], 'lines.*.tax_rate_id' => ['nullable', 'exists:tax_rates,id'],
             'lines.*.description' => ['nullable', 'string', 'max:255'],
         ]);

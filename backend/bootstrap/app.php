@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // The UI pages are served from this same origin, so the API uses
         // Sanctum's cookie/session auth (SPA mode) rather than bearer tokens.
         $middleware->statefulApi();
+        $middleware->appendToGroup('api', \App\Http\Middleware\UseBook::class);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,

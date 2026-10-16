@@ -149,7 +149,7 @@ class Component extends DCLogic {
     } });
   };
 
-  onCancel = () => (this.state.doc ? this.setState({ editing: false, error: null }) : (location.href = './' + (this.isBill() ? 'Bills' : 'Invoices') + '.html'));
+  onCancel = () => (this.state.doc ? this.setState({ editing: false, error: null }) : (location.href = this.app.withBook('./' + (this.isBill() ? 'Bills' : 'Invoices') + '.html')));
   onField = (e) => this.setState({ f: { ...this.state.f, [e.target.name]: e.target.value } });
   setLine = (i, patch) => this.setState({ f: { ...this.state.f, lines: this.state.f.lines.map((l, j) => (j === i ? { ...l, ...patch } : l)) } });
   onAddLine = () => this.setState({ f: { ...this.state.f, lines: [...this.state.f.lines, this.blankLine()] } });
@@ -172,7 +172,7 @@ class Component extends DCLogic {
         ? await this.app.api('/finance/' + this.kind + '/' + d.id, { method: 'PUT', body })
         : await this.app.api('/finance/' + this.kind, { method: 'POST', body });
       const final = approve && d && d.raw_status === 'draft' ? await this.app.api('/finance/' + this.kind + '/' + d.id + '/approve', { method: 'POST' }) : saved;
-      history.replaceState(null, '', '?kind=' + this.kind + '&id=' + final.id);
+      history.replaceState(null, '', this.app.withBook('./Document.html?kind=' + this.kind + '&id=' + final.id));
       this.setState({ doc: final, editing: false, busy: false });
       this.app.toast(approve ? 'Saved and approved — posted to the ledger' : 'Saved');
     } catch (e) {
@@ -190,7 +190,7 @@ class Component extends DCLogic {
   onApprove = () => this.act('/approve', 'Approved — posted to the ledger');
   onDelete = async () => {
     const d = this.state.doc;
-    if (await this.app.deleteRecords({ type: this.kind === 'bills' ? 'bill' : 'invoice', ids: [d.id], what: (this.kind === 'bills' ? 'bill ' : 'invoice ') + (d.number || '(draft)') })) location.href = './' + (this.kind === 'bills' ? 'Bills' : 'Invoices') + '.html';
+    if (await this.app.deleteRecords({ type: this.kind === 'bills' ? 'bill' : 'invoice', ids: [d.id], what: (this.kind === 'bills' ? 'bill ' : 'invoice ') + (d.number || '(draft)') })) location.href = this.app.withBook('./' + (this.kind === 'bills' ? 'Bills' : 'Invoices') + '.html');
   };
   onVoid = () => this.act('/void', 'Voided', 'Void ' + this.state.doc.number + '? Its ledger entry will be reversed out of all reports.');
   onPrint = () => window.print();
