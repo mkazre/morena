@@ -38,10 +38,11 @@
   </aside>
   <div style="flex:1;display:flex;flex-direction:column;min-width:0">
     <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
-      <div style="font-size:13px;color:#6b6660;font-weight:500">Documents / <span style="color:#1c1a19;font-weight:700">Templates</span></div>
-      <button onClick="{{ onNew }}" style="padding:9px 16px;border:none;border-radius:8px;background:#7a1528;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">+ New template</button>
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Documents / <span style="color:#1c1a19;font-weight:700">{{ heading }}</span></div>
+      <button onClick="{{ onNew }}" style="padding:9px 16px;border:none;border-radius:8px;background:#7a1528;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">{{ newLabel }}</button>
     </header>
     <main style="flex:1;padding:28px 32px">
+      <div class="toolbar" style="margin-bottom:14px"><sc-for list="{{ tabs }}" as="tb"><a class="{{ tb.cls }}" href="{{ tb.href }}">{{ tb.label }} <span class="muted small">{{ tb.count }}</span></a></sc-for></div>
       <p style="font-size:13.5px;color:#6b6660;max-width:640px;margin:0 0 20px">Agents always pull the current version from here — no more outdated copies circulating on WhatsApp. Uploading a new version supersedes the previous one for all future deals; past deals keep the version they used.</p>
       <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;overflow:hidden">
         <table style="width:100%;border-collapse:collapse;font-size:13px">
@@ -49,13 +50,14 @@
             <th style="padding:12px 20px;font-weight:600">Template</th><th style="padding:12px 0;font-weight:600">Used for</th><th style="padding:12px 0;font-weight:600">Current version</th><th style="padding:12px 0;font-weight:600">Last updated</th><th style="padding:12px 20px;font-weight:600"></th>
           </tr></thead>
           <tbody>
+            <sc-if value="{{ empty }}"><tr><td colspan="5" style="padding:24px 20px;color:#6b6660">{{ emptyText }}</td></tr></sc-if>
             <sc-for list="{{ templates }}" as="t" hint-placeholder-count="7">
               <tr style="border-top:1px solid #f1ede9">
                 <td style="padding:14px 20px;font-weight:700">{{ t.name }}</td>
                 <td style="padding:14px 0;color:#6b6660">{{ t.usedFor }}</td>
                 <td style="padding:14px 0">v{{ t.version }}</td>
                 <td style="padding:14px 0;color:#6b6660">{{ t.updated }}</td>
-                <td style="padding:14px 20px;display:flex;gap:14px"><a href="{{ t.url }}" style="font-weight:600;font-size:12.5px">Download</a><a href="#" onClick="{{ t.onReplace }}" style="font-weight:600;font-size:12.5px">Replace</a></td>
+                <td style="padding:14px 20px;display:flex;gap:14px"><a href="{{ t.url }}" style="font-weight:600;font-size:12.5px">Download</a><a href="#" onClick="{{ t.onReplace }}" style="font-weight:600;font-size:12.5px">New version</a><a href="#" onClick="{{ t.onEdit }}" style="font-weight:600;font-size:12.5px">Edit</a><a href="#" onClick="{{ t.onDelete }}" style="font-weight:600;font-size:12.5px;color:#b42318">Delete</a></td>
               </tr>
             </sc-for>
           </tbody>
@@ -72,25 +74,40 @@ class Component extends DCLogic {
   async componentDidMount() {
     this.app = await import('../assets/app.js');
     this.forms = await import('../assets/forms.js');
-    this.setState(await this.app.shell('doc-templates', ['admin']));
+    const g = this.app.param('group');
+    this.group = ['sales', 'rentals', 'hr', 'policies'].includes(g) ? g : 'sales';
+    this.setState(await this.app.shell('doc-templates-' + this.group, ['admin']));
     this.load();
   }
 
   load = async () => {
     const res = await this.app.run(() => this.app.api('/document-templates'));
+    // (all groups are loaded so the tabs can show counts; the table shows the current group)
     if (res) this.setState({ templates: res.data });
   };
 
-  onNew = async () => { if (await this.forms.templateForm()) { this.app.toast('Template added'); this.load(); } };
+  onNew = async () => { if (await this.forms.templateForm(null, { group: this.group })) { this.app.toast('Added'); this.load(); } };
 
   renderVals() {
     const app = this.app;
     const s = this.state;
     return {
       ...(app ? app.shellVals(s) : {}), onNew: this.onNew,
-      templates: app ? s.templates.map((t) => ({
+      heading: { sales: 'Sales templates', rentals: 'Rental templates', hr: 'HR templates', policies: 'Policies' }[this.group || 'sales'],
+      newLabel: this.group === 'policies' ? '+ New policy' : '+ New template',
+      tabs: [['sales', 'Sales templates'], ['rentals', 'Rental templates'], ['hr', 'HR templates'], ['policies', 'Policies']].map(([k, label]) => ({ label, href: './Templates.html?group=' + k,
+        cls: 'chip' + ((this.group || 'sales') === k ? ' on' : ''), count: s.templates.filter((t) => t.group === k).length })),
+      empty: !s.templates.some((t) => t.group === (this.group || 'sales')),
+      emptyText: this.group === 'policies' ? 'No policies yet. Upload them here — staff see them under Policies & procedures.' : 'Nothing in this group yet.',
+      templates: app ? s.templates.filter((t) => t.group === (this.group || 'sales')).map((t) => ({
         name: t.name, usedFor: t.used_for, version: t.version, updated: app.date(t.updated_at), url: t.download_url,
         onReplace: async (e) => { e.preventDefault(); if (await this.forms.templateForm(t)) { app.toast(t.name + ' updated'); this.load(); } },
+        onEdit: async (e) => { e.preventDefault(); if (await this.forms.templateForm(t, { edit: true })) { app.toast('Saved'); this.load(); } },
+        onDelete: async (e) => {
+          e.preventDefault();
+          if (!confirm('Delete "' + t.name + '" and all its versions? It is also removed from pipeline-stage checklists. Documents already filed on deals are kept.')) return;
+          if (await app.run(() => app.api('/document-templates/' + t.id, { method: 'DELETE' }), 'Deleted') !== undefined) this.load();
+        },
       })) : [],
     };
   }

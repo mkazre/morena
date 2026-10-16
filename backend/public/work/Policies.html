@@ -49,14 +49,15 @@
 <div class="grid grid-2">
   <div class="card">
     <div class="card-title">Policies &amp; procedures</div>
-    <sc-if value="{{ noDocs }}"><div class="empty">No policies uploaded yet. Admins add them in the Records Hub under Corporate → Policies &amp; Procedures or Compliance → POPIA Policies.</div></sc-if>
+    <sc-if value="{{ noDocs }}"><div class="empty">No policies uploaded yet. Admins add them under Documents → Policies (or in the Records Hub policy folders).</div></sc-if>
     <sc-for list="{{ docs }}" as="d">
       <div class="list-row"><span class="i i-documents" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ d.name }}</div><div class="muted small">{{ d.folder }} · v{{ d.version }} · updated {{ d.updated }}</div><sc-if value="{{ d.description }}"><div class="small muted">{{ d.description }}</div></sc-if></div><a class="btn btn-sm" href="{{ d.url }}"><span class="i i-download"></span> {{ d.type }}</a></div>
     </sc-for>
   </div>
   <div class="card">
     <div class="card-title">Forms &amp; templates</div>
-    <sc-if value="{{ noTemplates }}"><div class="empty">No templates uploaded yet.</div></sc-if>
+    <div class="toolbar" style="margin-bottom:6px"><sc-for list="{{ groups }}" as="g"><span class="{{ g.cls }}" onClick="{{ g.onClick }}">{{ g.label }}</span></sc-for></div>
+    <sc-if value="{{ noTemplates }}"><div class="empty">No templates in this group yet.</div></sc-if>
     <sc-for list="{{ templates }}" as="t">
       <div class="list-row"><span class="i i-templates" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ t.name }}</div><div class="muted small">{{ t.usedFor }} · v{{ t.version }} · {{ t.updated }}</div></div><a class="btn btn-sm" href="{{ t.url }}"><span class="i i-download"></span> Download</a></div>
     </sc-for>
@@ -68,7 +69,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { navSections: [], docs: [], templates: [], q: '' };
+  state = { navSections: [], docs: [], templates: [], q: '', group: 'all' };
 
   async componentDidMount() {
     this.app = await import('../assets/app.js');
@@ -95,13 +96,16 @@ class Component extends DCLogic {
     const s = this.state;
     const q = s.q.trim().toLowerCase();
     const hit = (...v) => !q || v.some((x) => (x || '').toLowerCase().includes(q));
-    const docs = s.docs.filter((d) => hit(d.name, d.description, d.folder));
-    const templates = s.templates.filter((t) => hit(t.name, t.used_for));
+    // Policies uploaded on the Templates page (group "policies") sit with the Records Hub policy documents.
+    const policyTemplates = s.templates.filter((t) => t.group === 'policies').map((t) => ({ name: t.name, folder: 'Policies', version: t.version, updated_at: t.updated_at, description: t.used_for, download_url: t.download_url, type: t.type || 'FILE' }));
+    const docs = [...policyTemplates, ...s.docs].filter((d) => hit(d.name, d.description, d.folder));
+    const templates = s.templates.filter((t) => t.group !== 'policies' && (s.group === 'all' || t.group === s.group)).filter((t) => hit(t.name, t.used_for));
     return {
       ...(app ? app.shellVals(s) : {}), q: s.q, onSearch: this.onSearch,
+      groups: [['all', 'All'], ['sales', 'Sales'], ['rentals', 'Rentals'], ['hr', 'HR']].map(([k, label]) => ({ label, cls: 'chip' + (s.group === k ? ' on' : ''), onClick: () => this.setState({ group: k }) })),
       noDocs: !docs.length, noTemplates: !templates.length,
       docs: app ? docs.map((d) => ({ name: d.name, folder: d.folder, version: d.version, updated: app.date(d.updated_at), description: d.description || '', url: d.download_url, type: d.type })) : [],
-      templates: app ? templates.map((t) => ({ name: t.name, usedFor: t.used_for, version: t.version, updated: app.date(t.updated_at), url: t.download_url })) : [],
+      templates: app ? templates.map((t) => ({ name: t.name, usedFor: (t.group_label || '') + ' · ' + t.used_for, version: t.version, updated: app.date(t.updated_at), url: t.download_url })) : [],
     };
   }
 }

@@ -367,7 +367,23 @@ export async function documentForm({ linkedType, linkedId } = {}) {
   });
 }
 
-export async function templateForm(template) {
+export const TEMPLATE_GROUPS = [{ value: 'sales', label: 'Sales templates' }, { value: 'rentals', label: 'Rental templates' }, { value: 'hr', label: 'HR templates' }, { value: 'policies', label: 'Policies' }];
+
+/** templateForm() new · templateForm(t) upload a new version · templateForm(t, { edit: true }) rename / change group. */
+export async function templateForm(template, { edit = false, group = 'sales' } = {}) {
+  if (template && edit) {
+    const categories = await options('categories');
+    return form({
+      title: 'Edit ' + template.name, submitLabel: 'Save',
+      fields: [
+        { name: 'name', label: 'Name', required: true, value: template.name },
+        { name: 'group', label: 'Group', type: 'select', options: TEMPLATE_GROUPS, value: template.group, hint: 'Policies show under Policies & procedures for all staff.' },
+        { name: 'used_for', label: 'Used for', required: true, value: template.used_for },
+        { name: 'category_id', label: 'Category', type: 'select', options: [{ value: '', label: '—' }, ...categories], value: template.category_id },
+      ],
+      onSubmit: (v) => api('/document-templates/' + template.id, { method: 'PUT', body: { ...v, category_id: v.category_id ? Number(v.category_id) : null } }),
+    });
+  }
   if (template) {
     return form({
       title: 'Replace ' + template.name,
@@ -379,11 +395,12 @@ export async function templateForm(template) {
   }
   const categories = await options('categories');
   return form({
-    title: 'New template',
-    submitLabel: 'Add template',
+    title: group === 'policies' ? 'New policy' : 'New template',
+    submitLabel: group === 'policies' ? 'Add policy' : 'Add template',
     fields: [
-      { name: 'name', label: 'Template name', required: true },
-      { name: 'used_for', label: 'Used for', required: true, hint: 'e.g. Sales deals, New listings, Rentals' },
+      { name: 'name', label: group === 'policies' ? 'Policy name' : 'Template name', required: true },
+      { name: 'group', label: 'Group', type: 'select', options: TEMPLATE_GROUPS, value: group, hint: 'Policies show under Policies & procedures; the rest under Forms & templates.' },
+      { name: 'used_for', label: 'Used for', required: true, hint: 'e.g. Sales deals, New listings, Lease signing, Staff onboarding', value: { sales: 'Sales deals', rentals: 'Rentals', hr: 'Staff / HR', policies: 'Company policy' }[group] },
       { name: 'category_id', label: 'Category', type: 'select', options: [{ value: '', label: '—' }, ...categories] },
       { name: 'file', label: 'File', type: 'file', required: true, accept: '.pdf,.doc,.docx' },
     ],

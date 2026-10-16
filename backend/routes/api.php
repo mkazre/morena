@@ -236,6 +236,8 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         Route::get('document-templates/{template}/download', [V1\TemplateController::class, 'download'])->middleware($staffRoles);
         Route::post('document-templates', [V1\TemplateController::class, 'store'])->middleware('role:admin');
         Route::post('document-templates/{template}/new-version', [V1\TemplateController::class, 'newVersion'])->middleware('role:admin');
+        Route::put('document-templates/{template}', [V1\TemplateController::class, 'update'])->middleware('role:admin');
+        Route::delete('document-templates/{template}', [V1\TemplateController::class, 'destroy'])->middleware('role:admin');
 
         Route::middleware($sales)->group(function () {
             Route::get('upload-links', [V1\UploadLinkController::class, 'index']);

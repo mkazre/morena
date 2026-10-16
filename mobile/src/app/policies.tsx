@@ -10,7 +10,7 @@ import { date } from '../lib/format';
 import { colors } from '../lib/theme';
 
 type Doc = { id: number; name: string; folder: string; version: number; updated_at: string; download_url: string; type: string; description: string | null };
-type Template = { id: number; name: string; used_for: string; version: number; updated_at: string; download_url: string; type?: string };
+type Template = { id: number; name: string; used_for: string; version: number; updated_at: string; download_url: string; type?: string; group?: string; group_label?: string };
 type Folder = { id: number; name: string; children: Folder[] };
 
 export default function Policies() {
@@ -41,8 +41,11 @@ export default function Policies() {
   };
   const t = q.trim().toLowerCase();
   const hit = (...v: (string | null | undefined)[]) => !t || v.some((x) => (x || '').toLowerCase().includes(t));
-  const d = (docs ?? []).filter((x) => hit(x.name, x.folder, x.description));
-  const tp = templates.filter((x) => hit(x.name, x.used_for));
+  // Policies uploaded under Documents → Policies (template group "policies") list with the Records Hub policy documents.
+  const policyTpl: Doc[] = templates.filter((x) => x.group === 'policies').map((x) => ({ id: -x.id, name: x.name, folder: 'Policies', version: x.version, updated_at: x.updated_at,
+    download_url: x.download_url, type: x.type || 'PDF', description: x.used_for }));
+  const d = [...policyTpl, ...(docs ?? [])].filter((x) => hit(x.name, x.folder, x.description));
+  const tp = templates.filter((x) => x.group !== 'policies').filter((x) => hit(x.name, x.used_for, x.group_label));
   const spinner = (key: string) => (opening === key ? <ActivityIndicator color={colors.maroon} /> : <Icon name="download-outline" size={20} />);
 
   return (
@@ -56,14 +59,14 @@ export default function Policies() {
         <>
           <Card style={{ paddingVertical: 4 }}>
             <H2>Policies & procedures</H2>
-            {d.length === 0 ? <Empty icon="document-text-outline" title="No policies yet" text="Admins add them in the Records Hub (Corporate → Policies & Procedures)." />
+            {d.length === 0 ? <Empty icon="document-text-outline" title="No policies yet" text="Admins add them under Documents → Policies on the web." />
               : d.map((x, i) => <Row key={x.id} last={i === d.length - 1} title={x.name} subtitle={x.folder + ' · v' + x.version + ' · ' + date(x.updated_at)}
                 left={<Icon name="document-text-outline" />} right={spinner('d' + x.id)} onPress={() => open('d' + x.id, x.download_url, x.name + '.' + x.type.toLowerCase())} />)}
           </Card>
           <Card style={{ paddingVertical: 4 }}>
             <H2>Forms & templates</H2>
             {tp.length === 0 ? <Muted>No templates uploaded yet.</Muted>
-              : tp.map((x, i) => <Row key={x.id} last={i === tp.length - 1} title={x.name} subtitle={x.used_for + ' · v' + x.version + ' · ' + date(x.updated_at)}
+              : tp.map((x, i) => <Row key={x.id} last={i === tp.length - 1} title={x.name} subtitle={(x.group_label ? x.group_label + ' · ' : '') + x.used_for + ' · v' + x.version + ' · ' + date(x.updated_at)}
                 left={<Icon name="copy-outline" />} right={spinner('t' + x.id)} onPress={() => open('t' + x.id, x.download_url, x.name + '.' + (x.type || 'pdf').toLowerCase())} />)}
           </Card>
         </>
