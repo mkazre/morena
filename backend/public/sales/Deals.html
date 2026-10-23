@@ -111,14 +111,8 @@ class Component extends DCLogic {
       onSubmit: (v) => app.api('/deals/import', { method: 'POST', form: app.formData(v) }) });
     if (!out) return;
     const sk = out.skipped || [];
-    alert('Imported ' + out.created + ' deal' + (out.created === 1 ? '' : 's') + '.' + (out.stage_columns.length ? '
-Stage dates read from: ' + out.stage_columns.join(', ') : '
-No stage date columns matched — check the column names match your stages.')
-      + (sk.length ? '
-
-Skipped ' + sk.length + ':
-' + sk.slice(0, 15).map((x) => 'Row ' + x.row + ' (' + x.property + '): ' + x.reason).join('
-') : ''));
+    alert('Imported ' + out.created + ' deal' + (out.created === 1 ? '' : 's') + '.' + (out.stage_columns.length ? '\nStage dates read from: ' + out.stage_columns.join(', ') : '\nNo stage date columns matched — check the column names match your stages.')
+      + (sk.length ? '\n\nSkipped ' + sk.length + ':\n' + sk.slice(0, 15).map((x) => 'Row ' + x.row + ' (' + x.property + '): ' + x.reason).join('\n') : ''));
     this.load();
   };
 
