@@ -11,6 +11,23 @@ Route::redirect('/', '/auth/Login.html');
 Route::get('/calendar/{token}.ics', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'feed'])->where('token', '[A-Za-z0-9]{40}');
 
 // Sign-in page background image (stored privately, served here so no storage symlink is needed).
+// Listing photos (brochures, listing pages): only files under listing-photos/ are public.
+Route::get('/media/listing-photos/{file}', function (string $file) {
+    abort_unless(preg_match('/^[A-Za-z0-9._-]+$/', $file), 404);
+    $path = 'listing-photos/'.$file;
+    // Photos uploaded before the move to Bunny may still be in the old public folder.
+    $old = storage_path('app/public/'.$path);
+    if (! \App\Services\FileStore::bunny() && is_file($old)) {
+        return response()->file($old, ['Cache-Control' => 'public, max-age=604800']);
+    }
+    try {
+        return \App\Services\FileStore::serve($path, null, null, true, ['Cache-Control' => 'public, max-age=604800']);
+    } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+        abort_unless(is_file($old), 404);
+
+        return response()->file($old, ['Cache-Control' => 'public, max-age=604800']);
+    }
+})->where('file', '[A-Za-z0-9._-]+');
 Route::get('/branding/login-image', [\App\Http\Controllers\Api\V1\BrandingController::class, 'image']);
 
 // Inspection photos/videos and signatures: time-limited signed links (work in <img>/<video>, the app and PDFs).

@@ -71,7 +71,7 @@ class ListingController extends Controller
     {
         unset($data['photo']);
         if ($request->hasFile('photo')) {
-            $data['photo_path'] = $request->file('photo')->store('listing-photos', 'public');
+            $data['photo_path'] = $request->file('photo')->store('listing-photos');
         }
 
         return $data;

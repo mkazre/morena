@@ -24,6 +24,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Uploaded documents, photos and signatures on Bunny.net Storage (FILESYSTEM_DISK=bunny).
+        \Illuminate\Support\Facades\Storage::extend('bunny', function ($app, array $config) {
+            $adapter = new \App\Support\BunnyStorageAdapter((string) $config['zone'], (string) $config['key'], (string) ($config['region'] ?? ''),
+                ! empty($config['fallback_root']) && is_dir($config['fallback_root']) ? new \League\Flysystem\Local\LocalFilesystemAdapter($config['fallback_root']) : null);
+
+            return new \Illuminate\Filesystem\FilesystemAdapter(new \League\Flysystem\Filesystem($adapter, $config), $adapter, $config);
+        });
+
         // Behind cPanel's Apache the app may not see the original scheme; keep generated links (upload links,
         // reset emails) on https whenever APP_URL is https.
         if (str_starts_with((string) config('app.url'), 'https://')) {

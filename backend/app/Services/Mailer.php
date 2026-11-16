@@ -24,8 +24,9 @@ class Mailer
             'related_type' => $related ? $related::class : null, 'related_id' => $related?->getKey(), 'created_at' => now()];
         $attachments = $extra['attachments'] ?? [];
         unset($extra['attachments']);
+        $temps = [];
         if (isset($extra['flyerPath'])) {
-            $extra['flyerFile'] = Storage::path($extra['flyerPath']);
+            $extra['flyerFile'] = $temps[] = \App\Services\FileStore::tempCopy($extra['flyerPath']); // works for files on Bunny too
             unset($extra['flyerPath']);
         }
         try {
@@ -35,7 +36,7 @@ class Mailer
                     $m->replyTo($replyTo ?? $by->email, $by?->name);
                 }
                 foreach ($attachments as [$path, $name]) {
-                    $m->attach(Storage::path($path), ['as' => $name]);
+                    $m->attachData(Storage::get($path), $name);
                 }
                 if (isset($extra['optOutUrl'])) {
                     $m->getSymfonyMessage()->getHeaders()->addTextHeader('List-Unsubscribe', '<'.$extra['optOutUrl'].'>');
@@ -47,6 +48,8 @@ class Mailer
             report($e);
 
             return EmailLog::create($log + ['status' => 'failed', 'error' => mb_substr($e->getMessage(), 0, 250)]);
+        } finally {
+            array_map(fn ($f) => @unlink($f), $temps);
         }
     }
 

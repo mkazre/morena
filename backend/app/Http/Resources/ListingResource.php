@@ -23,7 +23,7 @@ class ListingResource extends JsonResource
             'baths' => $this->baths,
             'agent' => $this->agent?->user?->name,
             'agent_id' => $this->agent_id,
-            'photo_url' => $this->photo_path ? Storage::disk('public')->url($this->photo_path) : null,
+            'photo_url' => $this->photo_path ? url('/media/'.$this->photo_path) : null,
             'listed_at' => $this->listed_at?->toDateString(),
             'mandate_expiry' => $this->mandate_expiry?->toDateString(),
         ];

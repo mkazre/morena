@@ -47,6 +47,17 @@ return [
             'report' => false,
         ],
 
+        // Bunny.net Storage zone (FILESYSTEM_DISK=bunny). Files not copied yet are still read from storage/app/private.
+        'bunny' => [
+            'driver' => 'bunny',
+            'zone' => env('BUNNY_STORAGE_ZONE'),
+            'key' => env('BUNNY_STORAGE_PASSWORD'),
+            'region' => env('BUNNY_STORAGE_REGION', ''), // '' = Falkenstein; jh = Johannesburg, uk, ny, la, sg, se, br, syd
+            'fallback_root' => storage_path('app/private'),
+            'throw' => true,
+            'report' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

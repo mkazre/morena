@@ -190,9 +190,11 @@ class InspectionController extends Controller
         $bytes = $request->hasFile('chunk') ? file_get_contents($request->file('chunk')->getRealPath()) : base64_decode(preg_replace('/^data:[^,]+,/', '', $d['data']), true);
         abort_if($bytes === false || $bytes === '', 422, 'The upload chunk was empty or not valid.');
 
+        // Chunks are put together on the server's own disk, checked, then stored on the files disk (Bunny in production).
+        $tmpDisk = Storage::disk('local');
         $dir = 'inspections/chunks/'.$request->user()->id.'-'.$d['upload_id'];
-        Storage::put($dir.'/'.str_pad((string) $d['index'], 4, '0', STR_PAD_LEFT), $bytes);
-        $have = count(Storage::files($dir));
+        $tmpDisk->put($dir.'/'.str_pad((string) $d['index'], 4, '0', STR_PAD_LEFT), $bytes);
+        $have = count($tmpDisk->files($dir));
         if ($have < $d['total']) {
             return ['status' => 'partial', 'received' => $have, 'total' => $d['total']];
         }
@@ -201,22 +203,29 @@ class InspectionController extends Controller
         $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/heic' => 'heic', 'image/heif' => 'heif',
             'video/mp4' => 'mp4', 'video/quicktime' => 'mov', 'video/3gpp' => '3gp', 'video/webm' => 'webm', 'video/x-m4v' => 'm4v'][$d['mime']];
         $final = 'inspections/'.$i->id.'/'.Str::uuid().'.'.$ext;
-        Storage::makeDirectory(dirname($final));
-        $out = fopen(Storage::path($final), 'wb');
+        $assembled = $dir.'.assembled';
+        $out = fopen($tmpDisk->path($assembled), 'wb');
         abort_unless($out, 500, 'Could not store the file.');
-        foreach (collect(Storage::files($dir))->sort()->values() as $part) {
-            fwrite($out, Storage::get($part));
+        foreach (collect($tmpDisk->files($dir))->sort()->values() as $part) {
+            fwrite($out, $tmpDisk->get($part));
         }
         fclose($out);
-        Storage::deleteDirectory($dir);
+        $tmpDisk->deleteDirectory($dir);
 
-        $size = Storage::size($final);
+        $size = $tmpDisk->size($assembled);
         $limit = ($isVideo ? config('inspections.max_video_mb') : config('inspections.max_photo_mb')) * 1024 * 1024;
-        $sniff = (new \finfo(FILEINFO_MIME_TYPE))->file(Storage::path($final));
+        $sniff = (new \finfo(FILEINFO_MIME_TYPE))->file($tmpDisk->path($assembled));
         $okType = $isVideo ? (str_starts_with((string) $sniff, 'video/') || $sniff === 'application/octet-stream') : str_starts_with((string) $sniff, 'image/');
         if ($size > $limit || ! $okType) {
-            Storage::delete($final);
+            $tmpDisk->delete($assembled);
             abort(422, $size > $limit ? 'That file is too large ('.round($size / 1048576).' MB).' : 'That file is not a photo or video.');
+        }
+        $in = fopen($tmpDisk->path($assembled), 'rb');
+        try {
+            Storage::writeStream($final, $in);
+        } finally {
+            is_resource($in) && fclose($in);
+            $tmpDisk->delete($assembled);
         }
 
         $m = $i->media()->create(['room_key' => $d['room_key'] ?? null, 'item_key' => $d['item_key'] ?? null, 'kind' => $isVideo ? 'video' : 'photo',
@@ -239,9 +248,7 @@ class InspectionController extends Controller
     /** GET /inspection-media/{media} (signed URL) — streams with Range support so videos can be scrubbed. */
     public static function media(InspectionMedia $media)
     {
-        abort_unless(Storage::exists($media->path), 404);
-
-        return response()->file(Storage::path($media->path), ['Content-Type' => $media->mime_type, 'Cache-Control' => 'private, max-age=3600']);
+        return \App\Services\FileStore::serve($media->path, $media->mime_type);
     }
 
     /** POST /inspections/{id}/sign {role: agent|tenant1|tenant2, name, image: data:image/png;base64,…} */
@@ -269,9 +276,9 @@ class InspectionController extends Controller
     public static function signature(Inspection $inspection, string $role)
     {
         $path = $inspection->signatures[$role]['path'] ?? null;
-        abort_unless($path && Storage::exists($path), 404);
+        abort_unless($path, 404);
 
-        return response()->file(Storage::path($path), ['Content-Type' => 'image/png']);
+        return \App\Services\FileStore::serve($path, 'image/png');
     }
 
     /** POST /inspections/{id}/complete — locks the report once everything required is there. */

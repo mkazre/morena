@@ -49,9 +49,9 @@ class BrandingController extends Controller
     {
         $request->validate(['image' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120']]);
         $s = Setting::current();
-        $path = $request->file('image')->store('branding', 'local');
+        $path = $request->file('image')->store('branding');
         if ($s->login_bg_image) {
-            Storage::disk('local')->delete($s->login_bg_image);
+            Storage::delete($s->login_bg_image);
         }
         $s->update(['login_bg_image' => $path]);
 
@@ -62,7 +62,7 @@ class BrandingController extends Controller
     {
         $s = Setting::current();
         if ($s->login_bg_image) {
-            Storage::disk('local')->delete($s->login_bg_image);
+            Storage::delete($s->login_bg_image);
             $s->update(['login_bg_image' => null]);
         }
 
@@ -73,8 +73,8 @@ class BrandingController extends Controller
     public static function image()
     {
         $path = Setting::current()->login_bg_image;
-        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        abort_unless($path, 404);
 
-        return Storage::disk('local')->response($path, null, ['Cache-Control' => 'public, max-age=604800']);
+        return \App\Services\FileStore::serve($path, null, null, true, ['Cache-Control' => 'public, max-age=604800']);
     }
 }

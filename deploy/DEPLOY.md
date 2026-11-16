@@ -103,3 +103,15 @@ Build a new zip → upload into `morena-crm` → Extract (overwrite) → run the
 | No daily alerts / recurring bills not raised | The step-8b `schedule:run` cron is missing, or uses the wrong PHP path. Test once: replace `>> /dev/null` with `>> storage/logs/schedule.log` and check the file. |
 | Staff locked out ("Too many failed attempts") | Wait 15 minutes, use **Forgot password?** (a reset lifts the lock), or Admin: **Users & Roles → Manage → Unlock account**. |
 | Someone lost their 2FA phone | They sign in with a recovery code and turn 2FA off/on under Account Security. No codes left? Admin: **Users & Roles → Manage → Reset two-factor**, then they re-enrol. |
+
+## Files on Bunny.net Storage (instead of cPanel disk)
+1. bunny.net → **Storage** → **+ Add Storage Zone**: name e.g. `morena-files`, Standard tier, main region **Johannesburg**
+   (or Falkenstein), no replication needed. No Pull Zone is needed — files stay private and the app streams them.
+2. Open the zone → **FTP & API Access** → copy the **Password** (not the read-only one).
+3. In `morena-crm/.env` set `FILESYSTEM_DISK=bunny`, `BUNNY_STORAGE_ZONE=morena-files`, `BUNNY_STORAGE_PASSWORD=…`,
+   `BUNNY_STORAGE_REGION=jh` (blank for Falkenstein; `uk`, `ny`, `la`, `sg`, `se`, `br`, `syd` for the others).
+4. Run the step-8 cron once (`morena:deploy`) so the new settings are picked up. New uploads now go to Bunny; old files still open.
+5. Move the old files: cron **Once Per Minute**
+   `cd /home/morenau6r4c3/morena-crm && /opt/cpanel/ea-php83/root/usr/bin/php artisan morena:files-to-bunny >> storage/logs/bunny.log 2>&1`
+   Watch `storage/logs/bunny.log` until it says **Nothing left to move**, then delete the cron. Each file is checked on Bunny
+   before it is removed from cPanel. A "Cannot write to Bunny storage zone" line means the zone name/password/region is wrong.
