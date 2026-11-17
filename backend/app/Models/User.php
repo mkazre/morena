@@ -86,6 +86,21 @@ class User extends Authenticatable
             ->implode('') ?: strtoupper(substr($this->name, 0, 2));
     }
 
+    /**
+     * Admin, finance and branch managers see a deal's full commission (gross, VAT, agency share, every agent's split).
+     * Agents only ever see their own share.
+     */
+    public function seesFullCommission(): bool
+    {
+        return $this->hasAnyRole(['admin', 'finance', 'branch_manager']);
+    }
+
+    /** Profile picture (staff see each other's; served through the API so it stays private to the CRM). */
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path ? url('/api/v1/users/'.$this->id.'/photo').'?v='.substr(md5($this->photo_path), 0, 8) : null;
+    }
+
     public function auditLabel(): string
     {
         return 'User '.$this->name;

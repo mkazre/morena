@@ -8,7 +8,7 @@ use App\Models\Lead;
 use App\Models\Setting;
 use App\Models\Staff;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Services\ProfilePhoto;
 use Illuminate\Validation\Rule;
 
 /**
@@ -114,16 +114,8 @@ class AgentCardController extends Controller
     public function photo(Request $request, string $who)
     {
         $card = $this->card($request, $who);
-        $request->validate(['photo' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192']]);
-        $file = $request->file('photo');
-        $jpeg = self::resized($file->getRealPath(), 800);
-        $path = 'agent-cards/'.$card->staff_id.'-'.bin2hex(random_bytes(6)).($jpeg !== null ? '.jpg' : '.'.$file->extension());
-        Storage::put($path, $jpeg ?? file_get_contents($file->getRealPath()));
-        $old = $card->photo_path;
-        $card->update(['photo_path' => $path]);
-        if ($old) {
-            rescue(fn () => Storage::delete($old), report: false);
-        }
+        $request->validate(['photo' => ProfilePhoto::RULES]);
+        ProfilePhoto::store($card->staff->user, $request->file('photo'));
 
         return $this->payload($card->fresh()->load('staff.user', 'staff.branch', 'staff.certification'));
     }
@@ -131,32 +123,9 @@ class AgentCardController extends Controller
     public function deletePhoto(Request $request, string $who)
     {
         $card = $this->card($request, $who);
-        if ($card->photo_path) {
-            rescue(fn () => Storage::delete($card->photo_path), report: false);
-            $card->update(['photo_path' => null]);
-        }
+        ProfilePhoto::remove($card->staff->user);
 
         return $this->payload($card->fresh()->load('staff.user', 'staff.branch', 'staff.certification'));
-    }
-
-    /** Square-ish portrait: fit within $max px, keep orientation from EXIF, re-encode as JPEG (null without GD). */
-    public static function resized(string $file, int $max): ?string
-    {
-        if (! function_exists('imagecreatefromstring') || ! ($img = @imagecreatefromstring((string) file_get_contents($file)))) {
-            return null;
-        }
-        if (function_exists('exif_read_data') && ($exif = @exif_read_data($file)) && ! empty($exif['Orientation'])) {
-            $img = match ((int) $exif['Orientation']) { 3 => imagerotate($img, 180, 0), 6 => imagerotate($img, -90, 0), 8 => imagerotate($img, 90, 0), default => $img };
-        }
-        [$w, $h] = [imagesx($img), imagesy($img)];
-        $scale = min(1, $max / max($w, $h));
-        $out = imagecreatetruecolor(max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale)));
-        imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255)); // transparent PNGs get a white background
-        imagecopyresampled($out, $img, 0, 0, 0, 0, imagesx($out), imagesy($out), $w, $h);
-        ob_start();
-        imagejpeg($out, null, 86);
-
-        return ob_get_clean() ?: null;
     }
 
     /** GET /cards — every staff member's card (admin), with 30-day stats. */
@@ -173,7 +142,7 @@ class AgentCardController extends Controller
 
                 return ['staff_id' => $s->id, 'name' => $s->user->name, 'title' => $s->role_title, 'branch' => $s->branch?->name,
                     'department' => $s->department, 'has_card' => (bool) $c, 'published' => (bool) $c?->published, 'url' => $c?->url(),
-                    'photo_url' => $c?->photoUrl(), 'views' => $sum['totals']['view'] ?? 0, 'leads' => $sum['totals']['lead'] ?? 0,
+                    'photo_url' => $s->user->photoUrl(), 'views' => $sum['totals']['view'] ?? 0, 'leads' => $sum['totals']['lead'] ?? 0,
                     'saves' => $sum['totals']['save'] ?? 0, 'complete' => $c ? $this->completeness($c)['percent'] : 0];
             }),
         ];

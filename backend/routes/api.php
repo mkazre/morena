@@ -42,6 +42,11 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         Route::post('auth/two-factor/disable', [V1\AuthController::class, 'twoFactorDisable']);
         Route::get('auth/login-history', [V1\AuthController::class, 'loginHistory']);
 
+        // Profile pictures (one per person — also used on their digital business card).
+        Route::get('users/{user}/photo', [V1\ProfilePhotoController::class, 'show'])->whereNumber('user');
+        Route::post('me/photo', [V1\ProfilePhotoController::class, 'storeMine'])->middleware($staffRoles);
+        Route::delete('me/photo', [V1\ProfilePhotoController::class, 'destroyMine'])->middleware($staffRoles);
+
         // Dashboards
         Route::get('dashboard/admin', [V1\DashboardController::class, 'admin'])->middleware('role:admin');
         Route::get('dashboard/agent', [V1\DashboardController::class, 'agent'])->middleware('role:agent');
@@ -194,6 +199,18 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::post('contracts/{contract}/renew', [V1\ContractController::class, 'renew']);
             Route::get('contracts/{contract}/download', [V1\ContractController::class, 'download']);
 
+            // Staff documents: the list HR requires from everyone, and who is missing what.
+            Route::get('staff-documents', [V1\StaffDocumentController::class, 'index']);
+            Route::get('staff-documents/{staff}', [V1\StaffDocumentController::class, 'show'])->whereNumber('staff');
+            Route::post('staff-documents/{staff}/remind', [V1\StaffDocumentController::class, 'remind'])->whereNumber('staff');
+            Route::post('staff-documents/{staff}/{type}', [V1\StaffDocumentController::class, 'upload'])->whereNumber('staff')->whereNumber('type');
+            Route::post('staff-document-types', [V1\StaffDocumentController::class, 'storeType']);
+            Route::post('staff-document-types/reorder', [V1\StaffDocumentController::class, 'reorder']);
+            Route::put('staff-document-types/{type}', [V1\StaffDocumentController::class, 'updateType']);
+            Route::delete('staff-document-types/{type}', [V1\StaffDocumentController::class, 'destroyType']);
+            Route::post('staff/{staff}/photo', [V1\ProfilePhotoController::class, 'storeFor']);
+            Route::delete('staff/{staff}/photo', [V1\ProfilePhotoController::class, 'destroyFor']);
+
             Route::get('onboarding', [V1\OnboardingController::class, 'index']);
             Route::post('onboarding', [V1\OnboardingController::class, 'store']);
             Route::put('onboarding-tasks/{task}', [V1\OnboardingController::class, 'updateTask']);
@@ -238,6 +255,8 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::post('emails', [V1\CommsController::class, 'send']);
             Route::get('emails', [V1\CommsController::class, 'history']);
             Route::get('tools/rules', [V1\ToolsController::class, 'rules']);
+            Route::get('my-staff-documents', [V1\StaffDocumentController::class, 'mine']);
+            Route::post('my-staff-documents/{type}', [V1\StaffDocumentController::class, 'uploadMine'])->whereNumber('type');
             // Digital business cards: everyone edits their own (cards/me); admins anyone's (cards/{staffId}).
             Route::get('cards', [V1\AgentCardController::class, 'index'])->middleware('role:admin');
             Route::put('cards-company', [V1\AgentCardController::class, 'updateCompany'])->middleware('role:admin');

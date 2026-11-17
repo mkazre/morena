@@ -1,0 +1,225 @@
+@@crumb
+People / Staff Documents
+@@actions
+<button class="btn btn-primary" onClick="{{ onAddType }}">+ Add required document</button>
+@@body
+<div class="page-head">
+  <div><h1>Staff documents</h1><p>Set out the documents every staff member must have on file, see who is missing what, and view, replace or delete any document — just like on a deal.</p></div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">Files complete</div><div class="kpi-value" style="color:#2f7d5a">{{ k.complete }}</div><div class="kpi-sub">of {{ k.staff }} staff</div></div>
+  <div class="kpi"><div class="kpi-label">Documents missing</div><div class="kpi-value" style="color:#b42318">{{ k.missing }}</div></div>
+  <div class="kpi"><div class="kpi-label">Expiring in 30 days</div><div class="kpi-value" style="color:#c07c1e">{{ k.expiring }}</div></div>
+  <div class="kpi"><div class="kpi-label">Expired</div><div class="kpi-value" style="color:#b42318">{{ k.expired }}</div></div>
+</div>
+
+<div class="grid grid-main">
+  <div class="card flush">
+    <div class="toolbar" style="padding:14px 16px 0;margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <input class="inp" placeholder="Search staff…" value="{{ q }}" onChange="{{ onSearch }}" style="max-width:220px" />
+      <select class="inp" style="max-width:190px" onChange="{{ onFilter }}">
+        <sc-for list="{{ filters }}" as="f"><option value="{{ f.value }}" selected="{{ f.selected }}">{{ f.label }}</option></sc-for>
+      </select>
+      <select class="inp" style="max-width:160px" onChange="{{ onStatus }}">
+        <sc-for list="{{ statuses }}" as="f"><option value="{{ f.value }}" selected="{{ f.selected }}">{{ f.label }}</option></sc-for>
+      </select>
+    </div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Staff member</th><sc-for list="{{ cols }}" as="c"><th style="text-align:center;font-size:11.5px;white-space:nowrap" title="{{ c.title }}">{{ c.name }}</th></sc-for><th class="num">File</th></tr></thead>
+      <tbody>
+        <sc-if value="{{ empty }}"><tr><td colspan="{{ span }}" class="empty">{{ emptyText }}</td></tr></sc-if>
+        <sc-for list="{{ rows }}" as="r"><tr style="{{ r.rowStyle }}" onClick="{{ r.onPick }}">
+          <td><div style="display:flex;gap:10px;align-items:center"><div style="{{ r.avatar }}">{{ r.initials }}</div><div><div class="strong">{{ r.name }}</div><div class="muted small">{{ r.sub }}</div></div></div></td>
+          <sc-for list="{{ r.cells }}" as="c"><td style="text-align:center"><span title="{{ c.title }}" style="{{ c.style }}">{{ c.icon }}</span></td></sc-for>
+          <td class="num"><div style="display:flex;align-items:center;gap:8px;justify-content:flex-end"><div style="width:54px;height:6px;border-radius:4px;background:#f1ede9;overflow:hidden"><div style="{{ r.bar }}"></div></div><span class="small strong">{{ r.pct }}</span></div></td>
+        </tr></sc-for>
+      </tbody>
+    </table></div>
+    <div class="muted small" style="padding:10px 16px 14px">✓ on file · ! expires within 30 days · ✕ expired · ○ missing · – not needed for this person. Click a person to manage their documents.</div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <sc-if value="{{ noPick }}"><div class="muted">Choose a staff member on the left to see and manage their documents.</div></sc-if>
+      <sc-if value="{{ hasPick }}">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+          <div style="{{ p.avatar }}">{{ p.initials }}</div>
+          <div style="min-width:0;flex:1"><div class="strong" style="font-size:15px">{{ p.name }}</div><div class="muted small">{{ p.sub }}</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div style="flex:1;height:8px;border-radius:4px;background:#f1ede9;overflow:hidden"><div style="{{ p.bar }}"></div></div><span class="small strong">{{ p.summary }}</span></div>
+        <div class="btn-row" style="margin-bottom:6px"><button class="btn btn-sm" onClick="{{ onRemind }}" disabled="{{ p.cantRemind }}">Remind them</button><a class="btn btn-sm" href="{{ p.profile }}">Staff profile</a><button class="btn btn-sm" onClick="{{ onPhoto }}">{{ p.photoLabel }}</button></div>
+        <sc-for list="{{ items }}" as="it">
+          <div style="border-top:1px solid #f1ede9;padding:11px 0">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+              <div style="min-width:0"><div class="strong small">{{ it.name }}</div><div class="muted small">{{ it.meta }}</div></div>
+              <span class="badge" style="{{ it.badge }}">{{ it.status }}</span>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+              <sc-if value="{{ it.hasFile }}"><a class="link small" href="{{ it.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ it.download }}">Download</a></sc-if>
+              <a class="link small" href="#" onClick="{{ it.onUpload }}">{{ it.uploadLabel }}</a>
+              <sc-if value="{{ it.canExpiry }}"><a class="link small" href="#" onClick="{{ it.onExpiry }}">Change expiry</a></sc-if>
+              <sc-if value="{{ it.canDelete }}"><a class="link small" href="#" style="color:#b42318" onClick="{{ it.onDelete }}">Delete</a></sc-if>
+            </div>
+          </div>
+        </sc-for>
+      </sc-if>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="card-title" style="margin:0">Required documents</div><a href="#" class="small strong" onClick="{{ onAddType }}">+ Add</a></div>
+      <sc-for list="{{ types }}" as="t">
+        <div style="border-top:1px solid #f1ede9;padding:10px 0;display:flex;gap:10px;align-items:flex-start">
+          <div style="display:flex;flex-direction:column;gap:2px"><button class="btn btn-sm" style="padding:0 6px;line-height:16px" onClick="{{ t.onUp }}" disabled="{{ t.first }}" title="Move up">▲</button><button class="btn btn-sm" style="padding:0 6px;line-height:16px" onClick="{{ t.onDown }}" disabled="{{ t.last }}" title="Move down">▼</button></div>
+          <div style="flex:1;min-width:0"><div class="strong small">{{ t.name }}</div><div class="muted small">{{ t.meta }}</div></div>
+          <a class="link small" href="#" onClick="{{ t.onEdit }}">Edit</a><a class="link small" href="#" style="color:#b42318" onClick="{{ t.onRemove }}">Remove</a>
+        </div>
+      </sc-for>
+      <p class="muted small" style="margin:10px 0 0">Staff see their own list under <b>Workspace → My Staff File</b> and can upload the ones you allow. You're notified when they do.</p>
+    </div>
+  </div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], data: null, q: '', filter: 'all', status: 'active', pick: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    const s = await this.app.shell('staff-docs', ['admin', 'hr']);
+    this.setState(s);
+    const want = Number(this.app.param('staff')) || null;
+    await this.load();
+    if (want) this.setState({ pick: want });
+  }
+
+  load = async () => {
+    const data = await this.app.run(() => this.app.api('/staff-documents?status=' + this.state.status));
+    if (data) this.setState({ data });
+  };
+
+  onSearch = (e) => this.setState({ q: e.target.value });
+  onFilter = (e) => this.setState({ filter: e.target.value });
+  onStatus = (e) => { this.setState({ status: e.target.value }, this.load); };
+
+  typeForm = async (t) => {
+    const app = this.app;
+    const o = this.state.data.options;
+    const out = await app.form({ title: t ? 'Edit ' + t.name : 'Add a required document', submitLabel: t ? 'Save' : 'Add',
+      intro: t ? '' : 'Every staff member it applies to will show it as missing until it is uploaded.',
+      fields: [
+        { name: 'name', label: 'Document name', required: true, value: t ? t.name : '', hint: 'e.g. Proof of address, Bank confirmation letter' },
+        { name: 'description', label: 'Note for staff (optional)', value: t ? t.description || '' : '', hint: 'e.g. Certified, not older than 3 months' },
+        { name: 'applies_to', label: 'Who needs it', type: 'select', half: true, value: t ? t.applies_to : 'everyone', options: Object.entries(o.applies_to).map(([value, label]) => ({ value, label })) },
+        { name: 'stage', label: 'When', type: 'select', half: true, value: t ? t.stage : 'joining', options: Object.entries(o.stages).map(([value, label]) => ({ value, label })) },
+        { name: 'required', label: 'Required (counts as missing until uploaded)', type: 'checkbox', value: t ? t.required : true },
+        { name: 'has_expiry', label: 'Has an expiry date (e.g. FFC certificate) — warn 30 days before', type: 'checkbox', value: t ? t.has_expiry : false },
+        { name: 'staff_can_upload', label: 'Staff can upload it themselves', type: 'checkbox', value: t ? t.staff_can_upload : true },
+      ],
+      onSubmit: (v) => app.api(t ? '/staff-document-types/' + t.id : '/staff-document-types', { method: t ? 'PUT' : 'POST', body: v }) });
+    if (out) { app.toast(t ? 'Saved' : out.name + ' added'); this.load(); }
+  };
+  onAddType = (e) => { if (e && e.preventDefault) e.preventDefault(); this.typeForm(null); };
+
+  removeType = async (t) => {
+    if (!confirm('Remove "' + t.name + '" from the required list?\n\nDocuments already uploaded stay on each person\'s file.')) return;
+    if ((await this.app.run(() => this.app.api('/staff-document-types/' + t.id, { method: 'DELETE' }), 'Removed')) !== undefined) this.load();
+  };
+
+  move = async (i, dir) => {
+    const ids = this.state.data.types.map((t) => t.id);
+    [ids[i], ids[i + dir]] = [ids[i + dir], ids[i]];
+    const types = await this.app.run(() => this.app.api('/staff-document-types/reorder', { method: 'POST', body: { ids } }));
+    if (types) this.load();
+  };
+
+  person = () => (this.state.data ? this.state.data.staff.find((r) => r.staff_id === this.state.pick) : null);
+
+  upload = async (it, expiryOnly) => {
+    const app = this.app;
+    const p = this.person();
+    const has = !!it.document;
+    const out = await app.form({ title: (expiryOnly ? 'Change expiry — ' : has ? 'Replace ' : 'Upload ') + it.name, submitLabel: expiryOnly ? 'Save' : has ? 'Upload new version' : 'Upload',
+      intro: (p ? p.name + '. ' : '') + (has && !expiryOnly ? 'The current file is kept in the document\'s version history.' : ''),
+      fields: [
+        ...(expiryOnly ? [] : [{ name: 'file', label: 'File (PDF, Word or photo, max 10MB)', type: 'file', required: true, accept: '.pdf,.jpg,.jpeg,.png,.doc,.docx' }]),
+        ...(it.has_expiry ? [{ name: 'expires_on', label: 'Expiry date', type: 'date', required: true, value: has ? it.document.expires_on || '' : '' }] : []),
+      ],
+      onSubmit: (v) => app.api('/staff-documents/' + p.staff_id + '/' + it.type_id, { method: 'POST', form: app.formData(v) }) });
+    if (out) { app.toast(it.name + (expiryOnly ? ' updated' : ' uploaded')); this.load(); }
+  };
+
+  del = async (it) => {
+    if (await this.app.deleteRecords({ type: 'document', ids: [it.document.id], what: it.document.name })) this.load();
+  };
+
+  onRemind = async () => {
+    const p = this.person();
+    const out = await this.app.run(() => this.app.api('/staff-documents/' + p.staff_id + '/remind', { method: 'POST' }));
+    if (out) this.app.toast('Reminder sent to ' + out.sent_to);
+  };
+
+  onPhoto = async () => {
+    const app = this.app;
+    const p = this.person();
+    const out = await app.form({ title: 'Profile picture — ' + p.name, submitLabel: 'Upload',
+      intro: 'Shown in the CRM and on their digital business card. A clear head-and-shoulders photo works best.',
+      fields: [{ name: 'photo', label: 'Photo (JPG or PNG)', type: 'file', required: true, accept: 'image/*' }],
+      onSubmit: (v) => app.api('/staff/' + p.staff_id + '/photo', { method: 'POST', form: app.formData(v) }) });
+    if (out) { app.toast('Photo saved'); this.load(); }
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const d = s.data;
+    const types = d ? d.types : [];
+    const staff = d ? d.staff : [];
+    const q = s.q.trim().toLowerCase();
+    const rows = staff.filter((r) => (!q || (r.name + ' ' + (r.title || '') + ' ' + (r.branch || '')).toLowerCase().includes(q))
+      && (s.filter === 'all' || (s.filter === 'missing' ? r.checklist.missing > 0 : s.filter === 'expiry' ? r.checklist.expired + r.checklist.expiring > 0 : r.checklist.missing + r.checklist.expired === 0)));
+    const CELL = { ok: ['✓', '#2f7d5a', '#eaf3ee'], expiring: ['!', '#c07c1e', '#fbf3e3'], expired: ['✕', '#b42318', '#fdecea'], missing: ['○', '#b42318', '#fff'], optional: ['○', '#9b958f', '#fff'], na: ['–', '#c4bfba', 'transparent'] };
+    const LABEL = { ok: 'On file', expiring: 'Expires soon', expired: 'Expired', missing: 'Missing', optional: 'Optional', na: 'Not needed' };
+    const TONE = { ok: 'ok', expiring: 'warn', expired: 'danger', missing: 'danger', optional: 'muted', na: 'muted' };
+    const avatar = (r, size) => ({ width: size, height: size, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: size > 40 ? 16 : 12, fontWeight: 700, color: '#fff',
+      background: r.photo_url ? 'center/cover no-repeat url("' + r.photo_url + '")' : '#7a1528' });
+    const pct = (c) => ({ width: c.percent + '%', height: '100%', borderRadius: 4, background: c.percent === 100 && !c.expired ? '#2f7d5a' : c.percent >= 50 ? '#c07c1e' : '#b42318' });
+    const p = this.person();
+    const isAdmin = !!(s.me && s.me.role === 'admin');
+    const sub = (r) => [r.title, r.branch, r.active ? '' : 'Left'].filter(Boolean).join(' · ');
+
+    return {
+      ...(app ? app.shellVals(s) : {}),
+      k: d ? d.totals : { staff: '—', complete: '—', missing: '—', expiring: '—', expired: '—' },
+      q: s.q, onSearch: this.onSearch, onFilter: this.onFilter, onStatus: this.onStatus, onAddType: this.onAddType, onRemind: this.onRemind, onPhoto: this.onPhoto,
+      filters: [['all', 'Everyone'], ['missing', 'Missing documents'], ['expiry', 'Expired / expiring'], ['complete', 'Complete files']].map(([value, label]) => ({ value, label, selected: s.filter === value })),
+      statuses: [['active', 'Current staff'], ['inactive', 'Past staff'], ['all', 'All staff']].map(([value, label]) => ({ value, label, selected: s.status === value })),
+      cols: types.map((t) => ({ name: t.name.length > 14 ? t.name.slice(0, 13) + '…' : t.name, title: t.name + ' — ' + t.applies_label + ', ' + t.stage_label.toLowerCase() })),
+      span: types.length + 2, empty: !!d && !rows.length, emptyText: staff.length ? 'Nobody matches this filter.' : 'No staff yet — add people in the Staff Directory.',
+      rows: rows.map((r) => ({
+        name: r.name, sub: sub(r), initials: r.photo_url ? '' : r.initials, avatar: avatar(r, 34),
+        rowStyle: { cursor: 'pointer', background: r.staff_id === s.pick ? '#fbf6f4' : undefined },
+        onPick: () => this.setState({ pick: r.staff_id }),
+        cells: r.checklist.items.map((it) => { const c = CELL[it.status]; return { icon: c[0], title: it.name + ': ' + LABEL[it.status] + (it.document && it.document.expires_on ? ' (expires ' + app.date(it.document.expires_on) + ')' : ''),
+          style: { display: 'inline-flex', width: 24, height: 24, borderRadius: '50%', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 12, color: c[1], background: c[2], border: it.status === 'missing' ? '1.5px solid #e4a7a1' : 'none' } }; }),
+        bar: pct(r.checklist), pct: r.checklist.percent + '%',
+      })),
+      noPick: !p, hasPick: !!p,
+      p: p ? { name: p.name, sub: sub(p), initials: p.photo_url ? '' : p.initials, avatar: avatar(p, 48), bar: pct(p.checklist),
+        summary: p.checklist.done + ' of ' + p.checklist.needed + ' on file', cantRemind: p.checklist.missing + p.checklist.expired + p.checklist.expiring === 0,
+        profile: './StaffProfile.html?id=' + p.staff_id, photoLabel: p.photo_url ? 'Change photo' : 'Add photo' } : {},
+      items: p ? p.checklist.items.map((it) => ({
+        name: it.name + (it.required ? '' : it.status === 'na' ? '' : ' (optional)'),
+        meta: it.document ? ['v' + it.document.version, 'updated ' + app.date(it.document.uploaded_at), it.document.expires_on ? (it.document.days_left < 0 ? 'expired ' : 'expires ') + app.date(it.document.expires_on) : ''].filter(Boolean).join(' · ') : (it.description || (it.staff_can_upload ? 'They can upload this themselves' : 'HR uploads this')),
+        status: LABEL[it.status], badge: app.badge(TONE[it.status]),
+        hasFile: !!it.document, view: it.document ? it.document.view_url : '#', download: it.document ? it.document.download_url : '#',
+        uploadLabel: it.document ? 'Replace' : 'Upload', onUpload: (e) => { e.preventDefault(); this.upload(it, false); },
+        canExpiry: !!it.document && it.has_expiry, onExpiry: (e) => { e.preventDefault(); this.upload(it, true); },
+        canDelete: !!it.document && isAdmin, onDelete: (e) => { e.preventDefault(); this.del(it); },
+      })) : [],
+      types: types.map((t, i) => ({ name: t.name, first: i === 0, last: i === types.length - 1,
+        meta: [t.applies_label, t.stage_label, t.required ? 'required' : 'optional', t.has_expiry ? 'has expiry' : '', t.staff_can_upload ? 'staff upload' : 'HR uploads'].filter(Boolean).join(' · '),
+        onUp: () => this.move(i, -1), onDown: () => this.move(i, 1),
+        onEdit: (e) => { e.preventDefault(); this.typeForm(t); }, onRemove: (e) => { e.preventDefault(); this.removeType(t); } })),
+    };
+  }
+}

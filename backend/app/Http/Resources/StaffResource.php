@@ -16,6 +16,7 @@ class StaffResource extends JsonResource
             'user_id' => $this->user_id,
             'name' => $this->user->name,
             'initials' => $this->user->initials(),
+            'photo_url' => $this->user->photoUrl(),
             'email' => $this->user->email,
             'phone' => $this->user->phone,
             'role_title' => $this->role_title,

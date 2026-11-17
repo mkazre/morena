@@ -61,6 +61,12 @@ class AgentCard extends Model
         return url('/card/'.$this->slug);
     }
 
+    /** The card shows the person's profile picture (one photo per person, set here or on their staff profile). */
+    protected function photoPath(): \Illuminate\Database\Eloquent\Casts\Attribute
+    {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(fn () => $this->staff?->user?->photo_path);
+    }
+
     public function photoUrl(): ?string
     {
         return $this->photo_path ? url('/card/'.$this->slug.'/photo').'?v='.substr(md5($this->photo_path), 0, 8) : null;

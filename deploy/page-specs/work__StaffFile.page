@@ -1,0 +1,124 @@
+@@crumb
+Workspace / My Staff File
+@@actions
+@@body
+<div class="page-head">
+  <div><h1>My staff file</h1><p>Your profile picture and the documents HR needs from you. Upload what's missing — HR is notified straight away.</p></div>
+</div>
+
+<div class="grid grid-main">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+      <div class="card-title" style="margin:0">My documents</div>
+      <div style="display:flex;align-items:center;gap:10px;min-width:220px"><div style="flex:1;height:8px;border-radius:4px;background:#f1ede9;overflow:hidden"><div style="{{ bar }}"></div></div><span class="small strong">{{ summary }}</span></div>
+    </div>
+    <sc-if value="{{ allDone }}"><div style="background:#eaf3ee;color:#2f7d5a;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;margin-bottom:8px">✓ Your file is complete — thank you.</div></sc-if>
+    <sc-for list="{{ items }}" as="it">
+      <div style="border-top:1px solid #f1ede9;padding:13px 0;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        <span style="{{ it.dot }}">{{ it.icon }}</span>
+        <div style="flex:1;min-width:180px"><div class="strong">{{ it.name }}</div><div class="muted small">{{ it.meta }}</div></div>
+        <span class="badge" style="{{ it.badge }}">{{ it.status }}</span>
+        <div style="display:flex;gap:12px;flex-basis:100%;padding-left:36px;flex-wrap:wrap">
+          <sc-if value="{{ it.hasFile }}"><a class="link small" href="{{ it.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ it.download }}">Download</a></sc-if>
+          <sc-if value="{{ it.canUpload }}"><a class="link small" href="#" onClick="{{ it.onUpload }}">{{ it.uploadLabel }}</a></sc-if>
+          <sc-if value="{{ it.hrOnly }}"><span class="muted small">HR uploads this for you</span></sc-if>
+        </div>
+      </div>
+    </sc-for>
+    <sc-if value="{{ none }}"><div class="muted">HR hasn't set out any required documents yet.</div></sc-if>
+  </div>
+
+  <div class="stack">
+    <div class="card" style="text-align:center">
+      <div class="card-title" style="text-align:left">Profile picture</div>
+      <div style="{{ avatar }}">{{ initials }}</div>
+      <p class="muted small" style="margin:12px 0">Shown in the CRM and on your digital business card. A clear, smiling head-and-shoulders photo works best.</p>
+      <div class="btn-row" style="justify-content:center">
+        <label class="btn btn-primary" style="cursor:pointer">{{ photoLabel }}<input type="file" accept="image/*" style="display:none" onChange="{{ onPhoto }}" /></label>
+        <sc-if value="{{ hasPhoto }}"><button class="btn" onClick="{{ onRemovePhoto }}">Remove</button></sc-if>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Good to know</div>
+      <ul class="muted" style="margin:0;padding-left:18px;line-height:1.8;font-size:13px">
+        <li>PDF, Word or a clear photo of the document, up to 10MB.</li>
+        <li>Uploading again replaces the file — older copies are kept for HR.</li>
+        <li>Documents with an expiry date (like your FFC) are flagged 30 days before they expire.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], data: null, photo: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    const s = await this.app.shell('staff-file');
+    this.setState({ ...s, photo: s.me.photo_url || null });
+    this.load();
+  }
+
+  load = async () => {
+    const data = await this.app.run(() => this.app.api('/my-staff-documents'));
+    if (data) this.setState({ data, photo: data.photo_url });
+  };
+
+  upload = async (it) => {
+    const app = this.app;
+    const has = !!it.document;
+    const out = await app.form({ title: (has ? 'Replace ' : 'Upload ') + it.name, submitLabel: 'Upload', intro: it.description || '',
+      fields: [
+        { name: 'file', label: 'File (PDF, Word or photo, max 10MB)', type: 'file', required: true, accept: '.pdf,.jpg,.jpeg,.png,.doc,.docx' },
+        ...(it.has_expiry ? [{ name: 'expires_on', label: 'Expiry date', type: 'date', required: true, value: has ? it.document.expires_on || '' : '' }] : []),
+      ],
+      onSubmit: (v) => app.api('/my-staff-documents/' + it.type_id, { method: 'POST', form: app.formData(v) }) });
+    if (out) { app.toast(it.name + ' uploaded — HR has been notified'); this.setState({ data: out }); }
+  };
+
+  onPhoto = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const out = await this.app.run(() => this.app.api('/me/photo', { method: 'POST', form: this.app.formData({ photo: f }) }), 'Photo saved');
+    if (out) { this.setState({ photo: out.photo_url }); this.sidebar(out.photo_url); }
+  };
+
+  onRemovePhoto = async () => {
+    if (!confirm('Remove your profile picture?')) return;
+    const out = await this.app.run(() => this.app.api('/me/photo', { method: 'DELETE' }), 'Photo removed');
+    if (out) { this.setState({ photo: null }); this.sidebar(null); }
+  };
+
+  sidebar = (url) => { try { window.dispatchEvent(new CustomEvent('morena:photo', { detail: url })); } catch (e) {} };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const c = s.data ? s.data.checklist : null;
+    const LABEL = { ok: 'On file', expiring: 'Expires soon', expired: 'Expired', missing: 'Needed', optional: 'Optional', na: 'Not needed' };
+    const TONE = { ok: 'ok', expiring: 'warn', expired: 'danger', missing: 'danger', optional: 'muted', na: 'muted' };
+    const DOT = { ok: ['✓', '#2f7d5a', '#eaf3ee'], expiring: ['!', '#c07c1e', '#fbf3e3'], expired: ['✕', '#b42318', '#fdecea'], missing: ['○', '#b42318', '#fdecea'], optional: ['○', '#9b958f', '#f1ede9'], na: ['–', '#9b958f', '#f1ede9'] };
+    const items = c ? c.items.filter((it) => it.status !== 'na' || it.document) : [];
+    const initials = s.me ? s.me.initials : '';
+    return {
+      ...(app ? app.shellVals(s) : {}),
+      bar: { width: (c ? c.percent : 0) + '%', height: '100%', borderRadius: 4, background: c && c.percent === 100 ? '#2f7d5a' : '#7a1528' },
+      summary: c ? c.done + ' of ' + c.needed + ' on file' : '…',
+      allDone: !!c && c.needed > 0 && c.missing + c.expired === 0, none: !!c && !items.length,
+      items: items.map((it) => { const d = DOT[it.status]; return {
+        name: it.name, status: LABEL[it.status], badge: app ? app.badge(TONE[it.status]) : {},
+        dot: { width: 24, height: 24, borderRadius: '50%', flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 12, color: d[1], background: d[2] },
+        icon: d[0],
+        meta: it.document ? ['Uploaded ' + app.date(it.document.uploaded_at), it.document.expires_on ? (it.document.days_left < 0 ? 'expired ' : 'expires ') + app.date(it.document.expires_on) : ''].filter(Boolean).join(' · ') : (it.description || ''),
+        hasFile: !!it.document, view: it.document ? it.document.view_url : '#', download: it.document ? it.document.download_url : '#',
+        canUpload: it.staff_can_upload, hrOnly: !it.staff_can_upload && !it.document, uploadLabel: it.document ? 'Replace' : 'Upload',
+        onUpload: (e) => { e.preventDefault(); this.upload(it); },
+      }; }),
+      avatar: { width: 112, height: 112, borderRadius: '50%', margin: '4px auto 0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 700, color: '#fff',
+        background: s.photo ? 'center/cover no-repeat url("' + s.photo + '")' : '#7a1528', boxShadow: '0 6px 18px rgba(28,26,25,0.15)' },
+      initials: s.photo ? '' : initials, hasPhoto: !!s.photo, photoLabel: s.photo ? 'Change photo' : 'Upload photo',
+      onPhoto: this.onPhoto, onRemovePhoto: this.onRemovePhoto,
+    };
+  }
+}

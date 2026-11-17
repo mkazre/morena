@@ -28,7 +28,8 @@ class DealResource extends JsonResource
             'listing_agent_id' => $this->listing_agent_id,
             'referral_agent_id' => $this->referral_agent_id,
             'branch_id' => $this->branch_id,
-            'commission' => $this->commission?->grossAmount(),
+            // Agents only see their own share (my_commission); the deal's gross commission is for admin / finance / managers.
+            'commission' => $request->user()?->seesFullCommission() === false ? null : $this->commission?->grossAmount(),
             // The viewing agent's own payout on this deal (agent portal "My commission").
             'my_commission' => $viewer && $this->commission ? $this->commission->shareFor($viewer) : null,
             'expected_close_date' => $this->expected_close_date?->toDateString(),

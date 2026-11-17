@@ -11,6 +11,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 /** Pages every staff role can open, added to the palette alongside the role's own sidebar links. */
 export const WORK_PAGES = [
   { label: 'My business card', href: '/work/Card.html', icon: 'card' },
+  { label: 'My staff file & profile picture', href: '/work/StaffFile.html', icon: 'documents' },
   { label: 'Tasks', href: '/work/Tasks.html', icon: 'tasks' },
   { label: 'Calendar', href: '/work/Calendar.html', icon: 'calendar' },
   { label: 'Calculators & CMA', href: '/work/Tools.html', icon: 'calculator' },
@@ -33,6 +34,18 @@ export function install(s, navSections) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
   });
   pollUnread();
+  sidebarPhoto(s.user.photo_url);
+  window.addEventListener('morena:photo', (e) => sidebarPhoto(e.detail));
+}
+
+// The signed-in person's profile picture in place of their initials (sidebar footer on every page). A stylesheet rule,
+// so page re-renders don't undo it.
+function sidebarPhoto(url) {
+  let st = document.getElementById('mx-photo');
+  if (!url) { if (st) st.remove(); return; }
+  if (!st) { st = document.createElement('style'); st.id = 'mx-photo'; document.head.appendChild(st); }
+  st.textContent = 'aside div[style*="width: 34px"][style*="border-radius: 50%"],aside div[style*="width:34px"][style*="border-radius:50%"]'
+    + '{background:center/cover no-repeat url("' + String(url).replace(/"/g, '%22') + '") !important;color:transparent !important}';
 }
 
 // ---- Header tools ---------------------------------------------------------------------------

@@ -47,6 +47,7 @@ class DealController extends Controller
         $currentIdx = $stages->search(fn ($s) => $s->id === $deal->pipeline_stage_id);
         $c = $deal->commission;
         $settings = CommissionSetting::current();
+        $full = $request->user()->seesFullCommission();
 
         // Required docs = templates attached to every stage reached so far; "received" when a
         // document filed against this deal carries the template's name.
@@ -96,7 +97,7 @@ class DealController extends Controller
             'stage_dates' => $deal->stageHistory->groupBy('pipeline_stage_id')->map(fn ($h) => $h->min('entered_at')?->toDateString()),
             'can_edit_dates' => $request->user()->hasAnyRole(['admin', 'branch_manager']),
             'activity' => $deal->activity->take(20)->map(fn ($a) => ['text' => $a->text, 'at' => $a->created_at->toIso8601String()]),
-            'commission' => $c ? [
+            'commission' => $c && ! $full ? $this->myCommission($c, $deal, $request) : ($c ? [
                 'rate_percent' => $deal->sale_value > 0 ? round($c->commission_amount / $deal->sale_value * 100, 2) : $deal->rate(),
                 'vat_rate_percent' => $c->vat_amount > 0 ? $settings->vat_rate : 0,
                 'commission_amount' => $c->commission_amount,
@@ -118,12 +119,12 @@ class DealController extends Controller
                     'mine' => $p->staff_id === $request->user()->staff?->id,
                 ])->filter(fn ($p) => $request->user()->hasAnyRole(['admin', 'finance', 'branch_manager']) || $p['mine'])->values(),
                 'can_pay' => $request->user()->hasAnyRole(['admin', 'finance']) && $c->status !== 'paid',
-            ] : null,
+            ] : null),
             // Custom commission rules: each applies once the deal reaches its stage; the furthest one reached wins.
             'commission_rules' => $deal->commissionRules()->with('stage')->get()->sortBy(fn ($r) => $r->stage?->position)->values()->map(fn ($r) => [
                 'id' => $r->id, 'stage_id' => $r->pipeline_stage_id, 'stage' => $r->stage?->name, 'type' => $r->type, 'value' => $r->value,
                 'agent_split_percent' => $r->agent_split_percent, 'note' => $r->note, 'label' => $r->label(),
-                'commission' => $r->commissionFor((float) $deal->sale_value),
+                'commission' => $full ? $r->commissionFor((float) $deal->sale_value) : null,
                 'reached' => $r->stage && $r->stage->position <= ($deal->stage?->position ?? -1), 'active' => $c?->deal_commission_rule_id === $r->id,
             ]),
             'can_set_commission_rules' => $request->user()->hasAnyRole(['admin', 'branch_manager']),
@@ -343,5 +344,26 @@ class DealController extends Controller
             'status' => ['sometimes', Rule::in(['open', 'lost'])],
             'lost_reason' => ['nullable', Rule::in(['bond_declined', 'price_disagreement', 'buyer_withdrew', 'chose_another_property', 'seller_withdrew_mandate'])],
         ]);
+    }
+
+    /** An agent's view of a deal's commission: their own share and payments only — no gross, VAT, agency or other agents' shares. */
+    private function myCommission(\App\Models\Commission $c, Deal $deal, Request $request): array
+    {
+        $me = $request->user()->staff?->id ?? 0;
+        $mine = $c->payslips()->where('staff_id', $me)->orderBy('paid_on')->get();
+        $share = round($c->shareFor($me), 2);
+        $paid = round((float) $mine->sum('gross'), 2);
+
+        return [
+            'mine_only' => true, 'id' => $c->id, 'status' => $c->status, 'rate_percent' => $deal->rate(),
+            'my_share' => $share, 'paid_total' => $paid, 'outstanding' => round(max($share - $paid, 0), 2),
+            'my_split_percent' => $c->agent_id === $me ? ($c->agent_split_percent ?? $c->tier?->agent_split_percent) : null,
+            'role' => match (true) { $c->agent_id === $me => 'Selling / listing agent', $c->co_agent_id === $me => 'Co-agent', $c->referral_agent_id === $me => 'Referral', default => null },
+            // Kept for older app versions, which read these keys: only the agent's own share is filled in.
+            'commission_amount' => null, 'vat_amount' => null, 'agency_share' => null, 'referral_fee_amount' => null, 'agent_share' => $share, 'tier' => null,
+            'payments' => $mine->map(fn ($p) => ['id' => $p->id, 'number' => $p->number, 'kind' => $p->kind, 'kind_label' => \App\Models\CommissionPayslip::KINDS[$p->kind],
+                'paid_on' => $p->paid_on->toDateString(), 'name' => $request->user()->name, 'gross' => $p->gross, 'tax' => $p->tax, 'net' => $p->net, 'mine' => true])->values(),
+            'can_pay' => false,
+        ];
     }
 }

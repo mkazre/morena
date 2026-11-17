@@ -52,7 +52,7 @@
         <sc-for list="{{ staff }}" as="person" hint-placeholder-count="8">
           <a href="{{ person.href }}" style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:18px;display:block">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-              <div style="width:42px;height:42px;border-radius:50%;background:#f1ede9;color:#7a1528;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0">{{ person.initials }}</div>
+              <div style="{{ person.avatar }}">{{ person.initials }}</div>
               <div style="min-width:0">
                 <div style="font-size:14px;font-weight:700;color:#1c1a19">{{ person.name }}</div>
                 <div style="font-size:12px;color:#6b6660">{{ person.role }}</div>
@@ -112,7 +112,9 @@ class Component extends DCLogic {
       const extra = !p.active ? 'Left ' + (p.end_date ? app.date(p.end_date) : '') + ' · records kept 5 years'
         : [p.start_date ? (p.years_of_service ? p.years_of_service + ' yr' + (p.years_of_service === 1 ? '' : 's') + ' service' : 'Started ' + app.date(p.start_date)) : null,
           p.contract_renewal_date ? 'Contract renews ' + app.date(p.contract_renewal_date) : null].filter(Boolean).join(' · ');
-      return { href: './StaffProfile.html?id=' + p.id, initials: p.initials, name: p.name, role: p.role_title, branch: p.branch || '—', status: p.active ? st.label : 'Inactive', badge: st.style, extra };
+      return { href: './StaffProfile.html?id=' + p.id, initials: p.photo_url ? '' : p.initials,
+        avatar: { width: 42, height: 42, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 700, flexShrink: 0, color: '#7a1528',
+          background: p.photo_url ? 'center/cover no-repeat url("' + p.photo_url + '")' : '#f1ede9' }, name: p.name, role: p.role_title, branch: p.branch || '—', status: p.active ? st.label : 'Inactive', badge: st.style, extra };
     }) : [];
     return {
       ...(app ? app.shellVals(s) : {}), staff, branchOptions: s.branchOptions,

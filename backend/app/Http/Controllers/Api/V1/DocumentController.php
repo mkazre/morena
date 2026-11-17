@@ -42,12 +42,14 @@ class DocumentController extends Controller
 
         // Records hub permissions: a folder the role can't open hides its documents, whoever they belong to.
         $access = DocumentFolder::accessFor($user);
-        $q->where(fn ($w) => $w->whereNull('folder_id')->orWhereIn('folder_id', $access['visible']));
+        $staffId = $user->staff?->id ?? 0;
+        // Everyone can always open the documents on their own staff file (ID, CV, FFC …), whichever folder holds them.
+        $ownFile = fn ($s) => $s->where('linked_model_type', Staff::class)->where('linked_model_id', $staffId);
+        $q->where(fn ($w) => $w->whereNull('folder_id')->orWhereIn('folder_id', $access['visible'])->orWhere($ownFile));
         if ($user->hasAnyRole(['hr', 'finance'])) {
             return $q;
         }
 
-        $staffId = $user->staff?->id ?? 0;
         $dealScope = fn ($d) => $user->hasRole('branch_manager')
             ? $d->where('branch_id', $user->branch_id)
             : $d->forAgent($staffId);

@@ -34,7 +34,9 @@ class CommissionPayslipTest extends TestCase
 
         $show = $this->getJson('/api/v1/deals/'.$deal['id'])->assertOk()->json();
         $this->assertSame(7.5, $show['commission_rate_percent']);
-        $this->assertSame(150000.0, (float) $show['commission']['commission_amount']); // 7.5% of R2m, not the 6% default
+        $this->assertNull($show['commission']['commission_amount']); // agents only see their own share
+        $this->assertSame(150000.0, (float) $this->actingAs($this->makeUser('admin'))->getJson('/api/v1/deals/'.$deal['id'])->json('commission.commission_amount')); // 7.5% of R2m, not the 6% default
+        $this->actingAs($agent->user);
         $this->assertSame('Smit & Venter Inc', $show['attorneys']['transfer']['firm']);
         $this->assertSame('Anna Smit', $show['attorneys']['transfer']['contact']);
         $this->assertSame('trust', $show['seller_type']);
@@ -49,7 +51,7 @@ class CommissionPayslipTest extends TestCase
         // The rate stays on the deal when the default changes; changes are logged.
         \App\Models\CommissionSetting::current()->update(['base_rate_percent' => 5]);
         $this->putJson('/api/v1/deals/'.$deal['id'], ['buyer_name' => 'Sipho Dlamini'])->assertOk();
-        $this->assertEquals(150000, $this->getJson('/api/v1/deals/'.$deal['id'])->json('commission.commission_amount'));
+        $this->assertEquals(7.5, $this->getJson('/api/v1/deals/'.$deal['id'])->json('commission_rate_percent'));
         $this->putJson('/api/v1/deals/'.$deal['id'], ['commission_rate_percent' => 6.5])->assertOk();
         $this->assertStringContainsString('7.5% to 6.5%', implode(' | ', array_column($this->getJson('/api/v1/deals/'.$deal['id'])->json('activity'), 'text')));
     }

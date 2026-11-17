@@ -23,7 +23,8 @@ export type DealDetail = {
   activity: { text: string; at: string }[];
   required_documents: { name: string; received: boolean; download_url: string | null }[];
   documents: { id: number; name: string; category: string | null; type: string; version: number; uploaded_at: string; download_url: string }[];
-  commission: { commission_amount: number; vat_amount: number; agent_share: number; agency_share: number; rate_percent: number; tier: string | null } | null;
+  commission: { commission_amount: number | null; vat_amount: number | null; agent_share: number; agency_share: number | null; rate_percent: number; tier: string | null;
+    mine_only?: boolean; my_share?: number; paid_total?: number; outstanding?: number; role?: string | null } | null;
   is_final_stage: boolean;
 };
 type Comment = { id: number; body: string; by: string; at: string; mine: boolean };
@@ -126,13 +127,20 @@ export default function DealScreen() {
         })}
       </Card>
 
-      {x.commission ? (
+      {x.commission?.mine_only ? (
+        <Card>
+          <H2>My commission</H2>
+          <Row title={'Your share' + (x.commission.role ? ' · ' + x.commission.role : '')} right={<Text style={{ fontWeight: '700', color: colors.maroon }}>{rand(x.commission.my_share ?? 0)}</Text>} />
+          <Row title="Paid to you so far" right={<Text style={{ fontWeight: '600', color: colors.success }}>{rand(x.commission.paid_total ?? 0)}</Text>} />
+          <Row title="Still due to you" right={<Text style={{ fontWeight: '600' }}>{rand(x.commission.outstanding ?? 0)}</Text>} last />
+        </Card>
+      ) : x.commission ? (
         <Card>
           <H2>Commission</H2>
-          <Row title={`Commission (${x.commission.rate_percent}%)`} right={<Text style={{ fontWeight: '600' }}>{rand(x.commission.commission_amount)}</Text>} />
-          <Row title="VAT" right={<Text style={{ fontWeight: '600' }}>{rand(x.commission.vat_amount)}</Text>} />
+          <Row title={`Commission (${x.commission.rate_percent}%)`} right={<Text style={{ fontWeight: '600' }}>{rand(x.commission.commission_amount ?? 0)}</Text>} />
+          <Row title="VAT" right={<Text style={{ fontWeight: '600' }}>{rand(x.commission.vat_amount ?? 0)}</Text>} />
           <Row title={'Agent share' + (x.commission.tier ? ' · ' + x.commission.tier : '')} right={<Text style={{ fontWeight: '700', color: colors.maroon }}>{rand(x.commission.agent_share)}</Text>} />
-          <Row title="Agency share" right={<Text style={{ fontWeight: '600' }}>{rand(x.commission.agency_share)}</Text>} last />
+          <Row title="Agency share" right={<Text style={{ fontWeight: '600' }}>{rand(x.commission.agency_share ?? 0)}</Text>} last />
         </Card>
       ) : null}
 

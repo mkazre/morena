@@ -14,7 +14,7 @@ export const NAV_ICONS = {
   'fin-journals': 'journal', 'fin-accounts': 'accounts', 'fin-contacts': 'contacts', 'fin-payroll': 'payroll', 'fin-reports': 'reports',
   'fin-planning': 'recurring', 'fin-settings': 'sliders', commission: 'wallet', documents: 'documents', training: 'courses',
   'rentals-board': 'pipeline', rentals: 'listings', 'rental-stages': 'settings', 'trust-overview': 'shield',
-  profile: 'profile', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection', card: 'card', cards: 'card',
+  profile: 'profile', 'staff-docs': 'documents', 'staff-file': 'documents', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection', card: 'card', cards: 'card',
 };
 
 // Accounting module — shared by admins and the "finance" role.
@@ -50,6 +50,7 @@ const TRUST_SECTION = { title: 'Trust Account', items: [
 // Every staff role gets the same personal workspace.
 const WORK_SECTION = { title: 'Workspace', items: [
   { key: 'card', label: 'My Business Card', href: '../work/Card.html' },
+  { key: 'staff-file', label: 'My Staff File', href: '../work/StaffFile.html' },
   { key: 'tasks', label: 'Tasks', href: '../work/Tasks.html' },
   { key: 'calendar', label: 'Calendar', href: '../work/Calendar.html' },
   { key: 'payslips', label: 'My Payslips & Statements', href: '../work/Payslips.html' },
@@ -83,6 +84,7 @@ export function getNavForRole(role) {
       { title: 'People', items: [
         { key: 'staff', label: 'Staff Directory', href: '../hr/StaffDirectory.html' },
         { key: 'contracts', label: 'Contracts', href: '../hr/Contracts.html' },
+        { key: 'staff-docs', label: 'Staff Documents', href: '../hr/StaffDocuments.html' },
         { key: 'leave', label: 'Leave Management', href: '../hr/Leave.html' },
         { key: 'onboarding', label: 'Onboarding', href: '../hr/Onboarding.html' },
       ]},
@@ -116,6 +118,7 @@ export function getNavForRole(role) {
       { title: 'My Workspace', items: [
         { key: 'dashboard', label: 'My Dashboard', href: '../portal/Dashboard.html' },
         { key: 'deals', label: 'My Deals', href: '../portal/MyDeals.html' },
+        { key: 'pipeline', label: 'My Pipeline', href: '../sales/Pipeline.html' },
         { key: 'rentals-board', label: 'My Rentals', href: '../rentals/Board.html' },
         { key: 'leads', label: 'My Leads', href: '../portal/MyLeads.html' },
         { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },
@@ -148,6 +151,7 @@ export function getNavForRole(role) {
       { title: 'HR', items: [
         { key: 'staff', label: 'Staff Directory', href: '../hr/StaffDirectory.html' },
         { key: 'contracts', label: 'Contracts', href: '../hr/Contracts.html' },
+        { key: 'staff-docs', label: 'Staff Documents', href: '../hr/StaffDocuments.html' },
         { key: 'leave', label: 'Leave Management', href: '../hr/Leave.html' },
         { key: 'onboarding', label: 'Onboarding', href: '../hr/Onboarding.html' },
         { key: 'records', label: 'Records Hub', href: '../docs/Records.html' },

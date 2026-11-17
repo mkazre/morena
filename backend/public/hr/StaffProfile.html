@@ -43,7 +43,7 @@
     </header>
     <main style="flex:1;padding:28px 32px">
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
-        <div style="width:64px;height:64px;border-radius:50%;background:#f1ede9;color:#7a1528;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700">{{ initials }}</div>
+        <div style="{{ avatarStyle }}" onClick="{{ onPhoto }}" title="{{ photoTitle }}">{{ initials }}</div>
         <div>
           <h1 style="font-size:22px;font-weight:700;margin:0 0 4px">{{ name }}</h1>
           <div style="font-size:13.5px;color:#6b6660">{{ subtitle }}</div>
@@ -72,12 +72,13 @@
           </div>
         </div>
         <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-size:14px;font-weight:700">Documents</div><sc-if value="{{ canEdit }}"><a href="#" onClick="{{ onUpload }}" style="font-size:12.5px;font-weight:600">+ Upload</a></sc-if></div>
-          <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-size:14px;font-weight:700">Staff documents</div><sc-if value="{{ canEdit }}"><a href="{{ manageDocs }}" style="font-size:12.5px;font-weight:600">Manage →</a></sc-if></div>
+          <sc-if value="{{ hasChecklist }}"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><div style="flex:1;height:7px;border-radius:4px;background:#f1ede9;overflow:hidden"><div style="{{ checkBar }}"></div></div><span style="font-size:12px;font-weight:700">{{ checkSummary }}</span></div></sc-if>
+          <div style="display:flex;flex-direction:column">
             <sc-for list="{{ docs }}" as="doc" hint-placeholder-count="4">
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:10px 0;border-top:1px solid #f1ede9">
-                <span>{{ doc.name }}</span>
-                <a href="{{ doc.url }}" style="font-weight:600;font-size:12.5px">View</a>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;padding:10px 0;border-top:1px solid #f1ede9">
+                <span style="min-width:0">{{ doc.name }}<span style="display:block;font-size:11.5px;color:#6b6660">{{ doc.meta }}</span></span>
+                <span style="display:flex;gap:10px;align-items:center;flex-shrink:0"><span class="badge" style="{{ doc.badge }}">{{ doc.status }}</span><sc-if value="{{ doc.hasFile }}"><a href="{{ doc.url }}" target="_blank" rel="noopener" style="font-weight:600;font-size:12.5px">View</a></sc-if></span>
               </div>
             </sc-for>
           </div>
@@ -105,6 +106,11 @@ class Component extends DCLogic {
     if (!id) { location.replace('./StaffDirectory.html'); return; }
     const p = await this.app.run(() => this.app.api('/staff/' + id));
     if (p) this.setState({ p });
+    // HR / admin: the required-documents checklist (managers see the documents list only).
+    if (['admin', 'hr'].includes(this.state.me.role)) {
+      const checklist = await this.app.api('/staff-documents/' + id).catch(() => null);
+      if (checklist) this.setState({ checklist: checklist.checklist });
+    }
   };
 
   onEdit = async () => { if (await this.forms.staffForm(this.state.p.staff)) { this.app.toast('Profile saved'); this.load(); } };
@@ -130,6 +136,17 @@ class Component extends DCLogic {
     if (out) { app.toast('Contract renewed to ' + app.date(out.expiry_date) + ' — upload the signed copy under Contracts'); this.load(); }
   };
 
+  onPhoto = async () => {
+    if (!['admin', 'hr'].includes(this.state.me.role)) return;
+    const app = this.app;
+    const st = this.state.p.staff;
+    const out = await app.form({ title: 'Profile picture — ' + st.name, submitLabel: 'Upload',
+      intro: 'Shown in the CRM and on their digital business card. A clear head-and-shoulders photo works best.',
+      fields: [{ name: 'photo', label: 'Photo (JPG or PNG)', type: 'file', required: true, accept: 'image/*' }],
+      onSubmit: (v) => app.api('/staff/' + st.id + '/photo', { method: 'POST', form: app.formData(v) }) });
+    if (out) { app.toast('Photo saved'); this.load(); }
+  };
+
   onUpload = async (e) => {
     e.preventDefault();
     if (await this.forms.documentForm({ linkedType: 'staff', linkedId: this.state.p.staff.id })) { this.app.toast('Document uploaded'); this.load(); }
@@ -139,13 +156,17 @@ class Component extends DCLogic {
     const app = this.app;
     const s = this.state;
     const p = s.p;
-    const base = { ...(app ? app.shellVals(s) : {}), onEdit: this.onEdit, onUpload: this.onUpload, onRenew: this.onRenew, renewLabel: 'Renew contract', onDelete: this.onDelete, isAdmin: !!(s.me && s.me.role === 'admin'), canEdit: !!(s.me && ['admin', 'hr'].includes(s.me.role)) };
-    if (!app || !p) return { ...base, docs: [], stats: {} };
+    const base = { ...(app ? app.shellVals(s) : {}), onPhoto: this.onPhoto, onEdit: this.onEdit, onUpload: this.onUpload, onRenew: this.onRenew, renewLabel: 'Renew contract', onDelete: this.onDelete, isAdmin: !!(s.me && s.me.role === 'admin'), canEdit: !!(s.me && ['admin', 'hr'].includes(s.me.role)) };
+    if (!app || !p) return { ...base, docs: [], stats: {}, avatarStyle: {}, checkBar: {} };
     const st = p.staff;
     const emp = { independent_contractor: 'Independent Contractor', permanent: 'Permanent Employee' }[st.employment_type];
     return {
       ...base,
-      initials: st.initials, name: st.name,
+      initials: st.photo_url ? '' : st.initials, name: st.name,
+      avatarStyle: { width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, fontWeight: 700, flexShrink: 0,
+        background: st.photo_url ? 'center/cover no-repeat url("' + st.photo_url + '")' : '#f1ede9', color: '#7a1528', cursor: base.canEdit ? 'pointer' : 'default' },
+      photoTitle: base.canEdit ? (st.photo_url ? 'Change profile picture' : 'Add a profile picture') : '',
+      manageDocs: './StaffDocuments.html?staff=' + st.id,
       subtitle: [st.role_title, st.branch && st.branch + ' branch', st.start_date && 'Joined ' + app.date(st.start_date)].filter(Boolean).join(' · '),
       stats: {
         deals: p.stats.deals_closed_ytd, commission: app.randShort(p.stats.commission_ytd, false),
@@ -160,7 +181,16 @@ class Component extends DCLogic {
       tier: p.commission_tier ? p.commission_tier.label : '—',
       ffc: st.ffc_number || 'Pending', ffcExpiry: app.date(st.ffc_expiry),
       email: st.email, phone: st.phone || '—',
-      docs: p.documents.length ? p.documents.map((d) => ({ name: d.name, url: d.download_url })) : [{ name: 'No documents on file yet', url: '#' }],
+      hasChecklist: !!s.checklist,
+      checkBar: s.checklist ? { width: s.checklist.percent + '%', height: '100%', borderRadius: 4, background: s.checklist.percent === 100 ? '#2f7d5a' : '#c07c1e' } : {},
+      checkSummary: s.checklist ? s.checklist.done + ' of ' + s.checklist.needed + ' on file' : '',
+      docs: s.checklist
+        ? s.checklist.items.filter((it) => it.status !== 'na' || it.document).map((it) => ({ name: it.name, hasFile: !!it.document, url: it.document ? it.document.view_url : '#',
+          meta: it.document ? 'v' + it.document.version + ' · ' + app.date(it.document.uploaded_at) + (it.document.expires_on ? ' · expires ' + app.date(it.document.expires_on) : '') : '',
+          status: { ok: 'On file', expiring: 'Expires soon', expired: 'Expired', missing: 'Missing', optional: 'Optional', na: 'Not needed' }[it.status],
+          badge: app.badge({ ok: 'ok', expiring: 'warn', expired: 'danger', missing: 'danger', optional: 'muted', na: 'muted' }[it.status]) }))
+        : p.documents.length ? p.documents.map((d) => ({ name: d.name, url: d.download_url + '?inline=1', hasFile: true, meta: '', status: '', badge: { display: 'none' } }))
+        : [{ name: 'No documents on file yet', url: '#', hasFile: false, meta: '', status: '', badge: { display: 'none' } }],
     };
   }
 }

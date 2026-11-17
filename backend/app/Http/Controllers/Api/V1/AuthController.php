@@ -219,6 +219,7 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'initials' => $user->initials(),
+                'photo_url' => $user->photoUrl(),
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'role' => $user->primaryRole(),

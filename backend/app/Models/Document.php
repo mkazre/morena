@@ -13,7 +13,7 @@ class Document extends Model
 
     protected function casts(): array
     {
-        return ['retention_expires_at' => 'date', 'tags' => 'array'];
+        return ['retention_expires_at' => 'date', 'expires_on' => 'date', 'tags' => 'array'];
     }
 
     protected static function booted(): void
