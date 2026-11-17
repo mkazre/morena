@@ -10,7 +10,7 @@ use App\Models\Lead;
  */
 class LeadScoring
 {
-    public const SOURCE = ['referral' => 30, 'walk_in' => 24, 'website' => 20, 'portal' => 18, 'whatsapp' => 16];
+    public const SOURCE = ['referral' => 30, 'business_card' => 26, 'walk_in' => 24, 'website' => 20, 'portal' => 18, 'whatsapp' => 16];
 
     public const STATUS = ['new' => 0, 'contacted' => 10, 'qualified' => 25, 'converted' => 0, 'lost' => 0];
 
@@ -53,7 +53,7 @@ class LeadScoring
 
     public static function explain(): string
     {
-        return 'Source (referral 30, walk-in 24, website 20, portal 18, WhatsApp 16) + phone 15 + email 10 + clear brief 10 '
+        return 'Source (referral 30, business card 26, walk-in 24, website 20, portal 18, WhatsApp 16) + phone 15 + email 10 + clear brief 10 '
             .'+ contacted 10 / qualified 25 + POPIA consent 5, minus 1 point per 3 days without contact (max −25).';
     }
 

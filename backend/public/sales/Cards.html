@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Sales / <span style="color:#1c1a19;font-weight:700">Agent Business Cards</span></div>
+      <div class="btn-row"><a class="btn" href="../work/Card.html"><span class="i i-card"></span> My own card</a></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>Agent business cards</h1><p>Every agent's digital card, how it's performing, and the company details all cards show. Enquiries from cards go straight into Leads, assigned to that agent.</p></div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">Cards live</div><div class="kpi-value">{{ k.live }}</div><div class="kpi-sub">of {{ k.staff }} staff</div></div>
+  <div class="kpi"><div class="kpi-label">Card views · 30 days</div><div class="kpi-value">{{ k.views }}</div></div>
+  <div class="kpi"><div class="kpi-label">Leads from cards · 30 days</div><div class="kpi-value" style="color:#7a1528">{{ k.leads }}</div></div>
+  <div class="kpi"><div class="kpi-label">Saved to phones · 30 days</div><div class="kpi-value">{{ k.saves }}</div></div>
+</div>
+
+<div class="grid grid-main">
+  <div class="card flush">
+    <div class="toolbar" style="padding:14px 16px 0;margin-bottom:10px"><input class="inp" placeholder="Search staff…" value="{{ q }}" onChange="{{ onSearch }}" style="max-width:280px" /></div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Agent</th><th>Card</th><th class="num">Complete</th><th class="num">Views</th><th class="num">Leads</th><th class="num">Saves</th><th></th></tr></thead>
+      <tbody>
+        <sc-if value="{{ empty }}"><tr><td colspan="7" class="empty">No staff found.</td></tr></sc-if>
+        <sc-for list="{{ rows }}" as="r"><tr>
+          <td><div style="display:flex;gap:10px;align-items:center"><div style="{{ r.avatar }}">{{ r.initials }}</div><div><div class="strong">{{ r.name }}</div><div class="muted small">{{ r.sub }}</div></div></div></td>
+          <td><span class="badge" style="{{ r.badge }}">{{ r.status }}</span></td>
+          <td class="num">{{ r.complete }}</td><td class="num">{{ r.views }}</td><td class="num">{{ r.leads }}</td><td class="num">{{ r.saves }}</td>
+          <td class="num"><span class="btn-row" style="justify-content:flex-end"><sc-if value="{{ r.hasUrl }}"><a class="btn btn-sm" href="{{ r.url }}" target="_blank" rel="noopener" title="Open card"><span class="i i-external"></span></a><button class="btn btn-sm" onClick="{{ r.onCopy }}" title="Copy link"><span class="i i-copy"></span></button></sc-if><a class="btn btn-sm" href="{{ r.edit }}">{{ r.editLabel }}</a></span></td>
+        </tr></sc-for>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">Company details on every card</div>
+      <div class="field"><label>Company website</label><input class="inp" name="company_website" value="{{ c.company_website }}" placeholder="https://morenaproperties.co.za" onChange="{{ onField }}" /></div>
+      <div class="field"><label>Office number</label><input class="inp" name="company_phone" value="{{ c.company_phone }}" placeholder="011 000 0000" onChange="{{ onField }}" /></div>
+      <div class="field"><label>General email</label><input class="inp" name="company_email" value="{{ c.company_email }}" placeholder="info@morenaproperties.co.za" onChange="{{ onField }}" /></div>
+      <div class="field"><label>Office address</label><input class="inp" name="company_address" value="{{ c.company_address }}" placeholder="Street, suburb, city" onChange="{{ onField }}" /></div>
+      <p class="muted small" style="margin:6px 0 12px">Used when an agent hasn't set their own website or office number. The address adds a "Directions to our office" button.</p>
+      <button class="btn btn-primary" onClick="{{ onSaveCompany }}">Save company details</button>
+    </div>
+    <div class="card">
+      <div class="card-title">Getting agents set up</div>
+      <ol class="muted" style="margin:0;padding-left:18px;line-height:1.8;font-size:13px">
+        <li>Each person opens <b>Workspace → My Business Card</b>.</li>
+        <li>They upload a photo, write a headline and bio, and add areas and testimonials.</li>
+        <li>They share the link on WhatsApp, email signatures and show-day QR boards.</li>
+        <li>Enquiries appear in their Leads as "Digital business card", with a bell and email alert.</li>
+      </ol>
+    </div>
+  </div>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], data: null, c: {}, q: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    const s = await this.app.shell('cards', ['admin']);
+    this.setState(s);
+    const data = await this.app.run(() => this.app.api('/cards'));
+    if (data) this.setState({ data, c: { ...data.company } });
+  }
+
+  onSearch = (e) => this.setState({ q: e.target.value });
+  onField = (e) => this.setState({ c: { ...this.state.c, [e.target.name]: e.target.value } });
+  onSaveCompany = async () => {
+    const c = await this.app.run(() => this.app.api('/cards-company', { method: 'PUT', body: this.state.c }), 'Company details saved');
+    if (c) this.setState({ c });
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const cards = s.data ? s.data.cards : [];
+    const q = s.q.trim().toLowerCase();
+    const rows = cards.filter((r) => !q || (r.name + ' ' + (r.branch || '') + ' ' + (r.title || '')).toLowerCase().includes(q));
+    const sum = (k) => cards.reduce((a, r) => a + (r[k] || 0), 0);
+    return {
+      ...(app ? app.shellVals(s) : {}),
+      k: { live: cards.filter((r) => r.published).length, staff: cards.length, views: sum('views'), leads: sum('leads'), saves: sum('saves') },
+      q: s.q, onSearch: this.onSearch, empty: !!s.data && !rows.length,
+      rows: rows.map((r) => ({
+        name: r.name, sub: [r.title, r.branch].filter(Boolean).join(' · '),
+        initials: r.photo_url ? '' : r.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(),
+        avatar: { width: 36, height: 36, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: '#fff',
+          background: r.photo_url ? 'center/cover no-repeat url("' + r.photo_url + '")' : '#7a1528' },
+        status: !r.has_card ? 'Not set up' : r.published ? 'Live' : 'Hidden',
+        badge: app ? app.badge(!r.has_card ? 'muted' : r.published ? 'ok' : 'warn') : {},
+        complete: r.has_card ? r.complete + '%' : '—', views: r.views, leads: r.leads, saves: r.saves,
+        hasUrl: !!r.url && r.published, url: r.url || '#', edit: '../work/Card.html?staff=' + r.staff_id, editLabel: r.has_card ? 'Edit' : 'Set up',
+        onCopy: async () => { try { await navigator.clipboard.writeText(r.url); app.toast('Link copied'); } catch (e) { prompt('Card link', r.url); } },
+      })),
+      c: s.c, onField: this.onField, onSaveCompany: this.onSaveCompany,
+    };
+  }
+}
+</script>
+</body>
+</html>

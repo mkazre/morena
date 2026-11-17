@@ -1,0 +1,328 @@
+@@crumb
+Workspace / My Business Card
+@@actions
+<a class="btn" href="{{ cardUrl }}" target="_blank" rel="noopener"><span class="i i-external"></span> Open my card</a>
+<button class="btn btn-primary" onClick="{{ onSave }}" disabled="{{ saveDisabled }}"><span class="i i-check"></span> {{ saveLabel }}</button>
+@@body
+<style>
+  .bc-hero { display: flex; gap: 18px; align-items: center; padding: 20px 22px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #1c1a19, #7a1528); margin-bottom: 16px; flex-wrap: wrap; }
+  .bc-hero h1 { margin: 0 0 4px; font-size: 21px; }
+  .bc-hero p { margin: 0; opacity: .8; font-size: 13px; }
+  .bc-meter { flex: 1; min-width: 220px; }
+  .bc-meter .bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.18); overflow: hidden; margin: 8px 0 6px; }
+  .bc-meter .bar span { display: block; height: 100%; background: linear-gradient(90deg, #f1c27d, #fff); border-radius: 6px; transition: width .4s; }
+  .bc-avatar { width: 92px; height: 92px; border-radius: 50%; background: #7a1528 center/cover no-repeat; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 30px; border: 3px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,.15); flex-shrink: 0; }
+  .bc-themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .bc-theme { border: 2px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; text-align: center; font-size: 12px; font-weight: 700; color: var(--ash); background: #fff; }
+  .bc-theme.on { border-color: var(--maroon); color: var(--maroon); }
+  .bc-theme .sw { height: 46px; border-radius: 8px; margin-bottom: 6px; }
+  .bc-phone { width: 340px; max-width: 100%; height: 680px; margin: 0 auto; border-radius: 42px; border: 10px solid #1c1a19; overflow: hidden; background: #1c1a19; box-shadow: 0 24px 60px rgba(28,26,25,.25); position: relative; }
+  .bc-phone iframe { width: 100%; height: 100%; border: 0; background: #fff; border-radius: 32px; }
+  .bc-phone::before { content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 90px; height: 22px; border-radius: 14px; background: #1c1a19; z-index: 2; }
+  .bc-spark { display: flex; align-items: flex-end; gap: 3px; height: 54px; margin-top: 10px; }
+  .bc-spark span { flex: 1; background: #7a1528; opacity: .8; border-radius: 3px 3px 0 0; min-height: 2px; }
+  .bc-test { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--cream); }
+  .bc-qr { width: 150px; height: 150px; border: 1px solid var(--line); border-radius: 12px; padding: 6px; background: #fff; }
+  .bc-link { display: flex; gap: 0; align-items: stretch; }
+  .bc-link .pre { padding: 9px 10px; background: var(--cream); border: 1px solid var(--line); border-right: 0; border-radius: 8px 0 0 8px; font-size: 13px; color: var(--ash); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; }
+  .bc-link .inp { border-radius: 0 8px 8px 0; }
+  .bc-sticky { position: sticky; top: 16px; }
+  @media (max-width: 1100px) { .bc-sticky { position: static; } }
+</style>
+
+<sc-if value="{{ editingOther }}"><div class="notice warn" style="margin-bottom:14px">You are editing {{ ownerName }}'s card as an admin. <a class="link" href="../sales/Cards.html">Back to all cards</a></div></sc-if>
+<sc-if value="{{ noStaff }}"><div class="notice danger">{{ noStaffMsg }}</div></sc-if>
+
+<sc-if value="{{ ready }}">
+<div class="bc-hero">
+  <div class="bc-avatar" style="{{ avatarStyle }}">{{ avatarText }}</div>
+  <div style="flex:1;min-width:220px">
+    <h1>{{ ownerName }}</h1>
+    <p>{{ jobLine }}</p>
+    <div class="btn-row" style="margin-top:12px">
+      <label class="btn btn-sm" style="cursor:pointer"><span class="i i-camera"></span> {{ photoLabel }}<input type="file" accept="image/jpeg,image/png,image/webp" onChange="{{ onPhoto }}" style="display:none" /></label>
+      <sc-if value="{{ hasPhoto }}"><button class="btn btn-sm" onClick="{{ onRemovePhoto }}"><span class="i i-trash"></span> Remove</button></sc-if>
+      <span class="badge" style="{{ liveBadge }}">{{ liveText }}</span>
+    </div>
+  </div>
+  <div class="bc-meter">
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700"><span>Card strength</span><span>{{ strength }}%</span></div>
+    <div class="bar"><span style="{{ strengthBar }}"></span></div>
+    <div style="font-size:12.5px;opacity:.85">{{ strengthTip }}</div>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">Card views · 30 days</div><div class="kpi-value">{{ st.views }}</div><div class="kpi-sub">{{ st.viewsAll }} all time · {{ st.qr }} from QR scans</div><div class="bc-spark"><sc-for list="{{ spark }}" as="b"><span style="{{ b.style }}" title="{{ b.title }}"></span></sc-for></div></div>
+  <div class="kpi"><div class="kpi-label">Leads from your card</div><div class="kpi-value" style="color:#7a1528">{{ st.leads }}</div><div class="kpi-sub">{{ st.leadsAll }} all time · in your Leads list</div></div>
+  <div class="kpi"><div class="kpi-label">Saved to phones</div><div class="kpi-value">{{ st.saves }}</div><div class="kpi-sub">{{ st.conversion }}</div></div>
+  <div class="kpi"><div class="kpi-label">Taps · 30 days</div><div class="kpi-value">{{ st.taps }}</div><div class="kpi-sub">{{ st.tapLine }}</div></div>
+</div>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">About you</div>
+      <div class="grid grid-2">
+        <div class="field"><label>Job title</label><input class="inp" name="job_title" value="{{ f.job_title }}" placeholder="{{ ph.job_title }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>PPRA / FFC number</label><input class="inp" name="ppra_number" value="{{ f.ppra_number }}" placeholder="{{ ph.ppra_number }}" onChange="{{ onField }}" /></div>
+      </div>
+      <div class="field"><label>Headline <span class="muted">— one line clients remember ({{ headlineLeft }} left)</span></label><input class="inp" name="headline" maxlength="160" value="{{ f.headline }}" placeholder="e.g. Helping Fourways families buy and sell with confidence" onChange="{{ onField }}" /></div>
+      <div class="field"><label>About me</label><textarea class="txt" rows="6" name="bio" maxlength="3000" value="{{ f.bio }}" placeholder="Your experience, what you love about the areas you work in, qualifications, and how you help clients…" onChange="{{ onField }}"></textarea></div>
+      <div class="grid grid-3">
+        <div class="field"><label>Areas I serve</label><input class="inp" name="areas" value="{{ f.areas }}" placeholder="Fourways, Lonehill, Sunninghill" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Specialities</label><input class="inp" name="specialities" value="{{ f.specialities }}" placeholder="First-time buyers, Sectional title" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Languages</label><input class="inp" name="languages" value="{{ f.languages }}" placeholder="English, isiZulu, Sesotho" onChange="{{ onField }}" /></div>
+      </div>
+      <p class="muted small" style="margin-top:6px">Separate with commas.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">How clients reach you</div>
+      <div class="grid grid-2">
+        <div class="field"><label>Cell number</label><input class="inp" name="phone" type="tel" value="{{ f.phone }}" placeholder="{{ ph.phone }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>WhatsApp number <span class="muted">(if different)</span></label><input class="inp" name="whatsapp" type="tel" value="{{ f.whatsapp }}" placeholder="{{ ph.whatsapp }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Email</label><input class="inp" name="email" type="email" value="{{ f.email }}" placeholder="{{ ph.email }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Office number</label><input class="inp" name="office_phone" type="tel" value="{{ f.office_phone }}" placeholder="{{ ph.office_phone }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Website link</label><input class="inp" name="website" value="{{ f.website }}" placeholder="{{ ph.website }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>Intro video <span class="muted">(YouTube or Vimeo link)</span></label><input class="inp" name="video_url" value="{{ f.video_url }}" placeholder="https://youtu.be/…" onChange="{{ onField }}" /></div>
+      </div>
+      <div class="field"><label>WhatsApp greeting <span class="muted">— pre-filled when a client taps WhatsApp</span></label><input class="inp" name="whatsapp_greeting" maxlength="200" value="{{ f.whatsapp_greeting }}" placeholder="{{ ph.greeting }}" onChange="{{ onField }}" /></div>
+      <p class="muted small" style="margin-top:6px">Leave a box empty to use the details from your profile (shown in grey).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Social profiles</div>
+      <div class="grid grid-2"><sc-for list="{{ socials }}" as="s"><div class="field"><label>{{ s.label }}</label><input class="inp" value="{{ s.value }}" placeholder="{{ s.ph }}" onChange="{{ s.onChange }}" /></div></sc-for></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Client testimonials</span><button class="btn btn-sm" onClick="{{ onAddTest }}" disabled="{{ testFull }}"><span class="i i-plus"></span> Add testimonial</button></div>
+      <sc-if value="{{ noTests }}"><p class="muted">Nothing builds trust like a happy client. Ask a recent buyer or seller for a line or two.</p></sc-if>
+      <sc-for list="{{ tests }}" as="t">
+        <div class="bc-test">
+          <div class="grid grid-3">
+            <div class="field"><label>Client name</label><input class="inp" value="{{ t.name }}" placeholder="Sipho M." onChange="{{ t.onName }}" /></div>
+            <div class="field"><label>Who they are</label><input class="inp" value="{{ t.role }}" placeholder="Sold in Fourways, 2026" onChange="{{ t.onRole }}" /></div>
+            <div class="field"><label>Stars</label><select class="sel" value="{{ t.rating }}" onChange="{{ t.onRating }}"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option></select></div>
+          </div>
+          <div class="field"><textarea class="txt" rows="2" maxlength="600" value="{{ t.text }}" placeholder="What did they say?" onChange="{{ t.onText }}"></textarea></div>
+          <button class="link small" onClick="{{ t.onRemove }}">Remove</button>
+        </div>
+      </sc-for>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Look &amp; feel</div>
+      <div class="bc-themes"><sc-for list="{{ themes }}" as="th"><div class="{{ th.cls }}" onClick="{{ th.onClick }}"><div class="sw" style="{{ th.sw }}"></div>{{ th.label }}</div></sc-for></div>
+      <div class="grid grid-2" style="margin-top:14px">
+        <div class="field"><label>Accent colour</label><div class="btn-row"><input type="color" value="{{ accentVal }}" onChange="{{ onAccent }}" style="width:52px;height:36px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff" /><span class="muted small">{{ accentText }}</span><sc-if value="{{ hasAccent }}"><button class="link small" onClick="{{ onAccentReset }}">Use theme colour</button></sc-if></div></div>
+        <div class="field"><label>Listings</label><label class="btn-row" style="font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" checked="{{ f.show_listings }}" onChange="{{ onShowListings }}" /> Show my active listings on the card</label></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Card link &amp; visibility</div>
+      <div class="field"><label>Your card's web address</label><div class="bc-link"><span class="pre">{{ linkPrefix }}</span><input class="inp" name="slug" value="{{ f.slug }}" onChange="{{ onField }}" /></div><p class="muted small" style="margin-top:6px">Lowercase letters, numbers and dashes. Changing it breaks links and QR codes you've already shared.</p></div>
+      <label class="btn-row" style="font-size:13px;font-weight:600;cursor:pointer;margin-top:6px"><input type="checkbox" checked="{{ f.published }}" onChange="{{ onPublished }}" /> Card is live — anyone with the link can see it</label>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Latest leads from your card</span><a class="link small" href="{{ leadsHref }}">All my leads →</a></div>
+      <sc-if value="{{ noLeads }}"><p class="muted">No enquiries yet. Share your card on WhatsApp status, your email signature and listing adverts to get going.</p></sc-if>
+      <sc-if value="{{ hasLeads }}"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Client</th><th>Looking for</th><th>Received</th><th>Status</th></tr></thead><tbody>
+        <sc-for list="{{ leads }}" as="l"><tr><td class="strong">{{ l.name }}<div class="muted small">{{ l.contact }}</div></td><td>{{ l.interest }}</td><td class="muted">{{ l.when }}</td><td><span class="badge" style="{{ l.badge }}">{{ l.status }}</span></td></tr></sc-for>
+      </tbody></table></div></sc-if>
+    </div>
+  </div>
+
+  <div class="bc-sticky stack">
+    <div class="card" style="padding:18px 14px">
+      <div class="card-title" style="padding:0 6px"><span>Live preview</span><button class="btn btn-sm" onClick="{{ onRefresh }}"><span class="i i-refresh"></span></button></div>
+      <div class="bc-phone"><iframe src="{{ previewUrl }}" title="Card preview"></iframe></div>
+      <p class="muted small" style="text-align:center;margin-top:10px">{{ previewNote }}</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Share your card</div>
+      <div style="display:flex;gap:14px;align-items:center">
+        <sc-if value="{{ hasQr }}"><img class="bc-qr" src="{{ qr }}" alt="QR code" /></sc-if>
+        <div class="stack" style="flex:1;min-width:0">
+          <div class="muted small" style="word-break:break-all">{{ cardUrl }}</div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onClick="{{ onCopy }}"><span class="i i-copy"></span> Copy link</button>
+            <a class="btn btn-sm" href="{{ waShare }}" target="_blank" rel="noopener"><span class="i i-whatsapp"></span> WhatsApp</a>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" onClick="{{ onQrPng }}"><span class="i i-download"></span> QR for print</button>
+            <a class="btn btn-sm" href="{{ vcardUrl }}"><span class="i i-contacts"></span> vCard</a>
+          </div>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:12px">Put the QR on show-day boards, flyers and your desk — scans are counted separately.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Email signature</div>
+      <p class="muted small" style="margin:0 0 12px">A signature with your photo and a "View my card" button. Copy it, then paste into Outlook or Gmail signature settings.</p>
+      <button class="btn btn-sm" onClick="{{ onSignature }}"><span class="i i-mail"></span> Copy email signature</button>
+    </div>
+  </div>
+</div>
+</sc-if>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], d: null, f: {}, tests: [], socials: {}, saving: false, dirty: false, qr: '', v: 1, noStaffMsg: '' };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.x = await import('../assets/extras.js');
+    const staffParam = new URLSearchParams(location.search).get('staff');
+    this.who = staffParam && /^\d+$/.test(staffParam) ? staffParam : 'me';
+    const s = await this.app.shell(this.who === 'me' ? 'card' : 'cards', ['admin', 'branch_manager', 'hr', 'finance', 'agent']);
+    this.setState(s);
+    try {
+      this.apply(await this.app.api('/cards/' + this.who));
+    } catch (e) {
+      this.setState({ noStaffMsg: e.message });
+    }
+    window.addEventListener('beforeunload', (e) => { if (this.state.dirty) { e.preventDefault(); e.returnValue = ''; } });
+  }
+
+  apply(d) {
+    const c = d.card;
+    this.setState({
+      d, dirty: false,
+      f: { ...c, areas: (c.areas || []).join(', '), specialities: (c.specialities || []).join(', '), languages: (c.languages || []).join(', ') },
+      tests: (c.testimonials || []).map((t) => ({ ...t, rating: String(t.rating || 5) })),
+      socials: { ...(c.socials || {}) },
+      v: this.state.v + 1,
+    });
+    this.x.qrDataUrl(d.url + '?src=qr', 5).then((qr) => this.setState({ qr }));
+  }
+
+  touch(patch) { this.setState({ ...patch, dirty: true }); }
+  onField = (e) => this.touch({ f: { ...this.state.f, [e.target.name]: e.target.value } });
+  onPublished = (e) => this.touch({ f: { ...this.state.f, published: e.target.checked } });
+  onShowListings = (e) => this.touch({ f: { ...this.state.f, show_listings: e.target.checked } });
+  onAccent = (e) => this.touch({ f: { ...this.state.f, accent: e.target.value } });
+  onAccentReset = () => this.touch({ f: { ...this.state.f, accent: null } });
+  onAddTest = () => this.touch({ tests: [...this.state.tests, { name: '', role: '', text: '', rating: '5' }] });
+  setTest = (i, k, v) => this.touch({ tests: this.state.tests.map((t, j) => (j === i ? { ...t, [k]: v } : t)) });
+  onRefresh = () => this.setState({ v: this.state.v + 1 });
+
+  onSave = async () => {
+    const s = this.state;
+    const list = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const body = {
+      ...s.f, published: s.f.published !== false, show_listings: s.f.show_listings !== false,
+      areas: list(s.f.areas), specialities: list(s.f.specialities), languages: list(s.f.languages), socials: s.socials,
+      testimonials: s.tests.filter((t) => String(t.text || '').trim()).map((t) => ({ ...t, rating: Number(t.rating) || 5 })),
+    };
+    this.setState({ saving: true });
+    const d = await this.app.run(() => this.app.api('/cards/' + this.who, { method: 'PUT', body }), 'Card saved — it is live now');
+    this.setState({ saving: false });
+    if (d) this.apply(d);
+  };
+
+  onPhoto = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { this.app.toast('Please choose a photo under 8 MB', 'warn'); return; }
+    const fd = new FormData(); fd.append('photo', file);
+    const d = await this.app.run(() => this.app.api('/cards/' + this.who + '/photo', { method: 'POST', form: fd }), 'Photo updated');
+    if (d) this.setState({ d, v: this.state.v + 1 });
+  };
+  onRemovePhoto = async () => {
+    const d = await this.app.run(() => this.app.api('/cards/' + this.who + '/photo', { method: 'DELETE' }), 'Photo removed');
+    if (d) this.setState({ d, v: this.state.v + 1 });
+  };
+
+  onCopy = async () => {
+    try { await navigator.clipboard.writeText(this.state.d.url); this.app.toast('Link copied'); } catch (e) { prompt('Copy your card link', this.state.d.url); }
+  };
+
+  onQrPng = async () => {
+    const svg = await this.x.qrSvg(this.state.d.url + '?src=qr', 10);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 1200;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 1200, 1200); g.drawImage(img, 60, 60, 1080, 1080);
+      const a = document.createElement('a'); a.download = this.state.d.card.slug + '-qr.png'; a.href = c.toDataURL('image/png'); a.click();
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg width="1080" height="1080" '));
+  };
+
+  onSignature = async () => {
+    const d = this.state.d, r = d.resolved;
+    const esc = (v) => String(v || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const accent = r.accent || '#7a1528';
+    const photo = r.photo_url ? '<td style="padding-right:14px;vertical-align:top"><img src="' + esc(r.photo_url) + '" width="84" height="84" alt="" style="border-radius:50%;display:block;object-fit:cover"></td>' : '';
+    const line = (label, v, href) => v ? '<div style="font-size:13px;color:#3f3b38;line-height:1.6">' + label + ' <a href="' + esc(href) + '" style="color:#3f3b38;text-decoration:none">' + esc(v) + '</a></div>' : '';
+    const html = '<table cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;border-collapse:collapse"><tr>' + photo +
+      '<td style="vertical-align:top;border-left:3px solid ' + accent + ';padding-left:14px">' +
+      '<div style="font-size:16px;font-weight:700;color:#1c1a19">' + esc(r.name) + '</div>' +
+      '<div style="font-size:13px;color:' + accent + ';font-weight:600;margin-bottom:6px">' + esc(r.job_title) + ' · ' + esc(r.company) + '</div>' +
+      line('M', r.phone, 'tel:' + String(r.phone || '').replace(/[^0-9+]/g, '')) + line('E', r.email, 'mailto:' + r.email) + line('W', r.website ? r.website.replace(/^https?:\/\/(www\.)?/, '') : '', r.website) +
+      (r.ppra_number ? '<div style="font-size:11px;color:#6b6660;margin-top:4px">PPRA registered · FFC ' + esc(r.ppra_number) + '</div>' : '') +
+      '<div style="margin-top:10px"><a href="' + esc(d.url) + '" style="display:inline-block;background:' + accent + ';color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;padding:7px 14px;border-radius:6px">View my digital card</a></div>' +
+      '</td></tr></table>';
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([r.name + '\n' + r.job_title + '\n' + d.url], { type: 'text/plain' }) })]);
+      this.app.toast('Signature copied — paste it into your email signature settings');
+    } catch (e) {
+      const w = window.open('', '_blank');
+      if (w) { w.document.write('<p style="font-family:Arial">Select everything below and copy it into your signature settings:</p>' + html); w.document.close(); }
+    }
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const d = s.d;
+    if (!d) return { ...(app ? app.shellVals(s) : {}), ready: false, noStaff: !!s.noStaffMsg, noStaffMsg: s.noStaffMsg, cardUrl: '#', saveDisabled: true, saveLabel: 'Save changes', onSave: this.onSave };
+    const r = d.resolved, st = d.stats, t = st.totals;
+    const THEMES = { classic: 'linear-gradient(135deg,#1c1a19,#7a1528)', midnight: 'linear-gradient(135deg,#0d0f13,#2b2f3b)', pearl: 'linear-gradient(135deg,#f6ede6,#ead8cc)', emerald: 'linear-gradient(135deg,#0c241d,#1f6b52)' };
+    const SOC_PH = { linkedin: 'linkedin.com/in/your-name', facebook: 'facebook.com/your-page', instagram: 'instagram.com/your-handle', tiktok: 'tiktok.com/@your-handle', x: 'x.com/your-handle', youtube: 'youtube.com/@your-channel' };
+    const maxViews = Math.max(1, ...st.series.map((x) => x.views));
+    const statusTone = { new: 'brand', contacted: 'warn', qualified: 'ok', converted: 'ok', lost: 'danger' };
+    const host = d.url.replace(/^https?:\/\//, '').replace(/[^/]+$/, '');
+    return {
+      ...(app ? app.shellVals(s) : {}),
+      ready: true, noStaff: false, editingOther: this.who !== 'me', ownerName: r.name, jobLine: r.job_title + ' · ' + r.company + (r.branch ? ' · ' + r.branch : ''),
+      cardUrl: d.url, vcardUrl: d.vcard_url, previewUrl: d.url + '?preview=1&v=' + s.v,
+      previewNote: s.dirty ? 'Save to see your changes here.' : 'This is exactly what clients see.',
+      saveDisabled: s.saving || !s.dirty, saveLabel: s.saving ? 'Saving…' : s.dirty ? 'Save changes' : 'Saved', onSave: this.onSave,
+      avatarStyle: r.photo_url ? { backgroundImage: 'url("' + r.photo_url + '")' } : {}, avatarText: r.photo_url ? '' : r.initials,
+      hasPhoto: !!r.photo_url, photoLabel: r.photo_url ? 'Change photo' : 'Upload photo', onPhoto: this.onPhoto, onRemovePhoto: this.onRemovePhoto,
+      liveText: d.live ? '● Live' : 'Hidden', liveBadge: d.live ? { background: '#eaf3ee', color: '#2f7d5a' } : { background: '#f5e9e9', color: '#b42318' },
+      strength: d.completeness.percent, strengthBar: { width: d.completeness.percent + '%' },
+      strengthTip: d.completeness.next ? 'Next: ' + d.completeness.next : 'Looking great — your card is complete.',
+      st: {
+        views: t.view, viewsAll: st.views_all_time, qr: t.qr, leads: t.lead, leadsAll: st.leads_all_time, saves: t.save, taps: st.taps,
+        conversion: st.conversion == null ? 'Share your card to start' : st.conversion + '% of visitors saved you or enquired',
+        tapLine: t.call + ' calls · ' + t.whatsapp + ' WhatsApp · ' + t.email + ' email',
+      },
+      spark: st.series.map((x) => ({ style: { height: Math.max(4, Math.round(x.views / maxViews * 100)) + '%', opacity: x.views ? 0.85 : 0.18 }, title: x.day + ': ' + x.views + ' views' })),
+      f: s.f, onField: this.onField, onPublished: this.onPublished, onShowListings: this.onShowListings,
+      ph: { job_title: r.job_title, ppra_number: r.ppra_number || 'e.g. 202312345', phone: r.phone || '082 123 4567', whatsapp: r.phone || 'Same as cell', email: r.email || '',
+        office_phone: r.office_phone || 'Company office number', website: r.website || 'https://morenaproperties.co.za',
+        greeting: 'Hi ' + r.first_name + ', I found your digital business card and would like some help with a property.' },
+      headlineLeft: 160 - String(s.f.headline || '').length,
+      socials: Object.entries(d.socials).map(([k, label]) => ({ label, value: s.socials[k] || '', ph: SOC_PH[k] || '', onChange: (e) => this.touch({ socials: { ...this.state.socials, [k]: e.target.value } }) })),
+      tests: s.tests.map((tt, i) => ({ ...tt, onName: (e) => this.setTest(i, 'name', e.target.value), onRole: (e) => this.setTest(i, 'role', e.target.value),
+        onText: (e) => this.setTest(i, 'text', e.target.value), onRating: (e) => this.setTest(i, 'rating', e.target.value),
+        onRemove: () => this.touch({ tests: this.state.tests.filter((_, j) => j !== i) }) })),
+      noTests: !s.tests.length, testFull: s.tests.length >= 12, onAddTest: this.onAddTest,
+      themes: Object.entries(d.themes).map(([k, label]) => ({ label, cls: 'bc-theme' + ((s.f.theme || 'classic') === k ? ' on' : ''), sw: { background: THEMES[k] || THEMES.classic }, onClick: () => this.touch({ f: { ...this.state.f, theme: k } }) })),
+      accentVal: s.f.accent || ({ midnight: '#c9a45c', emerald: '#1f6b52' }[s.f.theme] || '#7a1528'), accentText: s.f.accent ? s.f.accent : 'Theme colour', hasAccent: !!s.f.accent,
+      onAccent: this.onAccent, onAccentReset: this.onAccentReset,
+      linkPrefix: host,
+      leadsHref: this.who === 'me' && (s.me && s.me.role === 'agent') ? '../portal/MyLeads.html' : '../sales/Leads.html',
+      leads: d.recent_leads.map((l) => ({ name: l.name, contact: [l.phone, l.email].filter(Boolean).join(' · '), interest: l.interest || '—', when: app.ago(l.created_at),
+        status: l.status.charAt(0).toUpperCase() + l.status.slice(1), badge: app.badge(statusTone[l.status] || 'neutral') })),
+      noLeads: !d.recent_leads.length, hasLeads: !!d.recent_leads.length,
+      qr: s.qr, hasQr: !!s.qr, onCopy: this.onCopy, onQrPng: this.onQrPng, onSignature: this.onSignature, onRefresh: this.onRefresh,
+      waShare: 'https://wa.me/?text=' + encodeURIComponent('Here are my contact details — save me to your phone: ' + d.url),
+    };
+  }
+}

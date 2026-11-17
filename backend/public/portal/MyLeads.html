@@ -55,7 +55,7 @@
             <sc-for list="{{ leads }}" as="lead" hint-placeholder-count="4">
               <tr style="border-top:1px solid #f1ede9">
                 <td style="padding:14px 20px;cursor:pointer" onClick="{{ lead.onEdit }}"><div style="font-weight:700;display:flex;gap:8px;align-items:center"><span class="{{ lead.scoreCls }}" title="{{ lead.scoreTip }}">{{ lead.score }}</span>{{ lead.name }}<sc-if value="{{ lead.consent }}"><span title="Marketing consent recorded" style="font-size:11px;color:#2f7d5a">✓ opt-in</span></sc-if></div><div style="font-size:12px;color:#6b6660">{{ lead.phone }}</div></td>
-                <td style="padding:14px 0;color:#6b6660">{{ lead.interest }}</td>
+                <td style="padding:14px 0;color:#6b6660" title="{{ lead.enquiry }}">{{ lead.interest }}</td>
                 <td style="padding:14px 0;color:#6b6660">{{ lead.source }}</td>
                 <td style="padding:14px 0"><span style="{{ lead.badge }}">{{ lead.status }}</span></td>
                 <td style="padding:14px 20px;color:#6b6660">{{ lead.added }}<sc-if value="{{ lead.canConvert }}"> · <a href="#" onClick="{{ lead.onConvert }}" style="font-weight:600;font-size:12.5px">Convert →</a></sc-if></td>
@@ -112,7 +112,7 @@ class Component extends DCLogic {
       leads: app ? s.leads.map((l) => {
         const st = app.status('lead', l.status);
         return {
-          name: l.name, phone: l.phone || '', interest: l.interest || '—', source: l.source_label, status: st.label, badge: st.style, added: app.ago(l.created_at),
+          name: l.name, phone: l.phone || '', interest: l.interest || '—', enquiry: l.enquiry || l.interest || '', source: l.source_label, status: st.label, badge: st.style, added: app.ago(l.created_at),
           canConvert: !['converted', 'lost'].includes(l.status),
         score: l.score ?? 0, scoreCls: 'score ' + ((l.score ?? 0) >= 70 ? 'hot' : (l.score ?? 0) >= 40 ? 'warm' : 'cold'),
         scoreTip: 'Lead score ' + (l.score ?? 0) + '/100 — source, contact details, budget/interest and recent activity', consent: !!l.marketing_consent,

@@ -14,7 +14,7 @@ class Lead extends Model
 
     public const SOURCES = [
         'referral' => 'Referral', 'website' => 'Website', 'whatsapp' => 'WhatsApp',
-        'walk_in' => 'Walk-in', 'portal' => 'Portals (Property24/P24)',
+        'walk_in' => 'Walk-in', 'portal' => 'Portals (Property24/P24)', 'business_card' => 'Digital business card',
     ];
 
     protected function casts(): array

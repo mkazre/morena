@@ -17,6 +17,7 @@ class LeadResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'interest' => $this->interest_description,
+            'enquiry' => $this->enquiry,
             'source' => $this->source,
             'source_label' => Lead::SOURCES[$this->source] ?? $this->source,
             'agent' => $this->agent?->user?->name,

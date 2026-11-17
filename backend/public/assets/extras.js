@@ -10,6 +10,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 /** Pages every staff role can open, added to the palette alongside the role's own sidebar links. */
 export const WORK_PAGES = [
+  { label: 'My business card', href: '/work/Card.html', icon: 'card' },
   { label: 'Tasks', href: '/work/Tasks.html', icon: 'tasks' },
   { label: 'Calendar', href: '/work/Calendar.html', icon: 'calendar' },
   { label: 'Calculators & CMA', href: '/work/Tools.html', icon: 'calculator' },

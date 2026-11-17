@@ -238,6 +238,13 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::post('emails', [V1\CommsController::class, 'send']);
             Route::get('emails', [V1\CommsController::class, 'history']);
             Route::get('tools/rules', [V1\ToolsController::class, 'rules']);
+            // Digital business cards: everyone edits their own (cards/me); admins anyone's (cards/{staffId}).
+            Route::get('cards', [V1\AgentCardController::class, 'index'])->middleware('role:admin');
+            Route::put('cards-company', [V1\AgentCardController::class, 'updateCompany'])->middleware('role:admin');
+            Route::get('cards/{who}', [V1\AgentCardController::class, 'show'])->where('who', 'me|[0-9]+');
+            Route::put('cards/{who}', [V1\AgentCardController::class, 'update'])->where('who', 'me|[0-9]+');
+            Route::post('cards/{who}/photo', [V1\AgentCardController::class, 'photo'])->where('who', 'me|[0-9]+');
+            Route::delete('cards/{who}/photo', [V1\AgentCardController::class, 'deletePhoto'])->where('who', 'me|[0-9]+');
             Route::get('listings/{listing}', [V1\ToolsController::class, 'listing']);
             Route::get('cma', [V1\ToolsController::class, 'cma']);
         });

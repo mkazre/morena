@@ -14,7 +14,7 @@ export const NAV_ICONS = {
   'fin-journals': 'journal', 'fin-accounts': 'accounts', 'fin-contacts': 'contacts', 'fin-payroll': 'payroll', 'fin-reports': 'reports',
   'fin-planning': 'recurring', 'fin-settings': 'sliders', commission: 'wallet', documents: 'documents', training: 'courses',
   'rentals-board': 'pipeline', rentals: 'listings', 'rental-stages': 'settings', 'trust-overview': 'shield',
-  profile: 'profile', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection',
+  profile: 'profile', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection', card: 'card', cards: 'card',
 };
 
 // Accounting module — shared by admins and the "finance" role.
@@ -49,6 +49,7 @@ const TRUST_SECTION = { title: 'Trust Account', items: [
 
 // Every staff role gets the same personal workspace.
 const WORK_SECTION = { title: 'Workspace', items: [
+  { key: 'card', label: 'My Business Card', href: '../work/Card.html' },
   { key: 'tasks', label: 'Tasks', href: '../work/Tasks.html' },
   { key: 'calendar', label: 'Calendar', href: '../work/Calendar.html' },
   { key: 'payslips', label: 'My Payslips & Statements', href: '../work/Payslips.html' },
@@ -75,6 +76,7 @@ export function getNavForRole(role) {
         { key: 'commissions', label: 'Commissions', href: '../sales/Commissions.html' },
         { key: 'top-agents', label: 'Top Agents', href: '../sales/TopAgents.html' },
         { key: 'targets', label: 'Targets', href: '../sales/Targets.html' },
+        { key: 'cards', label: 'Agent Business Cards', href: '../sales/Cards.html' },
         { key: 'pipeline-settings', label: 'Pipeline Settings', href: '../sales/PipelineSettings.html' },
         { key: 'commission-settings', label: 'Commission Settings', href: '../sales/CommissionSettings.html' },
       ]},

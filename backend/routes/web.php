@@ -39,6 +39,15 @@ Route::get('/inspection-signature/{inspection}/{role}', [\App\Http\Controllers\A
 Route::get('/u/{token}', fn (string $token) => redirect('/client-upload/Upload.html?t='.$token))
     ->where('token', '[a-z0-9]{6,64}');
 
+// Digital business cards (public): the card, its photo, "save contact" vCard, button-tap counts and the enquiry form.
+Route::prefix('card/{slug}')->where(['slug' => '[a-z0-9-]{2,80}'])->group(function () {
+    Route::get('/', [\App\Http\Controllers\CardController::class, 'show'])->middleware('throttle:120,1');
+    Route::get('photo', [\App\Http\Controllers\CardController::class, 'photo'])->middleware('throttle:240,1');
+    Route::get('contact.vcf', [\App\Http\Controllers\CardController::class, 'vcard'])->middleware('throttle:30,1');
+    Route::post('track', [\App\Http\Controllers\CardController::class, 'track'])->middleware('throttle:60,1');
+    Route::post('lead', [\App\Http\Controllers\CardController::class, 'lead'])->middleware('throttle:6,1');
+});
+
 // POPIA opt-out link in every marketing email (birthday, anniversary, group mailings).
 Route::get('/optout/{token}', [\App\Http\Controllers\OptOutController::class, 'show'])->where('token', '[A-Za-z0-9]{4,40}')->middleware('throttle:30,1');
 Route::post('/optout/{token}', [\App\Http\Controllers\OptOutController::class, 'store'])->where('token', '[A-Za-z0-9]{4,40}')->middleware('throttle:10,1');
