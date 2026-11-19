@@ -84,6 +84,12 @@ Insights / Property
       <div class="card-title">In a nutshell</div>
       <p style="margin:0;line-height:1.6;font-size:14px">{{ summary }}</p>
     </div>
+    <sc-if value="{{ loom.on }}"><div class="card ix-loom">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="card-title" style="margin:0">LOOM</div><span class="badge" style="background:#eef0fb;color:#3b4cca">Connected</span></div>
+      <sc-if value="{{ loom.hasValue }}"><div style="margin-top:10px"><div class="muted small">{{ loom.when }}</div><div style="font-size:22px;font-weight:800;margin-top:2px">{{ loom.value }}</div><div class="muted small">{{ loom.range }}</div></div></sc-if>
+      <sc-if value="{{ loom.noValue }}"><div class="muted small" style="margin-top:8px">Pull this property from your LOOM account: Deeds Office transfers, SG code, extent and LOOM’s valuation.</div></sc-if>
+      <div class="btn-row" style="margin-top:12px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onClick="{{ onLoom }}">{{ loom.pullLabel }}</button><sc-if value="{{ loom.report }}"><a class="btn btn-sm" href="{{ loom.reportUrl }}" target="_blank" rel="noopener"><span class="i i-pdf"></span> LOOM report</a></sc-if></div>
+    </div></sc-if>
     <div class="card">
       <div class="card-title">Sales history</div>
       <sc-if value="{{ noHistory }}"><div class="muted small">No transfers on record.<sc-if value="{{ deeds }}"> Pull the deeds history below.</sc-if></div></sc-if>
@@ -173,6 +179,13 @@ class Component extends DCLogic {
     }
   };
 
+  onLoom = async () => {
+    this.setState({ loomBusy: true });
+    const out = await this.app.run(() => this.app.api('/insights/properties/' + this.id() + '/loom', { method: 'POST' }));
+    this.setState({ loomBusy: false });
+    if (out) { this.app.toast(out.message, out.ok ? 'ok' : 'danger'); if (out.ok) this.load(this.state.cond); }
+  };
+
   onDeeds = async () => {
     const out = await this.app.run(() => this.app.api('/insights/properties/' + this.id() + '/deeds', { method: 'POST' }));
     if (out) { this.app.toast(out.message, out.ok ? 'ok' : 'danger'); if (out.ok) this.load(this.state.cond); }
@@ -219,7 +232,7 @@ class Component extends DCLogic {
     const s = this.state;
     const x = s.x;
     const base = { ...(app ? app.shellVals(s) : {}), loading: !x, ready: !!x, onEdit: this.onEdit, onShare: this.onShare };
-    if (!x || !ix) return { ...base, p: { facts: [] }, v: {}, kpis: [], comps: [], street: [], safety: { groups: [] }, am: { cats: [] }, history: [], roll: [], rates: {}, demo: { rows: [] }, crm: [] };
+    if (!x || !ix) return { ...base, loom: {}, p: { facts: [] }, v: {}, kpis: [], comps: [], street: [], safety: { groups: [] }, am: { cats: [] }, history: [], roll: [], rates: {}, demo: { rows: [] }, crm: [] };
     const sj = x.subject;
     const v = x.valuation;
     const st = x.stats || {};
@@ -232,7 +245,7 @@ class Component extends DCLogic {
     const am = x.amenities;
     const r = x.rates || {};
     const demo = x.demographics;
-    const srcName = { crm: 'Our sale', pool: 'Shared', afrigis: 'Deeds', windeed: 'Deeds', lightstone: 'Deeds', searchworks: 'Deeds', import: 'Import' };
+    const srcName = { loom: 'LOOM', crm: 'Our sale', pool: 'Shared', afrigis: 'Deeds', windeed: 'Deeds', lightstone: 'Deeds', searchworks: 'Deeds', import: 'Import' };
     return {
       ...base,
       p: { trendTitle: 'Price trend · ' + (sj.suburb || 'the area'), streetTitle: 'Street activity · ' + ((sj.title || '').split(',')[0].replace(/^\d+\w?\s+/, '') || 'this street'), title: sj.title, kind: [sj.suburb, sj.town].filter(Boolean).join(', ') || typeLabel, facts, suburb: sj.suburb || 'the area', street: (sj.title || '').split(',')[0].replace(/^\d+\w?\s+/, '') || 'this street' },
@@ -259,7 +272,11 @@ class Component extends DCLogic {
       noAm: !am || !Object.values(am.categories).some((q) => q.count), am: am ? { scoreText: 'Convenience ' + am.score + '/100', cats: Object.values(am.categories).filter((q) => q.count).map((q) => ({ label: q.label, text: q.count + ' · nearest ' + q.nearest[0].km + ' km' + (q.nearest[0].name ? ' · ' + q.nearest[0].name : '') })) } : { score: '—', cats: [] },
       summary: x.summary,
       noHistory: !x.history.length, history: x.history.map((h) => ({ date: app.date(h.date), price: ix.rand(h.price), src: srcName[h.source] || h.source })),
-      owned: x.owned_years, deeds: !!x.deeds_available, onDeeds: this.onDeeds,
+      owned: x.owned_years, deeds: !!x.deeds_available && !(x.loom && x.loom.on), onDeeds: this.onDeeds, onLoom: this.onLoom,
+      loom: (() => { const l = x.loom || {}; const lv = l.valuation; return { on: !!l.on, report: !!l.report, reportUrl: '/api/v1/insights/properties/' + this.id() + '/loom-report',
+        hasValue: !!lv, noValue: !lv, value: lv ? ix.rand(lv.value) : '', when: lv ? 'LOOM estimate · ' + app.date(lv.at) : '',
+        range: lv && lv.low && lv.high ? ix.short(lv.low) + ' – ' + ix.short(lv.high) + (lv.confidence ? ' · confidence ' + lv.confidence : '') : (lv && v.estimate ? 'Our estimate: ' + ix.rand(v.estimate) : ''),
+        pullLabel: s.loomBusy ? 'Asking LOOM…' : lv ? 'Refresh from LOOM' : 'Pull from LOOM' }; })(),
       noRoll: !x.municipal.length, roll: x.municipal.map((m) => ({ label: (m.roll || 'Roll') + ' ' + m.year + (m.category ? ' · ' + m.category : ''), value: ix.rand(m.value) })),
       rates: { prime: r.prime + '%', bond: ix.rand(r.monthly_bond), income: ix.rand(r.income_needed), duty: ix.rand(r.transfer_duty) },
       hasDemo: !!demo, demo: demo ? { title: 'People · ' + demo.name, rows: Object.entries(demo.data || {}).slice(0, 8).map(([k, val]) => ({ k: k.replace(/_/g, ' '), v: Number(val).toLocaleString('en-ZA') })) } : { rows: [] },

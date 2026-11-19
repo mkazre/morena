@@ -275,6 +275,8 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('properties/{property}', [V1\InsightsController::class, 'property'])->whereNumber('property');
             Route::put('properties/{property}', [V1\InsightsController::class, 'updateProperty'])->whereNumber('property');
             Route::post('properties/{property}/deeds', [V1\InsightsController::class, 'deeds'])->whereNumber('property')->middleware('throttle:20,1');
+            Route::post('properties/{property}/loom', [V1\InsightsController::class, 'loom'])->whereNumber('property')->middleware('throttle:20,1');
+            Route::get('properties/{property}/loom-report', [V1\InsightsController::class, 'loomReport'])->whereNumber('property')->middleware('throttle:20,1');
             Route::post('properties/{property}/condition', [V1\InsightsController::class, 'condition'])->whereNumber('property')->middleware('throttle:10,1');
             Route::get('area', [V1\InsightsController::class, 'area']);
             Route::get('schemes/{scheme}', [V1\InsightsController::class, 'scheme'])->whereNumber('scheme');
@@ -294,6 +296,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
                 Route::put('sources/{key}', [V1\InsightsSourcesController::class, 'update'])->where('key', '[a-z_]+');
                 Route::post('sources/{key}/test', [V1\InsightsSourcesController::class, 'test'])->where('key', '[a-z_]+')->middleware('throttle:20,1');
                 Route::post('imports', [V1\InsightsSourcesController::class, 'import']);
+                Route::post('sources/loom/explore', [V1\InsightsSourcesController::class, 'exploreLoom'])->middleware('throttle:30,1');
             });
         });
         Route::middleware($sales)->group(function () {

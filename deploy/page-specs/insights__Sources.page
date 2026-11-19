@@ -42,6 +42,7 @@ Insights / Data Sources
           <span class="badge" style="{{ c.badge }}">{{ c.status }}</span><span class="muted small grow">{{ c.message }}</span>
           <button class="btn btn-sm" onClick="{{ c.onKeys }}"><span class="i i-key"></span> {{ c.keysLabel }}</button>
           <sc-if value="{{ c.canTest }}"><button class="btn btn-sm" onClick="{{ c.onTest }}">Test</button></sc-if>
+          <sc-if value="{{ c.canExplore }}"><button class="btn btn-sm" onClick="{{ onExplore }}"><span class="i i-search"></span> API explorer</button></sc-if>
         </div>
       </div>
     </sc-for>
@@ -116,6 +117,52 @@ class Component extends DCLogic {
     if (out) { this.replace(out); app.toast(out.ready ? c.name + ' is ready — press Test' : 'Saved — fill in every field to switch it on'); }
   };
 
+  // LOOM: guided sign-in form (only the fields for the chosen method), and a raw API explorer for mapping its data models.
+  loomKeys = async (c) => {
+    const app = this.app;
+    const f = Object.fromEntries(c.fields.map((x) => [x.name, x]));
+    const val = (n) => (f[n] && !f[n].secret ? f[n].value || '' : '');
+    const lbl = (n) => f[n].label + (f[n].set && f[n].secret ? ' (saved — leave blank to keep)' : '');
+    const step1 = await app.form({ title: 'Connect LOOM', submitLabel: 'Next', wide: true,
+      intro: 'Use the details from LOOM’s API documentation (ask your LOOM account manager or support@loom.co.za for API Gateway access).\n\nHow does LOOM ask you to sign in to its API?',
+      fields: [{ name: 'auth_mode', label: 'Sign-in method', type: 'select', value: val('auth_mode') || 'password', options: [
+        { value: 'password', label: 'LOOM username + password (Azure AD B2C)' }, { value: 'oauth', label: 'Client ID + client secret (Azure AD app)' }, { value: 'key', label: 'API / subscription key only' }] },
+        { name: 'base_url', label: 'API base URL', value: val('base_url'), required: true, hint: 'From LOOM’s API docs, e.g. https://api.loom.co.za' }],
+      onSubmit: async (v) => v });
+    if (!step1) return;
+    const m = step1.auth_mode;
+    const fields = [
+      ...(m === 'password' ? [{ name: 'username', label: lbl('username'), value: val('username') }, { name: 'password', label: lbl('password'), type: 'password' }] : []),
+      ...(m !== 'key' ? [{ name: 'client_id', label: lbl('client_id'), value: val('client_id'), half: true }, { name: 'client_secret', label: lbl('client_secret') + (m === 'password' ? ' (if LOOM gives one)' : ''), type: 'password', half: true },
+        { name: 'token_url', label: lbl('token_url'), value: val('token_url'), hint: 'e.g. https://TENANT.b2clogin.com/TENANT.onmicrosoft.com/POLICY/oauth2/v2.0/token' },
+        { name: 'scope', label: lbl('scope'), value: val('scope') || 'openid offline_access' }] : []),
+      { name: 'subscription_key', label: lbl('subscription_key') + (m === 'key' ? '' : ' (if LOOM also gives one)'), type: 'password', half: true },
+      { name: 'key_header', label: lbl('key_header'), value: val('key_header') || 'Ocp-Apim-Subscription-Key', half: true },
+      { type: 'heading', label: 'Endpoints (from LOOM’s API docs)' },
+      { name: 'search_path', label: 'Property search', value: val('search_path'), hint: 'e.g. /properties/search?address={address}&suburb={suburb}' },
+      { name: 'property_path', label: 'Property details', value: val('property_path'), hint: 'e.g. /properties/{sg_code}  or  /properties/{id}' },
+      { name: 'report_path', label: 'Property report (optional)', value: val('report_path'), hint: 'e.g. /reports/property/{sg_code}' },
+      { name: 'area_path', label: 'Area insights (optional)', value: val('area_path'), hint: 'e.g. /areas/{suburb}/insights' },
+      { name: 'enabled', label: 'Switch LOOM on', type: 'checkbox', value: true },
+    ];
+    const out = await app.form({ title: 'Connect LOOM — details', submitLabel: 'Save', wide: true,
+      intro: 'Placeholders you can use in paths: {address} {suburb} {town} {erf} {township} {sg_code} {scheme} {unit} {id}. Secrets are encrypted and never shown again.',
+      fields, onSubmit: (v) => { const { enabled, ...rest } = v; return app.api('/insights/sources/loom', { method: 'PUT', body: { enabled, credentials: { ...rest, auth_mode: m, base_url: step1.base_url } } }); } });
+    if (out) { this.replace(out); app.toast(out.ready ? 'LOOM saved — press Test' : 'Saved — some sign-in details are still missing'); }
+  };
+
+  onExplore = async () => {
+    const app = this.app;
+    const out = await app.form({ title: 'LOOM API explorer', submitLabel: 'Send', wide: true,
+      intro: 'Call any LOOM endpoint (GET) and see its raw answer — handy for checking field names against LOOM’s data models.',
+      fields: [{ name: 'path', label: 'Path', required: true, value: this.lastPath || '', hint: 'Only the part after the base URL, e.g. /properties/search?address=1 Church St Pretoria' }],
+      onSubmit: (v) => { this.lastPath = v.path; return app.api('/insights/sources/loom/explore', { method: 'POST', body: v }); } });
+    if (!out) return;
+    const body = typeof out.body === 'string' ? out.body : JSON.stringify(out.body, null, 2);
+    await app.form({ title: 'LOOM answered HTTP ' + out.status, submitLabel: 'Close', wide: true,
+      intro: (out.fields.length ? 'Fields: ' + out.fields.slice(0, 60).join(', ') + '\n\n' : '') + body.slice(0, 3500) + (body.length > 3500 ? '\n…' : ''), fields: [], onSubmit: async () => true });
+  };
+
   importFile = async (c) => {
     const app = this.app;
     const d = this.state.data;
@@ -158,11 +205,12 @@ class Component extends DCLogic {
         onToggle: (e) => this.toggle(c, e.target.checked),
         canTest: !importable && (c.tier === 'free' || c.ready), testLabel: s.busy === c.key ? 'Testing…' : c.key === 'crm' ? 'Sync now' : 'Test',
         onTest: () => this.test(c), canImport: importable && c.enabled, onImport: () => this.importFile(c),
-        onKeys: () => this.keys(c), keysLabel: c.fields.some((f) => f.set) ? 'Change keys' : 'Add keys',
+        canExplore: c.key === 'loom' && c.ready,
+        onKeys: () => (c.key === 'loom' ? this.loomKeys(c) : this.keys(c)), keysLabel: c.fields.some((f) => f.set) ? 'Change keys' : 'Add keys',
       };
     };
     return {
-      ...(app ? app.shellVals(s) : {}),
+      ...(app ? app.shellVals(s) : {}), onExplore: this.onExplore,
       k: d ? { on: list.filter((c) => c.ready).length, all: list.length, roll: (list.find((c) => c.key === 'valuation_roll') || {}).records?.toLocaleString('en-ZA') || '0',
         lookups: d.lookups_month.count, cost: d.lookups_month.cost ? 'R ' + d.lookups_month.cost.toFixed(2) : 'no cost yet', imports: d.imports.length } : { on: '…', all: '…', roll: '…', lookups: '…', cost: '', imports: '…' },
       free: list.filter((c) => c.tier === 'free').map(row), paid: list.filter((c) => c.tier === 'paid').map(row),

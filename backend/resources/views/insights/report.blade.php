@@ -142,6 +142,7 @@
           <div><div class="conf" style="background:{{ $cc[0] }};color:{{ $cc[1] }}">{{ $v['confidence_label'] }} confidence</div>
             <div class="small muted" style="margin-top:6px">Based on {{ count($v['comparables']) }} comparable sales{{ $v['municipal_value'] ? ' and the municipal valuation' : '' }}. Area growth about {{ $v['annual_growth_percent'] }}% a year.</div></div>
         </div>
+        @if (! empty($x['loom_valuation']['value']))<div class="small" style="margin-top:10px">LOOM Property Insights estimate: <b>{{ $money($x['loom_valuation']['value']) }}</b>{{ ! empty($x['loom_valuation']['low']) ? ' ('.$short($x['loom_valuation']['low']).' – '.$short($x['loom_valuation']['high']).')' : '' }}</div>@endif
         @if ($v['condition_adjust_percent'])<div class="small" style="margin-top:10px">Adjusted {{ $pct($v['condition_adjust_percent']) }} for condition &amp; finishes (AI photo assessment).</div>@endif
       </div>
     </div>
@@ -333,7 +334,7 @@
   <section class="section src">
     <b>About this report.</b> Figures come from {{ $s->company_name }}’s own sales and listings, sales shared by participating agencies,
     municipal valuation rolls, SAPS crime statistics, Stats SA Census 2022, the Department of Basic Education school list and OpenStreetMap
-    @if (collect($x['history'] ?? [])->whereIn('source', ['afrigis', 'windeed', 'lightstone', 'searchworks'])->count()), plus Deeds Office records via licensed data partners @endif
+    @if (collect($x['history'] ?? [])->whereIn('source', ['loom', 'afrigis', 'windeed', 'lightstone', 'searchworks'])->count()), plus Deeds Office records via licensed data partners @endif
     — as at {{ $date($x['generated_at'] ?? $r->created_at) }}. Estimates are automated and indicative, not a formal valuation by a registered valuer; a site visit can change the picture.
     {{ $v['method'] ?? '' }}
   </section>

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Http;
  */
 class DeedsLookup
 {
-    public const PROVIDERS = ['afrigis', 'windeed', 'lightstone', 'searchworks'];
+    public const PROVIDERS = ['loom', 'afrigis', 'windeed', 'lightstone', 'searchworks'];
 
     public function __construct(private CrmSync $sync) {}
 
@@ -42,6 +42,9 @@ class DeedsLookup
         $c = $this->provider();
         if (! $c) {
             return ['ok' => false, 'message' => 'No deeds data provider is switched on yet. Add one under Insights → Data Sources.'];
+        }
+        if ($c->key === 'loom') {
+            return app(Loom::class)->enrich($p, $by);
         }
         $url = strtr((string) $c->cred('lookup_url'), array_map(fn ($v) => rawurlencode((string) $v), [
             '{address}' => $p->address ?: trim($p->street_number.' '.$p->street.', '.$p->suburb), '{erf}' => $p->erf, '{township}' => $p->township ?: $p->suburb,

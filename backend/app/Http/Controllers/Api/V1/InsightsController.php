@@ -106,6 +106,8 @@ class InsightsController extends Controller
         $data = $this->reports->property($property, array_filter(['condition_adjust' => $request->has('condition') ? (float) $request->input('condition') : null], fn ($v) => $v !== null));
         $data['deeds_available'] = (bool) app(DeedsLookup::class)->provider();
         $data['ai'] = app(Ai::class)->ready();
+        $loom = \App\Services\Insights\Loom::connector();
+        $data['loom'] = ['on' => $loom->ready(), 'valuation' => $property->sources['loom_valuation'] ?? null, 'report' => $loom->ready() && filled($loom->cred('report_path'))];
         $data['crm_listings'] = \App\Models\Listing::where('insight_property_id', $property->id)->get(['id', 'title', 'price', 'status', 'listed_at']);
 
         return $data + ['summary' => $this->reports->fallbackSummary('property', $data)];
@@ -141,6 +143,22 @@ class InsightsController extends Controller
         return $deeds->enrich($property, $request->user());
     }
 
+    /** POST /insights/properties/{id}/loom — pull this property from LOOM (transfers, SG code, LOOM's valuation). */
+    public function loom(Request $request, Property $property, \App\Services\Insights\Loom $loom)
+    {
+        return $loom->enrich($property, $request->user());
+    }
+
+    /** GET /insights/properties/{id}/loom-report — LOOM's own property report (opens the PDF or redirects to LOOM's link). */
+    public function loomReport(Property $property, \App\Services\Insights\Loom $loom)
+    {
+        $r = $loom->report($property);
+
+        return isset($r['pdf'])
+            ? response($r['pdf'], 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="LOOM report - '.str_replace('"', '', $property->label()).'.pdf"'])
+            : redirect()->away($r['url']);
+    }
+
     /** POST /insights/properties/{id}/condition — AI condition & quality score from photos (uploaded, or the CRM listing's photo). */
     public function condition(Request $request, Property $property, Ai $ai)
     {
@@ -166,6 +184,10 @@ class InsightsController extends Controller
         $scope = $this->scope($request);
 
         $data = $this->reports->area($scope, $this->scopeTitle($scope));
+        $loomArea = isset($scope['suburb']) ? app(\App\Services\Insights\Loom::class)->area($scope['suburb']) : null;
+        $data['loom'] = $loomArea ? collect(\Illuminate\Support\Arr::dot((array) $loomArea))->filter(fn ($v) => is_numeric($v))->take(16)
+            ->map(fn ($v, $k) => ['label' => ucfirst(mb_strtolower(trim(str_replace('_', ' ', preg_replace('/(?<!^)([A-Z])/', ' $1', (string) \Illuminate\Support\Str::afterLast((string) $k, '.')))))),
+                'value' => (float) $v])->values()->all() : null;
 
         return $data + ['scope' => $scope, 'summary' => $this->reports->fallbackSummary('area', $data)];
     }

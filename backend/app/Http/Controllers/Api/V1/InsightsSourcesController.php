@@ -89,6 +89,7 @@ class InsightsSourcesController extends Controller
             'claude' => ($t = rescue(fn () => app(Ai::class)->summary('test', ['stats' => ['sales' => 3, 'median_price' => 1850000]]), null, false))
                 ? ['ok' => true, 'message' => 'Claude answered: “'.mb_substr($t, 0, 140).'…”'] : ['ok' => false, 'message' => 'Claude did not answer — check the key and model.'],
             'crm' => ['ok' => true, 'message' => 'Synced: '.collect(app(CrmSync::class)->all())->map(fn ($n, $k) => $n.' '.$k)->implode(', ').'.'],
+            'loom' => app(\App\Services\Insights\Loom::class)->test(),
             'afrigis', 'windeed', 'lightstone', 'searchworks' => $c->ready() ? $deeds->test($c) : ['ok' => false, 'message' => 'Fill in every field and switch it on first.'],
             default => ['ok' => $c->ready(), 'message' => $c->ready() ? 'Switched on.' : 'Switched off or missing keys.'],
         };
@@ -106,6 +107,15 @@ class InsightsSourcesController extends Controller
 
         return ($r['status'] ?? '') === 'OK' ? ['ok' => true, 'message' => 'Google Maps answered — geocoding works.']
             : ['ok' => false, 'message' => 'Google said: '.($r['error_message'] ?? $r['status'] ?? 'no answer')];
+    }
+
+    /** POST /insights/sources/loom/explore {path} — see LOOM's raw answer, to check field names against its data models. */
+    public function exploreLoom(Request $request, \App\Services\Insights\Loom $loom)
+    {
+        $d = $request->validate(['path' => ['required', 'string', 'max:500', 'regex:/^\/?[^\s]*$/']]);
+        abort_if(preg_match('#^https?://#i', $d['path']), 422, 'Enter only the path after the base URL, e.g. /properties/search?address=…');
+
+        return $loom->explore($d['path']);
     }
 
     /** POST /insights/imports (file, kind, preset, municipality, year, level, area_kind, name_field) */

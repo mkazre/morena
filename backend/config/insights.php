@@ -53,6 +53,27 @@ return [
             'about' => 'Prime and repo rate, fetched daily for bond and affordability figures.'],
 
         // ---- paid (ready — paste keys to switch on) ---------------------------------------------------------------
+        'loom' => ['name' => 'LOOM Property Insights', 'tier' => 'paid', 'kind' => 'live',
+            // LOOM's API Gateway (Azure AD B2B/B2C sign-in). Fill in what LOOM gives you — unused sign-in fields stay blank.
+            'fields' => [
+                'base_url' => 'API base URL',
+                'auth_mode' => 'Sign-in method: key, oauth or password',
+                'subscription_key' => 'API / subscription key',
+                'client_id' => 'Client ID',
+                'client_secret' => 'Client secret',
+                'username' => 'LOOM username (email)',
+                'password' => 'LOOM password',
+                'token_url' => 'Token URL (Azure AD / B2C)',
+                'scope' => 'Scope',
+                'key_header' => 'Key header name',
+                'search_path' => 'Property search path — use {address}, {suburb}, {erf}, {township}, {sg_code}, {scheme}, {unit}',
+                'property_path' => 'Property details path — use {id} or {sg_code}',
+                'area_path' => 'Area / suburb insights path — use {suburb}, {town}',
+                'report_path' => 'Property report path (PDF or link) — use {id} or {sg_code}',
+            ],
+            'required' => ['base_url', 'auth_mode'],
+            'defaults' => ['auth_mode' => 'password', 'key_header' => 'Ocp-Apim-Subscription-Key', 'scope' => 'openid offline_access'],
+            'about' => 'Your LOOM account: Deeds Office ownership and transfer history, confirmed sales, valuations and LOOM property reports, anchored to the 21-digit SG code. Uses LOOM’s API Gateway — paste the details from LOOM’s API documentation.'],
         'afrigis' => ['name' => 'AfriGIS (deeds & geocoding)', 'tier' => 'paid', 'kind' => 'live',
             'fields' => ['client_id' => 'Client ID', 'client_secret' => 'Client secret', 'token_url' => 'OAuth token URL', 'lookup_url' => 'Property lookup URL (from their API docs — use {address}, {erf}, {township}, {sg_code}, {scheme}, {unit})'],
             'auth' => 'oauth',

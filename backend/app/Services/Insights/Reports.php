@@ -33,6 +33,7 @@ class Reports
             'municipal' => $p->valuations->map(fn ($v) => ['year' => $v->roll_year, 'roll' => $v->roll_name, 'value' => $v->market_value, 'category' => $v->category])->values()->all(),
             'listings' => $p->listings->map(fn ($l) => ['type' => $l->listing_type, 'asking' => $l->asking_price, 'listed_on' => $l->listed_on?->toDateString(), 'status' => $l->status])->values()->all(),
             'owned_years' => $p->ownedYears(),
+            'loom_valuation' => $p->sources['loom_valuation'] ?? null,
             'valuation' => $valuation,
             'stats' => $this->market->stats($area),
             'street' => $street && $street['sales'] ? $street : null,

@@ -29,7 +29,11 @@ class Connector extends InsightModel
         if (! $this->enabled) {
             return false;
         }
-        $fields = array_keys(config('insights.connectors.'.$this->key.'.fields', []));
+        // Some sources need only a few of their fields (e.g. LOOM: one sign-in method of several).
+        $fields = config('insights.connectors.'.$this->key.'.required') ?? array_keys(config('insights.connectors.'.$this->key.'.fields', []));
+        if ($this->key === 'loom' && collect($fields)->every(fn ($f) => filled($this->cred($f)))) {
+            return \App\Services\Insights\Loom::configured($this);
+        }
 
         return collect($fields)->every(fn ($f) => filled($this->cred($f)));
     }
