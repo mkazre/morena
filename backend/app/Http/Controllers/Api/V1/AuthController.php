@@ -226,6 +226,7 @@ class AuthController extends Controller
                 'nav_role' => $user->navRole(),
                 'branch' => $user->branch?->name,
                 'staff_id' => $user->staff?->id,
+                'card_slug' => $user->staff ? \App\Models\AgentCard::where('staff_id', $user->staff->id)->where('published', true)->value('slug') : null,
                 'two_factor_enabled' => (bool) $user->two_factor_confirmed_at,
             ],
             'home' => self::homeFor($user),

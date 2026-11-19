@@ -24,6 +24,7 @@ const ICONS = {
   inspection: 'clipboard-check', camera: 'camera', video: 'video', pen: 'pen-line', 'arrow-left': 'arrow-left', 'arrow-right': 'arrow-right',
   'check-circle': 'circle-check', alert: 'triangle-alert', meter: 'gauge', key: 'key-round', 'plus-circle': 'circle-plus',
   card: 'id-card', share: 'share-2', qr: 'qr-code', external: 'external-link', copy: 'copy', star: 'star',
+  insights: 'map-pinned', map: 'map', building: 'building', sparkles: 'sparkles', database: 'database', 'map-pin': 'map-pin',
 };
 
 (async () => {

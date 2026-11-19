@@ -583,6 +583,7 @@ export const LEAD_SOURCES = [
   { value: 'website', label: 'Website' }, { value: 'referral', label: 'Referral' }, { value: 'walk_in', label: 'Walk-in' },
   { value: 'whatsapp', label: 'WhatsApp' }, { value: 'portal', label: 'Portals (Property24/P24)' },
   { value: 'business_card', label: 'Digital business card' },
+  { value: 'valuation', label: 'Home valuation (Insights)' },
 ];
 
 // ---- Delete into the Archive -----------------------------------------------------------------

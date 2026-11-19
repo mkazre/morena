@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Insights / <span style="color:#1c1a19;font-weight:700">Property</span></div>
+      <div class="btn-row"><a class="btn" href="./Explore.html"><span class="i i-arrow-left"></span> Explore</a>
+<button class="btn" onClick="{{ onEdit }}"><span class="i i-pen"></span> Edit details</button>
+<button class="btn btn-primary" onClick="{{ onShare }}"><span class="i i-share"></span> Share report</button></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<sc-if value="{{ loading }}"><div class="card"><div class="muted">Pulling together everything we know about this property…</div></div></sc-if>
+<sc-if value="{{ ready }}">
+<div class="page-head" style="align-items:flex-start">
+  <div>
+    <div class="muted small" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase">{{ p.kind }}</div>
+    <h1 style="margin:4px 0 6px">{{ p.title }}</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <sc-for list="{{ p.facts }}" as="f"><span class="badge" style="background:#f1ede9;color:#1c1a19">{{ f }}</span></sc-for>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <div class="card ix-value">
+      <div class="ix-vgrid">
+        <div>
+          <div class="muted small" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase">Estimated value</div>
+          <div class="ix-big">{{ v.estimate }}</div>
+          <sc-if value="{{ v.has }}">
+            <div class="ix-band"><i></i></div>
+            <div style="display:flex;justify-content:space-between" class="small muted strong"><span>{{ v.low }}</span><span>likely range</span><span>{{ v.high }}</span></div>
+          </sc-if>
+          <sc-if value="{{ v.none }}"><div class="muted small" style="margin-top:8px">Not enough nearby sales yet. Add the size and bedrooms, import the municipal roll, or connect deeds data for a sharper estimate.</div></sc-if>
+        </div>
+        <div>
+          <div style="display:flex;gap:14px;align-items:center">
+            <div class="ix-ring" style="{{ v.ring }}"><span>{{ v.conf }}</span></div>
+            <div><div class="badge" style="{{ v.confBadge }}">{{ v.confLabel }} confidence</div><div class="muted small" style="margin-top:6px">{{ v.basis }}</div></div>
+          </div>
+          <div style="margin-top:14px">
+            <label class="small strong" style="display:flex;justify-content:space-between"><span>Condition & finishes</span><span>{{ v.condLabel }}</span></label>
+            <input type="range" min="-10" max="10" step="1" value="{{ cond }}" onChange="{{ onCond }}" style="width:100%" />
+            <div class="btn-row" style="margin-top:6px"><sc-if value="{{ canAi }}"><button class="btn btn-sm" onClick="{{ onAi }}"><span class="i i-sparkles"></span> Score from photos (AI)</button></sc-if></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card flush"><div id="pmap" style="height:380px;border-radius:14px"></div></div>
+
+    <div class="grid grid-4">
+      <sc-for list="{{ kpis }}" as="k"><div class="kpi"><div class="kpi-label">{{ k.l }}</div><div class="kpi-value" style="{{ k.style }}">{{ k.v }}</div><div class="kpi-sub">{{ k.s }}</div></div></sc-for>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Comparable sales</div><div class="muted small" style="margin:-6px 0 10px">Adjusted to today’s market and to this property’s size.</div>
+      <sc-if value="{{ noComps }}"><div class="muted small">No comparable sales found within {{ maxKm }} km yet.</div></sc-if>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Property</th><th>Sold</th><th class="num">Price</th><th class="num">Adjusted</th><th class="num">Away</th><th class="num">Beds</th><th class="num">Size</th></tr></thead><tbody>
+        <sc-for list="{{ comps }}" as="c"><tr><td><a href="{{ c.href }}">{{ c.label }}</a></td><td>{{ c.date }}</td><td class="num">{{ c.price }}</td><td class="num strong">{{ c.adjusted }}</td><td class="num">{{ c.km }}</td><td class="num">{{ c.beds }}</td><td class="num">{{ c.size }}</td></tr></sc-for>
+      </tbody></table></div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card"><div class="card-title">{{ p.trendTitle }}</div><div id="ptrend"></div><sc-if value="{{ noTrend }}"><div class="muted small">Not enough sales for a trend yet.</div></sc-if></div>
+      <div class="card"><div class="card-title">{{ p.streetTitle }}</div>
+        <sc-if value="{{ noStreet }}"><div class="muted small">No recorded sales in this street yet.</div></sc-if>
+        <sc-for list="{{ street }}" as="s"><a class="list-row" href="{{ s.href }}" style="padding:7px 0;color:inherit;text-decoration:none"><div class="grow small strong">{{ s.label }}</div><div class="muted small">{{ s.date }}</div><div class="small strong">{{ s.price }}</div></a></sc-for>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card"><div class="card-title">{{ safety.title }}</div>
+        <sc-if value="{{ noSafety }}"><div class="muted small">Import SAPS crime statistics under Data Sources to see the safety trend here.</div></sc-if>
+        <sc-if value="{{ hasSafety }}"><div class="kpi-value" style="{{ safety.style }}">{{ safety.change }}</div><div class="muted small" style="margin-bottom:8px">reported crime vs the year before</div>
+          <sc-for list="{{ safety.groups }}" as="g"><div class="list-row" style="padding:6px 0"><div class="grow small">{{ g.group }}</div><div class="small strong">{{ g.count }}</div><div class="small" style="{{ g.style }}">{{ g.change }}</div></div></sc-for></sc-if>
+      </div>
+      <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="card-title" style="margin:0">What’s nearby</div><span class="badge" style="background:#f8f4f1;color:#7a1528">{{ am.scoreText }}</span></div>
+        <sc-if value="{{ noAm }}"><div class="muted small" style="margin-top:8px">Add the property’s map position to see shops, schools, hospitals and transport nearby.</div></sc-if>
+        <sc-for list="{{ am.cats }}" as="c"><div class="list-row" style="padding:6px 0"><div class="grow small">{{ c.label }}</div><div class="muted small">{{ c.text }}</div></div></sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">In a nutshell</div>
+      <p style="margin:0;line-height:1.6;font-size:14px">{{ summary }}</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Sales history</div>
+      <sc-if value="{{ noHistory }}"><div class="muted small">No transfers on record.<sc-if value="{{ deeds }}"> Pull the deeds history below.</sc-if></div></sc-if>
+      <sc-for list="{{ history }}" as="h"><div class="list-row" style="padding:7px 0"><div class="grow small">{{ h.date }}</div><div class="muted small">{{ h.src }}</div><div class="small strong">{{ h.price }}</div></div></sc-for>
+      <sc-if value="{{ owned }}"><div class="muted small" style="margin-top:6px">Current owner for about {{ owned }} years.</div></sc-if>
+      <sc-if value="{{ deeds }}"><button class="btn btn-sm" style="margin-top:10px" onClick="{{ onDeeds }}"><span class="i i-database"></span> Pull deeds history</button></sc-if>
+    </div>
+    <div class="card">
+      <div class="card-title">Municipal valuation</div>
+      <sc-if value="{{ noRoll }}"><div class="muted small">Not on an imported valuation roll yet.</div></sc-if>
+      <sc-for list="{{ roll }}" as="m"><div class="list-row" style="padding:7px 0"><div class="grow small">{{ m.label }}</div><div class="small strong">{{ m.value }}</div></div></sc-for>
+    </div>
+    <div class="card">
+      <div class="card-title">What it costs to buy</div>
+      <div class="list-row" style="padding:6px 0"><div class="grow small">Bond (10% deposit, prime {{ rates.prime }})</div><div class="small strong">{{ rates.bond }}/m</div></div>
+      <div class="list-row" style="padding:6px 0"><div class="grow small">Gross income needed</div><div class="small strong">{{ rates.income }}/m</div></div>
+      <div class="list-row" style="padding:6px 0"><div class="grow small">Transfer duty</div><div class="small strong">{{ rates.duty }}</div></div>
+    </div>
+    <sc-if value="{{ hasDemo }}"><div class="card"><div class="card-title">{{ demo.title }}</div>
+      <sc-for list="{{ demo.rows }}" as="r"><div class="list-row" style="padding:5px 0"><div class="grow small">{{ r.k }}</div><div class="small strong">{{ r.v }}</div></div></sc-for></div></sc-if>
+    <sc-if value="{{ hasCrm }}"><div class="card"><div class="card-title">In our CRM</div>
+      <sc-for list="{{ crm }}" as="l"><div class="list-row" style="padding:6px 0"><div class="grow small strong">{{ l.title }}</div><div class="muted small">{{ l.status }}</div><div class="small">{{ l.price }}</div></div></sc-for></div></sc-if>
+  </div>
+</div>
+</sc-if>
+
+<style>
+  .ix-vgrid { display:grid; grid-template-columns:1.2fr 1fr; gap:22px; align-items:center; } @media (max-width:820px) { .ix-vgrid { grid-template-columns:1fr; } }
+  .ix-big { font-size:clamp(32px,4.5vw,44px); font-weight:800; letter-spacing:-.03em; color:#7a1528; line-height:1.05; margin-top:6px; }
+  .ix-band { position:relative; height:10px; border-radius:999px; background:linear-gradient(90deg,#f3d9de,#7a1528,#f3d9de); margin:16px 0 8px; }
+  .ix-band i { position:absolute; top:-5px; left:calc(50% - 10px); width:20px; height:20px; border-radius:50%; background:#fff; border:4px solid #7a1528; }
+  .ix-ring { width:70px; height:70px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; position:relative; flex-shrink:0; }
+  .ix-ring::after { content:''; position:absolute; inset:8px; border-radius:50%; background:#fff; } .ix-ring span { position:relative; z-index:1; }
+  .maplibregl-popup-content { font-family:'Plus Jakarta Sans',sans-serif; border-radius:12px; }
+</style>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], x: null, cond: 0 };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.ix = await import('../assets/insights.js');
+    this.setState(await this.app.shell('insights', ['admin', 'branch_manager', 'agent', 'hr', 'finance']));
+    this.load();
+  }
+
+  id() { return Number(this.app.param('id')); }
+
+  load = async (cond) => {
+    const q = cond ? '?condition=' + (cond / 100) : '';
+    const x = await this.app.run(() => this.app.api('/insights/properties/' + this.id() + q));
+    if (!x) return;
+    if (!this.style) this.style = (await this.app.api('/insights').catch(() => ({}))).map_style || 'https://tiles.openfreemap.org/styles/liberty';
+    this.setState({ x }, () => this.afterRender());
+  };
+
+  afterRender() {
+    const { x } = this.state;
+    const ix = this.ix;
+    setTimeout(() => {
+      const comps = (x.valuation.comparables || []);
+      const pts = (comps.length ? comps : (x.stats.recent_sales || [])).map((c) => ({ lat: c.lat, lng: c.lng, price: c.adjusted || c.price, label: c.property, id: c.property_id, sub: 'Sold ' + this.app.date(c.date) + ' · ' + ix.rand(c.price) }));
+      const subj = x.subject.lat != null ? { lat: x.subject.lat, lng: x.subject.lng } : null;
+      const key = JSON.stringify([subj, pts.length, x.valuation.estimate]);
+      if (key !== this.mapKey) { this.mapKey = key; ix.drawMap(document.getElementById('pmap'), { style: this.style, subject: subj, points: pts }); }
+      ix.paint('ptrend', ix.trendSvg(x.stats.trend));
+    }, 30);
+  }
+
+  onCond = (e) => {
+    const cond = Number(e.target.value);
+    this.setState({ cond });
+    clearTimeout(this.ct);
+    this.ct = setTimeout(() => this.load(cond), 250);
+  };
+
+  onAi = async () => {
+    const app = this.app;
+    const out = await app.form({ title: 'Score condition from photos', submitLabel: 'Score',
+      intro: 'Claude looks at the kitchen, bathrooms, finishes and wear, and adjusts the estimate by up to ±10%. Leave empty to use the CRM listing photo.',
+      fields: [{ name: 'photos', label: 'Photos (up to 6)', type: 'file', accept: 'image/*', multiple: true }],
+      onSubmit: (v) => { const fd = new FormData(); (v.photos || []).forEach((f) => fd.append('photos[]', f)); return app.api('/insights/properties/' + this.id() + '/condition', { method: 'POST', form: fd }); } });
+    if (out) {
+      const cond = Math.round(out.adjust * 100);
+      app.toast('Condition ' + out.condition + '/5, finishes ' + out.quality + '/5 — ' + out.notes);
+      this.setState({ cond }); this.load(cond);
+    }
+  };
+
+  onDeeds = async () => {
+    const out = await this.app.run(() => this.app.api('/insights/properties/' + this.id() + '/deeds', { method: 'POST' }));
+    if (out) { this.app.toast(out.message, out.ok ? 'ok' : 'danger'); if (out.ok) this.load(this.state.cond); }
+  };
+
+  onEdit = async () => {
+    const app = this.app;
+    const s = this.state.x.subject;
+    const out = await app.form({ title: 'Property details', submitLabel: 'Save', intro: 'Better details make sharper estimates. Size and bedrooms matter most.',
+      fields: [
+        { name: 'address', label: 'Street address', value: s.title && !s.scheme ? s.title.split(',')[0] : '' },
+        { name: 'suburb', label: 'Suburb', value: s.suburb || '', half: true },
+        { name: 'property_type', label: 'Type', type: 'select', half: true, value: s.property_type || 'house', options: Object.entries(this.ix.TYPES).map(([value, label]) => ({ value, label })) },
+        { name: 'beds', label: 'Bedrooms', type: 'number', value: s.beds ?? '', half: true },
+        { name: 'baths', label: 'Bathrooms', type: 'number', step: '0.5', value: s.baths ?? '', half: true },
+        { name: 'floor_m2', label: 'Floor size (m²)', type: 'number', value: s.floor_m2 ?? '', half: true },
+        { name: 'land_m2', label: 'Erf size (m²)', type: 'number', value: s.land_m2 ?? '', half: true },
+        { name: 'erf', label: 'Erf number', value: s.erf || '', half: true },
+        { name: 'unit', label: 'Unit (sectional title)', value: s.unit || '', half: true },
+      ],
+      onSubmit: (v) => app.api('/insights/properties/' + this.id(), { method: 'PUT', body: Object.fromEntries(Object.entries(v).filter(([, x]) => x !== '' && x != null)) }) });
+    if (out) { app.toast('Saved'); this.load(this.state.cond); }
+  };
+
+  onShare = async () => {
+    const app = this.app;
+    const out = await app.form({ title: 'Share a report', submitLabel: 'Create link', intro: 'Creates a branded report your client can open on any phone — you’ll see when they open it.',
+      fields: [
+        { name: 'type', label: 'Report', type: 'select', value: 'valuation', options: [{ value: 'valuation', label: 'Valuation report (for sellers)' }, { value: 'property', label: 'Property report (for buyers)' }] },
+        { name: 'note', label: 'Personal note (optional)', type: 'textarea', rows: 3, hint: 'e.g. “Great to meet you today — here’s what similar homes have sold for.”' },
+      ],
+      onSubmit: (v) => app.api('/insights/reports', { method: 'POST', body: { ...v, property_id: this.id(), condition: this.state.cond ? this.state.cond / 100 : undefined } }) });
+    if (!out) return;
+    let copied = false;
+    try { await navigator.clipboard.writeText(out.url); copied = true; } catch (e) { /* the link is shown below */ }
+    const text = 'Here is the ' + (out.title || 'property report') + ' I prepared for you: ' + out.url;
+    await app.form({ title: 'Report ready', submitLabel: 'Send on WhatsApp',
+      intro: (copied ? 'The link is copied. ' : '') + 'You’ll see in My Reports when your client opens it.\n\n' + out.url,
+      fields: [], onSubmit: async () => { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); return true; } });
+  };
+
+  renderVals() {
+    const { app, ix } = this;
+    const s = this.state;
+    const x = s.x;
+    const base = { ...(app ? app.shellVals(s) : {}), loading: !x, ready: !!x, onEdit: this.onEdit, onShare: this.onShare };
+    if (!x || !ix) return { ...base, p: { facts: [] }, v: {}, kpis: [], comps: [], street: [], safety: { groups: [] }, am: { cats: [] }, history: [], roll: [], rates: {}, demo: { rows: [] }, crm: [] };
+    const sj = x.subject;
+    const v = x.valuation;
+    const st = x.stats || {};
+    const c = v.confidence || 0;
+    const tone = c >= 75 ? ['#eaf3ee', '#2f7d5a'] : c >= 50 ? ['#fbf3e3', '#c07c1e'] : ['#f5e9e9', '#b42318'];
+    const typeLabel = ix.TYPES[sj.property_type] || 'Property';
+    const facts = [typeLabel, sj.beds != null && sj.beds + ' bed', sj.baths != null && sj.baths + ' bath', sj.floor_m2 && sj.floor_m2 + ' m² floor', sj.land_m2 && sj.land_m2 + ' m² erf',
+      sj.erf && 'Erf ' + sj.erf + (sj.portion ? ' ptn ' + sj.portion : ''), sj.scheme && sj.scheme + (sj.unit ? ' · unit ' + sj.unit : ''), sj.owner_type && 'Owner: ' + sj.owner_type].filter(Boolean);
+    const sf = x.safety;
+    const am = x.amenities;
+    const r = x.rates || {};
+    const demo = x.demographics;
+    const srcName = { crm: 'Our sale', pool: 'Shared', afrigis: 'Deeds', windeed: 'Deeds', lightstone: 'Deeds', searchworks: 'Deeds', import: 'Import' };
+    return {
+      ...base,
+      p: { trendTitle: 'Price trend · ' + (sj.suburb || 'the area'), streetTitle: 'Street activity · ' + ((sj.title || '').split(',')[0].replace(/^\d+\w?\s+/, '') || 'this street'), title: sj.title, kind: [sj.suburb, sj.town].filter(Boolean).join(', ') || typeLabel, facts, suburb: sj.suburb || 'the area', street: (sj.title || '').split(',')[0].replace(/^\d+\w?\s+/, '') || 'this street' },
+      v: { has: !!v.estimate, none: !v.estimate, estimate: v.estimate ? ix.rand(v.estimate) : 'No estimate yet', low: ix.short(v.low), high: ix.short(v.high), conf: c,
+        ring: { background: 'conic-gradient(#7a1528 ' + c + '%, #f1ebe7 0)' }, confBadge: { background: tone[0], color: tone[1] }, confLabel: v.confidence_label,
+        basis: (v.comparables || []).length + ' comparable sales' + (v.municipal_value ? ' + municipal value (area ratio ' + (v.municipal_ratio ?? 1) + ')' : '') + ' · area growth ' + v.annual_growth_percent + '%/yr',
+        condLabel: s.cond === 0 ? 'Average' : (s.cond > 0 ? '+' : '') + s.cond + '%' },
+      cond: s.cond, onCond: this.onCond, canAi: !!x.ai, onAi: this.onAi,
+      kpis: [
+        { l: 'Suburb median', v: ix.short(st.median_price), s: (st.sales || 0) + ' sales · 3 yrs' },
+        { l: 'Trend', v: ix.pct(st.growth_percent), s: 'first vs latest quarter', style: { color: (st.growth_percent || 0) >= 0 ? '#2f7d5a' : '#b42318' } },
+        { l: 'Time to sell', v: st.median_days_on_market != null ? Math.round(st.median_days_on_market) + ' days' : '—', s: st.sale_to_list_percent ? st.sale_to_list_percent + '% of asking' : 'median' },
+        { l: st.gross_yield_percent ? 'Rental yield' : 'Owners stay', v: st.gross_yield_percent ? st.gross_yield_percent + '%' : (st.avg_years_owned ? st.avg_years_owned + ' yrs' : '—'), s: st.median_rent ? 'median rent ' + ix.rand(st.median_rent) : 'average' },
+      ],
+      noComps: !(v.comparables || []).length, maxKm: 8,
+      comps: (v.comparables || []).slice(0, 15).map((cp) => ({ label: cp.property, href: './Property.html?id=' + cp.property_id, date: app.date(cp.date), price: ix.short(cp.price), adjusted: ix.short(cp.adjusted),
+        km: cp.km != null ? cp.km + ' km' : '—', beds: cp.beds ?? '—', size: cp.floor_m2 ? cp.floor_m2 + ' m²' : (cp.land_m2 ? cp.land_m2 + ' m² erf' : '—') })),
+      noTrend: (st.trend || []).filter((t) => t.median).length < 2,
+      noStreet: !(x.street && x.street.recent_sales.length),
+      street: x.street ? x.street.recent_sales.slice(0, 8).map((q) => ({ label: q.property, date: app.date(q.date), price: ix.short(q.price), href: './Property.html?id=' + q.property_id })) : [],
+      noSafety: !sf, hasSafety: !!sf,
+      safety: sf ? { title: 'Safety · ' + sf.precinct + ' SAPS ' + sf.latest_year, change: ix.pct(sf.change_percent), style: { color: (sf.change_percent || 0) <= 0 ? '#2f7d5a' : '#b42318' },
+        groups: sf.groups.map((g) => ({ group: g.group, count: g.count.toLocaleString('en-ZA'), change: g.change_percent != null ? ix.pct(g.change_percent) : '', style: { color: (g.change_percent || 0) <= 0 ? '#2f7d5a' : '#b42318', minWidth: '52px', textAlign: 'right' } })) } : { groups: [] },
+      noAm: !am || !Object.values(am.categories).some((q) => q.count), am: am ? { scoreText: 'Convenience ' + am.score + '/100', cats: Object.values(am.categories).filter((q) => q.count).map((q) => ({ label: q.label, text: q.count + ' · nearest ' + q.nearest[0].km + ' km' + (q.nearest[0].name ? ' · ' + q.nearest[0].name : '') })) } : { score: '—', cats: [] },
+      summary: x.summary,
+      noHistory: !x.history.length, history: x.history.map((h) => ({ date: app.date(h.date), price: ix.rand(h.price), src: srcName[h.source] || h.source })),
+      owned: x.owned_years, deeds: !!x.deeds_available, onDeeds: this.onDeeds,
+      noRoll: !x.municipal.length, roll: x.municipal.map((m) => ({ label: (m.roll || 'Roll') + ' ' + m.year + (m.category ? ' · ' + m.category : ''), value: ix.rand(m.value) })),
+      rates: { prime: r.prime + '%', bond: ix.rand(r.monthly_bond), income: ix.rand(r.income_needed), duty: ix.rand(r.transfer_duty) },
+      hasDemo: !!demo, demo: demo ? { title: 'People · ' + demo.name, rows: Object.entries(demo.data || {}).slice(0, 8).map(([k, val]) => ({ k: k.replace(/_/g, ' '), v: Number(val).toLocaleString('en-ZA') })) } : { rows: [] },
+      hasCrm: (x.crm_listings || []).length > 0, crm: (x.crm_listings || []).map((l) => ({ title: l.title, status: l.status, price: ix.short(Number(l.price)) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

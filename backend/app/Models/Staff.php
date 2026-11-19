@@ -58,6 +58,11 @@ class Staff extends Model
         return Deal::query()->where(fn ($q) => $q->where('listing_agent_id', $this->id)->orWhere('selling_agent_id', $this->id));
     }
 
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class, 'agent_id');
+    }
+
     public function leads(): HasMany
     {
         return $this->hasMany(Lead::class, 'assigned_agent_id');

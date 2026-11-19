@@ -1,0 +1,66 @@
+@@crumb
+Insights / My Reports
+@@actions
+<a class="btn btn-primary" href="./Explore.html"><span class="i i-search"></span> New report</a>
+@@body
+<div class="page-head">
+  <div><h1>Shared reports</h1><p>Every report you’ve shared, and when your clients opened it. A client opening a valuation twice is a seller getting ready — call them.</p></div>
+  <sc-if value="{{ canAll }}"><label class="small strong" style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked="{{ all }}" onChange="{{ onAll }}" /> Everyone’s reports</label></sc-if>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">Reports shared</div><div class="kpi-value">{{ k.total }}</div></div>
+  <div class="kpi"><div class="kpi-label">Opened</div><div class="kpi-value">{{ k.opened }}</div><div class="kpi-sub">{{ k.rate }} open rate</div></div>
+  <div class="kpi"><div class="kpi-label">Total opens</div><div class="kpi-value">{{ k.views }}</div></div>
+  <div class="kpi"><div class="kpi-label">Hot (opened 3+ times)</div><div class="kpi-value" style="color:#7a1528">{{ k.hot }}</div></div>
+</div>
+
+<div class="card flush">
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Report</th><th>Type</th><th>Created</th><th class="num">Opens</th><th>Last opened</th><th></th></tr></thead>
+    <tbody>
+      <sc-if value="{{ empty }}"><tr><td colspan="6" class="empty">No reports yet. Open a property or suburb in Explore and press “Share report”.</td></tr></sc-if>
+      <sc-for list="{{ rows }}" as="r"><tr>
+        <td><a class="strong" href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a></td>
+        <td><span class="badge" style="background:#f1ede9;color:#1c1a19">{{ r.type }}</span></td>
+        <td class="muted small">{{ r.created }}</td>
+        <td class="num"><span class="badge" style="{{ r.viewsStyle }}">{{ r.views }}</span></td>
+        <td class="muted small">{{ r.last }}</td>
+        <td class="num"><span class="btn-row" style="justify-content:flex-end"><button class="btn btn-sm" onClick="{{ r.onCopy }}" title="Copy link"><span class="i i-copy"></span></button><a class="btn btn-sm" href="{{ r.wa }}" target="_blank" rel="noopener" title="Send on WhatsApp"><span class="i i-whatsapp"></span></a><button class="btn btn-sm" onClick="{{ r.onDelete }}" title="Delete"><span class="i i-trash"></span></button></span></td>
+      </tr></sc-for>
+    </tbody>
+  </table></div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], data: null, all: false };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('insights-reports', ['admin', 'branch_manager', 'agent', 'hr', 'finance']));
+    this.load();
+  }
+
+  load = async () => { const data = await this.app.run(() => this.app.api('/insights/reports' + (this.state.all ? '?all=1' : ''))); if (data) this.setState({ data }); };
+  onAll = (e) => this.setState({ all: e.target.checked }, this.load);
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const rows = s.data ? s.data.data : [];
+    const opened = rows.filter((r) => r.views > 0).length;
+    return {
+      ...(app ? app.shellVals(s) : {}),
+      canAll: !!(s.me && ['admin', 'branch_manager'].includes(s.me.role)), all: s.all, onAll: this.onAll,
+      k: { total: rows.length, opened, rate: rows.length ? Math.round(opened / rows.length * 100) + '%' : '—', views: rows.reduce((a, r) => a + r.views, 0), hot: rows.filter((r) => r.views >= 3).length },
+      empty: !!s.data && !rows.length,
+      rows: rows.map((r) => ({
+        title: r.title, url: r.url + '?preview=1', type: r.type_label, created: app.date(r.created_at), views: r.views, last: r.last_viewed_at ? app.ago(r.last_viewed_at) : 'Not opened yet',
+        viewsStyle: r.views >= 3 ? { background: '#7a1528', color: '#fff' } : r.views ? { background: '#eaf3ee', color: '#2f7d5a' } : { background: '#f1ede9', color: '#9b958f' },
+        wa: 'https://wa.me/?text=' + encodeURIComponent('Here is the ' + r.title + ' report: ' + r.url),
+        onCopy: async () => { try { await navigator.clipboard.writeText(r.url); app.toast('Link copied'); } catch (e) { prompt('Report link', r.url); } },
+        onDelete: async () => { if (confirm('Delete this report? The link will stop working.') && (await app.run(() => app.api('/insights/reports/' + r.id, { method: 'DELETE' }), 'Deleted')) !== undefined) this.load(); },
+      })),
+    };
+  }
+}

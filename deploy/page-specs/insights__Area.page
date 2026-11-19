@@ -1,0 +1,233 @@
+@@crumb
+Insights / Area
+@@actions
+<a class="btn" href="./Explore.html"><span class="i i-arrow-left"></span> Explore</a>
+<button class="btn" onClick="{{ onWatch }}"><span class="i i-bell"></span> Watch</button>
+<button class="btn btn-primary" onClick="{{ onShare }}"><span class="i i-share"></span> Share report</button>
+@@body
+<div class="page-head" style="align-items:flex-end">
+  <div>
+    <div class="muted small" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase">{{ kind }}</div>
+    <h1 style="margin:4px 0 4px">{{ title }}</h1>
+    <p>{{ sub }}</p>
+  </div>
+  <div class="btn-row">
+    <sc-for list="{{ tabs }}" as="t"><button class="{{ t.cls }}" onClick="{{ t.onClick }}">{{ t.label }}</button></sc-for>
+  </div>
+</div>
+
+<sc-if value="{{ loading }}"><div class="card"><div class="muted">Crunching the numbers…</div></div></sc-if>
+
+<sc-if value="{{ tabOverview }}">
+<div class="grid grid-4" style="margin-bottom:16px">
+  <sc-for list="{{ kpis }}" as="k"><div class="kpi"><div class="kpi-label">{{ k.l }}</div><div class="kpi-value" style="{{ k.style }}">{{ k.v }}</div><div class="kpi-sub">{{ k.s }}</div></div></sc-for>
+</div>
+<div class="grid grid-main">
+  <div class="stack">
+    <div class="card flush"><div id="amap" style="height:420px;border-radius:14px"></div></div>
+    <div class="grid grid-2">
+      <div class="card"><div class="card-title">Price trend</div><div id="atrend"></div><sc-if value="{{ noTrend }}"><div class="muted small">Not enough sales for a trend yet.</div></sc-if></div>
+      <div class="card"><div class="card-title">How long owners stay</div>
+        <sc-for list="{{ ownership }}" as="o"><div style="display:grid;grid-template-columns:100px 1fr 40px;gap:10px;align-items:center;font-size:13px;margin:7px 0"><span>{{ o.band }}</span><div style="height:9px;border-radius:6px;background:#f1ebe7;overflow:hidden"><div style="{{ o.bar }}"></div></div><span class="muted" style="text-align:right">{{ o.count }}</span></div></sc-for>
+        <div class="muted small" style="margin-top:6px">{{ ownNote }}</div>
+      </div>
+    </div>
+    <sc-if value="{{ hasUnits }}">
+      <div class="card flush"><div style="padding:14px 16px 0" class="card-title">Units</div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Unit</th><th class="num">Size</th><th>Last sold</th><th class="num">Price</th><th class="num">Municipal</th><th class="num">Owned</th></tr></thead><tbody>
+        <sc-for list="{{ units }}" as="u"><tr><td><a href="{{ u.href }}">{{ u.unit }}</a></td><td class="num">{{ u.size }}</td><td>{{ u.sold }}</td><td class="num">{{ u.price }}</td><td class="num">{{ u.mv }}</td><td class="num">{{ u.owned }}</td></tr></sc-for>
+      </tbody></table></div></div>
+    </sc-if>
+    <div class="card flush"><div style="padding:14px 16px 0" class="card-title">Recent sales</div>
+      <sc-if value="{{ noSales }}"><div class="muted small" style="padding:0 16px 16px">No recorded sales here yet.</div></sc-if>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Property</th><th>Sold</th><th class="num">Price</th><th class="num">Beds</th><th class="num">Size</th></tr></thead><tbody>
+        <sc-for list="{{ sales }}" as="s"><tr><td><a href="{{ s.href }}">{{ s.label }}</a></td><td>{{ s.date }}</td><td class="num strong">{{ s.price }}</td><td class="num">{{ s.beds }}</td><td class="num">{{ s.size }}</td></tr></sc-for>
+      </tbody></table></div>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card"><div class="card-title">In a nutshell</div><p style="margin:0;line-height:1.6;font-size:14px">{{ summary }}</p></div>
+    <div class="card"><div class="card-title">Market</div>
+      <sc-for list="{{ facts }}" as="f"><div class="list-row" style="padding:6px 0"><div class="grow small">{{ f.k }}</div><div class="small strong">{{ f.v }}</div></div></sc-for>
+    </div>
+    <sc-if value="{{ hasSafety }}"><div class="card"><div class="card-title">{{ safety.title }}</div>
+      <div class="kpi-value" style="{{ safety.style }}">{{ safety.change }}</div><div class="muted small" style="margin-bottom:8px">reported crime vs the year before</div>
+      <sc-for list="{{ safety.groups }}" as="g"><div class="list-row" style="padding:5px 0"><div class="grow small">{{ g.group }}</div><div class="small strong">{{ g.count }}</div><div class="small" style="{{ g.style }}">{{ g.change }}</div></div></sc-for></div></sc-if>
+    <sc-if value="{{ hasAm }}"><div class="card"><div class="card-title">{{ am.title }}</div>
+      <sc-for list="{{ am.cats }}" as="c"><div class="list-row" style="padding:5px 0"><div class="grow small">{{ c.label }}</div><div class="muted small">{{ c.text }}</div></div></sc-for></div></sc-if>
+    <sc-if value="{{ hasMix }}"><div class="card"><div class="card-title">Who buys here</div>
+      <sc-for list="{{ mix }}" as="m"><div class="list-row" style="padding:5px 0"><div class="grow small">{{ m.k }}</div><div class="small strong">{{ m.v }}</div></div></sc-for></div></sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ tabShare }}">
+<div class="grid grid-2">
+  <div class="card"><div class="card-title">{{ share.salesTitle }}</div>
+    <sc-for list="{{ share.sales }}" as="a"><div style="display:grid;grid-template-columns:140px 1fr 48px;gap:10px;align-items:center;font-size:13px;margin:8px 0"><span style="{{ a.nameStyle }}">{{ a.name }}</span><div style="height:10px;border-radius:6px;background:#f1ebe7;overflow:hidden"><div style="{{ a.bar }}"></div></div><span class="strong" style="text-align:right">{{ a.pct }}</span></div></sc-for>
+    <sc-if value="{{ share.none }}"><div class="muted small">No sales recorded here in this period.</div></sc-if>
+  </div>
+  <div class="card"><div class="card-title">{{ share.listingsTitle }}</div>
+    <sc-for list="{{ share.listings }}" as="a"><div style="display:grid;grid-template-columns:140px 1fr 48px;gap:10px;align-items:center;font-size:13px;margin:8px 0"><span style="{{ a.nameStyle }}">{{ a.name }}</span><div style="height:10px;border-radius:6px;background:#f1ebe7;overflow:hidden"><div style="{{ a.bar }}"></div></div><span class="strong" style="text-align:right">{{ a.pct }}</span></div></sc-for>
+  </div>
+</div>
+<div class="card" style="margin-top:16px"><div class="card-title">Month by month</div>
+  <sc-for list="{{ share.monthly }}" as="m"><div style="display:grid;grid-template-columns:80px 1fr 90px;gap:10px;align-items:center;font-size:13px;margin:6px 0"><span>{{ m.month }}</span><div style="height:10px;border-radius:6px;background:#f1ebe7;overflow:hidden;display:flex"><div style="{{ m.own }}"></div><div style="{{ m.other }}"></div></div><span class="muted small" style="text-align:right">{{ m.text }}</span></div></sc-for>
+  <div class="muted small" style="margin-top:8px">Dark = your sales. Other agencies are anonymised; shared data comes from agencies that take part in data pooling.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ tabProspects }}">
+<div class="card flush">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px">
+    <div><div class="card-title" style="margin:0">Likely to sell</div><div class="muted small">Owners who have held their home {{ years }}+ years, ranked by time held and equity gained.</div></div>
+    <div class="btn-row"><select class="inp" onChange="{{ onYears }}" style="width:auto"><sc-for list="{{ yearOpts }}" as="y"><option value="{{ y.v }}" selected="{{ y.sel }}">{{ y.label }}</option></sc-for></select></div>
+  </div>
+  <sc-if value="{{ noProspects }}"><div class="muted small" style="padding:0 16px 16px">No long-held homes found here yet — prospects appear as sales history comes in (own sales, valuation rolls and deeds data).</div></sc-if>
+  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Property</th><th class="num">Owned</th><th>Bought</th><th class="num">Paid</th><th class="num">Municipal value</th><th class="num">Score</th></tr></thead><tbody>
+    <sc-for list="{{ prospects }}" as="p"><tr><td><a href="{{ p.href }}">{{ p.label }}</a><div class="muted small">{{ p.owner }}</div></td><td class="num">{{ p.years }}</td><td>{{ p.bought }}</td><td class="num">{{ p.paid }}</td><td class="num">{{ p.mv }}</td><td class="num"><span class="badge" style="{{ p.badge }}">{{ p.score }}</span></td></tr></sc-for>
+  </tbody></table></div>
+</div>
+</sc-if>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], x: null, share: null, prospects: null, tab: 'overview', years: 7 };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.ix = await import('../assets/insights.js');
+    this.setState(await this.app.shell('insights', ['admin', 'branch_manager', 'agent', 'hr', 'finance']));
+    const p = new URLSearchParams(location.search);
+    this.params = {};
+    ['suburb', 'area_id', 'lat', 'lng', 'km', 'street', 'property_type'].forEach((k) => { if (p.get(k)) this.params[k] = p.get(k); });
+    this.scheme = Number(p.get('scheme')) || null;
+    this.watch = Number(p.get('watch')) || null;
+    this.style = (await this.app.api('/insights').catch(() => ({}))).map_style || 'https://tiles.openfreemap.org/styles/liberty';
+    const tab = p.get('tab') || (this.watch ? 'prospects' : 'overview');
+    if (this.watch && tab !== 'prospects') this.setState({ tab: 'prospects' });
+    this.setTab(this.watch ? 'prospects' : tab);
+  }
+
+  qs() { return new URLSearchParams(this.params).toString(); }
+
+  setTab = async (tab) => {
+    this.setState({ tab });
+    if (tab === 'overview' && !this.state.x && !this.watch) {
+      const x = await this.app.run(() => this.app.api(this.scheme ? '/insights/schemes/' + this.scheme : '/insights/area?' + this.qs()));
+      if (x) this.setState({ x }, () => this.draw());
+    } else if (tab === 'overview') this.draw();
+    if (tab === 'share' && !this.state.share) {
+      const m = await this.app.run(() => this.app.api(this.scheme ? '/insights/schemes/' + this.scheme : '/insights/market?months=12&' + this.qs()));
+      if (m) this.setState({ share: m.share });
+    }
+    if (tab === 'prospects') this.loadProspects();
+  };
+
+  loadProspects = async () => {
+    const q = this.watch ? 'watch=' + this.watch : this.qs();
+    const r = await this.app.run(() => this.app.api('/insights/prospects?years=' + this.state.years + '&' + q));
+    if (r) this.setState({ prospects: r });
+  };
+
+  onYears = (e) => this.setState({ years: Number(e.target.value) }, this.loadProspects);
+
+  draw() {
+    const { x } = this.state;
+    if (!x) return;
+    const ix = this.ix;
+    setTimeout(() => {
+      const sales = (x.stats.recent_sales || []).map((s) => ({ lat: s.lat, lng: s.lng, price: s.price, label: s.property, id: s.property_id, sub: 'Sold ' + this.app.date(s.date) }));
+      const centre = this.params.lat ? { lat: Number(this.params.lat), lng: Number(this.params.lng) } : (x.subject.lat ? { lat: x.subject.lat, lng: x.subject.lng } : null);
+      ix.drawMap(document.getElementById('amap'), { style: this.style, subject: this.params.lat ? centre : null, points: sales, geometry: x.geometry });
+      ix.paint('atrend', ix.trendSvg(x.stats.trend));
+    }, 30);
+  }
+
+  onShare = async () => {
+    const app = this.app;
+    const out = await app.form({ title: 'Share a report', submitLabel: 'Create link', intro: 'A branded report your client opens on any phone. You’ll see when they open it.',
+      fields: [
+        { name: 'type', label: 'Report', type: 'select', value: this.scheme ? 'scheme' : 'area', options: this.scheme
+          ? [{ value: 'scheme', label: 'Estate / sectional scheme report' }] : [{ value: 'area', label: 'Area & street report' }, { value: 'market', label: 'Market insights (who sells here)' }] },
+        { name: 'note', label: 'Personal note (optional)', type: 'textarea', rows: 3 },
+      ],
+      onSubmit: (v) => app.api('/insights/reports', { method: 'POST', body: { ...v, ...this.params, scheme_id: this.scheme || undefined } }) });
+    if (!out) return;
+    try { await navigator.clipboard.writeText(out.url); } catch (e) { /* shown below */ }
+    const text = 'Here is the ' + out.title + ' report: ' + out.url;
+    await app.form({ title: 'Report ready', submitLabel: 'Send on WhatsApp', intro: 'The link is copied.\n\n' + out.url, fields: [],
+      onSubmit: async () => { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); return true; } });
+  };
+
+  onWatch = async () => {
+    const app = this.app;
+    const sub = this.params.suburb || (this.state.x && this.state.x.subject && this.state.x.subject.suburb);
+    if (!sub) { app.toast('Use “Watch” on the Explore map for a drawn area', 'danger'); return; }
+    const out = await app.form({ title: 'Watch ' + sub, submitLabel: 'Start watching', intro: 'Each Monday you get new sales, listings and price drops here, and long-held homes likely to sell.',
+      fields: [{ name: 'name', label: 'Name', required: true, value: sub }, { name: 'email_weekly', label: 'Email me weekly', type: 'checkbox', value: true }],
+      onSubmit: (v) => app.api('/insights/watches', { method: 'POST', body: { ...v, suburbs: [sub] } }) });
+    if (out) app.toast('Watching ' + out.name);
+  };
+
+  renderVals() {
+    const { app, ix } = this;
+    const s = this.state;
+    const x = s.x;
+    const tabs = [['overview', 'Overview'], ['share', 'Who sells here'], ['prospects', 'Likely to sell']].filter(([k]) => !(this.watch && k !== 'prospects'));
+    const base = { ...(app ? app.shellVals(s) : {}), onShare: this.onShare, onWatch: this.onWatch,
+      tabs: tabs.map(([k, label]) => ({ label, cls: 'btn btn-sm' + (s.tab === k ? ' btn-primary' : ''), onClick: () => this.setTab(k) })),
+      tabOverview: s.tab === 'overview' && !!x, tabShare: s.tab === 'share' && !!s.share, tabProspects: s.tab === 'prospects' && !!s.prospects,
+      loading: (s.tab === 'overview' && !x) || (s.tab === 'share' && !s.share) || (s.tab === 'prospects' && !s.prospects),
+      years: s.years, onYears: this.onYears,
+      yearOpts: [3, 5, 7, 10, 15].map((y) => ({ v: y, label: y + '+ years', sel: y === s.years })) };
+    const p = this.params || {};
+    const title = this.scheme ? (x ? x.subject.title : '…') : p.street ? p.street + (p.suburb ? ', ' + p.suburb : '') : p.suburb ? p.suburb : this.watch ? 'My farming area' : p.lat ? 'Map area (' + Number(p.km).toFixed(1) + ' km radius)' : (x ? x.subject.title : '…');
+    const kind = this.scheme ? (x && x.subject.kind === 'estate' ? 'Estate' : 'Sectional title scheme') : p.street ? 'Street' : p.suburb ? 'Suburb' : this.watch ? 'Farming area' : 'Area';
+    const prospects = (s.prospects ? s.prospects.data : []).map((q) => ({ label: q.label, href: './Property.html?id=' + q.id, owner: [q.suburb, q.owner_type && 'owner: ' + q.owner_type].filter(Boolean).join(' · '),
+      years: q.years ? q.years + ' yrs' : '—', bought: app.date(q.bought), paid: ix.short(q.paid), mv: ix.short(q.municipal_value), score: q.score,
+      badge: q.score >= 70 ? { background: '#7a1528', color: '#fff' } : q.score >= 45 ? { background: '#fbf3e3', color: '#c07c1e' } : { background: '#f1ede9', color: '#6b6660' } }));
+    const sh = s.share;
+    const shRows = (rows) => (rows || []).slice(0, 10).map((a) => ({ name: a.agency === 'You' ? 'Your agency' : a.agency, pct: a.percent + '%', nameStyle: a.agency === 'You' ? { fontWeight: 800, color: '#7a1528' } : {},
+      bar: { width: a.percent + '%', height: '100%', background: a.agency === 'You' ? '#7a1528' : '#c9b8b0', borderRadius: 6 } }));
+    const shareV = sh ? { salesTitle: 'Share of sales · last ' + sh.months + ' months (' + sh.sales_total + ')', listingsTitle: 'Share of listings (' + sh.listings_total + ')', none: !sh.sales.length, sales: shRows(sh.sales), listings: shRows(sh.listings),
+      monthly: sh.monthly.map((m) => { const max = Math.max(...sh.monthly.map((q) => q.count), 1); return { month: m.month, text: m.own + ' of ' + m.count,
+        own: { width: (m.own / max * 100) + '%', background: '#7a1528' }, other: { width: ((m.count - m.own) / max * 100) + '%', background: '#d8cbc5' } }; }) } : { sales: [], listings: [], monthly: [] };
+    if (!x || !ix) return { ...base, title, kind, sub: '', kpis: [], ownership: [], units: [], sales: [], facts: [], safety: { groups: [] }, am: { cats: [] }, mix: [], share: shareV, prospects, noProspects: !!s.prospects && !prospects.length };
+    const st = x.stats;
+    const sf = x.safety;
+    const am = x.amenities;
+    const own = st.ownership || [];
+    const omax = Math.max(1, ...own.map((o) => o.count));
+    const mixNames = { natural: 'Private individuals', company: 'Companies', trust: 'Trusts', state: 'State', unknown: 'Not recorded' };
+    const mixTotal = Object.values(st.buyer_mix || {}).reduce((a, b) => a + b, 0);
+    return {
+      ...base, title, kind,
+      sub: (st.properties || 0).toLocaleString('en-ZA') + ' properties · ' + (st.sales || 0) + ' sales in 3 years · ' + (st.active_listings || 0) + ' for sale now',
+      kpis: [
+        { l: 'Median sale price', v: ix.short(st.median_price), s: 'middle 50%: ' + ix.short(st.p25) + ' – ' + ix.short(st.p75) },
+        { l: 'Price trend', v: ix.pct(st.growth_percent), s: 'first vs latest quarter', style: { color: (st.growth_percent || 0) >= 0 ? '#2f7d5a' : '#b42318' } },
+        { l: 'Time to sell', v: st.median_days_on_market != null ? Math.round(st.median_days_on_market) + ' days' : '—', s: st.sale_to_list_percent ? st.sale_to_list_percent + '% of first asking' : 'median days on market' },
+        { l: 'Turnover', v: st.turnover_percent != null ? st.turnover_percent + '%' : '—', s: 'of homes sold in the last year' },
+      ],
+      noTrend: (st.trend || []).filter((t) => t.median).length < 2,
+      ownership: own.map((o) => ({ band: o.band, count: o.count, bar: { width: (o.count / omax * 100) + '%', height: '100%', background: '#7a1528', borderRadius: 6 } })),
+      ownNote: st.avg_years_owned ? 'Average ' + st.avg_years_owned + ' years since the last sale.' : '',
+      hasUnits: !!(x.units && x.units.length),
+      units: (x.units || []).map((u) => ({ unit: u.unit || '—', href: './Property.html?id=' + u.property_id, size: u.floor_m2 ? u.floor_m2 + ' m²' : '—', sold: app.date(u.last_sale), price: ix.short(u.price), mv: ix.short(u.municipal_value), owned: u.owned_years ? u.owned_years + ' yrs' : '—' })),
+      noSales: !(st.recent_sales || []).length,
+      sales: (st.recent_sales || []).map((q) => ({ label: q.property, href: './Property.html?id=' + q.property_id, date: app.date(q.date), price: ix.rand(q.price), beds: q.beds ?? '—', size: q.floor_m2 ? q.floor_m2 + ' m²' : (q.land_m2 ? q.land_m2 + ' m² erf' : '—') })),
+      summary: x.summary || '',
+      facts: [
+        { k: 'Average price', v: ix.rand(st.average_price) }, { k: 'Lowest – highest', v: ix.short(st.low) + ' – ' + ix.short(st.high) },
+        { k: 'Price per m²', v: st.median_per_m2 ? ix.rand(st.median_per_m2) : '—' }, { k: 'Asking now (median)', v: ix.short(st.median_asking) },
+        { k: 'Listings with a price drop', v: st.price_reductions_percent != null ? st.price_reductions_percent + '%' : '—' },
+        { k: 'Median rent', v: st.median_rent ? ix.rand(st.median_rent) + '/m' : '—' }, { k: 'Gross rental yield', v: st.gross_yield_percent ? st.gross_yield_percent + '%' : '—' },
+        { k: 'Bond on the median (prime)', v: x.rates && x.rates.monthly_bond ? ix.rand(x.rates.monthly_bond) + '/m' : '—' },
+      ],
+      hasSafety: !!sf, safety: sf ? { title: 'Safety · ' + sf.precinct + ' SAPS ' + sf.latest_year, change: ix.pct(sf.change_percent), style: { color: (sf.change_percent || 0) <= 0 ? '#2f7d5a' : '#b42318' },
+        groups: sf.groups.map((g) => ({ group: g.group, count: g.count.toLocaleString('en-ZA'), change: g.change_percent != null ? ix.pct(g.change_percent) : '', style: { color: (g.change_percent || 0) <= 0 ? '#2f7d5a' : '#b42318', minWidth: '52px', textAlign: 'right' } })) } : { groups: [] },
+      hasAm: !!am && Object.values(am.categories).some((q) => q.count), am: am ? { title: 'Nearby · convenience ' + am.score + '/100', cats: Object.values(am.categories).filter((q) => q.count).map((q) => ({ label: q.label, text: q.count + ' · nearest ' + q.nearest[0].km + ' km' })) } : { cats: [] },
+      hasMix: mixTotal > 0, mix: Object.entries(st.buyer_mix || {}).map(([k, n]) => ({ k: mixNames[k] || k, v: Math.round(n / mixTotal * 100) + '%' })),
+      share: shareV, prospects, noProspects: !!s.prospects && !prospects.length,
+    };
+  }
+}

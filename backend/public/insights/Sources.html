@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Insights / <span style="color:#1c1a19;font-weight:700">Data Sources</span></div>
+      <div class="btn-row"><a class="btn" href="./Explore.html"><span class="i i-insights"></span> Explore</a></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>Data sources</h1><p>Free South African data works straight away. Paid sources (deeds, Lightstone, Google, AI) are ready — paste the keys from the provider and switch them on.</p></div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">Sources connected</div><div class="kpi-value">{{ k.on }}</div><div class="kpi-sub">of {{ k.all }}</div></div>
+  <div class="kpi"><div class="kpi-label">Valuation-roll entries</div><div class="kpi-value">{{ k.roll }}</div></div>
+  <div class="kpi"><div class="kpi-label">Paid lookups · this month</div><div class="kpi-value">{{ k.lookups }}</div><div class="kpi-sub">{{ k.cost }}</div></div>
+  <div class="kpi"><div class="kpi-label">Imports</div><div class="kpi-value">{{ k.imports }}</div><div class="kpi-sub">files loaded</div></div>
+</div>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <div class="card-title" style="margin:4px 0 0">Free sources</div>
+    <sc-for list="{{ free }}" as="c">
+      <div class="card ix-src">
+        <div class="ix-src-head">
+          <div class="grow"><div class="strong">{{ c.name }}</div><div class="muted small">{{ c.about }}</div></div>
+          <label class="ix-switch" title="{{ c.switchTitle }}"><input type="checkbox" checked="{{ c.enabled }}" onChange="{{ c.onToggle }}" /><span></span></label>
+        </div>
+        <div class="ix-src-foot">
+          <span class="badge" style="{{ c.badge }}">{{ c.status }}</span><span class="muted small grow">{{ c.message }}</span>
+          <sc-if value="{{ c.canTest }}"><button class="btn btn-sm" onClick="{{ c.onTest }}">{{ c.testLabel }}</button></sc-if>
+          <sc-if value="{{ c.canImport }}"><button class="btn btn-sm btn-primary" onClick="{{ c.onImport }}"><span class="i i-upload"></span> Import file</button></sc-if>
+        </div>
+      </div>
+    </sc-for>
+
+    <div class="card-title" style="margin:10px 0 0">Paid sources — switch on with your keys</div>
+    <sc-for list="{{ paid }}" as="c">
+      <div class="card ix-src">
+        <div class="ix-src-head">
+          <div class="grow"><div class="strong">{{ c.name }} <span class="badge" style="background:#fbf3e3;color:#c07c1e;margin-left:4px">Paid</span></div><div class="muted small">{{ c.about }}</div></div>
+          <label class="ix-switch"><input type="checkbox" checked="{{ c.enabled }}" onChange="{{ c.onToggle }}" /><span></span></label>
+        </div>
+        <div class="ix-src-foot">
+          <span class="badge" style="{{ c.badge }}">{{ c.status }}</span><span class="muted small grow">{{ c.message }}</span>
+          <button class="btn btn-sm" onClick="{{ c.onKeys }}"><span class="i i-key"></span> {{ c.keysLabel }}</button>
+          <sc-if value="{{ c.canTest }}"><button class="btn btn-sm" onClick="{{ c.onTest }}">Test</button></sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">Where to get the free data</div>
+      <ul class="muted" style="margin:0;padding-left:18px;line-height:1.75;font-size:13px">
+        <li><b>Valuation rolls</b> — each municipality publishes its General Valuation Roll (e.g. <a href="https://www.capetown.gov.za/Family%20and%20home/residential-property-and-houses/property-valuations/general-and-supplementary-valuations" target="_blank" rel="noopener">City of Cape Town GV2025</a>). Save as CSV, import with the municipality’s preset.</li>
+        <li><b>Crime statistics</b> — <a href="https://www.saps.gov.za/services/crimestats.php" target="_blank" rel="noopener">SAPS crime stats</a> or the station-level data on <a href="https://www.datafirst.uct.ac.za/" target="_blank" rel="noopener">DataFirst (UCT)</a>.</li>
+        <li><b>Schools</b> — the <a href="https://www.education.gov.za/Programmes/EMIS/EMISDownloads.aspx" target="_blank" rel="noopener">DBE EMIS masterlist</a> (CSV per province).</li>
+        <li><b>Census 2022</b> — <a href="https://census.statssa.gov.za/" target="_blank" rel="noopener">Stats SA</a> municipal and ward profiles.</li>
+        <li><b>Boundaries</b> — ward outlines from the <a href="https://www.demarcation.org.za/" target="_blank" rel="noopener">Municipal Demarcation Board</a>; convert shapefiles to GeoJSON at <a href="https://mapshaper.org/" target="_blank" rel="noopener">mapshaper.org</a>.</li>
+      </ul>
+      <p class="muted small" style="margin:10px 0 0">Files bigger than {{ maxMb }} MB: upload with cPanel File Manager and run <code>php artisan insights:import valuation_roll path/to/file.csv --preset=cape_town</code> once from a cron.</p>
+    </div>
+    <div class="card flush">
+      <div class="card-title" style="padding:14px 16px 0">Recent imports</div>
+      <sc-if value="{{ noImports }}"><div class="muted small" style="padding:0 16px 16px">Nothing imported yet.</div></sc-if>
+      <sc-for list="{{ imports }}" as="i"><div class="list-row" style="padding:9px 16px;border-top:1px solid #f1ede9"><div class="grow"><div class="small strong">{{ i.label }}</div><div class="muted small">{{ i.meta }}</div></div><span class="badge" style="{{ i.badge }}">{{ i.status }}</span></div></sc-for>
+    </div>
+    <div class="card">
+      <div class="card-title">Privacy (POPIA)</div>
+      <p class="muted small" style="margin:0;line-height:1.6">Insights stores properties, prices and dates — never your clients’ names, ID numbers or contact details. Deeds owner details from paid sources are used only for the lookup and are not copied into reports. Every paid lookup is logged.</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ix-src { padding:16px 18px; } .ix-src-head { display:flex; gap:14px; align-items:flex-start; } .ix-src-foot { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid #f1ede9; }
+  .ix-switch { position:relative; width:42px; height:24px; flex-shrink:0; } .ix-switch input { opacity:0; width:0; height:0; }
+  .ix-switch span { position:absolute; inset:0; border-radius:999px; background:#d8d2cd; transition:.2s; cursor:pointer; }
+  .ix-switch span::after { content:''; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+  .ix-switch input:checked + span { background:#7a1528; } .ix-switch input:checked + span::after { transform:translateX(18px); }
+</style>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], data: null, busy: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('insights-sources', ['admin']));
+    this.load();
+  }
+
+  load = async () => { const data = await this.app.run(() => this.app.api('/insights/sources')); if (data) this.setState({ data }); };
+
+  replace(c) { this.setState({ data: { ...this.state.data, connectors: this.state.data.connectors.map((x) => (x.key === c.key ? c : x)) } }); }
+
+  toggle = async (c, on) => {
+    const out = await this.app.run(() => this.app.api('/insights/sources/' + c.key, { method: 'PUT', body: { enabled: on } }), on ? c.name + ' switched on' : c.name + ' switched off');
+    if (out) this.replace(out);
+  };
+
+  test = async (c) => {
+    this.setState({ busy: c.key });
+    const out = await this.app.api('/insights/sources/' + c.key + '/test', { method: 'POST' }).catch((e) => ({ ok: false, message: e.message }));
+    this.setState({ busy: null });
+    this.app.toast(out.message, out.ok ? 'ok' : 'danger');
+    if (out.connector) this.replace(out.connector);
+  };
+
+  keys = async (c) => {
+    const app = this.app;
+    const out = await app.form({ title: c.name + ' — keys', submitLabel: 'Save', wide: true,
+      intro: c.about + '\n\nPaste the details from your ' + c.name + ' account. Saved keys are encrypted and never shown again — leave a field blank to keep what is saved.',
+      fields: [...c.fields.map((f) => ({ name: f.name, label: f.label + (f.set && f.secret ? ' (saved)' : ''), type: f.secret ? 'password' : 'text', value: f.secret ? '' : (f.value || ''),
+        hint: f.name === 'lookup_url' ? 'Copy the property search endpoint from the provider’s API documentation. Use {address}, {erf}, {township}, {sg_code}, {scheme} or {unit} where the search terms go.' : '' })),
+        { name: 'enabled', label: 'Switch on', type: 'checkbox', value: true }],
+      onSubmit: (v) => { const { enabled, ...credentials } = v; return app.api('/insights/sources/' + c.key, { method: 'PUT', body: { enabled, credentials } }); } });
+    if (out) { this.replace(out); app.toast(out.ready ? c.name + ' is ready — press Test' : 'Saved — fill in every field to switch it on'); }
+  };
+
+  importFile = async (c) => {
+    const app = this.app;
+    const d = this.state.data;
+    const extra = {
+      valuation_roll: [
+        { name: 'preset', label: 'Municipality', type: 'select', value: 'cape_town', options: d.presets },
+        { name: 'municipality', label: 'Municipality name (only for “Other”)', half: true },
+        { name: 'year', label: 'Roll year', type: 'number', half: true, hint: 'e.g. 2025' },
+        { name: 'roll', label: 'Roll name', hint: 'e.g. GV2025 or SV3', half: true },
+      ],
+      census: [{ name: 'level', label: 'Level', type: 'select', value: 'municipality', options: [{ value: 'municipality', label: 'Municipality' }, { value: 'ward', label: 'Ward' }, { value: 'district', label: 'District' }] }],
+      boundaries: [
+        { name: 'area_kind', label: 'These outlines are', type: 'select', value: 'suburb', options: [{ value: 'suburb', label: 'Suburbs' }, { value: 'ward', label: 'Wards' }, { value: 'precinct', label: 'Police precincts' }, { value: 'municipality', label: 'Municipalities' }] },
+        { name: 'name_field', label: 'Name field (optional)', hint: 'Which property holds the area name, if not detected (e.g. SP_NAME, COMPNT_NM).' },
+      ],
+    }[c.key] || [];
+    const out = await app.form({ title: 'Import — ' + c.name, submitLabel: 'Import', wide: true,
+      intro: c.key === 'boundaries' ? 'Upload a GeoJSON file (FeatureCollection of polygons).' : 'Upload a CSV. Columns are recognised by their usual names — you don’t need to rename them. Up to ' + d.max_upload_mb + ' MB here.',
+      fields: [{ name: 'file', label: 'File', type: 'file', required: true, accept: c.key === 'boundaries' ? '.geojson,.json' : '.csv,.txt' }, ...extra],
+      onSubmit: (v) => app.api('/insights/imports', { method: 'POST', form: app.formData({ ...v, kind: c.key }) }) });
+    if (out) { app.toast(out.rows + ' rows: ' + out.created + ' new, ' + out.updated + ' updated, ' + out.skipped + ' skipped'); this.load(); }
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const d = s.data;
+    const list = d ? d.connectors : [];
+    const status = (c) => (!c.ready ? (c.enabled ? ['Needs keys', 'warn'] : ['Off', 'muted'])
+      : c.last_status === 'error' ? ['Problem', 'danger']
+      : c.kind === 'import' && !c.records ? ['Ready to import', 'info']
+      : ['Connected', 'ok']);
+    const row = (c) => {
+      const [label, tone] = status(c);
+      const importable = ['valuation_roll', 'crime', 'census', 'schools', 'boundaries'].includes(c.key);
+      return {
+        name: c.name, about: c.about, enabled: c.enabled, status: label, badge: app ? app.badge(tone) : {},
+        message: [c.last_message, c.last_sync_at && app.ago(c.last_sync_at), c.records ? c.records.toLocaleString('en-ZA') + ' records' : ''].filter(Boolean).join(' · '),
+        switchTitle: c.enabled ? 'Switch off' : 'Switch on',
+        onToggle: (e) => this.toggle(c, e.target.checked),
+        canTest: !importable && (c.tier === 'free' || c.ready), testLabel: s.busy === c.key ? 'Testing…' : c.key === 'crm' ? 'Sync now' : 'Test',
+        onTest: () => this.test(c), canImport: importable && c.enabled, onImport: () => this.importFile(c),
+        onKeys: () => this.keys(c), keysLabel: c.fields.some((f) => f.set) ? 'Change keys' : 'Add keys',
+      };
+    };
+    return {
+      ...(app ? app.shellVals(s) : {}),
+      k: d ? { on: list.filter((c) => c.ready).length, all: list.length, roll: (list.find((c) => c.key === 'valuation_roll') || {}).records?.toLocaleString('en-ZA') || '0',
+        lookups: d.lookups_month.count, cost: d.lookups_month.cost ? 'R ' + d.lookups_month.cost.toFixed(2) : 'no cost yet', imports: d.imports.length } : { on: '…', all: '…', roll: '…', lookups: '…', cost: '', imports: '…' },
+      free: list.filter((c) => c.tier === 'free').map(row), paid: list.filter((c) => c.tier === 'paid').map(row),
+      maxMb: d ? d.max_upload_mb : 64,
+      noImports: !!d && !d.imports.length,
+      imports: d ? d.imports.map((i) => ({ label: i.label, meta: [i.connector.replace('_', ' '), i.rows + ' rows', i.created + ' new', i.updated + ' updated', i.skipped + ' skipped', app.ago(i.at)].join(' · ') + (i.notes ? ' — ' + i.notes : ''),
+        status: i.status, badge: app.badge(i.status === 'done' ? 'ok' : i.status === 'failed' ? 'danger' : 'warn') })) : [],
+    };
+  }
+}
+</script>
+</body>
+</html>

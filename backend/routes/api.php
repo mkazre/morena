@@ -267,6 +267,35 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::get('listings/{listing}', [V1\ToolsController::class, 'listing']);
             Route::get('cma', [V1\ToolsController::class, 'cma']);
         });
+        // Property Insights: everyone on staff can research and share; data sources are admin-only.
+        Route::prefix('insights')->middleware($staffRoles)->group(function () {
+            Route::get('/', [V1\InsightsController::class, 'overview']);
+            Route::get('search', [V1\InsightsController::class, 'search'])->middleware('throttle:90,1');
+            Route::post('locate', [V1\InsightsController::class, 'locate'])->middleware('throttle:30,1');
+            Route::get('properties/{property}', [V1\InsightsController::class, 'property'])->whereNumber('property');
+            Route::put('properties/{property}', [V1\InsightsController::class, 'updateProperty'])->whereNumber('property');
+            Route::post('properties/{property}/deeds', [V1\InsightsController::class, 'deeds'])->whereNumber('property')->middleware('throttle:20,1');
+            Route::post('properties/{property}/condition', [V1\InsightsController::class, 'condition'])->whereNumber('property')->middleware('throttle:10,1');
+            Route::get('area', [V1\InsightsController::class, 'area']);
+            Route::get('schemes/{scheme}', [V1\InsightsController::class, 'scheme'])->whereNumber('scheme');
+            Route::get('market', [V1\InsightsController::class, 'market']);
+            Route::post('valuation', [V1\InsightsController::class, 'valuation']);
+            Route::get('map', [V1\InsightsController::class, 'map']);
+            Route::get('prospects', [V1\InsightsController::class, 'prospects']);
+            Route::get('reports', [V1\InsightsController::class, 'reportsIndex']);
+            Route::post('reports', [V1\InsightsController::class, 'storeReport'])->middleware('throttle:30,1');
+            Route::delete('reports/{report}', [V1\InsightsController::class, 'destroyReport'])->whereNumber('report');
+            Route::get('watches', [V1\InsightsController::class, 'watches']);
+            Route::post('watches', [V1\InsightsController::class, 'storeWatch']);
+            Route::put('watches/{watch}', [V1\InsightsController::class, 'updateWatch'])->whereNumber('watch');
+            Route::delete('watches/{watch}', [V1\InsightsController::class, 'destroyWatch'])->whereNumber('watch');
+            Route::middleware('role:admin')->group(function () {
+                Route::get('sources', [V1\InsightsSourcesController::class, 'index']);
+                Route::put('sources/{key}', [V1\InsightsSourcesController::class, 'update'])->where('key', '[a-z_]+');
+                Route::post('sources/{key}/test', [V1\InsightsSourcesController::class, 'test'])->where('key', '[a-z_]+')->middleware('throttle:20,1');
+                Route::post('imports', [V1\InsightsSourcesController::class, 'import']);
+            });
+        });
         Route::middleware($sales)->group(function () {
             Route::get('deals/{deal}/comments', [V1\WorkspaceController::class, 'comments']);
             Route::post('deals/{deal}/comments', [V1\WorkspaceController::class, 'addComment']);

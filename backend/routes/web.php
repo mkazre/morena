@@ -48,6 +48,11 @@ Route::prefix('card/{slug}')->where(['slug' => '[a-z0-9-]{2,80}'])->group(functi
     Route::post('lead', [\App\Http\Controllers\CardController::class, 'lead'])->middleware('throttle:6,1');
 });
 
+// Property Insights (public): shared report links and the "What's my home worth?" valuation widget.
+Route::get('/insights/r/{token}', [\App\Http\Controllers\InsightsPublicController::class, 'report'])->where('token', '[A-Za-z0-9]{20,40}')->middleware('throttle:120,1');
+Route::get('/insights/worth', [\App\Http\Controllers\InsightsPublicController::class, 'worth'])->middleware('throttle:120,1');
+Route::post('/insights/worth', [\App\Http\Controllers\InsightsPublicController::class, 'estimate'])->middleware('throttle:5,1');
+
 // POPIA opt-out link in every marketing email (birthday, anniversary, group mailings).
 Route::get('/optout/{token}', [\App\Http\Controllers\OptOutController::class, 'show'])->where('token', '[A-Za-z0-9]{4,40}')->middleware('throttle:30,1');
 Route::post('/optout/{token}', [\App\Http\Controllers\OptOutController::class, 'store'])->where('token', '[A-Za-z0-9]{4,40}')->middleware('throttle:10,1');

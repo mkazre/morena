@@ -14,7 +14,7 @@ export const NAV_ICONS = {
   'fin-journals': 'journal', 'fin-accounts': 'accounts', 'fin-contacts': 'contacts', 'fin-payroll': 'payroll', 'fin-reports': 'reports',
   'fin-planning': 'recurring', 'fin-settings': 'sliders', commission: 'wallet', documents: 'documents', training: 'courses',
   'rentals-board': 'pipeline', rentals: 'listings', 'rental-stages': 'settings', 'trust-overview': 'shield',
-  profile: 'profile', 'staff-docs': 'documents', 'staff-file': 'documents', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection', card: 'card', cards: 'card',
+  insights: 'insights', 'insights-reports': 'reports', 'insights-sources': 'database', profile: 'profile', 'staff-docs': 'documents', 'staff-file': 'documents', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection', card: 'card', cards: 'card',
 };
 
 // Accounting module — shared by admins and the "finance" role.
@@ -45,6 +45,11 @@ const RENTAL_BOOKS_SECTION = { title: 'Rentals Accounting', items: bookItems('re
 const TRUST_SECTION = { title: 'Trust Account', items: [
   { key: 'trust-overview', label: 'Trust Overview', href: '../rentals/Trust.html' },
   ...bookItems('trust', 't', ['fin-dashboard', 'fin-payroll', 'fin-planning']).map((i) => i.key === 'tfin-contacts' ? { ...i, label: 'Tenants & Landlords' } : i.key === 'tfin-payments' ? { ...i, label: 'Receipts & Payments' } : i),
+]};
+
+const INSIGHTS_SECTION = { title: 'Property Insights', items: [
+  { key: 'insights', label: 'Explore & Map', href: '../insights/Explore.html' },
+  { key: 'insights-reports', label: 'My Reports', href: '../insights/Reports.html' },
 ]};
 
 // Every staff role gets the same personal workspace.
@@ -81,6 +86,7 @@ export function getNavForRole(role) {
         { key: 'pipeline-settings', label: 'Pipeline Settings', href: '../sales/PipelineSettings.html' },
         { key: 'commission-settings', label: 'Commission Settings', href: '../sales/CommissionSettings.html' },
       ]},
+      { ...INSIGHTS_SECTION, items: [...INSIGHTS_SECTION.items, { key: 'insights-sources', label: 'Data Sources', href: '../insights/Sources.html' }] },
       { title: 'People', items: [
         { key: 'staff', label: 'Staff Directory', href: '../hr/StaffDirectory.html' },
         { key: 'contracts', label: 'Contracts', href: '../hr/Contracts.html' },
@@ -130,6 +136,7 @@ export function getNavForRole(role) {
         { key: 'targets', label: 'My Targets', href: '../sales/Targets.html' },
         { key: 'profile', label: 'My Profile', href: '../portal/MyProfile.html' },
       ]},
+      INSIGHTS_SECTION,
       WORK_SECTION,
     ],
     manager: [
@@ -145,6 +152,7 @@ export function getNavForRole(role) {
         { key: 'targets', label: 'Targets', href: '../sales/Targets.html' },
         { key: 'records', label: 'Records Hub', href: '../docs/Records.html' },
       ]},
+      INSIGHTS_SECTION,
       WORK_SECTION,
     ],
     hr: [

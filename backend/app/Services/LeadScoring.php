@@ -10,7 +10,7 @@ use App\Models\Lead;
  */
 class LeadScoring
 {
-    public const SOURCE = ['referral' => 30, 'business_card' => 26, 'walk_in' => 24, 'website' => 20, 'portal' => 18, 'whatsapp' => 16];
+    public const SOURCE = ['referral' => 30, 'valuation' => 28, 'business_card' => 26, 'walk_in' => 24, 'website' => 20, 'portal' => 18, 'whatsapp' => 16];
 
     public const STATUS = ['new' => 0, 'contacted' => 10, 'qualified' => 25, 'converted' => 0, 'lost' => 0];
 

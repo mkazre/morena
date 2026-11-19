@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Insights / <span style="color:#1c1a19;font-weight:700">My Reports</span></div>
+      <div class="btn-row"><a class="btn btn-primary" href="./Explore.html"><span class="i i-search"></span> New report</a></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>Shared reports</h1><p>Every report you’ve shared, and when your clients opened it. A client opening a valuation twice is a seller getting ready — call them.</p></div>
+  <sc-if value="{{ canAll }}"><label class="small strong" style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked="{{ all }}" onChange="{{ onAll }}" /> Everyone’s reports</label></sc-if>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">Reports shared</div><div class="kpi-value">{{ k.total }}</div></div>
+  <div class="kpi"><div class="kpi-label">Opened</div><div class="kpi-value">{{ k.opened }}</div><div class="kpi-sub">{{ k.rate }} open rate</div></div>
+  <div class="kpi"><div class="kpi-label">Total opens</div><div class="kpi-value">{{ k.views }}</div></div>
+  <div class="kpi"><div class="kpi-label">Hot (opened 3+ times)</div><div class="kpi-value" style="color:#7a1528">{{ k.hot }}</div></div>
+</div>
+
+<div class="card flush">
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Report</th><th>Type</th><th>Created</th><th class="num">Opens</th><th>Last opened</th><th></th></tr></thead>
+    <tbody>
+      <sc-if value="{{ empty }}"><tr><td colspan="6" class="empty">No reports yet. Open a property or suburb in Explore and press “Share report”.</td></tr></sc-if>
+      <sc-for list="{{ rows }}" as="r"><tr>
+        <td><a class="strong" href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a></td>
+        <td><span class="badge" style="background:#f1ede9;color:#1c1a19">{{ r.type }}</span></td>
+        <td class="muted small">{{ r.created }}</td>
+        <td class="num"><span class="badge" style="{{ r.viewsStyle }}">{{ r.views }}</span></td>
+        <td class="muted small">{{ r.last }}</td>
+        <td class="num"><span class="btn-row" style="justify-content:flex-end"><button class="btn btn-sm" onClick="{{ r.onCopy }}" title="Copy link"><span class="i i-copy"></span></button><a class="btn btn-sm" href="{{ r.wa }}" target="_blank" rel="noopener" title="Send on WhatsApp"><span class="i i-whatsapp"></span></a><button class="btn btn-sm" onClick="{{ r.onDelete }}" title="Delete"><span class="i i-trash"></span></button></span></td>
+      </tr></sc-for>
+    </tbody>
+  </table></div>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], data: null, all: false };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('insights-reports', ['admin', 'branch_manager', 'agent', 'hr', 'finance']));
+    this.load();
+  }
+
+  load = async () => { const data = await this.app.run(() => this.app.api('/insights/reports' + (this.state.all ? '?all=1' : ''))); if (data) this.setState({ data }); };
+  onAll = (e) => this.setState({ all: e.target.checked }, this.load);
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const rows = s.data ? s.data.data : [];
+    const opened = rows.filter((r) => r.views > 0).length;
+    return {
+      ...(app ? app.shellVals(s) : {}),
+      canAll: !!(s.me && ['admin', 'branch_manager'].includes(s.me.role)), all: s.all, onAll: this.onAll,
+      k: { total: rows.length, opened, rate: rows.length ? Math.round(opened / rows.length * 100) + '%' : '—', views: rows.reduce((a, r) => a + r.views, 0), hot: rows.filter((r) => r.views >= 3).length },
+      empty: !!s.data && !rows.length,
+      rows: rows.map((r) => ({
+        title: r.title, url: r.url + '?preview=1', type: r.type_label, created: app.date(r.created_at), views: r.views, last: r.last_viewed_at ? app.ago(r.last_viewed_at) : 'Not opened yet',
+        viewsStyle: r.views >= 3 ? { background: '#7a1528', color: '#fff' } : r.views ? { background: '#eaf3ee', color: '#2f7d5a' } : { background: '#f1ede9', color: '#9b958f' },
+        wa: 'https://wa.me/?text=' + encodeURIComponent('Here is the ' + r.title + ' report: ' + r.url),
+        onCopy: async () => { try { await navigator.clipboard.writeText(r.url); app.toast('Link copied'); } catch (e) { prompt('Report link', r.url); } },
+        onDelete: async () => { if (confirm('Delete this report? The link will stop working.') && (await app.run(() => app.api('/insights/reports/' + r.id, { method: 'DELETE' }), 'Deleted')) !== undefined) this.load(); },
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -32,6 +32,11 @@ class AppServiceProvider extends ServiceProvider
             return new \Illuminate\Filesystem\FilesystemAdapter(new \League\Flysystem\Filesystem($adapter, $config), $adapter, $config);
         });
 
+        // Property Insights: every listing, sale and rental feeds the insights engine as it is saved (never blocks the save).
+        \App\Models\Listing::saved(fn ($l) => \App\Services\Insights\CrmSync::quietly(fn ($s) => $s->listing($l)));
+        \App\Models\Deal::saved(fn ($d) => \App\Services\Insights\CrmSync::quietly(fn ($s) => $s->deal($d->loadMissing('listing'))));
+        \App\Models\Rental::saved(fn ($r) => \App\Services\Insights\CrmSync::quietly(fn ($s) => $s->rental($r)));
+
         // Behind cPanel's Apache the app may not see the original scheme; keep generated links (upload links,
         // reset emails) on https whenever APP_URL is https.
         if (str_starts_with((string) config('app.url'), 'https://')) {

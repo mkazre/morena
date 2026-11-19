@@ -1,0 +1,288 @@
+@@crumb
+Insights / Explore
+@@actions
+<a class="btn" href="./Reports.html"><span class="i i-documents"></span> My reports</a>
+<sc-if value="{{ isAdmin }}"><a class="btn" href="./Sources.html"><span class="i i-settings"></span> Data sources</a></sc-if>
+@@body
+<div class="ix-hero">
+  <div class="ix-hero-in">
+    <div class="ix-eyebrow">Property Insights</div>
+    <h1>Know every street in your market.</h1>
+    <p>Search a property, suburb, street or sectional scheme for sales history, value estimates, trends, safety, schools and who’s selling.</p>
+    <div class="ix-search">
+      <span class="i i-search"></span>
+      <input id="ixq" placeholder="Address, erf number, suburb or complex name…" value="{{ q }}" onInput="{{ onQuery }}" onKeyDown="{{ onKey }}" autocomplete="off" />
+      <sc-if value="{{ searching }}"><span class="ix-spin"></span></sc-if>
+    </div>
+    <sc-if value="{{ hasResults }}">
+      <div class="ix-results">
+        <sc-for list="{{ results }}" as="g">
+          <div class="ix-rgroup">{{ g.title }}</div>
+          <sc-for list="{{ g.items }}" as="it"><a class="ix-ritem" href="{{ it.href }}" onClick="{{ it.onClick }}"><span class="{{ it.icon }}"></span><span class="grow"><b>{{ it.label }}</b><span class="muted small"> {{ it.sub }}</span></span><span class="muted small">{{ it.kind }}</span></a></sc-for>
+        </sc-for>
+      </div>
+    </sc-if>
+    <div class="ix-quick">
+      <span class="muted small">Popular:</span>
+      <sc-for list="{{ topSuburbs }}" as="t"><a class="ix-chip" href="{{ t.href }}">{{ t.suburb }}</a></sc-for>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin:18px 0 16px">
+  <div class="kpi"><div class="kpi-label">Properties tracked</div><div class="kpi-value">{{ k.properties }}</div><div class="kpi-sub">{{ k.valued }} with municipal values</div></div>
+  <div class="kpi"><div class="kpi-label">Sales · last 12 months</div><div class="kpi-value">{{ k.sales }}</div><div class="kpi-sub">own + shared + deeds data</div></div>
+  <div class="kpi"><div class="kpi-label">Homes for sale now</div><div class="kpi-value">{{ k.listings }}</div><div class="kpi-sub">in the market feed</div></div>
+  <div class="kpi"><div class="kpi-label">Prime rate</div><div class="kpi-value">{{ k.prime }}</div><div class="kpi-sub">SA Reserve Bank</div></div>
+</div>
+
+<div class="grid grid-main">
+  <div class="card flush">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px 10px">
+      <div class="btn-row" style="flex-wrap:wrap">
+        <sc-for list="{{ layers }}" as="l"><button class="{{ l.cls }}" onClick="{{ l.onClick }}">{{ l.label }}</button></sc-for>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" onClick="{{ onAnalyse }}" title="Statistics for what you see on the map"><span class="i i-analytics"></span> Analyse this view</button>
+        <button class="btn btn-sm" onClick="{{ onWatchView }}" title="Weekly email of new sales and listings here"><span class="i i-bell"></span> Watch</button>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div id="imap" style="height:560px;border-top:1px solid #e8e3e0"></div>
+      <div class="ix-legend">{{ legend }}</div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">Recent sales</div>
+      <sc-if value="{{ noSales }}"><div class="muted small">No sales recorded yet — they appear as deals register, valuation rolls are imported and deeds data is connected.</div></sc-if>
+      <sc-for list="{{ sales }}" as="s"><a class="list-row" href="{{ s.href }}" style="padding:8px 0;text-decoration:none;color:inherit"><div class="grow"><div class="small strong">{{ s.property }}</div><div class="muted small">{{ s.when }}</div></div><div class="strong small" style="color:#7a1528">{{ s.price }}</div></a></sc-for>
+    </div>
+    <div class="card">
+      <div class="card-title">Busiest suburbs · 12 months</div>
+      <sc-for list="{{ topSuburbs }}" as="t"><a class="list-row" href="{{ t.href }}" style="padding:7px 0;text-decoration:none;color:inherit"><div class="grow small strong">{{ t.suburb }}</div><div class="muted small">{{ t.sales }} sales · {{ t.median }}</div></a></sc-for>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="card-title" style="margin:0">My farming areas</div><a class="small strong" href="#" onClick="{{ onNewWatch }}">+ Add</a></div>
+      <sc-if value="{{ noWatches }}"><div class="muted small" style="margin-top:8px">Watch your suburbs to get a weekly email of new sales, listings and price drops — and see long-held homes likely to sell.</div></sc-if>
+      <sc-for list="{{ watches }}" as="w"><div class="list-row" style="padding:8px 0"><div class="grow"><div class="small strong">{{ w.name }}</div><div class="muted small">{{ w.sub }}</div></div><a class="link small" href="{{ w.prospects }}">Prospects</a><a class="link small" style="color:#b42318" onClick="{{ w.onDelete }}">Remove</a></div></sc-for>
+    </div>
+    <div class="card">
+      <div class="card-title">Data sources</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <sc-for list="{{ sources }}" as="s"><span class="badge" style="{{ s.style }}" title="{{ s.title }}">{{ s.name }}</span></sc-for>
+      </div>
+      <sc-if value="{{ isAdmin }}"><a class="small strong" href="./Sources.html" style="display:inline-block;margin-top:10px">Manage data sources →</a></sc-if>
+    </div>
+    <div class="card">
+      <div class="card-title">“What’s my home worth?” widget</div>
+      <p class="muted small" style="margin:0 0 10px">Put it on your website, WhatsApp status and show-day boards. Sellers get an instant range; you get the lead and a full valuation report.</p>
+      <div class="btn-row"><a class="btn btn-sm" href="{{ widgetUrl }}" target="_blank" rel="noopener">Open</a><button class="btn btn-sm" onClick="{{ onCopyWidget }}">Copy my link</button></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ix-hero { position:relative; border-radius:20px; overflow:visible; background:linear-gradient(135deg,#1c1a19 0%,#3a1018 55%,#7a1528 100%); color:#fff; padding:30px 28px; }
+  .ix-hero::after { content:''; position:absolute; inset:0; border-radius:20px; background:radial-gradient(600px 240px at 90% 0%,rgba(255,255,255,.12),transparent 70%); pointer-events:none; }
+  .ix-hero-in { position:relative; z-index:2; max-width:760px; }
+  .ix-eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.7; }
+  .ix-hero h1 { font-size:clamp(24px,3.2vw,34px); margin:8px 0 6px; letter-spacing:-.02em; color:#fff; }
+  .ix-hero p { margin:0 0 18px; opacity:.8; font-size:14.5px; }
+  .ix-search { display:flex; align-items:center; gap:10px; background:#fff; border-radius:14px; padding:4px 14px; box-shadow:0 16px 40px rgba(0,0,0,.25); color:#1c1a19; }
+  .ix-search input { flex:1; border:0; outline:0; font:inherit; font-size:16px; padding:12px 0; background:transparent; min-width:0; }
+  .ix-spin { width:16px; height:16px; border-radius:50%; border:2px solid #e8e3e0; border-top-color:#7a1528; animation:ixs .8s linear infinite; } @keyframes ixs { to { transform:rotate(360deg); } }
+  .ix-results { position:absolute; left:0; right:0; margin-top:8px; background:#fff; color:#1c1a19; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.25); padding:8px; z-index:20; max-height:420px; overflow:auto; }
+  .ix-rgroup { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6b6660; padding:8px 10px 4px; }
+  .ix-ritem { display:flex; gap:10px; align-items:center; padding:9px 10px; border-radius:10px; color:inherit; text-decoration:none; font-size:14px; }
+  .ix-ritem:hover, .ix-ritem.on { background:#f8f4f1; }
+  .ix-quick { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; } .ix-quick .muted { color:rgba(255,255,255,.65) !important; }
+  .ix-chip { padding:5px 11px; border-radius:999px; background:rgba(255,255,255,.12); color:#fff; font-size:12.5px; font-weight:600; text-decoration:none; }
+  .ix-chip:hover { background:rgba(255,255,255,.22); }
+  .ix-legend { position:absolute; left:12px; bottom:12px; background:rgba(255,255,255,.95); border-radius:10px; padding:7px 11px; font-size:12px; font-weight:600; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+  .maplibregl-popup-content { font-family:'Plus Jakarta Sans',sans-serif; border-radius:12px; padding:12px 14px; box-shadow:0 10px 30px rgba(0,0,0,.18); }
+</style>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], data: null, q: '', results: null, searching: false, layer: 'sales', active: -1 };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('insights', ['admin', 'branch_manager', 'agent', 'hr', 'finance']));
+    const data = await this.app.run(() => this.app.api('/insights'));
+    if (data) this.setState({ data }, () => this.initMap());
+    document.addEventListener('click', (e) => { if (!e.target.closest('.ix-search') && !e.target.closest('.ix-results')) this.setState({ results: null }); });
+  }
+
+  // ---- map ----------------------------------------------------------------------------------------
+  loadMapLib() {
+    if (window.maplibregl) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'; document.head.appendChild(css);
+      const s = document.createElement('script'); s.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+
+  async initMap() {
+    try { await this.loadMapLib(); } catch (e) { this.app.toast('The map could not load — check your internet connection', 'danger'); return; }
+    const el = document.getElementById('imap');
+    if (!el || this.map) return;
+    const watch = Number(this.app.param('watch')) || null;
+    this.map = new maplibregl.Map({ container: el, style: this.state.data.map_style, center: [28.23, -25.78], zoom: 11, attributionControl: { compact: true } });
+    this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    this.map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: false }), 'top-right');
+    this.map.on('load', () => {
+      this.map.addSource('pts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      this.map.addLayer({ id: 'heat', type: 'heatmap', source: 'pts', layout: { visibility: 'none' }, paint: {
+        'heatmap-weight': ['interpolate', ['linear'], ['get', 'price'], 0, 0, 5000000, 1], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 10, 12, 16, 40],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(122,21,40,0)', 0.3, '#f3c4cf', 0.6, '#e2607e', 1, '#7a1528'] } });
+      this.map.addLayer({ id: 'dots', type: 'circle', source: 'pts', paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 16, 9],
+        'circle-color': ['case', ['==', ['get', 'mine'], true], '#1c1a19', ['interpolate', ['linear'], ['coalesce', ['get', 'price'], 0], 0, '#f1b6c2', 1500000, '#e2607e', 3500000, '#a3203b', 8000000, '#561020']],
+        'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5, 'circle-opacity': 0.92 } });
+      this.map.on('click', 'dots', (e) => {
+        const p = e.features[0].properties;
+        const price = p.price ? this.app.randShort(Number(p.price), false) : '';
+        const extra = this.state.layer === 'prospects' ? 'Same owner ' + p.years + ' years' : (p.date ? 'Sold ' + this.app.date(p.date) : 'Asking price');
+        const box = document.createElement('div');
+        const t = document.createElement('div'); t.style.cssText = 'font-weight:700;margin-bottom:2px'; t.textContent = p.label;
+        const m = document.createElement('div'); m.style.cssText = 'color:#6b6660;font-size:12px;margin-bottom:8px'; m.textContent = [price, extra].filter(Boolean).join(' · ');
+        const a = document.createElement('a'); a.href = './Property.html?id=' + Number(p.id); a.textContent = 'Open property →'; a.style.cssText = 'font-weight:700;color:#7a1528';
+        box.append(t, m, a);
+        new maplibregl.Popup({ offset: 10 }).setLngLat(e.lngLat).setDOMContent(box).addTo(this.map);
+      });
+      this.map.on('mouseenter', 'dots', () => { this.map.getCanvas().style.cursor = 'pointer'; });
+      this.map.on('mouseleave', 'dots', () => { this.map.getCanvas().style.cursor = ''; });
+      this.map.on('moveend', () => this.loadLayer());
+      this.loadLayer(true); // start where the data is
+      if (watch) this.app.toast('Showing long-held homes (likely to sell) — switch layers above');
+      if (watch) this.setLayer('prospects');
+    });
+  }
+
+  async loadLayer(fit) {
+    if (!this.map) return;
+    const b = this.map.getBounds();
+    const layer = this.state.layer === 'heat' ? 'sales' : this.state.layer;
+    const bbox = fit ? '16,-35,33,-22' : [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()].map((n) => n.toFixed(5)).join(',');
+    const seq = (this.seq = (this.seq || 0) + 1);
+    const data = await this.app.api('/insights/map?layer=' + layer + '&bbox=' + bbox + '&months=36').catch(() => null);
+    if (!data || seq !== this.seq || !this.map.getSource('pts')) return;
+    this.map.getSource('pts').setData(data);
+    this.count = data.features.length;
+    this.setState({ tick: Date.now() });
+    if (fit && data.features.length) {
+      const bb = new maplibregl.LngLatBounds();
+      data.features.forEach((f) => bb.extend(f.geometry.coordinates));
+      this.map.fitBounds(bb, { padding: 60, maxZoom: 14, duration: 0 });
+    }
+  }
+
+  setLayer(layer) {
+    this.setState({ layer }, () => {
+      if (!this.map) return;
+      this.map.setLayoutProperty('heat', 'visibility', layer === 'heat' ? 'visible' : 'none');
+      this.map.setLayoutProperty('dots', 'visibility', layer === 'heat' ? 'none' : 'visible');
+      this.loadLayer();
+    });
+  }
+
+  viewScope() {
+    const c = this.map.getCenter(); const b = this.map.getBounds();
+    const km = Math.max(0.3, Math.min(20, (b.getNorth() - b.getSouth()) * 111 / 2));
+    return { lat: c.lat.toFixed(6), lng: c.lng.toFixed(6), km: km.toFixed(2) };
+  }
+
+  onAnalyse = () => { if (!this.map) return; const s = this.viewScope(); location.href = './Area.html?lat=' + s.lat + '&lng=' + s.lng + '&km=' + s.km; };
+
+  onWatchView = async () => {
+    if (!this.map) return;
+    const b = this.map.getBounds();
+    const ring = [[b.getWest(), b.getSouth()], [b.getEast(), b.getSouth()], [b.getEast(), b.getNorth()], [b.getWest(), b.getNorth()], [b.getWest(), b.getSouth()]];
+    const out = await this.app.form({ title: 'Watch this area', submitLabel: 'Start watching', intro: 'Everything inside the map view becomes your farming area. Each Monday you get new sales, listings and price drops here.',
+      fields: [{ name: 'name', label: 'Name', required: true, value: 'My area' }, { name: 'email_weekly', label: 'Email me weekly', type: 'checkbox', value: true }],
+      onSubmit: (v) => this.app.api('/insights/watches', { method: 'POST', body: { ...v, geometry: { type: 'Polygon', coordinates: [ring] } } }) });
+    if (out) { this.app.toast('Watching ' + out.name); this.refresh(); }
+  };
+
+  onNewWatch = async (e) => {
+    e.preventDefault();
+    const out = await this.app.form({ title: 'Watch suburbs', submitLabel: 'Start watching', intro: 'List the suburbs you farm. Each Monday you get new sales, listings and price drops — and long-held homes likely to sell.',
+      fields: [{ name: 'name', label: 'Name', required: true, value: 'My farming area' }, { name: 'suburbs', label: 'Suburbs (one per line)', type: 'lines', rows: 4, required: true },
+        { name: 'email_weekly', label: 'Email me weekly', type: 'checkbox', value: true }],
+      onSubmit: (v) => this.app.api('/insights/watches', { method: 'POST', body: { ...v, suburbs: String(v.suburbs || '').split(/\n|,/).map((x) => x.trim()).filter(Boolean) } }) });
+    if (out) { this.app.toast('Watching ' + out.name); this.refresh(); }
+  };
+
+  refresh = async () => { const data = await this.app.api('/insights').catch(() => null); if (data) this.setState({ data }); };
+
+  // ---- search -------------------------------------------------------------------------------------
+  onQuery = (e) => {
+    const q = e.target.value;
+    this.setState({ q, active: -1 });
+    clearTimeout(this.qt);
+    if (q.trim().length < 2) { this.setState({ results: null }); return; }
+    this.qt = setTimeout(async () => {
+      this.setState({ searching: true });
+      const r = await this.app.api('/insights/search?q=' + encodeURIComponent(q.trim())).catch(() => null);
+      if (this.state.q === q) this.setState({ results: r, searching: false }); else this.setState({ searching: false });
+    }, 280);
+  };
+
+  onKey = (e) => {
+    const items = [...document.querySelectorAll('.ix-ritem')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const n = Math.max(0, Math.min(items.length - 1, this.state.active + (e.key === 'ArrowDown' ? 1 : -1)));
+      items.forEach((it, i) => it.classList.toggle('on', i === n));
+      this.setState({ active: n });
+    } else if (e.key === 'Enter' && items.length) { e.preventDefault(); items[Math.max(0, this.state.active)].click(); }
+  };
+
+  locate = async (e, a) => {
+    e.preventDefault();
+    const out = await this.app.run(() => this.app.api('/insights/locate', { method: 'POST', body: { address: a.label, lat: a.lat, lng: a.lng, suburb: a.suburb } }));
+    if (out) location.href = './Property.html?id=' + out.id;
+  };
+
+  onCopyWidget = async () => {
+    try { await navigator.clipboard.writeText(this.widgetUrl); this.app.toast('Link copied'); } catch (e) { prompt('Valuation widget link', this.widgetUrl); }
+  };
+
+  renderVals() {
+    const { app } = this;
+    const s = this.state;
+    const d = s.data;
+    const money = (n) => (app && n ? app.randShort(n, false) : '—');
+    const r = s.results;
+    const groups = r ? [
+      { title: 'Properties', items: r.properties.map((p) => ({ label: p.label, sub: p.suburb || '', kind: 'Property', icon: 'i i-listings', href: './Property.html?id=' + p.id })) },
+      { title: 'Estates & sectional schemes', items: r.schemes.map((x) => ({ label: x.name, sub: x.suburb || '', kind: x.kind === 'estate' ? 'Estate' : 'Scheme', icon: 'i i-staff', href: './Area.html?scheme=' + x.id })) },
+      { title: 'Suburbs', items: r.suburbs.map((x) => ({ label: x, sub: '', kind: 'Suburb', icon: 'i i-target', href: './Area.html?suburb=' + encodeURIComponent(x) })) },
+      { title: 'Addresses', items: (r.addresses || []).map((a) => ({ label: [a.house_number, a.road].filter(Boolean).join(' ') || a.label.split(',')[0], sub: [a.suburb, a.town].filter(Boolean).join(', '), kind: 'Look up', icon: 'i i-search', href: '#', onClick: (e) => this.locate(e, a) })) },
+    ].filter((g) => g.items.length) : [];
+    const me = s.me || {};
+    this.widgetUrl = location.origin + '/insights/worth' + (me.card_slug ? '?agent=' + me.card_slug : '');
+    const layerDefs = [['sales', 'Sold'], ['listings', 'For sale'], ['rentals', 'To let'], ['prospects', 'Likely to sell'], ['heat', 'Price heatmap']];
+    const legends = { sales: 'Sold homes · darker = higher price', listings: 'Homes for sale · black = your listings', rentals: 'Homes to let', prospects: 'Same owner 7+ years — likely to sell', heat: 'Where the higher-priced sales are' };
+    return {
+      ...(app ? app.shellVals(s) : {}),
+      isAdmin: me.role === 'admin',
+      q: s.q, onQuery: this.onQuery, onKey: this.onKey, searching: s.searching, hasResults: groups.length > 0, results: groups,
+      k: d ? { properties: d.counts.properties.toLocaleString('en-ZA'), valued: d.counts.valued.toLocaleString('en-ZA'), sales: d.counts.sales_12m.toLocaleString('en-ZA'),
+        listings: d.counts.active_listings.toLocaleString('en-ZA'), prime: d.prime + '%' } : { properties: '…', valued: '…', sales: '…', listings: '…', prime: '…' },
+      layers: layerDefs.map(([k, label]) => ({ label, cls: 'btn btn-sm' + (s.layer === k ? ' btn-primary' : ''), onClick: () => this.setLayer(k) })),
+      legend: legends[s.layer] + (this.count != null ? ' · ' + this.count.toLocaleString('en-ZA') + ' in view' : ''),
+      onAnalyse: this.onAnalyse, onWatchView: this.onWatchView, onNewWatch: this.onNewWatch, onCopyWidget: this.onCopyWidget, widgetUrl: this.widgetUrl,
+      noSales: !!d && !d.recent_sales.length,
+      sales: d ? d.recent_sales.map((x) => ({ property: x.property, when: [x.suburb, app.date(x.date)].filter(Boolean).join(' · '), price: money(x.price), href: './Property.html?id=' + x.property_id })) : [],
+      topSuburbs: d ? d.top_suburbs.map((t) => ({ suburb: t.suburb, sales: t.sales, median: money(t.median), href: './Area.html?suburb=' + encodeURIComponent(t.suburb) })) : [],
+      noWatches: !!d && !d.my_watches.length,
+      watches: d ? d.my_watches.map((w) => ({ name: w.name, sub: (w.suburbs || []).join(', ') || 'Drawn area', prospects: './Area.html?watch=' + w.id + '&tab=prospects',
+        onDelete: async () => { if (confirm('Stop watching ' + w.name + '?') && (await app.run(() => app.api('/insights/watches/' + w.id, { method: 'DELETE' }), 'Removed')) !== undefined) this.refresh(); } })) : [],
+      sources: d ? d.sources.map((x) => ({ name: x.name, title: x.on ? 'Connected' : (x.tier === 'paid' ? 'Paid — add keys to switch on' : 'Switched off'),
+        style: x.on ? { background: '#eaf3ee', color: '#2f7d5a' } : { background: '#f1ede9', color: '#9b958f' } })) : [],
+    };
+  }
+}
