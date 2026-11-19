@@ -184,47 +184,108 @@ class Importers
     }
 
     /**
-     * SAPS crime statistics. Accepts the long format (station, category, year/period, count) or the wide format
-     * SAPS publishes (station, category, then one column per financial year like "2023/2024" or "April 2023 to March 2024").
+     * DataFirst (UCT) "SAPS Annual Crime Records" columns → crime categories. Each row is one police station for one
+     * financial year. Subtotal lines that would double-count are labelled "(part of aggravated robbery)" or "(total)".
+     */
+    public const SAPS_COLUMNS = [
+        'murder' => 'Murder', 'attempted_murder' => 'Attempted murder', 'assault_gbh' => 'Assault with grievous bodily harm', 'common_assault' => 'Common assault',
+        'aggr_robbery' => 'Robbery with aggravating circumstances', 'common_robbery' => 'Common robbery',
+        'carjacking' => 'Carjacking (part of aggravated robbery)', 'truck_hijacking' => 'Truck hijacking (part of aggravated robbery)',
+        'robbery_res' => 'Robbery at residential premises (part of aggravated robbery)', 'robbery_nonres' => 'Robbery at non-residential premises (part of aggravated robbery)',
+        'bank_robbery' => 'Bank robbery (part of aggravated robbery)', 'cash_transit_robbery' => 'Cash-in-transit robbery (part of aggravated robbery)',
+        'rape' => 'Rape', 'sexual_assault' => 'Sexual assault', 'attempted_sexoff' => 'Attempted sexual offences', 'contact_sexoff' => 'Contact sexual offences',
+        'sexual_offences' => 'Sexual offences (total)', 'police_detected_sexoff' => 'Sexual offences detected by police', 'kidnapping' => 'Kidnapping',
+        'burglary_res' => 'Burglary at residential premises', 'burglary_nonres' => 'Burglary at non-residential premises', 'vehicle_theft' => 'Theft of motor vehicle',
+        'theft_from_vehicle' => 'Theft out of or from motor vehicle', 'stock_theft' => 'Stock theft', 'other_theft' => 'All theft not mentioned elsewhere',
+        'shoplifting' => 'Shoplifting', 'commercial_crime' => 'Commercial crime', 'arson' => 'Arson', 'malicious_damage' => 'Malicious damage to property',
+        'illegal_firearms' => 'Illegal possession of firearms and ammunition', 'drug_crime' => 'Drug-related crime', 'dui' => 'Driving under the influence',
+    ];
+
+    /**
+     * SAPS crime statistics. Reads three layouts:
+     *  - DataFirst station-year rows (year, station, …, one column per crime type) — also records each station's position;
+     *  - long rows (station, category, year/period, count);
+     *  - SAPS's wide sheets (station, category, then one column per financial year).
      */
     private function crime(string $path): array
     {
         $c = ['rows' => 0, 'created' => 0, 'updated' => 0, 'skipped' => 0];
+        $stations = [];
+        $sapsCols = [];
+        foreach (self::SAPS_COLUMNS as $key => $label) {
+            $sapsCols[self::norm($key)] = $label;
+        }
         foreach (self::read($path) as $row) {
             $c['rows']++;
             $station = self::pick($row, ['station', 'police station', 'precinct', 'policing precinct', 'station name']);
             $category = self::pick($row, ['category', 'crime category', 'crime', 'crime type', 'subcategory']);
             $province = self::pick($row, ['province', 'prov']);
-            if (! $station || ! $category) {
+            if (! $station) {
                 $c['skipped']++;
 
                 continue;
             }
-            $periods = [];
-            if (($count = self::pick($row, ['count', 'total', 'value', 'number', 'cases'])) !== null && ($p = self::pick($row, ['period', 'year', 'financial year', 'fy']))) {
-                $periods[$p] = $count;
-            } else {
-                foreach ($row as $k => $v) {
-                    if (preg_match('/(20\d{2})\D+(20\d{2})/', $k) || preg_match('/^(20\d{2})$/', $k)) {
-                        $periods[$k] = $v;
+            $station = Geo::suburb($station);
+            $records = []; // [category, period, count]
+            if (! $category && array_intersect_key($row, $sapsCols)) {
+                $period = self::pick($row, ['year', 'fiscal year', 'financial year', 'period', 'fy']);
+                foreach ($sapsCols as $k => $label) {
+                    if (isset($row[$k]) && $row[$k] !== '') {
+                        $records[] = [$label, $period, $row[$k]];
+                    }
+                }
+                // Remember where the station is: properties then use their nearest station's figures.
+                $lat = self::money(self::pick($row, ['latitude', 'lat']));
+                $lng = self::money(self::pick($row, ['longitude', 'long', 'lng', 'lon']));
+                if ($lat && $lng && abs($lat) > 0.1 && ! isset($stations[$station])) {
+                    $stations[$station] = [$lat, $lng, self::pick($row, ['loc mn', 'local municipality']), self::pick($row, ['dc mn', 'district municipality'])];
+                }
+            } elseif ($category) {
+                if (($count = self::pick($row, ['count', 'total', 'value', 'number', 'cases'])) !== null && ($p = self::pick($row, ['period', 'year', 'financial year', 'fy']))) {
+                    $records[] = [$category, $p, $count];
+                } else {
+                    foreach ($row as $k => $v) {
+                        if (preg_match('/(20\d{2})\D+(20\d{2})/', $k) || preg_match('/^(20\d{2})$/', $k)) {
+                            $records[] = [$category, $k, $v];
+                        }
                     }
                 }
             }
-            foreach ($periods as $period => $count) {
+            if (! $records) {
+                $c['skipped']++;
+
+                continue;
+            }
+            foreach ($records as [$cat, $period, $count]) {
                 $n = self::money((string) $count);
                 if ($n === null) {
                     continue;
                 }
-                preg_match_all('/20\d{2}/', (string) $period, $m);
-                $years = $m[0] ?: [now()->year];
-                $label = count($years) > 1 ? $years[0].'/'.end($years) : (string) $years[0];
-                $rec = Crime::updateOrCreate(['precinct' => Geo::suburb($station), 'category' => trim($category), 'period' => $label],
-                    ['province' => $province, 'year' => (int) end($years), 'count' => (int) $n]);
+                [$label, $endYear] = self::financialYear((string) $period);
+                $rec = Crime::updateOrCreate(['precinct' => $station, 'category' => trim($cat), 'period' => $label],
+                    ['province' => $province, 'year' => $endYear, 'count' => (int) round($n)]);
                 $rec->wasRecentlyCreated ? $c['created']++ : $c['updated']++;
             }
         }
+        foreach ($stations as $name => [$lat, $lng, $local, $district]) {
+            Area::updateOrCreate(['kind' => 'precinct', 'name' => $name, 'code' => null],
+                ['lat' => $lat, 'lng' => $lng, 'municipality' => $local ?: $district, 'town' => $district]);
+        }
 
         return $c;
+    }
+
+    /** "2024/2025", "2024/25", "April 2024 to March 2025", "2025" → ["2024/2025", 2025] */
+    public static function financialYear(string $period): array
+    {
+        preg_match_all('/\d{4}|(?<=\/)\d{2}\b/', $period, $m);
+        $years = array_map(fn ($y) => strlen($y) === 2 ? (int) ('20'.$y) : (int) $y, $m[0]);
+        if (! $years) {
+            $years = [(int) now()->year];
+        }
+        $end = end($years);
+
+        return [count($years) > 1 ? $years[0].'/'.$end : (string) $end, $end];
     }
 
     /** Census 2022 profiles: a code and name per municipality / ward, every other numeric column kept as data. */

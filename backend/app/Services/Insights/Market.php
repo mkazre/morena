@@ -330,17 +330,33 @@ class Market
             }
         }
         $precinct ??= $suburb && Crime::where('precinct', Geo::suburb($suburb))->exists() ? Geo::suburb($suburb) : null;
+        $distance = null;
+        if (! $precinct && $lat !== null) {
+            // No precinct outlines loaded: use the nearest police station (station positions come with the SAPS data).
+            [$a, $b, $c, $d] = Geo::box($lat, $lng, 12);
+            $nearest = Area::where('kind', 'precinct')->whereNotNull('lat')->whereBetween('lat', [$a, $b])->whereBetween('lng', [$c, $d])->get(['name', 'lat', 'lng'])
+                ->map(fn ($s) => ['name' => $s->name, 'km' => Geo::km($lat, $lng, $s->lat, $s->lng)])->sortBy('km')->first();
+            if ($nearest) {
+                $precinct = $nearest['name'];
+                $distance = round($nearest['km'], 1);
+            }
+        }
         if (! $precinct) {
             return null;
         }
         $rows = Crime::where('precinct', $precinct)->get();
         $years = $rows->pluck('year')->unique()->sort()->values();
+        // Subtotal lines ("… (part of aggravated robbery)", "… (total)") would count crimes twice.
+        $all = $rows;
+        $rows = $rows->reject(fn ($r) => str_contains($r->category, '(part of') || str_contains($r->category, '(total)'))->values();
         $series = $years->map(fn ($y) => ['year' => $y, 'total' => $rows->where('year', $y)->sum('count')])->values();
         $latest = $years->last();
         $prev = $years->count() > 1 ? $years[$years->count() - 2] : null;
-        $groups = ['Contact crime' => ['murder', 'assault', 'robbery', 'sexual', 'common assault'], 'Property crime' => ['burglary', 'theft', 'stock'],
-            'Vehicle crime' => ['motor vehicle', 'vehicle', 'hijack', 'carjack']];
-        $byGroup = collect($groups)->map(function ($needles, $label) use ($rows, $latest, $prev) {
+        $groups = ['Crimes at homes' => ['burglary at residential', 'robbery at residential'],
+            'Contact crime' => ['murder', 'assault', 'robbery with aggravating', 'common robbery', 'rape', 'sexual', 'kidnapping'],
+            'Property crime' => ['burglary', 'theft', 'stock', 'malicious damage', 'arson'], 'Vehicle crime' => ['motor vehicle', 'carjack', 'hijack']];
+        $byGroup = collect($groups)->map(function ($needles, $label) use ($rows, $all, $latest, $prev) {
+            $rows = $label === 'Crimes at homes' ? $all : $rows; // house robbery is only listed as a part of aggravated robbery
             $match = fn ($r) => collect($needles)->contains(fn ($n) => str_contains(mb_strtolower($r->category), $n));
             $now = $rows->where('year', $latest)->filter($match)->sum('count');
             $before = $prev ? $rows->where('year', $prev)->filter($match)->sum('count') : null;
@@ -350,7 +366,7 @@ class Market
         $total = $series->last()['total'] ?? 0;
         $prevTotal = $prev ? ($series->firstWhere('year', $prev)['total'] ?? null) : null;
 
-        return ['precinct' => $precinct, 'latest_year' => $latest, 'total' => $total,
+        return ['precinct' => $precinct, 'station_km' => $distance, 'latest_year' => $latest, 'total' => $total,
             'change_percent' => $prevTotal ? round(($total - $prevTotal) / $prevTotal * 100, 1) : null,
             'trend' => $series->all(), 'groups' => $byGroup->all(),
             'top' => $rows->where('year', $latest)->sortByDesc('count')->take(8)->map(fn ($r) => ['category' => $r->category, 'count' => $r->count])->values()->all()];

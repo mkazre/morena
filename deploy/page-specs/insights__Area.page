@@ -226,7 +226,7 @@ class Component extends DCLogic {
         { k: 'Bond on the median (prime)', v: x.rates && x.rates.monthly_bond ? ix.rand(x.rates.monthly_bond) + '/m' : '—' },
       ],
       hasLoom: !!(x.loom && x.loom.length), loomRows: (x.loom || []).map((f) => ({ k: f.label, v: f.value > 10000 ? ix.rand(f.value) : f.value.toLocaleString('en-ZA', { maximumFractionDigits: 1 }) })),
-      hasSafety: !!sf, safety: sf ? { title: 'Safety · ' + sf.precinct + ' SAPS ' + sf.latest_year, change: ix.pct(sf.change_percent), style: { color: (sf.change_percent || 0) <= 0 ? '#2f7d5a' : '#b42318' },
+      hasSafety: !!sf, safety: sf ? { title: 'Safety · ' + sf.precinct + ' SAPS ' + sf.latest_year + (sf.station_km != null ? ' (nearest station, ' + sf.station_km + ' km)' : ''), change: ix.pct(sf.change_percent), style: { color: (sf.change_percent || 0) <= 0 ? '#2f7d5a' : '#b42318' },
         groups: sf.groups.map((g) => ({ group: g.group, count: g.count.toLocaleString('en-ZA'), change: g.change_percent != null ? ix.pct(g.change_percent) : '', style: { color: (g.change_percent || 0) <= 0 ? '#2f7d5a' : '#b42318', minWidth: '52px', textAlign: 'right' } })) } : { groups: [] },
       hasAm: !!am && Object.values(am.categories).some((q) => q.count), am: am ? { title: 'Nearby · convenience ' + am.score + '/100', cats: Object.values(am.categories).filter((q) => q.count).map((q) => ({ label: q.label, text: q.count + ' · nearest ' + q.nearest[0].km + ' km' })) } : { cats: [] },
       hasMix: mixTotal > 0, mix: Object.entries(st.buyer_mix || {}).map(([k, n]) => ({ k: mixNames[k] || k, v: Math.round(n / mixTotal * 100) + '%' })),

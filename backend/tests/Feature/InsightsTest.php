@@ -122,6 +122,25 @@ class InsightsTest extends TestCase
         $this->assertSame(2025, $safety['latest_year']);
         $this->assertEquals(-5.3, $safety['change_percent']); // (540 - 570) / 570
 
+        // DataFirst "SAPS Annual Crime Records" layout: one row per station per year, crime types as columns, with the station's position.
+        file_put_contents($df = $dir.'/sapacr.csv', "year,station,loc_mn,dc_mn,longitude,latitude,murder,aggr_robbery,robbery_res,burglary_res,common_assault,sexual_offences,rape
+"
+            ."2023/2024,Lyttelton,City of Tshwane,City of Tshwane,28.2100,-25.8350,10,200,40,500,150,30,20
+"
+            ."2024/2025,Lyttelton,City of Tshwane,City of Tshwane,28.2100,-25.8350,8,180,30,450,140,28,18
+");
+        app(Importers::class)->run('crime', $df);
+        $this->assertSame(14, Crime::where('precinct', 'Lyttelton')->count());
+        $this->assertSame('2024/2025', Crime::where('precinct', 'Lyttelton')->max('period'));
+        $this->assertNotNull(Area::where('kind', 'precinct')->where('name', 'Lyttelton')->value('lat'));
+        // A property 1.5km away uses its nearest station; subtotals aren't double-counted.
+        $sf = app(Market::class)->safety(-25.8420, 28.2230, 'Centurion');
+        $this->assertSame('Lyttelton', $sf['precinct']);
+        $this->assertGreaterThan(0, $sf['station_km']);
+        $this->assertSame(8 + 180 + 450 + 140 + 18, $sf['total']); // robbery_res (part of aggravated robbery) and the sexual-offences total left out
+        $this->assertSame(480, collect($sf['groups'])->firstWhere('group', 'Crimes at homes')['count']); // house burglary + house robbery
+        $this->assertSame(['2024/2025', 2025], Importers::financialYear('2024/25'));
+
         // DBE schools masterlist.
         file_put_contents($schools = $dir.'/schools.csv', "NatEMIS,Institution_Name,Sector,Phase_PED,Quintile,NoFeeSchool,GIS_Long,GIS_Lat,Town_City,Province\n"
             ."700400001,GARSFONTEIN PRIMARY SCHOOL,PUBLIC,PRIMARY SCHOOL,5,NO,28.2895,-25.7898,PRETORIA,GAUTENG\n");
@@ -134,7 +153,7 @@ class InsightsTest extends TestCase
             'geometry' => ['type' => 'Polygon', 'coordinates' => [[[28.28, -25.80], [28.30, -25.80], [28.30, -25.78], [28.28, -25.78], [28.28, -25.80]]]],
         ]]]));
         app(Importers::class)->run('boundaries', $geo, ['kind' => 'suburb']);
-        $area = Area::sole();
+        $area = Area::where('kind', 'suburb')->sole();
         $this->assertTrue(\App\Services\Insights\Geo::inside(-25.79, 28.29, json_decode($area->geometry, true)));
         $this->assertFalse(\App\Services\Insights\Geo::inside(-25.70, 28.29, json_decode($area->geometry, true)));
     }
