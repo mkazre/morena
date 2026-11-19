@@ -125,7 +125,7 @@ class InsightsTest extends TestCase
         // DataFirst "SAPS Annual Crime Records" layout: one row per station per year, crime types as columns, with the station's position.
         file_put_contents($df = $dir.'/sapacr.csv', "year,station,loc_mn,dc_mn,longitude,latitude,murder,aggr_robbery,robbery_res,burglary_res,common_assault,sexual_offences,rape
 "
-            ."2023/2024,Lyttelton,City of Tshwane,City of Tshwane,28.2100,-25.8350,10,200,40,500,150,30,20
+            ."2023/2024,lyttelton,city of tshwane,city of tshwane,\"28,2100\",\"-25,8350\",10,200,40,500,150,30,20
 "
             ."2024/2025,Lyttelton,City of Tshwane,City of Tshwane,28.2100,-25.8350,8,180,30,450,140,28,18
 ");

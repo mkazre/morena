@@ -211,6 +211,8 @@ class Importers
     {
         $c = ['rows' => 0, 'created' => 0, 'updated' => 0, 'skipped' => 0];
         $stations = [];
+        $batch = [];
+        $now = now();
         $sapsCols = [];
         foreach (self::SAPS_COLUMNS as $key => $label) {
             $sapsCols[self::norm($key)] = $label;
@@ -235,8 +237,8 @@ class Importers
                     }
                 }
                 // Remember where the station is: properties then use their nearest station's figures.
-                $lat = self::money(self::pick($row, ['latitude', 'lat']));
-                $lng = self::money(self::pick($row, ['longitude', 'long', 'lng', 'lon']));
+                $lat = self::coordinate(self::pick($row, ['latitude', 'lat']));
+                $lng = self::coordinate(self::pick($row, ['longitude', 'long', 'lng', 'lon']));
                 if ($lat && $lng && abs($lat) > 0.1 && ! isset($stations[$station])) {
                     $stations[$station] = [$lat, $lng, self::pick($row, ['loc mn', 'local municipality']), self::pick($row, ['dc mn', 'district municipality'])];
                 }
@@ -257,22 +259,50 @@ class Importers
                 continue;
             }
             foreach ($records as [$cat, $period, $count]) {
-                $n = self::money((string) $count);
+                $n = self::money((string) $count); // "NA" → skipped
                 if ($n === null) {
                     continue;
                 }
                 [$label, $endYear] = self::financialYear((string) $period);
-                $rec = Crime::updateOrCreate(['precinct' => $station, 'category' => trim($cat), 'period' => $label],
-                    ['province' => $province, 'year' => $endYear, 'count' => (int) round($n)]);
-                $rec->wasRecentlyCreated ? $c['created']++ : $c['updated']++;
+                $batch[] = ['precinct' => mb_substr($station, 0, 120), 'category' => mb_substr(trim($cat), 0, 160), 'period' => $label, 'province' => $province,
+                    'year' => $endYear, 'count' => (int) round($n), 'created_at' => $now, 'updated_at' => $now];
+            }
+            if (count($batch) >= 500) {
+                $c['created'] += $this->flushCrime($batch);
             }
         }
+        $c['created'] += $this->flushCrime($batch);
         foreach ($stations as $name => [$lat, $lng, $local, $district]) {
             Area::updateOrCreate(['kind' => 'precinct', 'name' => $name, 'code' => null],
                 ['lat' => $lat, 'lng' => $lng, 'municipality' => $local ?: $district, 'town' => $district]);
         }
 
         return $c;
+    }
+
+    /** Saves crime counts in one statement per 500 (a full SAPS file is ~780 000 figures). Re-importing updates in place. */
+    private function flushCrime(array &$batch): int
+    {
+        if (! $batch) {
+            return 0;
+        }
+        // Last value wins when the same station/category/period appears twice in one batch.
+        $rows = array_values(collect($batch)->keyBy(fn ($r) => $r['precinct'].'|'.$r['category'].'|'.$r['period'])->all());
+        Crime::query()->upsert($rows, ['precinct', 'category', 'period'], ['province', 'year', 'count', 'updated_at']);
+        $batch = [];
+
+        return count($rows);
+    }
+
+    /** GPS value written with a decimal comma ("-32,5967545") or point. */
+    public static function coordinate(?string $v): ?float
+    {
+        $v = trim((string) $v);
+        if ($v === '' || ! preg_match('/^-?\d+([.,]\d+)?$/', $v)) {
+            return null;
+        }
+
+        return (float) str_replace(',', '.', $v);
     }
 
     /** "2024/2025", "2024/25", "April 2024 to March 2025", "2025" → ["2024/2025", 2025] */

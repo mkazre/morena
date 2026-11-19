@@ -333,7 +333,7 @@
 
   <section class="section src">
     <b>About this report.</b> Figures come from {{ $s->company_name }}’s own sales and listings, sales shared by participating agencies,
-    municipal valuation rolls, SAPS crime statistics, Stats SA Census 2022, the Department of Basic Education school list and OpenStreetMap
+    municipal valuation rolls, SAPS crime statistics (SAPS Annual Crime Records 2005–2026, DataFirst, doi.org/10.25828/5MAW-4H90), Stats SA Census 2022, the Department of Basic Education school list and OpenStreetMap
     @if (collect($x['history'] ?? [])->whereIn('source', ['loom', 'afrigis', 'windeed', 'lightstone', 'searchworks'])->count()), plus Deeds Office records via licensed data partners @endif
     — as at {{ $date($x['generated_at'] ?? $r->created_at) }}. Estimates are automated and indicative, not a formal valuation by a registered valuer; a site visit can change the picture.
     {{ $v['method'] ?? '' }}
