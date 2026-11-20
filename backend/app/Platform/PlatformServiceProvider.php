@@ -22,7 +22,7 @@ class PlatformServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->commands([Console\TenantsCreate::class, Console\TenantsList::class, Console\TenantsRun::class,
-                Console\TenantsMigrate::class, Console\PlatformDeploy::class, Console\PlansSeed::class, Console\TenantsUsage::class]);
+                Console\TenantsMigrate::class, Console\PlatformDeploy::class, Console\PlansSeed::class, Console\TenantsUsage::class, Console\BillingRun::class]);
         }
         if (! Tenancy::enabled()) {
             return;

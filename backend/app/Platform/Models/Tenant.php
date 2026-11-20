@@ -15,12 +15,15 @@ class Tenant extends Model
 
     protected $guarded = ['id'];
 
+    protected $hidden = ['payfast_token'];
+
     /** Statuses in which people can sign in (suspended = read-only, enforced in phase 6 billing). */
     public const OPEN = ['trialing', 'active', 'past_due', 'suspended'];
 
     protected function casts(): array
     {
-        return ['data' => 'array', 'addons' => 'array', 'usage' => 'array', 'trial_ends_at' => 'datetime', 'provisioned_at' => 'datetime'];
+        return ['data' => 'array', 'addons' => 'array', 'usage' => 'array', 'trial_ends_at' => 'datetime', 'provisioned_at' => 'datetime',
+            'payfast_token' => 'encrypted', 'current_period_end' => 'datetime', 'next_billing_at' => 'datetime', 'past_due_since' => 'datetime', 'cancel_at_period_end' => 'datetime'];
     }
 
     public function plan()

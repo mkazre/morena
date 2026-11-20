@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: fn () => \Illuminate\Support\Facades\Route::group([], base_path('routes/platform.php')),
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // The UI pages are served from this same origin, so the API uses
@@ -26,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', \App\Platform\Http\PlanGate::class);
         // Public business-card forms: no signed-in session to protect, and a card may sit open for hours before
         // the customer sends it (bots are stopped by a honeypot, a timing token and rate limits instead).
-        $middleware->validateCsrfTokens(except: ['card/*/lead', 'card/*/track', 'insights/worth']);
+        $middleware->validateCsrfTokens(except: ['card/*/lead', 'card/*/track', 'insights/worth', 'platform/payfast/itn']);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,

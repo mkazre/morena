@@ -1,0 +1,178 @@
+@@crumb
+System / Billing &amp; plan
+@@actions
+<sc-if value="{{ canPay }}"><button class="btn btn-primary" onClick="{{ onPay }}">{{ payLabel }}</button></sc-if>
+@@body
+<div class="page-head">
+  <div><h1>Billing &amp; plan</h1><p>Your package, what you use, invoices and payment. Payments are processed securely by PayFast.</p></div>
+</div>
+
+<sc-if value="{{ banner.show }}"><div class="card" style="{{ banner.style }}"><div style="font-weight:700;margin-bottom:4px">{{ banner.title }}</div><div class="small">{{ banner.text }}</div></div></sc-if>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">Plan</div><div class="kpi-value">{{ k.plan }}</div><div class="kpi-sub">{{ k.cycle }}</div></div>
+  <div class="kpi"><div class="kpi-label">Status</div><div class="kpi-value" style="{{ k.statusStyle }}">{{ k.status }}</div><div class="kpi-sub">{{ k.statusSub }}</div></div>
+  <div class="kpi"><div class="kpi-label">Next payment</div><div class="kpi-value">{{ k.next }}</div><div class="kpi-sub">{{ k.nextSub }}</div></div>
+  <div class="kpi"><div class="kpi-label">Payment card</div><div class="kpi-value" style="font-size:16px">{{ k.card }}</div><div class="kpi-sub">{{ k.credit }}</div></div>
+</div>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">What you use</div>
+      <sc-for list="{{ usage }}" as="u">
+        <div style="padding:8px 0;border-top:1px solid var(--line-soft)">
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span>{{ u.label }}</span><span class="strong">{{ u.text }}</span></div>
+          <div style="height:6px;background:var(--line-soft);border-radius:4px;margin-top:6px;overflow:hidden"><div style="{{ u.bar }}"></div></div>
+        </div>
+      </sc-for>
+    </div>
+    <div class="card flush">
+      <div class="card-title" style="padding:16px 20px 0">Invoices</div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Invoice</th><th>Date</th><th>Description</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <sc-for list="{{ invoices }}" as="i"><tr>
+            <td class="strong">{{ i.number }}</td><td>{{ i.date }}</td><td>{{ i.description }}</td><td class="num">{{ i.total }}</td>
+            <td><span style="{{ i.badge }}">{{ i.status }}</span></td>
+            <td class="num"><a class="link" href="{{ i.url }}" target="_blank" rel="noopener">View</a></td>
+          </tr></sc-for>
+          <sc-if value="{{ noInvoices }}"><tr><td colspan="6" class="empty">No invoices yet.</td></tr></sc-if>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">Change plan <span class="btn-row"><button class="btn btn-sm" style="{{ cyc.m }}" onClick="{{ onMonthly }}">Monthly</button><button class="btn btn-sm" style="{{ cyc.a }}" onClick="{{ onAnnual }}">Annual · 2 months free</button></span></div>
+      <sc-for list="{{ plans }}" as="p">
+        <div style="{{ p.box }}">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div class="strong">{{ p.name }}</div><div class="strong">{{ p.price }}</div></div>
+          <div class="muted small" style="margin:2px 0 6px">{{ p.tagline }}</div>
+          <div class="small">{{ p.limits }}</div>
+          <div class="muted small" style="margin-top:4px">{{ p.modules }}</div>
+          <div style="margin-top:10px"><button class="btn btn-sm btn-primary" disabled="{{ p.current }}" onClick="{{ p.onPick }}">{{ p.cta }}</button></div>
+        </div>
+      </sc-for>
+    </div>
+    <div class="card">
+      <div class="card-title">Add-ons</div>
+      <div class="muted small" style="margin-bottom:10px">Extra users, storage or insight reports on top of your plan, billed with it.</div>
+      <div class="btn-row"><button class="btn btn-sm" onClick="{{ onAddons }}"><span class="i i-plus"></span> Change add-ons</button><span class="small">{{ addonText }}</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Cancel</div>
+      <div class="muted small" style="margin-bottom:10px">{{ cancelText }}</div>
+      <button class="btn btn-sm btn-danger" onClick="{{ onCancel }}">{{ cancelLabel }}</button>
+    </div>
+  </div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], d: null, cycle: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('billing', ['admin']));
+    if (this.app.param('paid')) this.app.toast('Thank you — your payment is being confirmed by PayFast. This page updates in a moment.');
+    if (this.app.param('cancelled')) this.app.toast('Payment cancelled — nothing was charged', 'warn');
+    await this.load();
+    if (this.app.param('paid')) setTimeout(() => this.load(), 6000);
+  }
+
+  load = async () => {
+    const d = await this.app.run(() => this.app.api('/billing'));
+    if (d) this.setState({ d, cycle: this.state.cycle || d.summary.billing_cycle });
+  };
+
+  // PayFast: post the signed form from the server.
+  onPay = async () => {
+    const out = await this.app.run(() => this.app.api('/billing/checkout', { method: 'POST' }));
+    if (!out) return;
+    const f = document.createElement('form');
+    f.method = 'post';
+    f.action = out.url;
+    Object.entries(out.fields).forEach(([k, v]) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); });
+    document.body.appendChild(f);
+    f.submit();
+  };
+
+  pick = async (p) => {
+    const cycle = this.state.cycle;
+    const ok = await this.app.form({ title: 'Switch to ' + p.name + '?', submitLabel: 'Switch plan',
+      intro: (cycle === 'annual' ? 'Annual: R ' + this.app.money(p.price_annual) + ' a year' : 'Monthly: R ' + this.app.money(p.price_monthly) + ' a month') + ' incl. VAT.\n\nThe change is immediate. You pay (or are credited) only the difference for the rest of this period.',
+      fields: [], onSubmit: () => this.app.api('/billing/plan', { method: 'POST', body: { plan: p.key, cycle } }) });
+    if (ok) { this.app.toast(ok.message); await this.load(); location.reload(); }
+  };
+
+  onAddons = async () => {
+    const d = this.state.d;
+    const a = d.addons || {};
+    const pr = d.addon_prices;
+    const out = await this.app.form({ title: 'Add-ons', submitLabel: 'Save add-ons',
+      intro: 'Prices per month incl. VAT (×12 on annual plans). Added to your next invoice.',
+      fields: [
+        { name: 'users', label: 'Extra users (R ' + pr.users + ' each)', type: 'number', value: a.users || 0, half: true },
+        { name: 'storage_gb', label: 'Extra storage GB (R ' + pr.storage_gb + ' per GB)', type: 'number', value: a.storage_gb || 0, half: true },
+        { name: 'insight_reports', label: 'Extra insight reports a month (R ' + pr.insight_reports + ' each)', type: 'number', value: a.insight_reports || 0 },
+      ],
+      onSubmit: (v) => this.app.api('/billing/plan', { method: 'POST', body: { plan: d.summary.plan_key, cycle: d.summary.billing_cycle,
+        addons: { users: +v.users || 0, storage_gb: +v.storage_gb || 0, insight_reports: +v.insight_reports || 0 } } }) });
+    if (out) { this.app.toast('Add-ons saved'); this.load(); }
+  };
+
+  onCancel = async () => {
+    const undo = !!this.state.d.cancel_at_period_end;
+    const ok = await this.app.form({ title: undo ? 'Keep your subscription?' : 'Cancel your subscription?', submitLabel: undo ? 'Keep subscription' : 'Cancel at the end of the period',
+      intro: undo ? 'Your subscription will carry on renewing as normal.' : 'Your team keeps full access until the end of the paid period. After that the workspace closes; contact us within 30 days for a copy of your data.',
+      fields: [], onSubmit: () => this.app.api('/billing/cancel', { method: 'POST', body: { undo } }) });
+    if (ok) { this.app.toast(undo ? 'Your subscription carries on' : 'Cancellation booked'); this.load(); }
+  };
+
+  renderVals() {
+    const app = this.app;
+    const s = this.state;
+    const d = s.d;
+    const base = { ...(app ? app.shellVals(s) : {}), onPay: this.onPay, onAddons: this.onAddons, onCancel: this.onCancel,
+      onMonthly: () => this.setState({ cycle: 'monthly' }), onAnnual: () => this.setState({ cycle: 'annual' }) };
+    if (!d || !app) return { ...base, k: {}, usage: [], invoices: [], plans: [], banner: {}, cyc: {}, noInvoices: false };
+    const sum = d.summary;
+    const R = (n) => 'R ' + app.money(n);
+    const STATUS = { trialing: ['Free trial', '#3b4cca'], active: ['Active', '#2f7d5a'], past_due: ['Payment due', '#c07c1e'], suspended: ['Read-only', '#b42318'], locked: ['Locked', '#b42318'], cancelled: ['Cancelled', '#6b6660'] };
+    const [statusLabel, statusColor] = STATUS[d.status] || [d.status, '#6b6660'];
+    const open = d.open_invoice;
+    const banner = d.status === 'trialing'
+      ? { show: true, title: 'Free trial until ' + app.date(d.trial_ends_at), text: 'Start your subscription any time with "Start subscription" — your card is saved for the following months.', tone: 'info' }
+      : ['past_due', 'suspended'].includes(d.status) && open
+        ? { show: true, title: d.status === 'suspended' ? 'Your workspace is read-only until invoice ' + open.number + ' is paid' : 'Invoice ' + open.number + ' is due', text: 'Pay ' + R(open.total) + ' now with PayFast — everything is unlocked the moment it is paid.', tone: 'danger' }
+        : d.cancel_at_period_end ? { show: true, title: 'Cancels on ' + app.date(d.paid_until), text: 'Changed your mind? Press "Keep subscription" below.', tone: 'warn' } : { show: false };
+    const tones = { info: ['#eef0fb', '#3b4cca'], danger: ['#f5e9e9', '#b42318'], warn: ['#fbf3e3', '#c07c1e'] };
+    if (banner.show) banner.style = { marginBottom: 16, background: tones[banner.tone][0], borderColor: tones[banner.tone][1], color: tones[banner.tone][1] };
+    const cycle = s.cycle || sum.billing_cycle;
+    const on = { background: 'var(--maroon)', color: '#fff', borderColor: 'var(--maroon)' };
+    const lim = (v) => (v == null ? 'Unlimited' : v.toLocaleString('en-ZA'));
+    return {
+      ...base, banner, cyc: { m: cycle === 'monthly' ? on : {}, a: cycle === 'annual' ? on : {} },
+      canPay: !!open || d.status === 'trialing', payLabel: open ? 'Pay ' + R(open.total) : 'Start subscription',
+      k: { plan: sum.plan || '—', cycle: sum.billing_cycle === 'annual' ? 'Billed yearly' : 'Billed monthly', status: statusLabel, statusStyle: { color: statusColor },
+        statusSub: d.paid_until ? 'Paid until ' + app.date(d.paid_until) : '', next: d.next_billing_at ? app.date(d.next_billing_at) : d.trial_ends_at ? app.date(d.trial_ends_at) : '—',
+        nextSub: d.next_billing_at ? 'Charged to your card' : 'When your trial ends', card: d.card || 'No card yet', credit: d.credit > 0 ? 'Credit ' + R(d.credit) : '' },
+      usage: Object.values(sum.limits).map((l) => { const pct = l.limit ? Math.min(100, (l.used / l.limit) * 100) : 0;
+        return { label: l.label, text: l.used.toLocaleString('en-ZA') + ' of ' + lim(l.limit),
+          bar: { width: (l.limit ? pct : 4) + '%', height: '100%', borderRadius: 4, background: pct >= 100 ? '#b42318' : pct >= 80 ? '#c07c1e' : 'var(--maroon)' } }; }),
+      invoices: d.invoices.map((i) => ({ number: i.number, date: app.date(i.created_at), description: i.description, total: R(i.total),
+        status: i.status === 'paid' ? 'Paid' : i.status === 'open' ? 'Due' : 'Void', badge: app.badge(i.status === 'paid' ? 'ok' : i.status === 'open' ? 'warn' : 'muted'),
+        url: '/api/v1/billing/invoices/' + i.id })),
+      noInvoices: !d.invoices.length,
+      plans: d.plans.map((p) => { const current = p.key === sum.plan_key && cycle === sum.billing_cycle;
+        return { name: p.name, tagline: p.tagline, current,
+          price: cycle === 'annual' ? R(p.price_annual) + ' / year' : R(p.price_monthly) + ' / month',
+          limits: lim(p.limits.users) + ' users · ' + lim(p.limits.listings) + ' listings · ' + lim(p.limits.storage_gb) + ' GB',
+          modules: p.modules.map((m) => m.label).join(' · '), cta: current ? 'Your plan' : 'Switch to ' + p.name, onPick: () => this.pick(p),
+          box: { padding: '12px 0', borderTop: '1px solid var(--line-soft)', ...(current ? { background: 'color-mix(in srgb, var(--maroon) 5%, transparent)', margin: '0 -10px', padding: '12px 10px', borderRadius: 8 } : {}) } }; }),
+      addonText: Object.entries(d.addons || {}).filter(([, v]) => v > 0).map(([k, v]) => '+' + v + ' ' + ({ users: 'users', storage_gb: 'GB', insight_reports: 'reports' }[k] || k)).join(' · ') || 'None',
+      cancelText: d.cancel_at_period_end ? 'Your subscription ends on ' + app.date(d.paid_until) + '.' : 'Stop renewing at the end of the paid period. Nothing is deleted straight away.',
+      cancelLabel: d.cancel_at_period_end ? 'Keep subscription' : 'Cancel subscription',
+    };
+  }
+}

@@ -18,4 +18,5 @@ if (config('platform.enabled')) {
     // Shared queue on the central database; no always-on worker on cPanel.
     Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping(2);
     Schedule::command('tenants:usage')->dailyAt('01:30')->withoutOverlapping(120);
+    Schedule::command('billing:run')->dailyAt('08:00')->withoutOverlapping(60);
 }

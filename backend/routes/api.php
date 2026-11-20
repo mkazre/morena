@@ -445,6 +445,12 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
 
         // System
         Route::middleware('role:admin')->group(function () {
+            // SaaS billing (404 on the single-company CRM)
+            Route::get('billing', [\App\Platform\Http\Controllers\BillingController::class, 'show']);
+            Route::post('billing/checkout', [\App\Platform\Http\Controllers\BillingController::class, 'checkout']);
+            Route::post('billing/plan', [\App\Platform\Http\Controllers\BillingController::class, 'plan']);
+            Route::post('billing/cancel', [\App\Platform\Http\Controllers\BillingController::class, 'cancel']);
+            Route::get('billing/invoices/{id}', [\App\Platform\Http\Controllers\BillingController::class, 'invoice'])->whereNumber('id');
             Route::get('users', [V1\UserController::class, 'index']);
             Route::post('users/invite', [V1\UserController::class, 'invite']);
             Route::put('users/{user}/role', [V1\UserController::class, 'updateRole']);

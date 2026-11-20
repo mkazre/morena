@@ -19,6 +19,7 @@
     <div class="brand">{{ config('platform.product_name') }}</div>
     <h1>{{ $title }}</h1>
     <p>{{ $message }}</p>
+    @if (! empty($actionUrl))<p style="margin-top:18px"><a href="{{ $actionUrl }}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:var(--ink);color:var(--card);font-weight:700;text-decoration:none">{{ $actionText ?? 'Continue' }}</a></p>@endif
   </div>
 </body>
 </html>

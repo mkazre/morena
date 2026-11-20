@@ -47,6 +47,12 @@ class IdentifyTenant
             return $this->refuse($request, 503, 'Almost ready', 'This workspace is still being set up. Try again in a minute.');
         }
         if (! $tenant->isOpen()) {
+            $invoice = $tenant->status === 'locked' ? app(\App\Platform\Billing\Billing::class)->openInvoice($tenant) : null;
+            if ($invoice) {
+                return $this->refuse($request, 403, 'Workspace locked', 'This workspace is locked because invoice '.$invoice->number.' is unpaid. Your data is safe — pay now and it opens immediately.',
+                    app(\App\Platform\Billing\Billing::class)->payLink($invoice), 'Pay R '.number_format($invoice->total_cents / 100, 2, '.', ' '));
+            }
+
             return $this->refuse($request, 403, 'Workspace closed', 'This workspace is not available. The account owner can contact us at https://'.$domain.'.');
         }
 
@@ -56,12 +62,12 @@ class IdentifyTenant
         return $next($request);
     }
 
-    private function refuse(Request $request, int $status, string $title, string $message): Response
+    private function refuse(Request $request, int $status, string $title, string $message, ?string $actionUrl = null, ?string $actionText = null): Response
     {
         if ($request->is('api/*') || $request->expectsJson()) {
-            return response()->json(['message' => $message], $status);
+            return response()->json(['message' => $message] + ($actionUrl ? ['pay_url' => $actionUrl] : []), $status);
         }
 
-        return response()->view('platform.notice', compact('title', 'message'), $status);
+        return response()->view('platform.notice', compact('title', 'message', 'actionUrl', 'actionText'), $status);
     }
 }

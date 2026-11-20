@@ -46,6 +46,30 @@ return [
     // Each agency's files go in tenants/{id}/ on the platform's own Bunny storage zone (or local disk).
     'files_folder' => 'tenants/{id}',
 
-    // Admin to create in a new workspace when none is given.
     'trial_days' => (int) env('PLATFORM_TRIAL_DAYS', 14),
+
+    // Our own details on tax invoices to agencies.
+    'billing' => [
+        'legal_name' => env('PLATFORM_LEGAL_NAME', 'Morena CRM (Pty) Ltd'),
+        'vat_number' => env('PLATFORM_VAT_NUMBER'),
+        'address' => env('PLATFORM_ADDRESS', 'South Africa'),
+        'email' => env('PLATFORM_BILLING_EMAIL', 'billing@morenacrm.co.za'),
+        'vat_rate' => 15,
+        // Missed payments: retry the card on these days after the due date, then pause (read-only), lock, cancel.
+        'retry_days' => [1, 3, 5],
+        'suspend_after_days' => 7,
+        'lock_after_days' => 21,
+        'cancel_after_days' => 60,
+        'trial_reminder_days' => [4, 1, 0],
+    ],
+
+    // PayFast (Settings → Integration in the PayFast dashboard). Recurring billing / tokenization must be enabled.
+    'payfast' => [
+        'merchant_id' => env('PAYFAST_MERCHANT_ID'),
+        'merchant_key' => env('PAYFAST_MERCHANT_KEY'),
+        'passphrase' => env('PAYFAST_PASSPHRASE'),
+        'sandbox' => (bool) env('PAYFAST_SANDBOX', true),
+        // Ask PayFast to confirm every notification (always on in production).
+        'validate_itn' => (bool) env('PAYFAST_VALIDATE_ITN', true),
+    ],
 ];
