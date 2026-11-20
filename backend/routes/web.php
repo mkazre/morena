@@ -73,3 +73,6 @@ Route::post('/optout/{token}', [\App\Http\Controllers\OptOutController::class, '
 // Show-day sign-in (QR at the door): visitors become leads for the listing agent.
 Route::get('/showday/{token}', [\App\Http\Controllers\ShowdayController::class, 'show'])->where('token', '[A-Za-z0-9]{32}');
 Route::post('/showday/{token}', [\App\Http\Controllers\ShowdayController::class, 'store'])->where('token', '[A-Za-z0-9]{32}')->middleware('throttle:20,1');
+
+// Sale progress for buyers and sellers (private link, no sign-in).
+Route::get('/track/{token}', [\App\Http\Controllers\TrackController::class, 'show'])->where('token', '[A-Za-z0-9]{32}')->middleware('throttle:60,1');

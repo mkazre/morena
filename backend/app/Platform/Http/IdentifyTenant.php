@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
 class IdentifyTenant
 {
     /** Agency-only areas: never answered on the central domain (the site, its API and the console are). */
-    public const TENANT_ONLY = ['api/v1', 'api/v1/*', 'branding/*', 'card/*', 'u/*', 'calendar/*', 'insights/*', 'media/*', 'optout*', 'showday/*', 'platform-sso', 'auth/*'];
+    public const TENANT_ONLY = ['api/v1', 'api/v1/*', 'branding/*', 'card/*', 'u/*', 'calendar/*', 'insights/*', 'media/*', 'optout*', 'showday/*', 'track/*', 'platform-sso', 'auth/*'];
 
     public function __construct(private Tenancy $tenancy) {}
 

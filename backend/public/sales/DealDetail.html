@@ -42,6 +42,7 @@
       <div style="font-size:13px;color:#6b6660;font-weight:500"><a href="./Deals.html">Deals</a> / <span style="color:#1c1a19;font-weight:700">{{ title }}</span></div>
       <div style="display:flex;gap:10px">
         <sc-if value="{{ isAdmin }}"><button onClick="{{ onDeleteDeal }}" style="padding:9px 16px;border:1px solid #e8e3e0;border-radius:8px;background:#fff;color:#b42318;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">Delete</button></sc-if>
+        <button onClick="{{ onTrack }}" style="padding:9px 16px;border:1px solid #e8e3e0;border-radius:8px;background:#fff;color:#1c1a19;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">Share progress</button>
         <sc-if value="{{ hasAi }}"><button onClick="{{ onAi }}" style="padding:9px 16px;border:1px solid #e8e3e0;border-radius:8px;background:#fff;color:var(--maroon);font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">✨ AI assistant</button></sc-if>
         <button onClick="{{ onEdit }}" style="padding:9px 16px;border:1px solid #e8e3e0;border-radius:8px;background:#fff;color:#1c1a19;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">Edit deal</button>
         <sc-if value="{{ canAdvance }}"><button onClick="{{ onAdvance }}" style="padding:9px 16px;border:none;border-radius:8px;background:var(--maroon);color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">Advance stage →</button></sc-if>
@@ -264,6 +265,23 @@ class Component extends DCLogic {
     if (ok) this.load();
   };
 
+  // Buyers and sellers follow the sale on a private page (stages, dates, who to call).
+  onTrack = async () => {
+    const d = this.state.detail.deal;
+    const t = await this.app.run(() => this.app.api('/deals/' + d.id + '/track'));
+    if (!t) return;
+    const msg = 'Hi! You can follow the progress of ' + d.property_title + ' here: ' + t.url;
+    const out = await this.app.form({ title: 'Share sale progress', submitLabel: 'Copy link', wide: true,
+      intro: 'Send this private link to the buyer and seller. It shows the stages and dates — no prices or commission. Opened ' + t.views + ' time(s).',
+      fields: [{ name: 'msg', label: 'Message', type: 'textarea', value: msg, rows: 3 }, { name: 'reset', label: 'Make a new link (the old one stops working)', type: 'checkbox', value: false }],
+      onSubmit: async (v) => {
+        if (v.reset) { const n = await this.app.api('/deals/' + d.id + '/track/reset', { method: 'POST' }); v.msg = v.msg.replace(t.url, n.url); }
+        try { await navigator.clipboard.writeText(v.msg); } catch { /* shown below */ }
+        return v;
+      } });
+    if (out) { this.app.toast('Copied — paste it into WhatsApp or email'); window.open('https://wa.me/?text=' + encodeURIComponent(out.msg), '_blank', 'noopener'); }
+  };
+
   onAi = () => this.app.aiDraft('deal', this.state.detail.deal.id, ['summary', 'whatsapp', 'email']);
 
   onEdit = async () => {
@@ -342,7 +360,7 @@ class Component extends DCLogic {
     const app = this.app;
     const s = this.state;
     const x = s.detail;
-    const base = { ...(app ? app.shellVals(s) : {}), onAi: this.onAi, hasAi: !!(app && app.hasModule && app.hasModule('ai')), onEdit: this.onEdit, onAdvance: this.onAdvance, onUpload: this.onUpload, onAddRule: this.onAddRule, onPayAdvance: this.onPayAdvance, onEditRate: this.onEditRate, onEditDates: this.onEditDates, onDeleteDeal: this.onDeleteDeal, isAdmin: !!(s.me && s.me.role === 'admin'),
+    const base = { ...(app ? app.shellVals(s) : {}), onAi: this.onAi, onTrack: this.onTrack, hasAi: !!(app && app.hasModule && app.hasModule('ai')), onEdit: this.onEdit, onAdvance: this.onAdvance, onUpload: this.onUpload, onAddRule: this.onAddRule, onPayAdvance: this.onPayAdvance, onEditRate: this.onEditRate, onEditDates: this.onEditDates, onDeleteDeal: this.onDeleteDeal, isAdmin: !!(s.me && s.me.role === 'admin'),
       rules: [], noRules: true, canRules: false, rulesHint: '', payments: [], hasPayments: false, payLabel: '',
       draft: s.draft || '', onDraft: this.onDraft, onPost: this.onPost, onAddTask: this.onAddTask, onAddAppt: this.onAddAppt,
       noComments: !(s.comments || []).length, noTasks: !(s.tasks || []).length,
