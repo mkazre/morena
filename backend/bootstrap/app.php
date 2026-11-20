@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The UI pages are served from this same origin, so the API uses
         // Sanctum's cookie/session auth (SPA mode) rather than bearer tokens.
+        // SaaS: pick the agency from the subdomain before anything else (sessions and cache live in its database).
+        $middleware->prepend(\App\Platform\Http\IdentifyTenant::class);
         $middleware->statefulApi();
         $middleware->appendToGroup('api', \App\Http\Middleware\UseBook::class);
         // Public business-card forms: no signed-in session to protect, and a card may sit open for hours before

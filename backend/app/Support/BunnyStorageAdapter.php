@@ -33,7 +33,8 @@ class BunnyStorageAdapter implements FilesystemAdapter
 {
     private ExtensionMimeTypeDetector $mime;
 
-    public function __construct(private string $zone, private string $key, private string $region = '', private ?LocalFilesystemAdapter $fallback = null)
+    /** $root: a folder inside the zone that this disk is limited to (SaaS: tenants/{id}). */
+    public function __construct(private string $zone, private string $key, private string $region = '', private ?LocalFilesystemAdapter $fallback = null, private string $root = '')
     {
         $this->mime = new ExtensionMimeTypeDetector;
     }
@@ -41,8 +42,9 @@ class BunnyStorageAdapter implements FilesystemAdapter
     public function baseUrl(): string
     {
         $host = ($this->region !== '' && $this->region !== 'de' ? $this->region.'.' : '').'storage.bunnycdn.com';
+        $root = trim($this->root, '/');
 
-        return 'https://'.$host.'/'.$this->zone.'/';
+        return 'https://'.$host.'/'.$this->zone.'/'.($root !== '' ? implode('/', array_map('rawurlencode', explode('/', $root))).'/' : '');
     }
 
     private function url(string $path): string

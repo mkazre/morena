@@ -27,7 +27,8 @@ class AppServiceProvider extends ServiceProvider
         // Uploaded documents, photos and signatures on Bunny.net Storage (FILESYSTEM_DISK=bunny).
         \Illuminate\Support\Facades\Storage::extend('bunny', function ($app, array $config) {
             $adapter = new \App\Support\BunnyStorageAdapter((string) $config['zone'], (string) $config['key'], (string) ($config['region'] ?? ''),
-                ! empty($config['fallback_root']) && is_dir($config['fallback_root']) ? new \League\Flysystem\Local\LocalFilesystemAdapter($config['fallback_root']) : null);
+                ! empty($config['fallback_root']) && is_dir($config['fallback_root']) ? new \League\Flysystem\Local\LocalFilesystemAdapter($config['fallback_root']) : null,
+                (string) ($config['root'] ?? ''));
 
             return new \Illuminate\Filesystem\FilesystemAdapter(new \League\Flysystem\Filesystem($adapter, $config), $adapter, $config);
         });

@@ -70,6 +70,8 @@ class FileStore
                     }
                 }, $r->status() === 206 ? 206 : 200, $headers);
             }
+            // Agencies on the platform have no files from before Bunny: never look in the server folder for them.
+            abort_if(app(\App\Platform\Tenancy::class)->active(), 404, 'File not found.');
             $local = storage_path('app/private/'.ltrim($path, '/'));
             abort_unless(is_file($local), 404, 'File not found.');
 

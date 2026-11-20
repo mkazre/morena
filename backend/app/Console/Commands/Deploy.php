@@ -71,7 +71,7 @@ class Deploy extends Command
      * usually the hosting account's disk or file-count (inode) limit, or a timeout — files that are new in this
      * release are missing while overwritten ones look fine. Check before touching the database.
      */
-    private function releaseComplete(): bool
+    protected function releaseComplete(): bool
     {
         $manifest = base_path('release-manifest.txt');
         if (! is_file($manifest)) {
@@ -98,7 +98,7 @@ class Deploy extends Command
         return true;
     }
 
-    private function step(string $label, callable $run): void
+    protected function step(string $label, callable $run): void
     {
         $run();
         $this->info('OK  '.$label);
@@ -109,7 +109,7 @@ class Deploy extends Command
     }
 
     /** public/storage → storage/app/public (listing photos). Some shared hosts disable symlink(). */
-    private function linkStorage(): void
+    protected function linkStorage(): void
     {
         $link = public_path('storage');
         if (is_link($link) || is_dir($link)) {
