@@ -1,10 +1,15 @@
-// Morena brand tokens (same values as the web app's ui.css).
+// Brand tokens (same values as the web app's ui.css). On the platform app the brand colours are the chosen agency's
+// (read when the app starts — see workspace.ts); the names stay "maroon" so screens don't change.
+import { workspace } from './workspace';
+
+const brand = workspace?.brand;
+
 export const colors = {
   ink: '#1c1a19',
-  maroon: '#7a1528',
-  maroonDark: '#561020',
-  maroonLight: '#c23552',
-  rose: '#e2607e',
+  maroon: brand?.primary ?? '#7a1528',
+  maroonDark: brand?.dark ?? '#561020',
+  maroonLight: brand?.light ?? '#c23552',
+  rose: brand?.light ?? '#e2607e',
   paper: '#ffffff',
   cream: '#faf8f6',
   line: '#e8e3e0',

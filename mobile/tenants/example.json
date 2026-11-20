@@ -1,0 +1,14 @@
+{
+  "name": "Acme Homes",
+  "workspace": "acme",
+  "platformUrl": "https://morenacrm.co.za",
+  "brandColor": "#1d4ed8",
+  "iosBundleId": "za.co.acmehomes.crm",
+  "androidPackage": "za.co.acmehomes.crm",
+  "easProjectId": "00000000-0000-0000-0000-000000000000",
+  "easOwner": "khuphukiles-team",
+  "icon": "icon.png",
+  "adaptiveIcon": "adaptive-icon.png",
+  "splash": "splash.png",
+  "splashBackground": "#FFFFFF"
+}

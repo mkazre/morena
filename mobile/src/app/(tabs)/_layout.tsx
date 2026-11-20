@@ -2,13 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import BellButton from '../../components/BellButton';
-import { SALES_ROLES, useAuth } from '../../lib/auth';
+import { hasModule, SALES_ROLES, useAuth } from '../../lib/auth';
 import { colors } from '../../lib/theme';
 
 export default function TabLayout() {
   const { session } = useAuth();
   const insets = useSafeAreaInsets();
-  const sales = !!session && SALES_ROLES.includes(session.user.role);
+  const sales = !!session && SALES_ROLES.includes(session.user.role) && hasModule(session, 'sales');
   return (
     <Tabs
       screenOptions={{

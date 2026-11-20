@@ -1,0 +1,36 @@
+# Build (and optionally submit) a premium branded app for one agency: Actions → Branded app → Run workflow.
+# Needs the EXPO_TOKEN repository secret (an Expo access token). Store credentials live in EAS, never in git.
+name: Branded app
+on:
+  workflow_dispatch:
+    inputs:
+      tenant:
+        description: Workspace slug (mobile/tenants/<slug>.json must exist)
+        required: true
+      platform:
+        description: all, ios or android
+        default: all
+      submit:
+        description: Submit to the stores after building
+        type: boolean
+        default: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      APP_TENANT: ${{ inputs.tenant }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: test -f "tenants/${APP_TENANT}.json"
+      - run: npx tsc --noEmit
+      - run: npx eas-cli build --profile branded --platform ${{ inputs.platform }} --non-interactive ${{ inputs.submit && '--auto-submit-with-profile branded' || '' }}

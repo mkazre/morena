@@ -44,6 +44,8 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
 
         // Profile pictures (one per person — also used on their digital business card).
         Route::get('users/{user}/photo', [V1\ProfilePhotoController::class, 'show'])->whereNumber('user');
+        Route::post('me/push-token', [V1\PushTokenController::class, 'store']);
+        Route::delete('me/push-token', [V1\PushTokenController::class, 'destroy']);
         Route::post('me/photo', [V1\ProfilePhotoController::class, 'storeMine'])->middleware($staffRoles);
         Route::delete('me/photo', [V1\ProfilePhotoController::class, 'destroyMine'])->middleware($staffRoles);
 

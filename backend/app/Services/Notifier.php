@@ -19,9 +19,12 @@ class Notifier
             }
             $fields = ['type' => $type, 'title' => $title, 'body' => $body, 'url' => $url];
             try {
-                $dedupe
+                $n = $dedupe
                     ? AppNotification::firstOrCreate(['user_id' => $user->id, 'dedupe_key' => $dedupe], $fields)
                     : AppNotification::create(['user_id' => $user->id] + $fields);
+                if ($n->wasRecentlyCreated) {
+                    app(Push::class)->queue($user->id, $title, $body, $url); // and to their phone
+                }
             } catch (UniqueConstraintViolationException) {
                 // concurrent duplicate — fine
             }

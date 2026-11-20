@@ -3,8 +3,10 @@
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
+import { workspace } from './workspace';
 
-export const BASE_URL: string = (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl ?? 'https://app.morenagroup.co.za';
+// Platform app: the chosen agency's own address; otherwise the address the app was built for.
+export const BASE_URL: string = (workspace?.url.replace(/\/$/, '') || (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl) ?? 'https://app.morenagroup.co.za';
 const API = BASE_URL.replace(/\/$/, '') + '/api/v1';
 const TOKEN_KEY = 'morena_token';
 

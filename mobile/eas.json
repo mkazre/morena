@@ -8,13 +8,28 @@
       "distribution": "internal",
       "android": {
         "buildType": "apk"
-      }
+      },
+      "channel": "preview"
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "channel": "production"
+    },
+    "platform": {
+      "extends": "production",
+      "env": {
+        "APP_VARIANT": "platform"
+      },
+      "channel": "production"
+    },
+    "branded": {
+      "extends": "production",
+      "channel": "production"
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "branded": {},
+    "platform": {}
   }
 }
