@@ -28,7 +28,8 @@ class PlatformServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([Console\TenantsCreate::class, Console\TenantsList::class, Console\TenantsRun::class,
                 Console\TenantsMigrate::class, Console\PlatformDeploy::class, Console\PlansSeed::class, Console\TenantsUsage::class,
-                Console\BillingRun::class, Console\PlatformUserCreate::class, Console\TenantsDirectory::class]);
+                Console\BillingRun::class, Console\PlatformUserCreate::class, Console\TenantsDirectory::class,
+                Console\TenantsBackup::class, Console\PlatformDoctor::class]);
         }
 
         // Rate limits for the public website and console — each with its own counter per visitor.

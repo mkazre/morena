@@ -38,6 +38,11 @@ return [
             'report' => false,
         ],
 
+        // SaaS: agency database backups — a separate Bunny zone in production (BACKUP_DRIVER=bunny), never the files zone.
+        'backups' => env('BACKUP_DRIVER', 'local') === 'bunny' ? [
+            'driver' => 'bunny', 'zone' => env('BACKUP_BUNNY_ZONE'), 'key' => env('BACKUP_BUNNY_PASSWORD'), 'region' => env('BACKUP_BUNNY_REGION', ''), 'throw' => true,
+        ] : ['driver' => 'local', 'root' => storage_path('app/backups'), 'throw' => true],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

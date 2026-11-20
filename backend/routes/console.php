@@ -19,6 +19,8 @@ if (config('platform.enabled')) {
     Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping(2);
     Schedule::command('tenants:usage')->dailyAt('01:30')->withoutOverlapping(120);
     Schedule::command('billing:run')->dailyAt('08:00')->withoutOverlapping(60);
+    Schedule::command('tenants:backup')->dailyAt('03:00')->withoutOverlapping(240);
+    Schedule::call(fn () => \Illuminate\Support\Facades\Cache::store('database')->put('platform:heartbeat', now()->toIso8601String(), 86400))->name('platform:heartbeat')->everyFiveMinutes();
     // Sign-ups are set up straight after the website answers; finish any that were interrupted.
     Schedule::call(function () {
         \App\Platform\Models\Tenant::where('status', 'provisioning')->where('created_at', '<', now()->subMinutes(3))->get()
