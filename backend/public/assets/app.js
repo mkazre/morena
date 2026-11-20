@@ -121,6 +121,7 @@ export async function shell(activeKey, roles) {
   setTimeout(() => mountFooter(session.settings), 1500); // in case <main> rendered after this
   const key = BOOK && /^fin-/.test(activeKey) ? (BOOK === 'rentals' ? 'r' : 't') + activeKey : activeKey;
   // SaaS: leave out modules the agency's plan doesn't include.
+  PLAN = session.plan || null;
   const hide = session.plan && session.plan.hidden_nav;
   const hidden = (k) => ((k === 'billing' || k === 'get-started') && !session.plan) || (!!hide && !hide.except.includes(k) && (hide.keys.includes(k) || hide.prefixes.some((p) => k.startsWith(p))));
   const navSections = nav.decorateNav(u.nav_role, key).map((sec) => ({ ...sec, items: sec.items.filter((i) => !hidden(i.key)) })).filter((sec) => sec.items.length);
@@ -429,6 +430,27 @@ export function toast(message, tone = 'ok') {
  * options: [{ value, label }] for select. Resolves with onSubmit's result, or null if cancelled.
  * Server validation errors (ApiError.errors) are shown beneath the matching field.
  */
+/**
+ * AI assistant: draft text for a listing, lead or deal (POST /ai/draft), edit it, then copy it.
+ * tasks: any of listing_description, listing_social, whatsapp, email, summary.
+ */
+/** Is this module in the agency's plan? (Always on the single-company CRM.) */
+let PLAN = null;
+export const hasModule = (key) => !PLAN || PLAN.modules.includes(key);
+
+const AI_TASKS = { listing_description: 'Listing description', listing_social: 'Social media post', whatsapp: 'WhatsApp message', email: 'Email', summary: 'Summary & next best action' };
+export async function aiDraft(subject, id, tasks) {
+  const out = await form({ title: 'AI assistant', submitLabel: 'Write it', wide: true,
+    intro: 'Writes a first draft from what is in the system — check it before you send it.',
+    fields: [{ name: 'task', label: 'What should it write?', type: 'select', value: tasks[0], options: tasks.map((t) => ({ value: t, label: AI_TASKS[t] })) },
+      { name: 'instructions', label: 'Anything to add? (optional)', type: 'textarea', value: '', hint: 'e.g. "mention the show day on Sunday", "more formal"' }],
+    onSubmit: (v) => api('/ai/draft', { method: 'POST', body: { subject, id, task: v.task, instructions: v.instructions || null } }) });
+  if (!out) return;
+  await form({ title: AI_TASKS[out.task] + ' — draft', submitLabel: 'Copy', wide: true, intro: 'Edit as you like, then copy it.',
+    fields: [{ name: 'text', label: 'Draft', type: 'textarea', value: out.text, rows: 12 }],
+    onSubmit: async (v) => { try { await navigator.clipboard.writeText(v.text); toast('Copied'); } catch { toast('Select the text and copy it', 'warn'); } return true; } });
+}
+
 export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wide = false }) {
   return new Promise((resolve) => {
     const css = {

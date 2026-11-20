@@ -92,7 +92,7 @@ return [
             'about' => 'Precise address search, Street View photos of the property and nearby places.'],
         'claude' => ['name' => 'Claude AI (Anthropic)', 'tier' => 'paid', 'kind' => 'live',
             'fields' => ['api_key' => 'API key', 'model' => 'Model'],
-            'defaults' => ['model' => 'claude-sonnet-5-5'],
+            'defaults' => ['model' => 'claude-opus-5-5'],
             'about' => 'Plain-language report summaries, and condition & quality scoring from listing photos for sharper valuations.'],
         'tpn' => ['name' => 'TPN Credit Bureau', 'tier' => 'paid', 'kind' => 'live',
             'fields' => ['username' => 'Username', 'password' => 'Password', 'base_url' => 'API base URL'], 'auth' => 'basic',
