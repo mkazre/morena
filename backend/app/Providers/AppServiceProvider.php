@@ -16,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(\App\Services\Push::class);
+        $this->app->scoped(\App\Services\Webhooks::class);
         // Swap for a WhatsApp Business implementation once credentials exist (admin/Settings → Integrations).
         $this->app->bind(NotificationChannel::class, LogChannel::class);
     }
@@ -38,6 +39,27 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Facades\View::composer(['emails.*', 'card.*', 'insights.*', 'optout', 'showday'], function ($view) {
             $view->with('bp', \App\Models\Setting::current()->palette());
         });
+
+        // Webhooks (Settings → Developers): the agency's own systems hear about leads, deals and listings.
+        $hook = fn (string $event, array $data) => app(\App\Services\Webhooks::class)->dispatch($event, $data);
+        $leadData = fn ($l) => ['lead' => ['id' => $l->id, 'name' => $l->name, 'phone' => $l->phone, 'email' => $l->email, 'source' => $l->source, 'status' => $l->status,
+            'interest' => $l->interest_description, 'agent' => $l->agent?->user?->name, 'created_at' => $l->created_at?->toIso8601String()]];
+        $dealData = fn ($d) => ['deal' => ['id' => $d->id, 'property' => $d->property_title, 'sale_value' => $d->sale_value, 'status' => $d->status,
+            'stage' => $d->stage?->name, 'buyer' => $d->buyer_name, 'seller' => $d->seller_name, 'updated_at' => $d->updated_at?->toIso8601String()]];
+        $listingData = fn ($l) => ['listing' => ['id' => $l->id, 'title' => $l->title, 'suburb' => $l->suburb, 'price' => $l->price, 'status' => $l->status,
+            'type' => $l->property_type, 'beds' => $l->beds, 'baths' => $l->baths]];
+        \App\Models\Lead::created(function ($l) use ($hook, $leadData) {
+            $hook('lead.created', $leadData($l));
+            $l->assigned_agent_id && $hook('lead.assigned', $leadData($l));
+        });
+        \App\Models\Lead::updated(fn ($l) => $l->wasChanged('assigned_agent_id') && $l->assigned_agent_id && $hook('lead.assigned', $leadData($l)));
+        \App\Models\Deal::created(fn ($d) => $hook('deal.created', $dealData($d)));
+        \App\Models\Deal::updated(function ($d) use ($hook, $dealData) {
+            $d->wasChanged('pipeline_stage_id') && $hook('deal.stage_changed', $dealData($d) + ['previous_stage' => \App\Models\PipelineStage::find($d->getOriginal('pipeline_stage_id'))?->name]);
+            $d->wasChanged('status') && $d->status === 'closed' && $hook('deal.closed', $dealData($d));
+        });
+        \App\Models\Listing::created(fn ($l) => $hook('listing.created', $listingData($l)));
+        \App\Models\Listing::updated(fn ($l) => $l->wasChanged(['price', 'status', 'title']) && $hook('listing.updated', $listingData($l) + ['changed' => array_keys(array_intersect_key($l->getChanges(), array_flip(['price', 'status', 'title'])))]));
 
         // Property Insights: every listing, sale and rental feeds the insights engine as it is saved (never blocks the save).
         \App\Models\Listing::saved(fn ($l) => \App\Services\Insights\CrmSync::quietly(fn ($s) => $s->listing($l)));

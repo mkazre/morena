@@ -32,7 +32,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         ->where('token', '[a-z0-9]{6,64}')->middleware('throttle:20,1');
 
     // ---- Authenticated --------------------------------------------------------
-    Route::middleware('auth:sanctum')->group(function () use ($sales, $staffRoles, $hr) {
+    Route::middleware(['auth:sanctum', \App\Http\Middleware\ApiKeyScope::class])->group(function () use ($sales, $staffRoles, $hr) {
         Route::post('auth/logout', [V1\AuthController::class, 'logout']);
         Route::post('auth/token/revoke', [V1\AuthController::class, 'revokeToken']);
         Route::get('auth/me', [V1\AuthController::class, 'me']);
@@ -456,6 +456,14 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::post('billing/plan', [\App\Platform\Http\Controllers\BillingController::class, 'plan']);
             Route::post('billing/cancel', [\App\Platform\Http\Controllers\BillingController::class, 'cancel']);
             Route::get('billing/invoices/{id}', [\App\Platform\Http\Controllers\BillingController::class, 'invoice'])->whereNumber('id');
+            // Developers: API keys and webhooks ("api" module)
+            Route::get('developer', [V1\DeveloperController::class, 'index']);
+            Route::post('developer/keys', [V1\DeveloperController::class, 'createKey']);
+            Route::delete('developer/keys/{id}', [V1\DeveloperController::class, 'revokeKey'])->whereNumber('id');
+            Route::post('developer/webhooks', [V1\DeveloperController::class, 'createHook']);
+            Route::put('developer/webhooks/{id}', [V1\DeveloperController::class, 'updateHook'])->whereNumber('id');
+            Route::delete('developer/webhooks/{id}', [V1\DeveloperController::class, 'deleteHook'])->whereNumber('id');
+            Route::post('developer/webhooks/{id}/test', [V1\DeveloperController::class, 'testHook'])->whereNumber('id');
             Route::get('users', [V1\UserController::class, 'index']);
             // Lead routing rules (automation module)
             Route::get('automations/lead-routing', [V1\LeadRoutingController::class, 'index']);

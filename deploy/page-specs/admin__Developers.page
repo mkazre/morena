@@ -1,0 +1,103 @@
+@@crumb
+System / Developers
+@@actions
+<button class="btn" onClick="{{ onAddHook }}">+ Webhook</button>
+<button class="btn btn-primary" onClick="{{ onAddKey }}">+ API key</button>
+@@body
+<div class="page-head">
+  <div><h1>Developers</h1><p>Connect your website, Zapier/Make or your own systems. API keys read (and optionally change) your data through the API; webhooks tell your systems the moment something happens.</p></div>
+</div>
+
+<div class="grid grid-main">
+  <div class="stack">
+    <div class="card flush">
+      <div class="card-title" style="padding:16px 20px 0">API keys</div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Name</th><th>Access</th><th>Made by</th><th>Last used</th><th></th></tr></thead>
+        <tbody>
+          <sc-for list="{{ keys }}" as="k"><tr><td class="strong">{{ k.name }}</td><td><span style="{{ k.badge }}">{{ k.access }}</span></td><td>{{ k.owner }}</td><td>{{ k.used }}</td>
+            <td class="num"><button class="btn btn-sm btn-danger" onClick="{{ k.onRevoke }}">Revoke</button></td></tr></sc-for>
+          <sc-if value="{{ noKeys }}"><tr><td colspan="5" class="empty">No API keys yet.</td></tr></sc-if>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card flush">
+      <div class="card-title" style="padding:16px 20px 0">Webhooks</div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Address</th><th>Events</th><th>Last delivery</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          <sc-for list="{{ hooks }}" as="h"><tr><td class="small" style="word-break:break-all;max-width:240px">{{ h.url }}</td><td class="small">{{ h.events }}</td><td class="small">{{ h.last }}</td>
+            <td><span style="{{ h.badge }}">{{ h.status }}</span></td>
+            <td class="num"><div class="btn-row" style="justify-content:flex-end"><button class="btn btn-sm" onClick="{{ h.onTest }}">Send test</button><button class="btn btn-sm" onClick="{{ h.onEdit }}">Edit</button><button class="btn btn-sm btn-danger" onClick="{{ h.onDelete }}">Delete</button></div></td></tr></sc-for>
+          <sc-if value="{{ noHooks }}"><tr><td colspan="5" class="empty">No webhooks yet.</td></tr></sc-if>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">How to use the API</div>
+    <div class="small" style="line-height:1.6">
+      <p style="margin:0 0 8px">Base address: <code>{{ baseUrl }}</code></p>
+      <p style="margin:0 0 8px">Send the key as <code>Authorization: Bearer YOUR_KEY</code> and <code>Accept: application/json</code>, e.g. <code>GET /leads</code>, <code>GET /listings</code>, <code>GET /deals</code>, <code>POST /leads</code>.</p>
+      <p style="margin:0 0 8px">A key acts as the person who made it (same access). Read-only keys can’t change anything; no key can manage users, billing, settings or other keys.</p>
+      <p style="margin:0 0 8px">Webhooks are POSTed as JSON <code>{ id, event, created_at, data }</code> with the headers <code>X-Webhook-Event</code>, <code>X-Webhook-Timestamp</code> and <code>X-Webhook-Signature: sha256=…</code> — the HMAC-SHA256 of <code>timestamp + "." + body</code> with your signing secret. Answer with any 2xx. After 10 failed deliveries in a row a webhook is switched off.</p>
+    </div>
+  </div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], d: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('developers', ['admin']));
+    this.load();
+  }
+
+  load = async () => {
+    const d = await this.app.run(() => this.app.api('/developer'));
+    if (d) this.setState({ d });
+  };
+
+  // Secrets are shown once, in a box the admin can copy from.
+  showOnce = (title, value, note) => this.app.form({ title, submitLabel: 'I have copied it', wide: true, intro: note,
+    fields: [{ name: 'v', label: 'Copy this now', type: 'textarea', value, rows: 3 }], onSubmit: async () => true });
+
+  onAddKey = async () => {
+    const out = await this.app.form({ title: 'New API key', submitLabel: 'Create key',
+      fields: [{ name: 'name', label: 'What is it for?', required: true, hint: 'e.g. "Website", "Zapier"' }, { name: 'write', label: 'Allow changes (create and update records)', type: 'checkbox', value: false }],
+      onSubmit: (v) => this.app.api('/developer/keys', { method: 'POST', body: v }) });
+    if (out) { await this.showOnce('Your API key', out.key, out.message); this.load(); }
+  };
+
+  hookForm = async (h) => {
+    const d = this.state.d;
+    const out = await this.app.form({ title: h ? 'Edit webhook' : 'New webhook', submitLabel: 'Save', wide: true,
+      fields: [{ name: 'url', label: 'Address (https://…)', value: h ? h.url : '', required: true },
+        { name: 'events', label: 'Send these events', type: 'checks', required: true, value: h ? h.events : ['lead.created'], options: Object.entries(d.events).map(([value, label]) => ({ value, label: label + ' (' + value + ')' })) },
+        { name: 'active', label: 'On', type: 'checkbox', value: h ? h.active : true }],
+      onSubmit: (v) => this.app.api('/developer/webhooks' + (h ? '/' + h.id : ''), { method: h ? 'PUT' : 'POST', body: v }) });
+    if (out && out.secret) await this.showOnce('Signing secret', out.secret, out.message);
+    if (out) this.load();
+  };
+
+  onAddHook = () => this.hookForm(null);
+
+  renderVals() {
+    const app = this.app;
+    const d = this.state.d;
+    const base = { ...(app ? app.shellVals(this.state) : {}), onAddKey: this.onAddKey, onAddHook: this.onAddHook };
+    if (!d || !app) return { ...base, keys: [], hooks: [], noKeys: false, noHooks: false, baseUrl: '' };
+    return {
+      ...base, baseUrl: d.base_url, noKeys: !d.keys.length, noHooks: !d.webhooks.length,
+      keys: d.keys.map((k) => ({ name: k.name, access: k.write ? 'Read & write' : 'Read only', badge: app.badge(k.write ? 'warn' : 'ok'), owner: k.owner || '—',
+        used: k.last_used_at ? app.date(k.last_used_at) : 'Never',
+        onRevoke: async () => { if (window.confirm('Revoke "' + k.name + '"? Anything using it stops working at once.')) { await app.run(() => app.api('/developer/keys/' + k.id, { method: 'DELETE' }), 'Key revoked'); this.load(); } } })),
+      hooks: d.webhooks.map((h) => ({ url: h.url, events: h.events.join(', '), last: h.last_sent_at ? app.date(h.last_sent_at) + (h.last_status ? ' · HTTP ' + h.last_status : ' · failed') : 'Never',
+        status: !h.active ? (h.failures >= 10 ? 'Off — kept failing' : 'Off') : h.failures ? h.failures + ' failures' : 'On', badge: app.badge(!h.active ? 'danger' : h.failures ? 'warn' : 'ok'),
+        onTest: async () => { const r = await app.run(() => app.api('/developer/webhooks/' + h.id + '/test', { method: 'POST' })); if (r) { app.toast(r.message, r.ok ? 'ok' : 'danger'); this.load(); } },
+        onEdit: () => this.hookForm(h),
+        onDelete: async () => { if (window.confirm('Delete this webhook?')) { await app.run(() => app.api('/developer/webhooks/' + h.id, { method: 'DELETE' }), 'Webhook deleted'); this.load(); } } })),
+    };
+  }
+}
