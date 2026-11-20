@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/branding/theme.css">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/branding/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/branding/icon?s=180">
+  <link rel="icon" type="image/png" href="/branding/icon?s=192">
+  <style>body{margin:0} a{color:var(--maroon);text-decoration:none} a:hover{color:var(--maroon-dark)}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">System / <span style="color:#1c1a19;font-weight:700">POPIA centre</span></div>
+      <div class="btn-row"><button class="btn" onClick="{{ onSearch }}"><span class="i i-search"></span> What do we hold?</button>
+<button class="btn" onClick="{{ onBreach }}">+ Breach</button>
+<button class="btn btn-primary" onClick="{{ onRequest }}">+ Request</button></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>POPIA centre</h1><p>Your Information Officer, consent, requests from people about their information (answer within 30 days), and security incidents.</p></div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-label">Information Officer</div><div class="kpi-value" style="font-size:16px">{{ k.officer }}</div><div class="kpi-sub"><button class="link" onClick="{{ onOfficer }}">{{ k.officerAction }}</button></div></div>
+  <div class="kpi"><div class="kpi-label">Marketing consent</div><div class="kpi-value">{{ k.consent }}</div><div class="kpi-sub">{{ k.consentSub }}</div></div>
+  <div class="kpi"><div class="kpi-label">Open requests</div><div class="kpi-value">{{ k.open }}</div><div class="kpi-sub" style="{{ k.overdueStyle }}">{{ k.overdue }}</div></div>
+  <div class="kpi"><div class="kpi-label">Open incidents</div><div class="kpi-value">{{ k.breaches }}</div><div class="kpi-sub">{{ k.breachSub }}</div></div>
+</div>
+
+<div class="card flush" style="margin-bottom:16px">
+  <div class="card-title" style="padding:16px 20px 0">Requests from people</div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Received</th><th>Person</th><th>Asks to</th><th>Due</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <sc-for list="{{ requests }}" as="r"><tr><td>{{ r.received }}</td><td><div class="strong">{{ r.name }}</div><div class="muted small">{{ r.contact }}</div></td><td>{{ r.kind }}</td>
+        <td style="{{ r.dueStyle }}">{{ r.due }}</td><td><span style="{{ r.badge }}">{{ r.status }}</span></td><td class="num"><button class="btn btn-sm" onClick="{{ r.onUpdate }}">Update</button></td></tr></sc-for>
+      <sc-if value="{{ noRequests }}"><tr><td colspan="6" class="empty">No requests yet.</td></tr></sc-if>
+    </tbody>
+  </table></div>
+</div>
+
+<div class="card flush">
+  <div class="card-title" style="padding:16px 20px 0">Security incidents (breach register)</div>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Discovered</th><th>What happened</th><th>Severity</th><th>People</th><th>Regulator told</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <sc-for list="{{ breaches }}" as="b"><tr><td>{{ b.discovered }}</td><td class="strong">{{ b.title }}</td><td><span style="{{ b.sevBadge }}">{{ b.severity }}</span></td><td>{{ b.people }}</td>
+        <td>{{ b.regulator }}</td><td><span style="{{ b.badge }}">{{ b.status }}</span></td><td class="num"><button class="btn btn-sm" onClick="{{ b.onEdit }}">Update</button></td></tr></sc-for>
+      <sc-if value="{{ noBreaches }}"><tr><td colspan="7" class="empty">No incidents recorded.</td></tr></sc-if>
+    </tbody>
+  </table></div>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], d: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('popia', ['admin']));
+    this.load();
+  }
+
+  load = async () => {
+    const d = await this.app.run(() => this.app.api('/popia'));
+    if (d) this.setState({ d });
+  };
+
+  onOfficer = async () => {
+    const o = this.state.d.officer;
+    const out = await this.app.form({ title: 'Information Officer', submitLabel: 'Save', intro: 'Usually the head of the agency. Register them with the Information Regulator (inforegulator.org.za).',
+      fields: [{ name: 'name', label: 'Name', value: o.name || '' }, { name: 'email', label: 'Email', type: 'email', value: o.email || '', half: true }, { name: 'phone', label: 'Phone', value: o.phone || '', half: true },
+        { name: 'registered_on', label: 'Registered with the Regulator on', type: 'date', value: o.registered_on || '' }],
+      onSubmit: (v) => this.app.api('/popia/officer', { method: 'PUT', body: v }) });
+    if (out) this.setState({ d: out });
+  };
+
+  onRequest = async () => {
+    const out = await this.app.form({ title: 'Log a request', submitLabel: 'Log request', wide: true, intro: 'Someone asked about their personal information. You have 30 days to answer.',
+      fields: [{ name: 'kind', label: 'They ask to', type: 'select', options: Object.entries(this.state.d.kinds).map(([value, label]) => ({ value, label })), value: 'access' },
+        { name: 'requester_name', label: 'Name', required: true }, { name: 'email', label: 'Email', type: 'email', half: true }, { name: 'phone', label: 'Phone', half: true },
+        { name: 'received_on', label: 'Received on', type: 'date', value: new Date().toISOString().slice(0, 10) }, { name: 'details', label: 'Details', type: 'textarea' }],
+      onSubmit: (v) => this.app.api('/popia/requests', { method: 'POST', body: v }) });
+    if (out) { this.app.toast('Request logged — due ' + this.app.date(out.due_on)); this.load(); }
+  };
+
+  updateRequest = async (r) => {
+    const out = await this.app.form({ title: 'Update request', submitLabel: 'Save',
+      intro: r.kind === 'withdraw_consent' || r.kind === 'objection' ? 'Marking this done stops marketing to them straight away (matched by email / phone).' : '',
+      fields: [{ name: 'status', label: 'Status', type: 'select', value: r.status, options: [{ value: 'open', label: 'Open' }, { value: 'in_progress', label: 'In progress' }, { value: 'done', label: 'Done' }, { value: 'declined', label: 'Declined' }] },
+        { name: 'outcome', label: 'What was done', type: 'textarea', value: r.outcome || '' }],
+      onSubmit: (v) => this.app.api('/popia/requests/' + r.id, { method: 'PUT', body: v }) });
+    if (out) this.load();
+  };
+
+  breachForm = async (b) => {
+    const dt = (v) => (v ? String(v).slice(0, 10) : '');
+    const out = await this.app.form({ title: b ? 'Update incident' : 'Record a security incident', submitLabel: 'Save', wide: true,
+      intro: 'If personal information may have been seen or taken by someone who shouldn’t have it, tell the Information Regulator and the people affected as soon as reasonably possible.',
+      fields: [{ name: 'title', label: 'What happened', value: b ? b.title : '', required: true }, { name: 'description', label: 'Details', type: 'textarea', value: b ? b.description || '' : '' },
+        { name: 'severity', label: 'Severity', type: 'select', value: b ? b.severity : 'medium', options: ['low', 'medium', 'high'].map((x) => ({ value: x, label: x[0].toUpperCase() + x.slice(1) })), half: true },
+        { name: 'people_affected', label: 'People affected', type: 'number', value: b ? b.people_affected : '', half: true },
+        { name: 'discovered_at', label: 'Discovered', type: 'date', value: b ? dt(b.discovered_at) : new Date().toISOString().slice(0, 10), required: true, half: true },
+        { name: 'contained_at', label: 'Contained', type: 'date', value: b ? dt(b.contained_at) : '', half: true },
+        { name: 'regulator_notified_at', label: 'Regulator told', type: 'date', value: b ? dt(b.regulator_notified_at) : '', half: true },
+        { name: 'subjects_notified_at', label: 'People told', type: 'date', value: b ? dt(b.subjects_notified_at) : '', half: true },
+        { name: 'actions', label: 'What we did', type: 'textarea', value: b ? b.actions || '' : '' },
+        { name: 'status', label: 'Status', type: 'select', value: b ? b.status : 'open', options: [{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }] }],
+      onSubmit: (v) => this.app.api('/popia/breaches' + (b ? '/' + b.id : ''), { method: b ? 'PUT' : 'POST', body: v }) });
+    if (out) this.load();
+  };
+
+  onBreach = () => this.breachForm(null);
+
+  onSearch = async () => {
+    const out = await this.app.form({ title: 'What do we hold about someone?', submitLabel: 'Search', intro: 'For an access request: finds leads, clients and user accounts by email or phone. The search is logged.',
+      fields: [{ name: 'email', label: 'Email', type: 'email', half: true }, { name: 'phone', label: 'Phone', half: true }],
+      onSubmit: (v) => this.app.api('/popia/subject?' + new URLSearchParams(Object.entries(v).filter(([, x]) => x)).toString()) });
+    if (!out) return;
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'personal-information.json';
+    a.click();
+    this.app.toast(out.found + ' record(s) found — downloaded as a file you can send to the person');
+  };
+
+  renderVals() {
+    const app = this.app;
+    const d = this.state.d;
+    const base = { ...(app ? app.shellVals(this.state) : {}), onOfficer: this.onOfficer, onRequest: this.onRequest, onBreach: this.onBreach, onSearch: this.onSearch };
+    if (!d || !app) return { ...base, k: {}, requests: [], breaches: [], noRequests: false, noBreaches: false };
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) + '%' : '—');
+    const open = d.requests.filter((r) => ['open', 'in_progress'].includes(r.status));
+    const today = new Date().toISOString().slice(0, 10);
+    const STATUS = { open: ['Open', 'warn'], in_progress: ['In progress', 'warn'], done: ['Done', 'ok'], declined: ['Declined', 'muted'] };
+    return {
+      ...base,
+      k: { officer: d.officer.name || 'Not set', officerAction: d.officer.name ? 'Change' : 'Set the Information Officer',
+        consent: pct(d.consent.clients.consented, d.consent.clients.total), consentSub: d.consent.clients.consented + ' of ' + d.consent.clients.total + ' clients · ' + d.consent.clients.opted_out + ' opted out',
+        open: open.length, overdue: d.overdue ? d.overdue + ' overdue' : 'None overdue', overdueStyle: { color: d.overdue ? '#b42318' : '#2f7d5a', fontWeight: 700 },
+        breaches: d.breaches.filter((b) => b.status === 'open').length, breachSub: d.breaches.length + ' recorded in total' },
+      noRequests: !d.requests.length, noBreaches: !d.breaches.length,
+      requests: d.requests.map((r) => { const late = ['open', 'in_progress'].includes(r.status) && r.due_on < today;
+        return { received: app.date(r.received_on), name: r.requester_name, contact: [r.email, r.phone].filter(Boolean).join(' · '), kind: d.kinds[r.kind] || r.kind,
+          due: app.date(r.due_on) + (late ? ' — overdue' : ''), dueStyle: late ? { color: '#b42318', fontWeight: 700 } : {},
+          status: STATUS[r.status][0], badge: app.badge(STATUS[r.status][1]), onUpdate: () => this.updateRequest(r) }; }),
+      breaches: d.breaches.map((b) => ({ discovered: app.date(b.discovered_at), title: b.title, severity: b.severity, sevBadge: app.badge(b.severity === 'high' ? 'danger' : b.severity === 'medium' ? 'warn' : 'muted'),
+        people: b.people_affected ?? '—', regulator: b.regulator_notified_at ? app.date(b.regulator_notified_at) : 'Not yet', status: b.status === 'open' ? 'Open' : 'Closed',
+        badge: app.badge(b.status === 'open' ? 'danger' : 'ok'), onEdit: () => this.breachForm(b) })),
+    };
+  }
+}
+</script>
+</body>
+</html>

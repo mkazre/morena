@@ -9,7 +9,7 @@ export const NAV_ICONS = {
   commissions: 'commissions', clients: 'contacts', 'top-agents': 'trend-up', 'pipeline-settings': 'settings', 'commission-settings': 'sliders', 'lead-routing': 'leads', targets: 'target',
   staff: 'staff', contracts: 'contracts', leave: 'leave', onboarding: 'onboarding', records: 'records', 'doc-library': 'library',
   'doc-templates': 'templates', 'doc-templates-sales': 'templates', 'doc-templates-rentals': 'templates', 'doc-templates-hr': 'templates', 'doc-templates-policies': 'library', 'upload-links': 'link', retention: 'shield', courses: 'courses', certifications: 'certifications',
-  users: 'user-cog', audit: 'audit', archive: 'trash', settings: 'settings', billing: 'receipt', 'get-started': 'sparkles', developers: 'database', tasks: 'tasks', calendar: 'calendar', payslips: 'receipt', policies: 'library', tools: 'calculator', security: 'lock',
+  users: 'user-cog', audit: 'audit', archive: 'trash', settings: 'settings', billing: 'receipt', 'get-started': 'sparkles', developers: 'database', popia: 'lock', tasks: 'tasks', calendar: 'calendar', payslips: 'receipt', policies: 'library', tools: 'calculator', security: 'lock',
   'fin-dashboard': 'finance', 'fin-invoices': 'invoice-out', 'fin-bills': 'invoice-in', 'fin-payments': 'payments', 'fin-banking': 'bank',
   'fin-journals': 'journal', 'fin-accounts': 'accounts', 'fin-contacts': 'contacts', 'fin-payroll': 'payroll', 'fin-reports': 'reports',
   'fin-planning': 'recurring', 'fin-settings': 'sliders', commission: 'wallet', documents: 'documents', training: 'courses',
@@ -116,6 +116,7 @@ export function getNavForRole(role) {
       { title: 'System', items: [
         { key: 'users', label: 'Users & Roles', href: '../admin/Users.html' },
         { key: 'audit', label: 'Audit Log', href: '../admin/Audit.html' },
+        { key: 'popia', label: 'POPIA centre', href: '../admin/Popia.html' },
         { key: 'archive', label: 'Archive & Clean-up', href: '../admin/Archive.html' },
         { key: 'settings', label: 'Settings', href: '../admin/Settings.html' },
         { key: 'billing', label: 'Billing & plan', href: '../admin/Billing.html' },

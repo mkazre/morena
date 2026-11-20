@@ -13,7 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ApiKeyScope
 {
-    public const NEVER = ['api/v1/developer*', 'api/v1/auth/*', 'api/v1/billing*', 'api/v1/users*', 'api/v1/settings*', 'api/v1/me/*'];
+    public const NEVER = ['api/v1/developer*', 'api/v1/auth/*', 'api/v1/billing*', 'api/v1/users*', 'api/v1/settings*', 'api/v1/me/*', 'api/v1/popia*'];
 
     public function handle(Request $request, Closure $next): Response
     {

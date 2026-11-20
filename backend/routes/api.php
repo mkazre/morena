@@ -457,6 +457,14 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::post('billing/cancel', [\App\Platform\Http\Controllers\BillingController::class, 'cancel']);
             Route::get('billing/invoices/{id}', [\App\Platform\Http\Controllers\BillingController::class, 'invoice'])->whereNumber('id');
             // Developers: API keys and webhooks ("api" module)
+            // POPIA centre
+            Route::get('popia', [V1\PopiaController::class, 'index']);
+            Route::put('popia/officer', [V1\PopiaController::class, 'officer']);
+            Route::post('popia/requests', [V1\PopiaController::class, 'storeRequest']);
+            Route::put('popia/requests/{id}', [V1\PopiaController::class, 'updateRequest'])->whereNumber('id');
+            Route::post('popia/breaches', [V1\PopiaController::class, 'storeBreach']);
+            Route::put('popia/breaches/{id}', [V1\PopiaController::class, 'updateBreach'])->whereNumber('id');
+            Route::get('popia/subject', [V1\PopiaController::class, 'subject']);
             Route::get('developer', [V1\DeveloperController::class, 'index']);
             Route::post('developer/keys', [V1\DeveloperController::class, 'createKey']);
             Route::delete('developer/keys/{id}', [V1\DeveloperController::class, 'revokeKey'])->whereNumber('id');
