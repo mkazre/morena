@@ -41,6 +41,7 @@ class SettingsController extends Controller
 
             if (isset($data['branches'])) {
                 $names = collect($data['branches'])->map(fn ($n) => trim($n))->filter()->unique();
+                app(\App\Platform\Entitlements::class)->ensure('branches', $names->diff(Branch::pluck('name'))->count());
                 foreach ($names as $name) {
                     Branch::firstOrCreate(['name' => $name]);
                 }

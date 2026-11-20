@@ -15,13 +15,14 @@ class PlatformServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Tenancy::class);
+        $this->app->singleton(Entitlements::class);
     }
 
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
             $this->commands([Console\TenantsCreate::class, Console\TenantsList::class, Console\TenantsRun::class,
-                Console\TenantsMigrate::class, Console\PlatformDeploy::class]);
+                Console\TenantsMigrate::class, Console\PlatformDeploy::class, Console\PlansSeed::class, Console\TenantsUsage::class]);
         }
         if (! Tenancy::enabled()) {
             return;

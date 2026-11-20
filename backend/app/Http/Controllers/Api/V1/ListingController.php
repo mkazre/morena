@@ -33,6 +33,7 @@ class ListingController extends Controller
     public function store(Request $request)
     {
         $data = $this->validated($request);
+        app(\App\Platform\Entitlements::class)->ensure('listings');
         $user = $request->user();
         if ($user->hasRole('agent')) {
             $data['agent_id'] = $user->staff->id;

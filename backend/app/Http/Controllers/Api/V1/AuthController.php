@@ -234,6 +234,8 @@ class AuthController extends Controller
                 'company_name' => $settings->company_name,
                 'sidebar_logo_width' => $settings->sidebar_logo_width,
             ] + collect($settings->branding())->only(['system_name', 'version'])->all(),
+            // SaaS: plan, modules, limits, hidden sidebar items (null on the single-company CRM).
+            'plan' => app(\App\Platform\Entitlements::class)->summary(),
         ];
     }
 

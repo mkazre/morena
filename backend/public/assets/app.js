@@ -120,7 +120,10 @@ export async function shell(activeKey, roles) {
   mountFooter(session.settings);
   setTimeout(() => mountFooter(session.settings), 1500); // in case <main> rendered after this
   const key = BOOK && /^fin-/.test(activeKey) ? (BOOK === 'rentals' ? 'r' : 't') + activeKey : activeKey;
-  const navSections = nav.decorateNav(u.nav_role, key);
+  // SaaS: leave out modules the agency's plan doesn't include.
+  const hide = session.plan && session.plan.hidden_nav;
+  const hidden = (k) => !!hide && !hide.except.includes(k) && (hide.keys.includes(k) || hide.prefixes.some((p) => k.startsWith(p)));
+  const navSections = nav.decorateNav(u.nav_role, key).map((sec) => ({ ...sec, items: sec.items.filter((i) => !hidden(i.key)) })).filter((sec) => sec.items.length);
   if (BOOK) bookBanner();
   import('./extras.js').then((x) => x.install(session, navSections)).catch(() => {});
   return {

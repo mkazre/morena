@@ -59,6 +59,8 @@ class Tenancy
     public function initialize(Tenant $tenant): void
     {
         if ($this->tenant?->is($tenant)) {
+            $this->tenant = $tenant; // same agency: keep the freshest copy (plan or status may have changed)
+
             return;
         }
         $this->original ??= $this->snapshot();

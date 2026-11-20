@@ -30,6 +30,7 @@ class UserController extends Controller
             'role' => ['required', Rule::in(self::ROLES)],
             'branch_id' => ['nullable', 'exists:branches,id'],
         ]);
+        app(\App\Platform\Entitlements::class)->ensure('users');
         $user = User::create([...collect($data)->except('role')->all(), 'status' => 'invited']);
         $user->assignRole($data['role']);
         Password::broker()->sendResetLink(['email' => $user->email]);

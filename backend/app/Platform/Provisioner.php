@@ -33,6 +33,8 @@ class Provisioner
             'slug' => $slug, 'name' => trim($input['name']), 'status' => 'provisioning', 'database' => Tenant::databaseFor($slug),
             'email' => $input['email'] ?? null, 'ppra_number' => $input['ppra_number'] ?? null, 'province' => $input['province'] ?? null,
             'data' => ['admin_name' => $input['admin_name'] ?? null],
+            'plan_id' => \App\Platform\Models\Plan::where('key', $input['plan'] ?? 'starter')->value('id'),
+            'billing_cycle' => ($input['billing_cycle'] ?? 'monthly') === 'annual' ? 'annual' : 'monthly',
         ]);
         $tenant->log('created', 'Workspace requested');
 

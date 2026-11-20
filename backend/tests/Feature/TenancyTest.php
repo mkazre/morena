@@ -14,44 +14,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use Tests\Concerns\WithTenancy;
 use Tests\TestCase;
 
 /** SaaS: each agency gets its own database and file folder, and nothing reaches across. */
 class TenancyTest extends TestCase
 {
-    private string $dir;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->dir = sys_get_temp_dir().'/crm-tenancy-'.uniqid(); // outside OneDrive: much faster
-        File::ensureDirectoryExists($this->dir.'/files');
-        config([
-            'platform.enabled' => true,
-            'platform.central_domain' => 'crm.test',
-            'platform.databases.driver' => 'sqlite',
-            'platform.databases.template' => 'sqlite',
-            'platform.databases.sqlite_path' => $this->dir,
-            'database.connections.central' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true],
-            'filesystems.disks.local.root' => $this->dir.'/files',
-        ]);
-        Artisan::call('migrate', ['--database' => 'central', '--path' => 'database/migrations/central', '--force' => true]);
-    }
-
-    protected function tearDown(): void
-    {
-        app(Tenancy::class)->end();
-        foreach (array_keys(DB::getConnections()) as $c) {
-            DB::purge($c);
-        }
-        File::deleteDirectory($this->dir);
-        parent::tearDown();
-    }
-
-    private function agency(string $slug, string $name): Tenant
-    {
-        return app(Provisioner::class)->provision(['slug' => $slug, 'name' => $name, 'email' => 'boss@'.$slug.'.test', 'admin_name' => $name.' Boss']);
-    }
+    use WithTenancy;
 
     public function test_workspaces_are_provisioned_and_isolated(): void
     {

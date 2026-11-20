@@ -20,7 +20,12 @@ class Tenant extends Model
 
     protected function casts(): array
     {
-        return ['data' => 'array', 'trial_ends_at' => 'datetime', 'provisioned_at' => 'datetime'];
+        return ['data' => 'array', 'addons' => 'array', 'usage' => 'array', 'trial_ends_at' => 'datetime', 'provisioned_at' => 'datetime'];
+    }
+
+    public function plan()
+    {
+        return $this->belongsTo(Plan::class);
     }
 
     public function events()

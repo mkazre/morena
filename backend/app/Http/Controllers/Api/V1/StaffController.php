@@ -95,6 +95,7 @@ class StaffController extends Controller
             'id_number' => ['nullable', 'string', 'max:20'],
         ]);
 
+        app(\App\Platform\Entitlements::class)->ensure('users');
         $staff = DB::transaction(function () use ($data) {
             $user = User::create([
                 'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null,

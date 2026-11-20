@@ -287,6 +287,7 @@ class InsightsController extends Controller
     /** POST /insights/reports {type, property_id|scheme_id|suburb|area_id|lat,lng,km, note, lead_id} */
     public function storeReport(Request $request)
     {
+        app(\App\Platform\Entitlements::class)->ensure('insight_reports');
         $d = $request->validate([
             'type' => ['required', Rule::in(array_keys(Report::TYPES))],
             'property_id' => ['nullable', 'integer'], 'scheme_id' => ['nullable', 'integer'], 'note' => ['nullable', 'string', 'max:2000'],
