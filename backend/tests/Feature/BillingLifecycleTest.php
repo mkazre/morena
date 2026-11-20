@@ -76,7 +76,7 @@ class BillingLifecycleTest extends TestCase
         // Reminder 4 days before; only once however often the job runs.
         $this->bill();
         $this->bill();
-        Mail::assertSent(PlatformMessage::class, 1);
+        $this->assertSame(1, Mail::sent(PlatformMessage::class, fn ($m) => str_contains($m->subjectLine, 'trial ends'))->count());
         Mail::assertSent(PlatformMessage::class, fn ($m) => str_contains($m->subjectLine, 'trial ends in 4 days') && $m->hasTo('boss@acme.test'));
 
         // Trial over → first invoice (R 1 499 incl. VAT), payment due, "Pay now" link.

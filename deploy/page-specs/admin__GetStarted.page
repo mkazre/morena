@@ -1,0 +1,55 @@
+@@crumb
+System / Get started
+@@actions
+<a class="btn" href="../admin/Billing.html"><span class="i i-receipt"></span> Billing &amp; plan</a>
+@@body
+<div class="page-head">
+  <div><h1>Welcome to {{ workspace }}</h1><p>A few steps to make the system yours. Each one opens the right page — come back here any time.</p></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><div class="strong" style="font-size:16px">{{ progressText }}</div><div class="muted small">{{ trialText }}</div></div>
+    <div style="flex:1;min-width:200px;max-width:420px;height:10px;background:var(--line-soft);border-radius:6px;overflow:hidden"><div style="{{ progressBar }}"></div></div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <sc-for list="{{ steps }}" as="st">
+    <a class="card" href="{{ st.href }}" style="{{ st.style }}">
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <div style="{{ st.dot }}">{{ st.mark }}</div>
+        <div><div class="strong">{{ st.title }}</div><div class="muted small" style="margin-top:3px">{{ st.about }}</div><div class="small" style="margin-top:8px;color:var(--maroon);font-weight:700">{{ st.cta }}</div></div>
+      </div>
+    </a>
+  </sc-for>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], d: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('get-started', ['admin']));
+    const d = await this.app.run(() => this.app.api('/getting-started'));
+    if (d) this.setState({ d });
+  }
+
+  renderVals() {
+    const app = this.app;
+    const d = this.state.d;
+    const base = { ...(app ? app.shellVals(this.state) : {}) };
+    if (!d || !app) return { ...base, steps: [], workspace: 'your workspace', progressText: '', trialText: '', progressBar: {} };
+    const pct = Math.round((d.done / d.total) * 100);
+    return {
+      ...base, workspace: d.workspace || 'your workspace',
+      progressText: d.done === d.total ? 'All done — you’re all set!' : d.done + ' of ' + d.total + ' steps done',
+      trialText: d.trial_ends_at ? 'Free trial until ' + app.date(d.trial_ends_at) : '',
+      progressBar: { width: pct + '%', height: '100%', background: 'var(--maroon)', borderRadius: 6, transition: 'width .4s' },
+      steps: d.steps.map((s, i) => ({ ...s, mark: s.done ? '✓' : String(i + 1), cta: s.done ? 'Done — review' : 'Start →',
+        style: { display: 'block', textDecoration: 'none', color: 'inherit', marginTop: 0, opacity: s.done ? 0.75 : 1 },
+        dot: { width: 30, height: 30, flexShrink: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 13,
+          background: s.done ? '#2f7d5a' : 'color-mix(in srgb, var(--maroon) 12%, #fff)', color: s.done ? '#fff' : 'var(--maroon)' } })),
+    };
+  }
+}

@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
 class IdentifyTenant
 {
     /** Paths the central site answers (marketing API, sign-up, platform console — added in later phases). */
-    public const CENTRAL_PATHS = ['up', 'api/public', 'api/public/*', 'platform', 'platform/*'];
+    public const CENTRAL_PATHS = ['/', 'up', 'sanctum/csrf-cookie', 'api/public', 'api/public/*', 'platform', 'platform/*', 'sitemap.xml', 'robots.txt'];
 
     public function __construct(private Tenancy $tenancy) {}
 
@@ -31,6 +31,7 @@ class IdentifyTenant
 
         if ($host === $domain || $host === 'www.'.$domain || in_array($host, config('platform.central_hosts'), true)) {
             $this->tenancy->end();
+            config(['session.connection' => 'central', 'cache.stores.database.connection' => 'central', 'cache.stores.database.lock_connection' => 'central']);
             if (! $request->is(...self::CENTRAL_PATHS)) {
                 return $this->refuse($request, 404, 'Not here', 'Sign in at your agency’s own address, e.g. youragency.'.$domain.'.');
             }

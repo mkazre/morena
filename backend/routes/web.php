@@ -4,7 +4,14 @@ use Illuminate\Support\Facades\Route;
 
 // The UI is the static page set in public/ (admin/, sales/, hr/ …). Laravel only serves the API
 // plus these two entry points.
-Route::redirect('/', '/auth/Login.html');
+Route::get('/', function () {
+    // SaaS central domain: the marketing website; an agency (or the single-company CRM): its sign-in page.
+    if (config('platform.enabled') && ! app(\App\Platform\Tenancy::class)->active()) {
+        return is_file(public_path('site/index.html')) ? response()->file(public_path('site/index.html')) : redirect('/platform/index.html');
+    }
+
+    return redirect('/auth/Login.html');
+});
 
 // Public client upload link (handover §7): https://app.morenaproperties.co.za/u/{token}
 // Private iCal feed (token in the URL) for phone / Outlook / Google calendars.

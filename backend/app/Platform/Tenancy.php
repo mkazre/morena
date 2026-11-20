@@ -147,9 +147,17 @@ class Tenancy
         }
         Auth::forgetGuards();
         // These keep a cache store (and so a database connection) from when they were made: rebuild them.
-        foreach ([PermissionRegistrar::class, \Illuminate\Cache\RateLimiter::class] as $service) {
-            app()->forgetInstance($service);
-            \Illuminate\Support\Facades\Facade::clearResolvedInstance($service);
+        app()->forgetInstance(PermissionRegistrar::class);
+        \Illuminate\Support\Facades\Facade::clearResolvedInstance(PermissionRegistrar::class);
+        // Rate limiter: same named limits, counted in the new cache.
+        if (app()->resolved(\Illuminate\Cache\RateLimiter::class)) {
+            $old = app(\Illuminate\Cache\RateLimiter::class);
+            $new = new \Illuminate\Cache\RateLimiter(app('cache')->driver(config('cache.limiter')));
+            foreach ((fn () => $this->limiters)->call($old) as $name => $callback) {
+                $new->for($name, $callback);
+            }
+            app()->instance(\Illuminate\Cache\RateLimiter::class, $new);
+            \Illuminate\Support\Facades\Facade::clearResolvedInstance(\Illuminate\Cache\RateLimiter::class);
         }
         Book::set('sales');
     }

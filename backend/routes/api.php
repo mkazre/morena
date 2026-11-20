@@ -446,6 +446,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         // System
         Route::middleware('role:admin')->group(function () {
             // SaaS billing (404 on the single-company CRM)
+            Route::get('getting-started', [\App\Platform\Http\Controllers\GettingStartedController::class, 'show']);
             Route::get('billing', [\App\Platform\Http\Controllers\BillingController::class, 'show']);
             Route::post('billing/checkout', [\App\Platform\Http\Controllers\BillingController::class, 'checkout']);
             Route::post('billing/plan', [\App\Platform\Http\Controllers\BillingController::class, 'plan']);

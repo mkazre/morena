@@ -60,6 +60,7 @@ class Provisioner
             $tenant->update(['status' => 'trialing', 'provisioned_at' => now(),
                 'trial_ends_at' => $tenant->trial_ends_at ?? now()->addDays(config('platform.trial_days'))]);
             $tenant->log('ready', 'Workspace ready at '.$tenant->host());
+            $this->welcome($tenant);
             $progress && $progress('ready', 'Ready');
         } catch (Throwable $e) {
             $tenant->update(['status' => 'failed']);
@@ -68,6 +69,23 @@ class Provisioner
         }
 
         return $tenant;
+    }
+
+    private function welcome(Tenant $tenant): void
+    {
+        if (! $tenant->email) {
+            return;
+        }
+        try {
+            \Illuminate\Support\Facades\Mail::to($tenant->email)->send(new \App\Platform\Mail\PlatformMessage(
+                'Your workspace is ready — '.$tenant->host(), 'Welcome to '.config('platform.product_name'), [
+                    $tenant->name.' is set up at '.$tenant->host().'.',
+                    'Sign in, then follow "Get started": add your logo and colours, invite your team and bring in your listings and clients.',
+                    'Your free trial runs until '.$tenant->trial_ends_at?->format('j F Y').'. Install the mobile app and enter your workspace address: '.$tenant->slug.'.',
+                ], $tenant->url('auth/Login.html?email='.rawurlencode((string) $tenant->email)), 'Sign in'));
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     private function call(string $command, array $args): void
@@ -82,8 +100,15 @@ class Provisioner
         if (! $tenant->email || User::where('email', $tenant->email)->exists()) {
             return;
         }
-        $user = User::create(['name' => ($tenant->data['admin_name'] ?? null) ?: 'Administrator', 'email' => $tenant->email, 'status' => 'invited']);
+        $hash = $tenant->data['password_hash'] ?? null; // chosen on the sign-up page
+        $user = User::create(['name' => ($tenant->data['admin_name'] ?? null) ?: 'Administrator', 'email' => $tenant->email, 'phone' => $tenant->data['mobile'] ?? null,
+            'status' => $hash ? 'active' : 'invited', 'password' => $hash]);
         $user->assignRole('admin');
+        if ($hash) {
+            $tenant->update(['data' => collect($tenant->data)->except('password_hash')->all()]); // never kept centrally
+
+            return;
+        }
         try {
             Password::broker()->sendResetLink(['email' => $tenant->email]);
         } catch (Throwable $e) {

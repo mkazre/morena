@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/branding/theme.css">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/branding/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/branding/icon?s=180">
+  <link rel="icon" type="image/png" href="/branding/icon?s=192">
+  <style>body{margin:0} a{color:var(--maroon);text-decoration:none} a:hover{color:var(--maroon-dark)}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">System / <span style="color:#1c1a19;font-weight:700">Get started</span></div>
+      <div class="btn-row"><a class="btn" href="../admin/Billing.html"><span class="i i-receipt"></span> Billing &amp; plan</a></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>Welcome to {{ workspace }}</h1><p>A few steps to make the system yours. Each one opens the right page — come back here any time.</p></div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><div class="strong" style="font-size:16px">{{ progressText }}</div><div class="muted small">{{ trialText }}</div></div>
+    <div style="flex:1;min-width:200px;max-width:420px;height:10px;background:var(--line-soft);border-radius:6px;overflow:hidden"><div style="{{ progressBar }}"></div></div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <sc-for list="{{ steps }}" as="st">
+    <a class="card" href="{{ st.href }}" style="{{ st.style }}">
+      <div style="display:flex;gap:14px;align-items:flex-start">
+        <div style="{{ st.dot }}">{{ st.mark }}</div>
+        <div><div class="strong">{{ st.title }}</div><div class="muted small" style="margin-top:3px">{{ st.about }}</div><div class="small" style="margin-top:8px;color:var(--maroon);font-weight:700">{{ st.cta }}</div></div>
+      </div>
+    </a>
+  </sc-for>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], d: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('get-started', ['admin']));
+    const d = await this.app.run(() => this.app.api('/getting-started'));
+    if (d) this.setState({ d });
+  }
+
+  renderVals() {
+    const app = this.app;
+    const d = this.state.d;
+    const base = { ...(app ? app.shellVals(this.state) : {}) };
+    if (!d || !app) return { ...base, steps: [], workspace: 'your workspace', progressText: '', trialText: '', progressBar: {} };
+    const pct = Math.round((d.done / d.total) * 100);
+    return {
+      ...base, workspace: d.workspace || 'your workspace',
+      progressText: d.done === d.total ? 'All done — you’re all set!' : d.done + ' of ' + d.total + ' steps done',
+      trialText: d.trial_ends_at ? 'Free trial until ' + app.date(d.trial_ends_at) : '',
+      progressBar: { width: pct + '%', height: '100%', background: 'var(--maroon)', borderRadius: 6, transition: 'width .4s' },
+      steps: d.steps.map((s, i) => ({ ...s, mark: s.done ? '✓' : String(i + 1), cta: s.done ? 'Done — review' : 'Start →',
+        style: { display: 'block', textDecoration: 'none', color: 'inherit', marginTop: 0, opacity: s.done ? 0.75 : 1 },
+        dot: { width: 30, height: 30, flexShrink: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: 13,
+          background: s.done ? '#2f7d5a' : 'color-mix(in srgb, var(--maroon) 12%, #fff)', color: s.done ? '#fff' : 'var(--maroon)' } })),
+    };
+  }
+}
+</script>
+</body>
+</html>
