@@ -5,6 +5,7 @@ use App\Platform\Http\Controllers\ConsoleController as C;
 use App\Platform\Http\Controllers\ImpersonationController;
 use App\Platform\Http\Controllers\PayFastController;
 use App\Platform\Http\Controllers\PublicController as P;
+use App\Platform\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -27,7 +28,7 @@ Route::middleware(['web', CentralOnly::class])->group(function () {
     });
 
     // Platform console (our staff)
-    Route::get('platform', fn () => redirect('/platform/index.html'));
+    Route::get('platform', fn () => redirect('/console/index.html')); // the console page (its API stays under platform/api)
     Route::prefix('platform/api')->group(function () {
         Route::post('login', [C::class, 'login'])->middleware('throttle:platform-login');
         Route::middleware('auth:platform')->group(function () {
@@ -53,3 +54,11 @@ Route::middleware(['web', CentralOnly::class])->group(function () {
 
 // Inside an agency: the one-time support sign-in made in the console.
 Route::middleware('web')->get('platform-sso', [ImpersonationController::class, 'enter'])->middleware('throttle:platform-login');
+
+// robots.txt / sitemap.xml for every host (agencies: never indexed).
+Route::get('robots.txt', [SiteController::class, 'robots']);
+Route::middleware(CentralOnly::class)->get('sitemap.xml', [SiteController::class, 'sitemap']);
+
+// The marketing website at clean addresses (last: anything not matched above).
+Route::middleware(['web', CentralOnly::class])->get('{path}', [SiteController::class, 'page'])->where('path', '[a-z0-9-]+(/[a-z0-9-]+)*');
+

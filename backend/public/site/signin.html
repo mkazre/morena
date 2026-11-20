@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — Morena CRM</title>
+  <meta name="description" content="Go to your agency workspace.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Sign in — Morena CRM"><meta property="og:description" content="Go to your agency workspace."><meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site-api.js" defer></script>
+</head>
+<body>
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html">Morena<span>CRM</span></a>
+  <nav class="main" aria-label="Main"><a href="index.html#features">Product</a><a href="index.html#insights">Property Insights</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a></nav>
+  <a class="btn" href="signin.html">Sign in</a><a class="btn primary" href="signup.html">Start free trial</a>
+  <button class="btn" type="button" data-theme-toggle aria-label="Switch light or dark">◐</button>
+</div></header>
+<main id="main">
+
+<section><div class="wrap form">
+<h1 style="text-align:center">Sign in to your workspace</h1>
+<form data-api="go-workspace" class="card"><div class="field"><label for="ws">Your workspace address</label><div class="slug"><input id="ws" data-field="slug" required autocapitalize="off" spellcheck="false" placeholder="youragency"><span>.morenacrm.co.za</span></div></div>
+  <button class="btn primary" type="submit">Continue</button><div data-form-message></div></form>
+<form data-api="find-workspace" class="card" style="margin-top:16px"><h2 style="font-size:18px">Forgot your address?</h2>
+  <div class="field"><label for="fe">Work email</label><input id="fe" data-field="email" type="email" required autocomplete="email"></div>
+  <button class="btn" type="submit">Email me my workspaces</button><div data-form-message aria-live="polite"></div></form>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div><strong>Morena CRM</strong><br>Built for South African estate agencies. Made in South Africa.</div>
+  <div><a href="pricing.html">Pricing</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy (POPIA)</a> · <a href="terms.html">Terms</a></div>
+</div></footer>
+</body>
+</html>

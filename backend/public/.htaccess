@@ -11,6 +11,16 @@
     RewriteCond %{HTTP:X-Forwarded-Proto} !=https
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+    # SaaS: HTTPS on our domain and every agency subdomain (update if the domain changes)
+    RewriteCond %{HTTP_HOST} (^|\.)morenacrm\.co\.za$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # SaaS: the CRM's own pages belong to agency subdomains, not the marketing site
+    RewriteCond %{HTTP_HOST} ^(www\.)?morenacrm\.co\.za$ [NC]
+    RewriteRule ^(admin|sales|hr|finance|docs|work|portal|manager|rentals|insights|inspections|training|landlord|tenant|auth|client-upload|shell)/ / [L,R=302]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

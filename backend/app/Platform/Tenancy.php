@@ -41,6 +41,14 @@ class Tenancy
         return $this->tenant !== null;
     }
 
+    /** scheme://host[:port]/path for links to the central site or an agency. */
+    public static function link(string $host, string $path = ''): string
+    {
+        $port = config('platform.url_port');
+
+        return config('platform.url_scheme', 'https').'://'.$host.($port ? ':'.$port : '').'/'.ltrim($path, '/');
+    }
+
     public static function enabled(): bool
     {
         return (bool) config('platform.enabled');

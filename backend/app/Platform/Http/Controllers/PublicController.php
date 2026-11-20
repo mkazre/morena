@@ -84,6 +84,9 @@ class PublicController extends Controller
         // instead of using the app's own Tenancy.
         $id = $tenant->id;
         app()->terminating(function () use ($id) {
+            // ~100 migrations: allow more than PHP's usual 30 seconds, and finish even if the visitor leaves.
+            @set_time_limit(600);
+            @ignore_user_abort(true);
             try {
                 $t = Tenant::find($id);
                 if ($t?->status === 'provisioning') { // once only

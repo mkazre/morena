@@ -49,7 +49,15 @@ class Provisioner
             $tenant->log('step.'.$key, $label);
         };
 
+        @set_time_limit(600);
         try {
+            // Never finished before (e.g. interrupted mid-way): start its database again from empty —
+            // a half-run migration can't be resumed, and nobody has used the workspace yet.
+            if (! $tenant->provisioned_at && Tenancy::creator()->exists($tenant->database) && $tenant->events()->where('type', 'step.database')->exists()) {
+                Tenancy::creator()->drop($tenant->database);
+                $tenant->events()->where('type', 'like', 'step.%')->delete();
+                $tenant->log('restart', 'Set-up started again from an empty database');
+            }
             $step('database', 'Creating your database', fn () => Tenancy::creator()->create($tenant->database));
             $this->tenancy->run($tenant, function (Tenant $tenant) use ($step) {
                 $step('tables', 'Setting up your books', fn () => $this->call('migrate', ['--force' => true]));

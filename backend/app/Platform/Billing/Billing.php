@@ -192,9 +192,7 @@ class Billing
     /** Public, signed link that opens PayFast for this invoice (works even when the workspace is locked). */
     public function payLink(Invoice $invoice): string
     {
-        $root = 'https://'.config('platform.central_domain');
-
-        return $root.URL::signedRoute('platform.pay', ['invoice' => $invoice->id], now()->addDays(90), false);
+        return rtrim(\App\Platform\Tenancy::link(config('platform.central_domain')), '/').URL::signedRoute('platform.pay', ['invoice' => $invoice->id], now()->addDays(90), false);
     }
 
     /** PayFast form for an invoice (checkout saves the card for the next renewals). */

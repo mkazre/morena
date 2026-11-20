@@ -17,6 +17,10 @@ return [
     // e.g. morenacrm.co.za — agencies are {slug}.morenacrm.co.za
     'central_domain' => env('CENTRAL_DOMAIN', 'morenacrm.test'),
 
+    // Links to workspaces: https in production; local testing can use http and a port (e.g. acme.localhost:8100).
+    'url_scheme' => env('PLATFORM_URL_SCHEME', 'https'),
+    'url_port' => env('PLATFORM_URL_PORT'),
+
     // Hosts that serve the central site rather than an agency.
     'central_hosts' => array_filter(array_map('trim', explode(',', (string) env('CENTRAL_HOSTS', '')))),
 

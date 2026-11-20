@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     // SaaS central domain: the marketing website; an agency (or the single-company CRM): its sign-in page.
     if (config('platform.enabled') && ! app(\App\Platform\Tenancy::class)->active()) {
-        return is_file(public_path('site/index.html')) ? response()->file(public_path('site/index.html')) : redirect('/platform/index.html');
+        return app(\App\Platform\Http\Controllers\SiteController::class)->page('index');
     }
 
     return redirect('/auth/Login.html');

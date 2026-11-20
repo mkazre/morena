@@ -24,7 +24,7 @@ class PlatformUserCreate extends Command
         PlatformUser::updateOrCreate(['email' => strtolower($this->argument('email'))], ['name' => $this->argument('name'), 'role' => $this->option('role'),
             'password' => $password, 'two_factor_secret' => null, 'two_factor_confirmed_at' => null]);
         $this->info('OK  '.$this->argument('email').' — temporary password: '.$password);
-        $this->line('    Sign in at https://'.config('platform.central_domain').'/platform/ and set up two-factor; then change the password.');
+        $this->line('    Sign in at https://'.config('platform.central_domain').'/console/ and set up two-factor; then change the password.');
 
         return self::SUCCESS;
     }

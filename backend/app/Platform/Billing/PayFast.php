@@ -67,7 +67,7 @@ class PayFast
         if (! $this->configured()) {
             throw new RuntimeException('PayFast is not set up (PAYFAST_MERCHANT_ID, PAYFAST_MERCHANT_KEY, PAYFAST_PASSPHRASE).');
         }
-        $central = 'https://'.config('platform.central_domain');
+        $central = rtrim(\App\Platform\Tenancy::link(config('platform.central_domain')), '/');
         [$first, $last] = array_pad(explode(' ', trim((string) ($tenant->data['admin_name'] ?? $tenant->name)), 2), 2, null);
         $f = [
             'merchant_id' => $this->cfg('merchant_id'), 'merchant_key' => $this->cfg('merchant_key'),

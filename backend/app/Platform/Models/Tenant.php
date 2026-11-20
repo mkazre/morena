@@ -53,7 +53,7 @@ class Tenant extends Model
 
     public function url(string $path = '/'): string
     {
-        return 'https://'.$this->host().'/'.ltrim($path, '/');
+        return \App\Platform\Tenancy::link($this->host(), $path);
     }
 
     public function filesFolder(): string

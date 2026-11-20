@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing — Morena CRM</title>
+  <meta name="description" content="Plans for agencies of every size, in rand incl. VAT. 14-day free trial, no card needed.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Pricing — Morena CRM"><meta property="og:description" content="Plans for agencies of every size, in rand incl. VAT. 14-day free trial, no card needed."><meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/site-api.js" defer></script>
+</head>
+<body>
+<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html">Morena<span>CRM</span></a>
+  <nav class="main" aria-label="Main"><a href="index.html#features">Product</a><a href="index.html#insights">Property Insights</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a></nav>
+  <a class="btn" href="signin.html">Sign in</a><a class="btn primary" href="signup.html">Start free trial</a>
+  <button class="btn" type="button" data-theme-toggle aria-label="Switch light or dark">◐</button>
+</div></header>
+<main id="main">
+
+<section class="hero" style="padding-bottom:10px"><div class="wrap"><h1>Pricing</h1><p>In rand, VAT included. Start free for 14 days — no card needed.</p><div class="toggle" role="group" aria-label="Billing"><button type="button" data-cycle-option="monthly" aria-pressed="true">Monthly</button><button type="button" data-cycle-option="annual" aria-pressed="false">Annual · 2 months free</button></div></div></section>
+<section style="padding-top:10px"><div class="wrap">
+<div data-plans><div class="plans" data-plan-list></div><template data-plan-card><article class="card plan"><h3 data-bind="name"></h3><p class="muted" data-bind="tagline"></p>
+  <div class="price" data-bind="price"></div><div class="muted" style="font-size:13px">incl. VAT</div>
+  <p style="font-size:14px"><strong data-bind="limits.users"></strong> users · <strong data-bind="limits.listings"></strong> listings · <strong data-bind="limits.storage_gb"></strong> GB</p>
+  <ul data-bind="modules"></ul><a class="btn primary" data-plan-cta href="signup.html">Start free trial</a></article></template><article class="card plan" data-plans-fallback><h3>Growth</h3><p class="muted">Sales, rentals and people in one place</p><div class="price">R 3 999</div><div class="muted">per month incl. VAT</div><a class="btn primary" href="signup.html">Start free trial</a></article>
+<h2 style="margin-top:40px">Compare plans</h2>
+<div style="overflow-x:auto"><table class="compare"><thead><tr><th>Feature</th><th>Starter</th><th>Growth</th><th>Pro</th></tr></thead><tbody data-plan-rows></tbody></table></div>
+<template data-plan-row><tr><td data-bind="label"></td></tr></template></div>
+<p class="muted" style="margin-top:20px">Need more users, storage or insight reports? Add-ons are available on every plan. Groups and franchises: <a href="contact.html">talk to us</a>.</p>
+</div></section>
+
+</main>
+<footer class="site"><div class="wrap">
+  <div><strong>Morena CRM</strong><br>Built for South African estate agencies. Made in South Africa.</div>
+  <div><a href="pricing.html">Pricing</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy (POPIA)</a> · <a href="terms.html">Terms</a></div>
+</div></footer>
+</body>
+</html>
