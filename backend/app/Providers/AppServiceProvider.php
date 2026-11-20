@@ -33,6 +33,11 @@ class AppServiceProvider extends ServiceProvider
             return new \Illuminate\Filesystem\FilesystemAdapter(new \League\Flysystem\Filesystem($adapter, $config), $adapter, $config);
         });
 
+        // White-label: public pages and emails get the agency's colours as $bp (primary, dark, light).
+        \Illuminate\Support\Facades\View::composer(['emails.*', 'card.*', 'insights.*', 'optout'], function ($view) {
+            $view->with('bp', \App\Models\Setting::current()->palette());
+        });
+
         // Property Insights: every listing, sale and rental feeds the insights engine as it is saved (never blocks the save).
         \App\Models\Listing::saved(fn ($l) => \App\Services\Insights\CrmSync::quietly(fn ($s) => $s->listing($l)));
         \App\Models\Deal::saved(fn ($d) => \App\Services\Insights\CrmSync::quietly(fn ($s) => $s->deal($d->loadMissing('listing'))));

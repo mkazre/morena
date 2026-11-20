@@ -1,6 +1,9 @@
 // Property Insights — shared map + formatting helpers for the insights pages.
 // Maps: MapLibre GL (BSD) with free OpenStreetMap-based tiles; loaded on demand.
 
+/** The agency's brand colour as a real value (maps and SVG attributes can't use CSS variables). */
+const brand = () => getComputedStyle(document.documentElement).getPropertyValue('--maroon').trim() || '#7a1528';
+
 const MAPLIBRE = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl';
 let loading;
 
@@ -40,20 +43,20 @@ export async function drawMap(el, { style, subject, points = [], geometry, onPoi
     const bounds = new ml.LngLatBounds();
     if (geometry) {
       map.addSource('area', { type: 'geojson', data: { type: 'Feature', geometry } });
-      map.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': '#7a1528', 'fill-opacity': 0.08 } });
-      map.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': '#7a1528', 'line-width': 2 } });
+      map.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': brand(), 'fill-opacity': 0.08 } });
+      map.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': brand(), 'line-width': 2 } });
       (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates).forEach((poly) => poly[0].forEach((c) => bounds.extend(c)));
     }
     points.filter((p) => p.lat != null).forEach((p) => {
       const el2 = document.createElement('button');
       el2.type = 'button';
-      el2.style.cssText = 'padding:3px 7px;border-radius:999px;background:#fff;border:2px solid ' + (p.color || '#7a1528') + ';font:700 11px Plus Jakarta Sans,sans-serif;color:' + (p.color || '#7a1528') + ';box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap;cursor:pointer';
+      el2.style.cssText = 'padding:3px 7px;border-radius:999px;background:#fff;border:2px solid ' + (p.color || 'var(--maroon)') + ';font:700 11px Plus Jakarta Sans,sans-serif;color:' + (p.color || 'var(--maroon)') + ';box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap;cursor:pointer';
       el2.textContent = p.text || short(p.price);
       const pop = document.createElement('div');
       const t = document.createElement('div'); t.style.cssText = 'font-weight:700'; t.textContent = p.label || '';
       const m = document.createElement('div'); m.style.cssText = 'color:#6b6660;font-size:12px;margin-top:2px'; m.textContent = p.sub || '';
       pop.append(t, m);
-      if (p.id) { const a = document.createElement('a'); a.href = './Property.html?id=' + p.id; a.textContent = 'Open →'; a.style.cssText = 'display:inline-block;margin-top:6px;font-weight:700;color:#7a1528'; pop.append(a); }
+      if (p.id) { const a = document.createElement('a'); a.href = './Property.html?id=' + p.id; a.textContent = 'Open →'; a.style.cssText = 'display:inline-block;margin-top:6px;font-weight:700;color:var(--maroon)'; pop.append(a); }
       new ml.Marker({ element: el2 }).setLngLat([p.lng, p.lat]).setPopup(new ml.Popup({ offset: 14 }).setDOMContent(pop)).addTo(map);
       bounds.extend([p.lng, p.lat]);
     });
@@ -80,10 +83,10 @@ export function trendSvg(trend, { width = 560, height = 180 } = {}) {
   const pts = t.map((x, i) => xs(i).toFixed(1) + ',' + ys(x.median).toFixed(1)).join(' ');
   const area = pts + ' ' + xs(t.length - 1).toFixed(1) + ',' + (height - pad + 8) + ' ' + pad + ',' + (height - pad + 8);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const dots = t.map((x, i) => `<circle cx="${xs(i)}" cy="${ys(x.median)}" r="4" fill="#fff" stroke="#7a1528" stroke-width="2"><title>${esc(x.period)}: ${esc(rand(x.median))} (${x.count} sales)</title></circle>`
+  const dots = t.map((x, i) => `<circle cx="${xs(i)}" cy="${ys(x.median)}" r="4" fill="#fff" stroke="${brand()}" stroke-width="2"><title>${esc(x.period)}: ${esc(rand(x.median))} (${x.count} sales)</title></circle>`
     + (i === 0 || i === t.length - 1 || t.length <= 8 ? `<text x="${xs(i)}" y="${height - 4}" font-size="11" text-anchor="middle" fill="#6b6660">${esc(x.period)}</text>` : '')).join('');
-  return `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Median price trend"><defs><linearGradient id="ixg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7a1528" stop-opacity=".22"/><stop offset="1" stop-color="#7a1528" stop-opacity="0"/></linearGradient></defs>`
-    + `<polygon points="${area}" fill="url(#ixg)"/><polyline points="${pts}" fill="none" stroke="#7a1528" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}`
+  return `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Median price trend"><defs><linearGradient id="ixg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${brand()}" stop-opacity=".22"/><stop offset="1" stop-color="${brand()}" stop-opacity="0"/></linearGradient></defs>`
+    + `<polygon points="${area}" fill="url(#ixg)"/><polyline points="${pts}" fill="none" stroke="${brand()}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${dots}`
     + `<text x="${xs(t.length - 1)}" y="${ys(t[t.length - 1].median) - 12}" font-size="12" font-weight="700" text-anchor="end" fill="#1c1a19">${esc(short(t[t.length - 1].median))}</text></svg>`;
 }
 

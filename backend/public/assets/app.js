@@ -115,6 +115,7 @@ export async function shell(activeKey, roles) {
     return new Promise(() => {}); // never resolves; page is navigating away
   }
   applyLogoWidth(session.settings.sidebar_logo_width);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', brandColor()); // phone status bar in the agency's colour
   mobileNav();
   mountFooter(session.settings);
   setTimeout(() => mountFooter(session.settings), 1500); // in case <main> rendered after this
@@ -126,6 +127,7 @@ export async function shell(activeKey, roles) {
     me: u,
     navSections,
     roleLabel: nav.roleLabels[u.nav_role],
+    company: session.settings.company_name || '',
     userName: u.name,
     userInitials: u.initials,
     onSignOut: signOut,
@@ -338,10 +340,23 @@ export const TONES = {
   warn: ['#fbf3e3', '#c07c1e'],
   danger: ['#f5e9e9', '#b42318'],
   info: ['#eef0fb', '#3b4cca'],
-  brand: ['#f1ede9', '#7a1528'],
+  brand: ['#f1ede9', 'var(--maroon)'],
   muted: ['#f1ede9', '#6b6660'],
 };
-export const TONE_TEXT = { up: '#2f7d5a', down: '#b42318', neutral: '#6b6660', warn: '#c07c1e', ok: '#2f7d5a', danger: '#b42318', brand: '#7a1528' };
+/**
+ * The agency's brand colour as a real value, for things that can't read CSS variables (Chart.js, maps, colour inputs,
+ * e-mail HTML). name: --maroon | --maroon-dark | --maroon-light; alpha gives rgba().
+ */
+export function brandColor(name = '--maroon', alpha) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+    || { '--maroon': '#7a1528', '--maroon-dark': '#561020', '--maroon-light': '#c23552' }[name] || '#7a1528';
+  const m = /^#([0-9a-f]{6})$/i.exec(v);
+  if (alpha == null || !m) return v;
+  const n = parseInt(m[1], 16);
+  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
+export const TONE_TEXT = { up: '#2f7d5a', down: '#b42318', neutral: '#6b6660', warn: '#c07c1e', ok: '#2f7d5a', danger: '#b42318', brand: 'var(--maroon)' };
 
 export function badge(tone, extra = {}) {
   const [bg, color] = TONES[tone] || TONES.muted;
@@ -383,7 +398,7 @@ export const ROLE_LABELS = {
   landlord: 'Landlord (portal)', tenant: 'Tenant (portal)',
 };
 
-export const bar = (pct, color = '#7a1528', extra = {}) => ({ width: Math.max(0, Math.min(100, pct)) + '%', height: '100%', borderRadius: 4, background: color, ...extra });
+export const bar = (pct, color = 'var(--maroon)', extra = {}) => ({ width: Math.max(0, Math.min(100, pct)) + '%', height: '100%', borderRadius: 4, background: color, ...extra });
 
 // ---- Toast ----------------------------------------------------------------------------------
 
@@ -437,7 +452,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
       wrap.style.cssText = 'margin-bottom:14px;min-width:0;flex:' + (f.half ? '1 1 190px' : '1 1 100%');
       const type = f.type || 'text';
       if (type === 'heading') {
-        wrap.style.cssText = 'flex:1 1 100%;margin:6px 0 10px;padding-top:12px;border-top:1px solid #f1ede9;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#7a1528';
+        wrap.style.cssText = 'flex:1 1 100%;margin:6px 0 10px;padding-top:12px;border-top:1px solid #f1ede9;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:var(--maroon)';
         if (!grid.children.length) { wrap.style.borderTop = 'none'; wrap.style.paddingTop = '0'; wrap.style.marginTop = '0'; }
         wrap.textContent = f.label;
         grid.appendChild(wrap);
@@ -502,7 +517,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
     actions.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;margin-top:6px';
     actions.innerHTML =
       '<button type="button" style="padding:10px 18px;border:1px solid #e8e3e0;border-radius:10px;background:#fff;color:#1c1a19;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer">Cancel</button>' +
-      '<button type="submit" style="padding:10px 18px;border:none;border-radius:10px;background:#7a1528;color:#fff;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer"></button>';
+      '<button type="submit" style="padding:10px 18px;border:none;border-radius:10px;background:var(--maroon);color:#fff;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer"></button>';
     actions.lastChild.textContent = submitLabel;
     box.appendChild(actions);
     overlay.appendChild(box);

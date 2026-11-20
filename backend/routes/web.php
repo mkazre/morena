@@ -29,6 +29,12 @@ Route::get('/media/listing-photos/{file}', function (string $file) {
     }
 })->where('file', '[A-Za-z0-9._-]+');
 Route::get('/branding/login-image', [\App\Http\Controllers\Api\V1\BrandingController::class, 'image']);
+// White-label: every page's colours, logo, icon and app manifest come from the agency's settings (no session needed).
+foreach (['theme.css' => 'theme', 'logo' => 'logo', 'icon' => 'icon', 'manifest.webmanifest' => 'manifest'] as $uri => $action) {
+    Route::get('/branding/'.$uri, [\App\Http\Controllers\Api\V1\BrandingController::class, $action])
+        ->withoutMiddleware([\Illuminate\Session\Middleware\StartSession::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class, \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class]);
+}
 
 // Inspection photos/videos and signatures: time-limited signed links (work in <img>/<video>, the app and PDFs).
 Route::get('/inspection-media/{media}', [\App\Http\Controllers\Api\V1\InspectionController::class, 'media'])->name('inspection.media')->middleware('signed');

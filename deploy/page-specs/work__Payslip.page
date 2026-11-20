@@ -7,7 +7,7 @@ Workspace / My payslips / Payslip
 <sc-if value="{{ ready }}">
 <div class="sheet">
   <div class="sheet-head">
-    <div><img src="../assets/logo.png" alt="" style="width:180px;height:auto;margin-bottom:8px" /><div class="strong">{{ p.company }}</div><sc-if value="{{ p.vat }}"><div class="muted small">VAT {{ p.vat }}</div></sc-if></div>
+    <div><img src="/branding/logo" alt="" style="width:180px;height:auto;margin-bottom:8px" /><div class="strong">{{ p.company }}</div><sc-if value="{{ p.vat }}"><div class="muted small">VAT {{ p.vat }}</div></sc-if></div>
     <div style="text-align:right"><h2>{{ p.title }}</h2><div class="strong">{{ p.subtitle }}</div><div class="muted small">{{ p.paidLine }}<sc-if value="{{ p.draft }}"> · <span class="badge b-warn">Draft</span></sc-if></div></div>
   </div>
   <div class="grid grid-2" style="margin-bottom:20px;font-size:13px">

@@ -10,17 +10,17 @@ Sales / Listings / Brochure
 <div class="sheet" style="padding:0;overflow:hidden;margin:0 auto">
   <div style="{{ heroStyle }}">
     <sc-if value="{{ noPhoto }}"><span class="i i-home" style="font-size:72px;color:rgba(255,255,255,0.35)"></span></sc-if>
-    <span class="badge" style="position:absolute;top:18px;left:18px;background:#fff;color:#7a1528">{{ statusLabel }}</span>
+    <span class="badge" style="position:absolute;top:18px;left:18px;background:#fff;color:var(--maroon)">{{ statusLabel }}</span>
   </div>
   <div style="padding:30px 36px 34px">
     <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start">
       <div>
-        <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c23552">{{ suburb }}</div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--maroon-light)">{{ suburb }}</div>
         <h2 style="margin:6px 0 0;font-size:26px">{{ title }}</h2>
       </div>
       <div style="text-align:right">
         <div style="font-size:12px;color:#6b6660;font-weight:600">Asking price</div>
-        <div style="font-size:28px;font-weight:800;color:#7a1528">{{ price }}</div>
+        <div style="font-size:28px;font-weight:800;color:var(--maroon)">{{ price }}</div>
       </div>
     </div>
     <div class="grid grid-4" style="margin:24px 0">
@@ -40,7 +40,7 @@ Sales / Listings / Brochure
         <div class="muted small" style="margin-top:8px">Scan the code to chat on WhatsApp.</div>
       </div>
       <div style="text-align:right">
-        <img src="../assets/logo.png" alt="" style="height:44px" />
+        <img src="/branding/logo" alt="" style="height:44px" />
         <div class="muted small" style="margin-top:6px">{{ company }}</div>
       </div>
     </div>
@@ -64,7 +64,7 @@ class Component extends DCLogic {
     const msg = 'Hi ' + (l.agent_contact ? l.agent_contact.name.split(' ')[0] : '') + ", I'm interested in " + l.title + ' (' + l.suburb + ').';
     const wa = l.agent_contact && this.x.waUrl(l.agent_contact.phone, msg);
     this.setState({ l, prime: rules ? rules.prime_rate : 10.5, qr: await this.x.qrDataUrl(wa || location.href, 4) });
-    document.title = l.title + ' — Morena Properties';
+    document.title = l.title + (s.company ? ' — ' + s.company : '');
   }
 
   onPrint = () => window.print();
@@ -86,9 +86,9 @@ class Component extends DCLogic {
       bond, bondNote: 'at ' + s.prime + '% prime',
       noPhoto: !!l && !l.photo_url,
       heroStyle: { height: 300, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: l && l.photo_url ? `center / cover no-repeat url("${l.photo_url}")` : 'linear-gradient(160deg, #1c1a19, #7a1528)' },
+        background: l && l.photo_url ? `center / cover no-repeat url("${l.photo_url}")` : 'linear-gradient(160deg, #1c1a19, var(--maroon))' },
       qrStyle: { width: 120, height: 120, flexShrink: 0, background: s.qr ? `center / contain no-repeat url("${s.qr}")` : "#faf8f6" },
-      agentName: l && l.agent_contact ? l.agent_contact.name : 'Morena Properties', agentPhone: l && l.agent_contact ? l.agent_contact.phone || '' : '',
+      agentName: l && l.agent_contact ? l.agent_contact.name : (s.company || ''), agentPhone: l && l.agent_contact ? l.agent_contact.phone || '' : '',
       agentEmail: l && l.agent_contact ? l.agent_contact.email : '', agentFfc: l && l.agent_contact ? l.agent_contact.ffc || '' : '',
       company: l && l.company ? l.company.company_name : '',
       shareHref: share,

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/branding/theme.css">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,16 +12,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="/branding/manifest.webmanifest">
   <meta name="theme-color" content="#7a1528">
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <link rel="apple-touch-icon" href="/branding/icon?s=180">
+  <link rel="icon" type="image/png" href="/branding/icon?s=192">
+  <style>body{margin:0} a{color:var(--maroon);text-decoration:none} a:hover{color:var(--maroon-dark)}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +33,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -96,7 +97,7 @@
     <div class="card">
       <div class="card-title">Recent sales</div>
       <sc-if value="{{ noSales }}"><div class="muted small">No sales recorded yet — they appear as deals register, valuation rolls are imported and deeds data is connected.</div></sc-if>
-      <sc-for list="{{ sales }}" as="s"><a class="list-row" href="{{ s.href }}" style="padding:8px 0;text-decoration:none;color:inherit"><div class="grow"><div class="small strong">{{ s.property }}</div><div class="muted small">{{ s.when }}</div></div><div class="strong small" style="color:#7a1528">{{ s.price }}</div></a></sc-for>
+      <sc-for list="{{ sales }}" as="s"><a class="list-row" href="{{ s.href }}" style="padding:8px 0;text-decoration:none;color:inherit"><div class="grow"><div class="small strong">{{ s.property }}</div><div class="muted small">{{ s.when }}</div></div><div class="strong small" style="color:var(--maroon)">{{ s.price }}</div></a></sc-for>
     </div>
     <div class="card">
       <div class="card-title">Busiest suburbs · 12 months</div>
@@ -123,7 +124,7 @@
 </div>
 
 <style>
-  .ix-hero { position:relative; border-radius:20px; overflow:visible; background:linear-gradient(135deg,#1c1a19 0%,#3a1018 55%,#7a1528 100%); color:#fff; padding:30px 28px; }
+  .ix-hero { position:relative; border-radius:20px; overflow:visible; background:linear-gradient(135deg,#1c1a19 0%,#3a1018 55%,var(--maroon) 100%); color:#fff; padding:30px 28px; }
   .ix-hero::after { content:''; position:absolute; inset:0; border-radius:20px; background:radial-gradient(600px 240px at 90% 0%,rgba(255,255,255,.12),transparent 70%); pointer-events:none; }
   .ix-hero-in { position:relative; z-index:2; max-width:760px; }
   .ix-eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.7; }
@@ -131,7 +132,7 @@
   .ix-hero p { margin:0 0 18px; opacity:.8; font-size:14.5px; }
   .ix-search { display:flex; align-items:center; gap:10px; background:#fff; border-radius:14px; padding:4px 14px; box-shadow:0 16px 40px rgba(0,0,0,.25); color:#1c1a19; }
   .ix-search input { flex:1; border:0; outline:0; font:inherit; font-size:16px; padding:12px 0; background:transparent; min-width:0; }
-  .ix-spin { width:16px; height:16px; border-radius:50%; border:2px solid #e8e3e0; border-top-color:#7a1528; animation:ixs .8s linear infinite; } @keyframes ixs { to { transform:rotate(360deg); } }
+  .ix-spin { width:16px; height:16px; border-radius:50%; border:2px solid #e8e3e0; border-top-color:var(--maroon); animation:ixs .8s linear infinite; } @keyframes ixs { to { transform:rotate(360deg); } }
   .ix-results { position:absolute; left:0; right:0; margin-top:8px; background:#fff; color:#1c1a19; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.25); padding:8px; z-index:20; max-height:420px; overflow:auto; }
   .ix-rgroup { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6b6660; padding:8px 10px 4px; }
   .ix-ritem { display:flex; gap:10px; align-items:center; padding:9px 10px; border-radius:10px; color:inherit; text-decoration:none; font-size:14px; }
@@ -179,10 +180,10 @@ class Component extends DCLogic {
       this.map.addSource('pts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       this.map.addLayer({ id: 'heat', type: 'heatmap', source: 'pts', layout: { visibility: 'none' }, paint: {
         'heatmap-weight': ['interpolate', ['linear'], ['get', 'price'], 0, 0, 5000000, 1], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 10, 12, 16, 40],
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(122,21,40,0)', 0.3, '#f3c4cf', 0.6, '#e2607e', 1, '#7a1528'] } });
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, this.app.brandColor('--maroon', 0), 0.3, this.app.brandColor('--maroon', 0.3), 0.6, this.app.brandColor('--maroon-light'), 1, this.app.brandColor()] } });
       this.map.addLayer({ id: 'dots', type: 'circle', source: 'pts', paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 16, 9],
-        'circle-color': ['case', ['==', ['get', 'mine'], true], '#1c1a19', ['interpolate', ['linear'], ['coalesce', ['get', 'price'], 0], 0, '#f1b6c2', 1500000, '#e2607e', 3500000, '#a3203b', 8000000, '#561020']],
+        'circle-color': ['case', ['==', ['get', 'mine'], true], '#1c1a19', ['interpolate', ['linear'], ['coalesce', ['get', 'price'], 0], 0, this.app.brandColor('--maroon', 0.3), 1500000, this.app.brandColor('--maroon-light'), 3500000, this.app.brandColor(), 8000000, this.app.brandColor('--maroon-dark')]],
         'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5, 'circle-opacity': 0.92 } });
       this.map.on('click', 'dots', (e) => {
         const p = e.features[0].properties;
@@ -191,7 +192,7 @@ class Component extends DCLogic {
         const box = document.createElement('div');
         const t = document.createElement('div'); t.style.cssText = 'font-weight:700;margin-bottom:2px'; t.textContent = p.label;
         const m = document.createElement('div'); m.style.cssText = 'color:#6b6660;font-size:12px;margin-bottom:8px'; m.textContent = [price, extra].filter(Boolean).join(' · ');
-        const a = document.createElement('a'); a.href = './Property.html?id=' + Number(p.id); a.textContent = 'Open property →'; a.style.cssText = 'font-weight:700;color:#7a1528';
+        const a = document.createElement('a'); a.href = './Property.html?id=' + Number(p.id); a.textContent = 'Open property →'; a.style.cssText = 'font-weight:700;color:var(--maroon)';
         box.append(t, m, a);
         new maplibregl.Popup({ offset: 10 }).setLngLat(e.lngLat).setDOMContent(box).addTo(this.map);
       });

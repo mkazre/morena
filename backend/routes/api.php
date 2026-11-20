@@ -452,6 +452,8 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::put('settings/branding', [V1\BrandingController::class, 'update']);
             Route::post('settings/login-image', [V1\BrandingController::class, 'uploadImage']);
             Route::delete('settings/login-image', [V1\BrandingController::class, 'deleteImage']);
+            Route::post('settings/brand-files/{kind}', [V1\BrandingController::class, 'uploadFile']);
+            Route::delete('settings/brand-files/{kind}', [V1\BrandingController::class, 'deleteFile']);
         });
         Route::get('settings', [V1\SettingsController::class, 'show']);
         Route::get('branches', [V1\SettingsController::class, 'branches']);

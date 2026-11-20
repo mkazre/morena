@@ -73,7 +73,7 @@ Sales / Client database
     <sc-if value="{{ noCeleb }}"><div class="empty">Nothing in the next 30 days. Add birthdays to clients, and registration dates come from deals.</div></sc-if>
     <sc-for list="{{ celebs }}" as="c">
       <div class="list-row" style="{{ c.rowStyle }}">
-        <span class="{{ c.icon }}" style="color:#7a1528"></span>
+        <span class="{{ c.icon }}" style="color:var(--maroon)"></span>
         <div class="grow"><div class="strong small">{{ c.name }} <span class="muted" style="font-weight:500">· {{ c.label }}</span></div><div class="muted small">{{ c.when }}</div></div>
         <span class="{{ c.badgeCls }}">{{ c.badge }}</span>
         <sc-if value="{{ c.hasWa }}"><a class="btn btn-sm" href="{{ c.wa }}" target="_blank" rel="noopener"><span class="i i-whatsapp"></span> WhatsApp</a></sc-if>
@@ -324,7 +324,7 @@ class Component extends DCLogic {
       name: c.name, idLine: [c.type !== 'individual' ? (c.type === 'trust' ? 'Trust' : 'Company') : null, c.id_number].filter(Boolean).join(' · ') || c.source_label,
       phone: c.phone || '—', email: c.email || '', area: c.area || '—', groups: (c.groups || []).map(groupLabel),
       consent: c.opted_out_at ? 'Opted out' : c.can_market ? 'Marketing OK' : '', consentCls: 'badge ' + (c.opted_out_at ? 'b-danger' : c.can_market ? 'b-ok' : ''),
-      hasWa: !!x.waNumber(c.phone), wa: x.waUrl(c.phone, 'Hi ' + c.name.split(' ')[0] + ', '), rowStyle: s.sel && s.sel.id === c.id ? { background: '#fbf6f7' } : {},
+      hasWa: !!x.waNumber(c.phone), wa: x.waUrl(c.phone, 'Hi ' + c.name.split(' ')[0] + ', '), rowStyle: s.sel && s.sel.id === c.id ? { background: 'color-mix(in srgb, var(--maroon) 4%, #fff)' } : {},
       onOpen: () => this.open(c.id),
     }));
     const c = s.sel;
@@ -352,7 +352,7 @@ class Component extends DCLogic {
         badge: e.greeted ? 'Emailed' : !e.client.can_market ? 'No email consent' : e.days === 0 ? 'Sending today' : 'Will email on the day',
         badgeCls: 'badge ' + (e.greeted ? 'b-ok' : !e.client.can_market ? '' : 'b-info'),
         hasWa: !!x.waNumber(e.client.phone), wa: x.waUrl(e.client.phone, e.whatsapp_text), hasPhone: !!e.client.phone, tel: 'tel:' + String(e.client.phone || '').replace(/[^\d+]/g, ''),
-        rowStyle: e.days === 0 ? { background: '#fbf6f7' } : {},
+        rowStyle: e.days === 0 ? { background: 'color-mix(in srgb, var(--maroon) 4%, #fff)' } : {},
       })),
       noMailings: !s.mailings.length, hasMailings: s.mailings.length > 0,
       mailings: s.mailings.map((mm) => ({ subject: mm.subject, attachment: mm.attachment ? 'Flyer: ' + mm.attachment : '', audience: mm.audience_label,

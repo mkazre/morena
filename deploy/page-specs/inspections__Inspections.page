@@ -98,7 +98,7 @@ class Component extends DCLogic {
       rows: app ? shown.map((r) => ({
         reference: r.reference, typeLabel: r.type === 'incoming' ? 'Incoming' : 'Outgoing', typeCls: 'badge ' + (r.type === 'incoming' ? 'b-info' : 'b-brand'),
         address: r.property_address || '—', tenant: r.tenant_name || '—', agent: r.agent || '—', date: r.inspection_date ? app.date(r.inspection_date) : '—',
-        progressLabel: r.progress.done + ' / ' + r.progress.total + ' items', progressBar: { width: r.progress.percent + '%', background: r.progress.percent === 100 ? '#2f7d5a' : '#7a1528' },
+        progressLabel: r.progress.done + ' / ' + r.progress.total + ' items', progressBar: { width: r.progress.percent + '%', background: r.progress.percent === 100 ? '#2f7d5a' : 'var(--maroon)' },
         media: r.media_count, statusLabel: r.status === 'completed' ? 'Completed' : 'In progress', statusCls: 'badge ' + (r.status === 'completed' ? 'b-ok' : 'b-warn'),
         canOutgoing: r.type === 'incoming' && r.status === 'completed',
         onOpen: () => { location.href = './Inspection.html?id=' + r.id; },

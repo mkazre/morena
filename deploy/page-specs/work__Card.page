@@ -5,13 +5,13 @@ Workspace / My Business Card
 <button class="btn btn-primary" onClick="{{ onSave }}" disabled="{{ saveDisabled }}"><span class="i i-check"></span> {{ saveLabel }}</button>
 @@body
 <style>
-  .bc-hero { display: flex; gap: 18px; align-items: center; padding: 20px 22px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #1c1a19, #7a1528); margin-bottom: 16px; flex-wrap: wrap; }
+  .bc-hero { display: flex; gap: 18px; align-items: center; padding: 20px 22px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #1c1a19, var(--maroon)); margin-bottom: 16px; flex-wrap: wrap; }
   .bc-hero h1 { margin: 0 0 4px; font-size: 21px; }
   .bc-hero p { margin: 0; opacity: .8; font-size: 13px; }
   .bc-meter { flex: 1; min-width: 220px; }
   .bc-meter .bar { height: 8px; border-radius: 6px; background: rgba(255,255,255,.18); overflow: hidden; margin: 8px 0 6px; }
   .bc-meter .bar span { display: block; height: 100%; background: linear-gradient(90deg, #f1c27d, #fff); border-radius: 6px; transition: width .4s; }
-  .bc-avatar { width: 92px; height: 92px; border-radius: 50%; background: #7a1528 center/cover no-repeat; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 30px; border: 3px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,.15); flex-shrink: 0; }
+  .bc-avatar { width: 92px; height: 92px; border-radius: 50%; background: var(--maroon) center/cover no-repeat; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 30px; border: 3px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,.15); flex-shrink: 0; }
   .bc-themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
   .bc-theme { border: 2px solid var(--line); border-radius: 12px; padding: 6px; cursor: pointer; text-align: center; font-size: 12px; font-weight: 700; color: var(--ash); background: #fff; }
   .bc-theme.on { border-color: var(--maroon); color: var(--maroon); }
@@ -20,7 +20,7 @@ Workspace / My Business Card
   .bc-phone iframe { width: 100%; height: 100%; border: 0; background: #fff; border-radius: 32px; }
   .bc-phone::before { content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 90px; height: 22px; border-radius: 14px; background: #1c1a19; z-index: 2; }
   .bc-spark { display: flex; align-items: flex-end; gap: 3px; height: 54px; margin-top: 10px; }
-  .bc-spark span { flex: 1; background: #7a1528; opacity: .8; border-radius: 3px 3px 0 0; min-height: 2px; }
+  .bc-spark span { flex: 1; background: var(--maroon); opacity: .8; border-radius: 3px 3px 0 0; min-height: 2px; }
   .bc-test { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--cream); }
   .bc-qr { width: 150px; height: 150px; border: 1px solid var(--line); border-radius: 12px; padding: 6px; background: #fff; }
   .bc-link { display: flex; gap: 0; align-items: stretch; }
@@ -54,7 +54,7 @@ Workspace / My Business Card
 
 <div class="grid grid-4" style="margin-bottom:16px">
   <div class="kpi"><div class="kpi-label">Card views · 30 days</div><div class="kpi-value">{{ st.views }}</div><div class="kpi-sub">{{ st.viewsAll }} all time · {{ st.qr }} from QR scans</div><div class="bc-spark"><sc-for list="{{ spark }}" as="b"><span style="{{ b.style }}" title="{{ b.title }}"></span></sc-for></div></div>
-  <div class="kpi"><div class="kpi-label">Leads from your card</div><div class="kpi-value" style="color:#7a1528">{{ st.leads }}</div><div class="kpi-sub">{{ st.leadsAll }} all time · in your Leads list</div></div>
+  <div class="kpi"><div class="kpi-label">Leads from your card</div><div class="kpi-value" style="color:var(--maroon)">{{ st.leads }}</div><div class="kpi-sub">{{ st.leadsAll }} all time · in your Leads list</div></div>
   <div class="kpi"><div class="kpi-label">Saved to phones</div><div class="kpi-value">{{ st.saves }}</div><div class="kpi-sub">{{ st.conversion }}</div></div>
   <div class="kpi"><div class="kpi-label">Taps · 30 days</div><div class="kpi-value">{{ st.taps }}</div><div class="kpi-sub">{{ st.tapLine }}</div></div>
 </div>
@@ -255,7 +255,7 @@ class Component extends DCLogic {
   onSignature = async () => {
     const d = this.state.d, r = d.resolved;
     const esc = (v) => String(v || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-    const accent = r.accent || '#7a1528';
+    const accent = r.accent || this.app.brandColor(); // e-mail signature: needs a real colour
     const photo = r.photo_url ? '<td style="padding-right:14px;vertical-align:top"><img src="' + esc(r.photo_url) + '" width="84" height="84" alt="" style="border-radius:50%;display:block;object-fit:cover"></td>' : '';
     const line = (label, v, href) => v ? '<div style="font-size:13px;color:#3f3b38;line-height:1.6">' + label + ' <a href="' + esc(href) + '" style="color:#3f3b38;text-decoration:none">' + esc(v) + '</a></div>' : '';
     const html = '<table cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;border-collapse:collapse"><tr>' + photo +
@@ -281,7 +281,7 @@ class Component extends DCLogic {
     const d = s.d;
     if (!d) return { ...(app ? app.shellVals(s) : {}), ready: false, noStaff: !!s.noStaffMsg, noStaffMsg: s.noStaffMsg, cardUrl: '#', saveDisabled: true, saveLabel: 'Save changes', onSave: this.onSave };
     const r = d.resolved, st = d.stats, t = st.totals;
-    const THEMES = { classic: 'linear-gradient(135deg,#1c1a19,#7a1528)', midnight: 'linear-gradient(135deg,#0d0f13,#2b2f3b)', pearl: 'linear-gradient(135deg,#f6ede6,#ead8cc)', emerald: 'linear-gradient(135deg,#0c241d,#1f6b52)' };
+    const THEMES = { classic: 'linear-gradient(135deg,#1c1a19,var(--maroon))', midnight: 'linear-gradient(135deg,#0d0f13,#2b2f3b)', pearl: 'linear-gradient(135deg,#f6ede6,#ead8cc)', emerald: 'linear-gradient(135deg,#0c241d,#1f6b52)' };
     const SOC_PH = { linkedin: 'linkedin.com/in/your-name', facebook: 'facebook.com/your-page', instagram: 'instagram.com/your-handle', tiktok: 'tiktok.com/@your-handle', x: 'x.com/your-handle', youtube: 'youtube.com/@your-channel' };
     const maxViews = Math.max(1, ...st.series.map((x) => x.views));
     const statusTone = { new: 'brand', contacted: 'warn', qualified: 'ok', converted: 'ok', lost: 'danger' };
@@ -314,7 +314,7 @@ class Component extends DCLogic {
         onRemove: () => this.touch({ tests: this.state.tests.filter((_, j) => j !== i) }) })),
       noTests: !s.tests.length, testFull: s.tests.length >= 12, onAddTest: this.onAddTest,
       themes: Object.entries(d.themes).map(([k, label]) => ({ label, cls: 'bc-theme' + ((s.f.theme || 'classic') === k ? ' on' : ''), sw: { background: THEMES[k] || THEMES.classic }, onClick: () => this.touch({ f: { ...this.state.f, theme: k } }) })),
-      accentVal: s.f.accent || ({ midnight: '#c9a45c', emerald: '#1f6b52' }[s.f.theme] || '#7a1528'), accentText: s.f.accent ? s.f.accent : 'Theme colour', hasAccent: !!s.f.accent,
+      accentVal: s.f.accent || ({ midnight: '#c9a45c', emerald: '#1f6b52' }[s.f.theme] || this.app.brandColor()), accentText: s.f.accent ? s.f.accent : 'Theme colour', hasAccent: !!s.f.accent,
       onAccent: this.onAccent, onAccentReset: this.onAccentReset,
       linkPrefix: host,
       leadsHref: this.who === 'me' && (s.me && s.me.role === 'agent') ? '../portal/MyLeads.html' : '../sales/Leads.html',

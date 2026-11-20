@@ -52,7 +52,7 @@ class Provisioner
             $this->tenancy->run($tenant, function (Tenant $tenant) use ($step) {
                 $step('tables', 'Setting up your books', fn () => $this->call('migrate', ['--force' => true]));
                 $step('reference', 'Adding roles, pipeline and chart of accounts', fn () => $this->call('db:seed', ['--class' => ReferenceDataSeeder::class, '--force' => true]));
-                $step('brand', 'Adding your agency details', fn () => Setting::current()->update(['company_name' => $tenant->name]));
+                $step('brand', 'Adding your agency details', fn () => Setting::current()->update(['company_name' => $tenant->name, 'system_name' => config('platform.product_name')]));
                 $step('admin', 'Creating your sign-in', fn () => $this->admin($tenant));
             });
             $tenant->update(['status' => 'trialing', 'provisioned_at' => now(),

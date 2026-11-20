@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/branding/theme.css">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,16 +12,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="/branding/manifest.webmanifest">
   <meta name="theme-color" content="#7a1528">
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <link rel="apple-touch-icon" href="/branding/icon?s=180">
+  <link rel="icon" type="image/png" href="/branding/icon?s=192">
+  <style>body{margin:0} a{color:var(--maroon);text-decoration:none} a:hover{color:var(--maroon-dark)}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +33,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -51,7 +52,7 @@
   <div class="kpi"><div class="kpi-label">Reports shared</div><div class="kpi-value">{{ k.total }}</div></div>
   <div class="kpi"><div class="kpi-label">Opened</div><div class="kpi-value">{{ k.opened }}</div><div class="kpi-sub">{{ k.rate }} open rate</div></div>
   <div class="kpi"><div class="kpi-label">Total opens</div><div class="kpi-value">{{ k.views }}</div></div>
-  <div class="kpi"><div class="kpi-label">Hot (opened 3+ times)</div><div class="kpi-value" style="color:#7a1528">{{ k.hot }}</div></div>
+  <div class="kpi"><div class="kpi-label">Hot (opened 3+ times)</div><div class="kpi-value" style="color:var(--maroon)">{{ k.hot }}</div></div>
 </div>
 
 <div class="card flush">
@@ -99,7 +100,7 @@ class Component extends DCLogic {
       empty: !!s.data && !rows.length,
       rows: rows.map((r) => ({
         title: r.title, url: r.url + '?preview=1', type: r.type_label, created: app.date(r.created_at), views: r.views, last: r.last_viewed_at ? app.ago(r.last_viewed_at) : 'Not opened yet',
-        viewsStyle: r.views >= 3 ? { background: '#7a1528', color: '#fff' } : r.views ? { background: '#eaf3ee', color: '#2f7d5a' } : { background: '#f1ede9', color: '#9b958f' },
+        viewsStyle: r.views >= 3 ? { background: 'var(--maroon)', color: '#fff' } : r.views ? { background: '#eaf3ee', color: '#2f7d5a' } : { background: '#f1ede9', color: '#9b958f' },
         wa: 'https://wa.me/?text=' + encodeURIComponent('Here is the ' + r.title + ' report: ' + r.url),
         onCopy: async () => { try { await navigator.clipboard.writeText(r.url); app.toast('Link copied'); } catch (e) { prompt('Report link', r.url); } },
         onDelete: async () => { if (confirm('Delete this report? The link will stop working.') && (await app.run(() => app.api('/insights/reports/' + r.id, { method: 'DELETE' }), 'Deleted')) !== undefined) this.load(); },

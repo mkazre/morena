@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/branding/theme.css">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,14 +12,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="/branding/manifest.webmanifest">
   <meta name="theme-color" content="#7a1528">
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/branding/icon?s=180">
+  <link rel="icon" type="image/png" href="/branding/icon?s=192">
   <style>
     body{margin:0}
-    a{color:#7a1528;text-decoration:none}
-    a:hover{color:#561020}
+    a{color:var(--maroon);text-decoration:none}
+    a:hover{color:var(--maroon-dark)}
     ::-webkit-scrollbar{height:8px;width:8px}
     ::-webkit-scrollbar-thumb{background:#e8e3e0;border-radius:4px}
   </style>
@@ -26,7 +27,7 @@
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
     <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)">
-      <img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" />
+      <img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" />
     </div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
@@ -42,7 +43,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0">
         <div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div>
         <div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div>
@@ -55,7 +56,7 @@
       <div style="font-size:13px;color:#6b6660;font-weight:500">Sales / <span style="color:#1c1a19;font-weight:700">Pipeline Board</span></div>
       <div style="display:flex;align-items:center;gap:12px">
 <sc-if value="{{ isAdmin }}"><a href="./PipelineSettings.html" style="font-size:13px;font-weight:600;border:1px solid #e8e3e0;padding:8px 14px;border-radius:8px"><span class="i i-settings"></span> Edit stages</a></sc-if>
-        <button onClick="{{ onNewDeal }}" style="padding:9px 16px;border:none;border-radius:8px;background:#7a1528;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">+ New deal</button>
+        <button onClick="{{ onNewDeal }}" style="padding:9px 16px;border:none;border-radius:8px;background:var(--maroon);color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">+ New deal</button>
       </div>
     </header>
 
@@ -76,7 +77,7 @@
                   <div style="font-size:13.5px;font-weight:700;margin-bottom:4px">{{ deal.property }}</div>
                   <div style="font-size:12px;color:#6b6660;margin-bottom:10px">{{ deal.agent }}</div>
                   <div style="display:flex;align-items:center;justify-content:space-between">
-                    <span style="font-size:14px;font-weight:700;color:#7a1528">R{{ deal.value }}</span>
+                    <span style="font-size:14px;font-weight:700;color:var(--maroon)">R{{ deal.value }}</span>
                     <span style="font-size:11px;color:#6b6660">{{ deal.days }}d in stage</span>
                   </div>
                 </div>

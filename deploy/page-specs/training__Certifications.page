@@ -106,7 +106,7 @@ class Component extends DCLogic {
         const st = app.status('cert', r.status);
         const n = r.certificates.length;
         return { name: r.name, ffc: r.ffc_number || 'Pending', expiry: r.ffc_expiry ? app.date(r.ffc_expiry) : '—', cpd: r.cpd_points + ' / ' + r.cpd_target,
-          status: st.label, badge: st.style, certCount: n ? n + ' certificate' + (n === 1 ? '' : 's') : '', rowStyle: r.staff_id === s.selId ? { background: '#fbf6f7' } : {},
+          status: st.label, badge: st.style, certCount: n ? n + ' certificate' + (n === 1 ? '' : 's') : '', rowStyle: r.staff_id === s.selId ? { background: 'color-mix(in srgb, var(--maroon) 4%, #fff)' } : {},
           onOpen: () => this.setState({ selId: r.staff_id }), onEditFfc: (e) => { e.stopPropagation(); this.editFfc(r); } };
       }),
       noSel: !sel, hasSel: !!sel,

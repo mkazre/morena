@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/branding/theme.css">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,16 +12,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="/branding/manifest.webmanifest">
   <meta name="theme-color" content="#7a1528">
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <link rel="apple-touch-icon" href="/branding/icon?s=180">
+  <link rel="icon" type="image/png" href="/branding/icon?s=192">
+  <style>body{margin:0} a{color:var(--maroon);text-decoration:none} a:hover{color:var(--maroon-dark)}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +33,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -49,11 +50,50 @@
           <div><label style="display:block;font-size:12px;font-weight:600;color:#6b6660;margin-bottom:5px">Branches</label><input type="text" name="branches" value="{{ f.branches }}" onChange="{{ onField }}" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e8e3e0;border-radius:8px;font-family:inherit;font-size:13.5px" /><div style="font-size:11.5px;color:#6b6660;margin-top:5px">Comma-separated. Branches with staff or deals can't be removed.</div></div>
         </div>
       </div>
-      <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;margin-bottom:16px">
-        <div style="font-size:14px;font-weight:700;margin-bottom:16px">Branding</div>
-        <label style="display:block;font-size:12px;font-weight:600;color:#6b6660;margin-bottom:5px">Sidebar logo size — {{ logoWidth }}px</label>
-        <input type="range" min="100" max="200" step="10" value="{{ logoWidth }}" onChange="{{ onLogoWidthChange }}" style="width:100%" />
-        <div style="font-size:11.5px;color:#6b6660;margin-top:8px">Applies to the sidebar logo on every page. Saved immediately.</div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Brand <span class="muted small" style="font-weight:500">Your colour, logo and app icon — on every page, email, report and business card</span></div>
+        <div class="grid grid-2" style="align-items:start">
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#6b6660;margin-bottom:6px">Brand colour</label>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input type="color" value="{{ brand.color }}" onChange="{{ onBrandColor }}" aria-label="Brand colour" style="width:44px;height:38px;border:1px solid #e8e3e0;border-radius:8px;padding:0;background:none;cursor:pointer" />
+              <input class="inp" value="{{ brand.color }}" onChange="{{ onBrandHex }}" aria-label="Brand colour code" style="width:110px;font-family:monospace" />
+              <sc-for list="{{ brand.swatches }}" as="w"><button title="{{ w.c }}" aria-label="Use {{ w.c }}" onClick="{{ w.on }}" style="{{ w.style }}"></button></sc-for>
+            </div>
+            <div class="small" style="{{ brand.contrastStyle }}">{{ brand.contrastText }}</div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+              <span style="{{ brand.chip1 }}">Button</span><span style="{{ brand.chip2 }}">Hover</span><span style="{{ brand.chip3 }}">Accent</span>
+            </div>
+            <div class="btn-row" style="margin-top:14px">
+              <button class="btn btn-primary btn-sm" onClick="{{ onSaveColor }}">Save colour</button>
+              <sc-if value="{{ brand.custom }}"><button class="btn btn-sm" onClick="{{ onResetColor }}"><span class="i i-refresh"></span> Default colour</button></sc-if>
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#6b6660;margin-bottom:6px">Logo</label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <div style="width:150px;height:56px;box-sizing:border-box;border-radius:8px;background:#1c1a19;padding:10px 14px"><div aria-label="Logo on the dark sidebar" role="img" style="{{ brand.logoDark }}"></div></div>
+              <div aria-label="Logo on white" role="img" style="{{ brand.logoLight }}"></div>
+            </div>
+            <div class="btn-row" style="margin-top:8px">
+              <label class="btn btn-sm" style="cursor:pointer"><span class="i i-upload"></span> {{ brand.logoLabel }}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange="{{ onLogo }}" style="display:none" /></label>
+              <sc-if value="{{ brand.hasLogo }}"><button class="btn btn-sm btn-danger" onClick="{{ onRemoveLogo }}"><span class="i i-trash"></span> Remove</button></sc-if>
+            </div>
+            <div class="muted small" style="margin-top:5px">PNG with a transparent background (or SVG), up to 2 MB. The sidebar shows it in white.</div>
+            <label style="display:block;font-size:12px;font-weight:600;color:#6b6660;margin:14px 0 6px">App icon</label>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <div aria-label="App icon" role="img" style="{{ brand.iconStyle }}"></div>
+              <label class="btn btn-sm" style="cursor:pointer"><span class="i i-upload"></span> {{ brand.iconLabel }}<input type="file" accept="image/png" onChange="{{ onIcon }}" style="display:none" /></label>
+              <sc-if value="{{ brand.hasIcon }}"><button class="btn btn-sm btn-danger" onClick="{{ onRemoveIcon }}"><span class="i i-trash"></span> Remove</button></sc-if>
+            </div>
+            <div class="muted small" style="margin-top:5px">Square PNG, 512 × 512 pixels. Used for the browser tab and the app on phones.</div>
+          </div>
+        </div>
+        <div style="border-top:1px solid #f1ede9;margin-top:16px;padding-top:14px">
+          <label style="display:block;font-size:12px;font-weight:600;color:#6b6660;margin-bottom:5px">Sidebar logo size — {{ logoWidth }}px</label>
+          <input type="range" min="100" max="200" step="10" value="{{ logoWidth }}" onChange="{{ onLogoWidthChange }}" style="width:100%" />
+          <div style="font-size:11.5px;color:#6b6660;margin-top:8px">Applies to the sidebar logo on every page. Saved immediately.</div>
+        </div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <div class="card-title">System name &amp; sign-in page <span class="muted small" style="font-weight:500">{{ versionLabel }}</span></div>
@@ -94,7 +134,7 @@
             <label style="display:block;font-size:12px;font-weight:600;color:#6b6660;margin-bottom:6px">Live preview</label>
             <div style="{{ previewStyle }}">
               <div style="color:#fff;max-width:85%">
-                <div style="font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e2607e;margin-bottom:6px">People · Property · Passion</div>
+                <div style="font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--maroon-light);margin-bottom:6px">People · Property · Passion</div>
                 <div style="font-size:14px;font-weight:600;line-height:1.35">{{ previewHeadline }}</div>
               </div>
             </div>
@@ -115,7 +155,7 @@
         </div>
       </div>
       <div style="display:flex;gap:12px">
-        <button onClick="{{ onSave }}" style="padding:12px 22px;border:none;border-radius:10px;background:#7a1528;color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">Save settings</button>
+        <button onClick="{{ onSave }}" style="padding:12px 22px;border:none;border-radius:10px;background:var(--maroon);color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">Save settings</button>
       </div>
     </main>
   </div>
@@ -141,7 +181,77 @@ class Component extends DCLogic {
   applyBranding = (br) => this.setState({
     b: { system_name: br.system_name || '', login_headline: br.login.headline || '' },
     g: JSON.parse(JSON.stringify(br.login.gradient)), imageUrl: br.login.image_url, version: br.version,
+    br, color: br.brand.primary,
   });
+
+  // ---- Brand: colour, logo, app icon ------------------------------------------------------
+  SWATCHES = ['#7a1528', '#1d4ed8', '#0f766e', '#15803d', '#b45309', '#7c3aed', '#be123c', '#0e7490', '#1c1a19'];
+  onBrandColor = (e) => this.setState({ color: e.target.value.toLowerCase() });
+  onBrandHex = (e) => { const v = e.target.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) this.setState({ color: v.toLowerCase() }); };
+  // Repaint this page at once (other pages pick the new colour up within a minute).
+  paint = (p) => {
+    let el = document.getElementById('brandLive');
+    if (!el) { el = document.createElement('style'); el.id = 'brandLive'; document.head.appendChild(el); }
+    el.textContent = `html:root:root{--maroon:${p.primary};--maroon-dark:${p.dark};--maroon-light:${p.light}}`;
+  };
+  saveColor = async (color) => {
+    const br = await this.app.run(() => this.app.api('/settings/branding', { method: 'PUT', body: { brand_color: color } }), color ? 'Brand colour saved' : 'Back to the default colour');
+    if (br) { this.applyBranding(br); this.paint(br.brand); }
+  };
+  onSaveColor = () => this.saveColor(this.state.color);
+  onResetColor = () => this.saveColor(null);
+  upload = async (kind, e, max) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > max * 1024 * 1024) { this.app.toast('That file is over ' + max + ' MB', 'danger'); return; }
+    const fd = new FormData();
+    fd.append('file', file);
+    const br = await this.app.run(() => this.app.api('/settings/brand-files/' + kind, { method: 'POST', form: fd }), kind === 'logo' ? 'Logo uploaded' : 'App icon uploaded');
+    if (br) { this.applyBranding(br); this.refreshImages(br); }
+  };
+  removeFile = async (kind) => {
+    const br = await this.app.run(() => this.app.api('/settings/brand-files/' + kind, { method: 'DELETE' }), kind === 'logo' ? 'Logo removed' : 'App icon removed');
+    if (br) { this.applyBranding(br); this.refreshImages(br); }
+  };
+  refreshImages = (br) => {
+    const logo = document.getElementById('sidebarLogo');
+    if (logo) logo.src = br.logo_url;
+    document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach((l) => { l.href = br.icon_url; });
+  };
+  onLogo = (e) => this.upload('logo', e, 2);
+  onIcon = (e) => this.upload('icon', e, 1);
+  onRemoveLogo = () => this.removeFile('logo');
+  onRemoveIcon = () => this.removeFile('icon');
+
+  brandVals() {
+    const s = this.state;
+    const br = s.br;
+    const color = s.color || '#7a1528';
+    // White text on the chosen colour: WCAG contrast (worked out here so it updates while picking).
+    const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const ratio = 1.05 / (lum(color) + 0.05);
+    const p = br && br.brand.primary === color ? br.brand : { primary: color, dark: 'color-mix(in srgb, ' + color + ' 72%, #000)', light: 'color-mix(in srgb, ' + color + ' 70%, #fff)' };
+    const chip = (bg) => ({ background: bg, color: '#fff', borderRadius: 8, padding: '7px 14px', fontSize: 12, fontWeight: 700 });
+    return {
+      brand: {
+        color, custom: !!(br && br.brand.custom),
+        swatches: this.SWATCHES.map((c) => ({ c, on: () => this.setState({ color: c }),
+          style: { width: 26, height: 26, borderRadius: '50%', border: c === color ? '3px solid #1c1a19' : '2px solid #fff', boxShadow: '0 0 0 1px #e8e3e0', background: c, cursor: 'pointer', padding: 0 } })),
+        contrastText: ratio >= 4.5 ? 'White text is easy to read on this colour.' : ratio >= 3 ? 'White text is readable on large buttons only — a darker shade is better.' : 'Too light: white text on buttons will be hard to read. Pick a darker shade.',
+        contrastStyle: { marginTop: 8, fontWeight: 600, color: ratio >= 4.5 ? '#2f7d5a' : ratio >= 3 ? '#c07c1e' : '#b42318' },
+        chip1: chip(p.primary), chip2: chip(p.dark), chip3: chip(p.light),
+        // Background images: no request until the real address is known.
+        logoDark: { width: '100%', height: '100%', background: br ? `url("${br.logo_url}") center / contain no-repeat` : 'none', filter: 'brightness(0) invert(1)' },
+        logoLight: { width: 150, height: 56, boxSizing: 'border-box', borderRadius: 8, border: '1px solid #e8e3e0', background: br ? `#fff url("${br.logo_url}") center / contain no-repeat` : '#fff', backgroundOrigin: 'content-box', padding: '10px 14px' },
+        iconStyle: { width: 48, height: 48, borderRadius: 12, border: '1px solid #e8e3e0', background: br ? `#fff url("${br.icon_url}") center / cover no-repeat` : '#f1ede9' },
+        hasLogo: !!(br && br.has_logo), hasIcon: !!(br && br.has_icon),
+        logoLabel: br && br.has_logo ? 'Replace logo' : 'Upload logo', iconLabel: br && br.has_icon ? 'Replace icon' : 'Upload icon',
+      },
+      onBrandColor: this.onBrandColor, onBrandHex: this.onBrandHex, onSaveColor: this.onSaveColor, onResetColor: this.onResetColor,
+      onLogo: this.onLogo, onIcon: this.onIcon, onRemoveLogo: this.onRemoveLogo, onRemoveIcon: this.onRemoveIcon,
+    };
+  }
   onBrandField = (e) => this.setState({ b: { ...this.state.b, [e.target.name]: e.target.value } });
   setGrad = (patch) => this.setState({ g: { ...this.state.g, ...patch } });
   setStop = (i, patch) => this.setGrad({ stops: this.state.g.stops.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
@@ -150,7 +260,7 @@ class Component extends DCLogic {
   onAddStop = () => {
     const stops = this.state.g.stops;
     if (stops.length >= 10) { this.app.toast('Up to 10 colours', 'warn'); return; }
-    this.setGrad({ stops: [...stops, { color: '#7a1528', opacity: 60, position: 100 }] });
+    this.setGrad({ stops: [...stops, { color: this.app.brandColor(), opacity: 60, position: 100 }] });
   };
   onResetGrad = () => this.setState({ g: JSON.parse(JSON.stringify(this.DEFAULT_GRADIENT)) });
   onSaveBranding = async () => {
@@ -238,6 +348,7 @@ class Component extends DCLogic {
       ...(app ? app.shellVals(s) : {}), f: s.f, logoWidth: s.logoWidth,
       onField: this.onField, onLogoWidthChange: this.onLogoWidthChange, onSave: this.onSave,
       ...this.brandingVals(),
+      ...this.brandVals(),
       integrations: app ? s.integrations.map((i) => ({
         name: i.name, desc: i.desc, status: i.connected ? 'Connected' : 'Not connected', badge: app.badge(i.connected ? 'ok' : 'muted'),
       })) : [],

@@ -181,7 +181,7 @@ class Component extends DCLogic {
     const LABEL = { ok: 'On file', expiring: 'Expires soon', expired: 'Expired', missing: 'Missing', optional: 'Optional', na: 'Not needed' };
     const TONE = { ok: 'ok', expiring: 'warn', expired: 'danger', missing: 'danger', optional: 'muted', na: 'muted' };
     const avatar = (r, size) => ({ width: size, height: size, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: size > 40 ? 16 : 12, fontWeight: 700, color: '#fff',
-      background: r.photo_url ? 'center/cover no-repeat url("' + r.photo_url + '")' : '#7a1528' });
+      background: r.photo_url ? 'center/cover no-repeat url("' + r.photo_url + '")' : 'var(--maroon)' });
     const pct = (c) => ({ width: c.percent + '%', height: '100%', borderRadius: 4, background: c.percent === 100 && !c.expired ? '#2f7d5a' : c.percent >= 50 ? '#c07c1e' : '#b42318' });
     const p = this.person();
     const isAdmin = !!(s.me && s.me.role === 'admin');

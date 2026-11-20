@@ -49,7 +49,8 @@ class FileStore
     {
         $mime ??= Storage::mimeType($path) ?: 'application/octet-stream';
         $disposition = $filename ? HeaderUtils::makeDisposition($inline ? 'inline' : 'attachment', $filename, preg_replace('/[^\x20-\x7e]/', '_', $filename)) : null;
-        $headers = ['Content-Type' => $mime, 'Cache-Control' => 'private, max-age=3600'] + ($disposition ? ['Content-Disposition' => $disposition] : []) + $headers;
+        // The caller's headers win (e.g. public caching for branding images).
+        $headers = $headers + ['Content-Type' => $mime, 'Cache-Control' => 'private, max-age=3600'] + ($disposition ? ['Content-Disposition' => $disposition] : []);
 
         $bunny = self::bunny();
         if ($bunny) {

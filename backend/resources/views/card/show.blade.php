@@ -37,9 +37,9 @@
 
   // ---- theme ---------------------------------------------------------------------------------------
   $themes = [
-    'classic' => ['bg' => '#f4efeb', 'surface' => '#ffffff', 'soft' => '#f8f4f1', 'text' => '#1c1a19', 'muted' => '#6b6660', 'line' => '#ece5e0', 'accent' => '#7a1528', 'hero1' => '#1c1a19', 'hero2' => '#7a1528', 'heroText' => '#ffffff', 'logoInvert' => true],
+    'classic' => ['bg' => '#f4efeb', 'surface' => '#ffffff', 'soft' => '#f8f4f1', 'text' => '#1c1a19', 'muted' => '#6b6660', 'line' => '#ece5e0', 'accent' => $bp['primary'], 'hero1' => '#1c1a19', 'hero2' => $bp['primary'], 'heroText' => '#ffffff', 'logoInvert' => true],
     'midnight' => ['bg' => '#0d0f13', 'surface' => '#171a21', 'soft' => '#1e222b', 'text' => '#f3f0ea', 'muted' => '#a29d95', 'line' => '#2a2f3a', 'accent' => '#c9a45c', 'hero1' => '#0d0f13', 'hero2' => '#2b2f3b', 'heroText' => '#ffffff', 'logoInvert' => true],
-    'pearl' => ['bg' => '#fbfaf8', 'surface' => '#ffffff', 'soft' => '#f6f2ee', 'text' => '#1c1a19', 'muted' => '#6b6660', 'line' => '#eee8e2', 'accent' => '#7a1528', 'hero1' => '#f6ede6', 'hero2' => '#ead8cc', 'heroText' => '#1c1a19', 'logoInvert' => false],
+    'pearl' => ['bg' => '#fbfaf8', 'surface' => '#ffffff', 'soft' => '#f6f2ee', 'text' => '#1c1a19', 'muted' => '#6b6660', 'line' => '#eee8e2', 'accent' => $bp['primary'], 'hero1' => '#f6ede6', 'hero2' => '#ead8cc', 'heroText' => '#1c1a19', 'logoInvert' => false],
     'emerald' => ['bg' => '#eff4f1', 'surface' => '#ffffff', 'soft' => '#f3f8f5', 'text' => '#13201b', 'muted' => '#5d6b65', 'line' => '#dfe8e3', 'accent' => '#1f6b52', 'hero1' => '#0c241d', 'hero2' => '#1f6b52', 'heroText' => '#ffffff', 'logoInvert' => true],
   ];
   $t = $themes[$r['theme']] ?? $themes['classic'];
@@ -281,7 +281,7 @@
 <div class="shell">
   <header class="hero">
     <div class="topbar">
-      <a href="{{ $r['website'] ?: $url }}" @if($r['website']) target="_blank" rel="noopener" data-track="website" @endif aria-label="{{ $r['company'] }}"><img src="/assets/logo.png" alt="{{ $r['company'] }}"></a>
+      <a href="{{ $r['website'] ?: $url }}" @if($r['website']) target="_blank" rel="noopener" data-track="website" @endif aria-label="{{ $r['company'] }}"><img src="/branding/logo" alt="{{ $r['company'] }}"></a>
       <div style="display:flex;gap:8px">
         <button class="round" type="button" data-open="qr" aria-label="Show QR code">{!! $ico('qr', 19) !!}</button>
         <button class="round" type="button" data-share aria-label="Share this card">{!! $ico('share', 19) !!}</button>
@@ -483,7 +483,7 @@
   </section>
 
   <footer>
-    <img src="/assets/logo.png" alt="{{ $r['company'] }}"><br>
+    <img src="/branding/logo" alt="{{ $r['company'] }}"><br>
     @if ($r['company_address']){{ $r['company_address'] }}<br>@endif
     @if ($r['office_phone'])Office {{ $r['office_phone'] }} · @endif
     @if ($r['website'])<a href="{{ $r['website'] }}" target="_blank" rel="noopener">{{ preg_replace('#^https?://(www\.)?#', '', rtrim($r['website'], '/')) }}</a>@else{{ $r['company'] }}@endif

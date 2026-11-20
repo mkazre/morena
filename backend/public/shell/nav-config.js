@@ -204,7 +204,7 @@ export function decorateNav(role, activeKey) {
           background: active ? 'rgba(255,255,255,0.1)' : 'transparent',
           color: active ? '#ffffff' : 'rgba(255,255,255,0.72)',
         },
-        iconStyle: { width: 18, height: 18, flexShrink: 0, display: 'inline-block', backgroundColor: active ? '#e2607e' : '#c23552',
+        iconStyle: { width: 18, height: 18, flexShrink: 0, display: 'inline-block', backgroundColor: active ? 'color-mix(in srgb, var(--maroon-light) 70%, #fff)' : 'var(--maroon-light)',
           WebkitMask: mask, mask },
       };
     }),

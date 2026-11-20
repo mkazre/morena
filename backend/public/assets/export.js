@@ -258,6 +258,13 @@ async function logo() {
 }
 
 /** sets: datasets; opts: { title, meta, images: [{ title, dataUrl, w, h }] } (charts for the finance dashboard). */
+/** The agency's brand colour as [r, g, b] for PDFs. */
+function brandRgb() {
+  const hex = (getComputedStyle(document.documentElement).getPropertyValue('--maroon').trim() || '#7a1528').replace('#', '');
+  const n = parseInt(hex.length === 3 ? hex.replace(/./g, '$&$&') : hex.slice(0, 6), 16);
+  return Number.isNaN(n) ? [122, 21, 40] : [n >> 16, (n >> 8) & 255, n & 255];
+}
+
 export async function toPdf(sets, { title, meta, company, system, images = [] } = {}) {
   await script('jspdf.umd.min.js');
   await script('jspdf.plugin.autotable.min.js');
@@ -269,7 +276,7 @@ export async function toPdf(sets, { title, meta, company, system, images = [] } 
   const M = 40;
   const img = await logo();
   const header = () => {
-    doc.setFillColor(122, 21, 40); doc.rect(0, 0, W, 5, 'F');
+    doc.setFillColor(...brandRgb()); doc.rect(0, 0, W, 5, 'F');
     if (img) doc.addImage(img, 'PNG', M, 18, 110, 41, 'logo', 'FAST'); // one embedded copy reused on every page
     doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(28, 26, 25);
     doc.text(pdfSafe(title || 'Report'), W - M, 36, { align: 'right' });
@@ -293,7 +300,7 @@ export async function toPdf(sets, { title, meta, company, system, images = [] } 
   sets.forEach((d, i) => {
     if (y > H - 120) { doc.addPage(); header(); y = 86; }
     if (sets.length > 1 || images.length) {
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(122, 21, 40);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...brandRgb());
       doc.text(pdfSafe(d.title), M, y + 4); y += 12;
     }
     const numeric = d.columns.map((_, c) => d.rows.length > 0 && d.rows.every((r) => !r[c] || asNumber(r[c]) !== null) && d.rows.some((r) => r[c]));
@@ -305,7 +312,7 @@ export async function toPdf(sets, { title, meta, company, system, images = [] } 
     doc.autoTable({
       head: [d.columns.map(pdfSafe)], body, startY: y, margin: { left: M, right: M, top: 86, bottom: 46 },
       styles: { font: 'helvetica', fontSize: wide ? 7.5 : 8.5, cellPadding: 5, textColor: [28, 26, 25], lineColor: [241, 237, 233], lineWidth: 0.5, overflow: 'linebreak' },
-      headStyles: { fillColor: [122, 21, 40], textColor: 255, fontStyle: 'bold' },
+      headStyles: { fillColor: brandRgb(), textColor: 255, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [250, 248, 246] },
       columnStyles: Object.fromEntries(numeric.map((n, c) => [c, n ? { halign: 'right' } : {}])),
       didDrawPage: () => { if (doc.internal.getCurrentPageInfo().pageNumber > 1) header(); },

@@ -86,7 +86,7 @@ class Component extends DCLogic {
   componentWillUnmount() { Object.values(this.charts).forEach((ch) => ch.destroy()); }
 
   // Brand palette: maroon family first, then warm neutrals and the status colours.
-  PALETTE = ['#7a1528', '#c23552', '#e2607e', '#c07c1e', '#2f7d5a', '#3b4cca', '#9a948e', '#561020'];
+  get PALETTE() { const b = this.app.brandColor; return [b(), b('--maroon-light'), b('--maroon', 0.45), '#c07c1e', '#2f7d5a', '#3b4cca', '#9a948e', b('--maroon-dark')]; }
 
   draw = async () => {
     const c = this.state.c;
@@ -118,7 +118,7 @@ class Component extends DCLogic {
       data: {
         labels: c.months.map((m) => m.short),
         datasets: [
-          { type: 'bar', label: 'Income', data: c.months.map((m) => m.income), backgroundColor: '#7a1528', borderRadius: 4, maxBarThickness: 22, order: 2 },
+          { type: 'bar', label: 'Income', data: c.months.map((m) => m.income), backgroundColor: this.app.brandColor(), borderRadius: 4, maxBarThickness: 22, order: 2 },
           { type: 'bar', label: 'Expenses', data: c.months.map((m) => m.expenses), backgroundColor: '#d8d2cd', borderRadius: 4, maxBarThickness: 22, order: 3 },
           { type: 'line', label: 'Net profit', data: c.months.map((m) => m.net), borderColor: '#2f7d5a', backgroundColor: '#2f7d5a', tension: 0.35, pointRadius: 3, borderWidth: 2.5, order: 1 },
         ],
@@ -128,7 +128,7 @@ class Component extends DCLogic {
     });
     make('ch-cash', {
       type: 'line',
-      data: { labels: c.months.map((m) => m.short), datasets: [{ label: 'Cash', data: c.months.map((m) => m.cash), borderColor: '#7a1528', backgroundColor: 'rgba(122, 21, 40, 0.10)', fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2 }] },
+      data: { labels: c.months.map((m) => m.short), datasets: [{ label: 'Cash', data: c.months.map((m) => m.cash), borderColor: this.app.brandColor(), backgroundColor: this.app.brandColor('--maroon', 0.1), fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2 }] },
       options: { plugins: { legend: { display: false }, tooltip: tip }, scales: { x: { grid: { display: false } }, y: { grid, ticks: { callback: short, maxTicksLimit: 4 } } } },
     });
     const aging = (items) => items.filter((x) => x.value > 0);
@@ -137,12 +137,12 @@ class Component extends DCLogic {
     doughnut('ch-inc', c.income_ytd, 'No income yet');
     make('ch-cust', {
       type: 'bar',
-      data: { labels: c.top_customers.map((x) => x.label), datasets: [{ label: 'Invoiced', data: c.top_customers.map((x) => x.value), backgroundColor: c.top_customers.map((_, i) => (i === 0 ? '#7a1528' : '#c23552')), borderRadius: 4, maxBarThickness: 18 }] },
+      data: { labels: c.top_customers.map((x) => x.label), datasets: [{ label: 'Invoiced', data: c.top_customers.map((x) => x.value), backgroundColor: c.top_customers.map((_, i) => (i === 0 ? this.app.brandColor() : this.app.brandColor('--maroon-light'))), borderRadius: 4, maxBarThickness: 18 }] },
       options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => ' ' + R(ctx.parsed.x) } } }, scales: { x: { grid, ticks: { callback: short } }, y: { grid: { display: false } } } },
     });
     make('ch-ap', {
       type: 'bar',
-      data: { labels: c.payables_aging.map((x) => x.label), datasets: [{ label: 'Owed', data: c.payables_aging.map((x) => x.value), backgroundColor: ['#2f7d5a', '#c07c1e', '#e2607e', '#c23552', '#7a1528'], borderRadius: 4, maxBarThickness: 28 }] },
+      data: { labels: c.payables_aging.map((x) => x.label), datasets: [{ label: 'Owed', data: c.payables_aging.map((x) => x.value), backgroundColor: ['#2f7d5a', '#c07c1e', this.app.brandColor('--maroon', 0.45), this.app.brandColor('--maroon-light'), this.app.brandColor()], borderRadius: 4, maxBarThickness: 28 }] },
       options: { plugins: { legend: { display: false }, tooltip: tip }, scales: { x: { grid: { display: false } }, y: { grid, ticks: { callback: short, maxTicksLimit: 4 } } } },
     });
 

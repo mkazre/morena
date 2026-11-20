@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/branding/theme.css">
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,16 +12,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
-  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="manifest" href="/branding/manifest.webmanifest">
   <meta name="theme-color" content="#7a1528">
-  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <link rel="apple-touch-icon" href="/branding/icon?s=180">
+  <link rel="icon" type="image/png" href="/branding/icon?s=192">
+  <style>body{margin:0} a{color:var(--maroon);text-decoration:none} a:hover{color:var(--maroon-dark)}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="../assets/logo.png" alt="Morena Properties" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +33,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -112,7 +113,7 @@
     <sc-if value="{{ noCeleb }}"><div class="empty">Nothing in the next 30 days. Add birthdays to clients, and registration dates come from deals.</div></sc-if>
     <sc-for list="{{ celebs }}" as="c">
       <div class="list-row" style="{{ c.rowStyle }}">
-        <span class="{{ c.icon }}" style="color:#7a1528"></span>
+        <span class="{{ c.icon }}" style="color:var(--maroon)"></span>
         <div class="grow"><div class="strong small">{{ c.name }} <span class="muted" style="font-weight:500">· {{ c.label }}</span></div><div class="muted small">{{ c.when }}</div></div>
         <span class="{{ c.badgeCls }}">{{ c.badge }}</span>
         <sc-if value="{{ c.hasWa }}"><a class="btn btn-sm" href="{{ c.wa }}" target="_blank" rel="noopener"><span class="i i-whatsapp"></span> WhatsApp</a></sc-if>
@@ -367,7 +368,7 @@ class Component extends DCLogic {
       name: c.name, idLine: [c.type !== 'individual' ? (c.type === 'trust' ? 'Trust' : 'Company') : null, c.id_number].filter(Boolean).join(' · ') || c.source_label,
       phone: c.phone || '—', email: c.email || '', area: c.area || '—', groups: (c.groups || []).map(groupLabel),
       consent: c.opted_out_at ? 'Opted out' : c.can_market ? 'Marketing OK' : '', consentCls: 'badge ' + (c.opted_out_at ? 'b-danger' : c.can_market ? 'b-ok' : ''),
-      hasWa: !!x.waNumber(c.phone), wa: x.waUrl(c.phone, 'Hi ' + c.name.split(' ')[0] + ', '), rowStyle: s.sel && s.sel.id === c.id ? { background: '#fbf6f7' } : {},
+      hasWa: !!x.waNumber(c.phone), wa: x.waUrl(c.phone, 'Hi ' + c.name.split(' ')[0] + ', '), rowStyle: s.sel && s.sel.id === c.id ? { background: 'color-mix(in srgb, var(--maroon) 4%, #fff)' } : {},
       onOpen: () => this.open(c.id),
     }));
     const c = s.sel;
@@ -395,7 +396,7 @@ class Component extends DCLogic {
         badge: e.greeted ? 'Emailed' : !e.client.can_market ? 'No email consent' : e.days === 0 ? 'Sending today' : 'Will email on the day',
         badgeCls: 'badge ' + (e.greeted ? 'b-ok' : !e.client.can_market ? '' : 'b-info'),
         hasWa: !!x.waNumber(e.client.phone), wa: x.waUrl(e.client.phone, e.whatsapp_text), hasPhone: !!e.client.phone, tel: 'tel:' + String(e.client.phone || '').replace(/[^\d+]/g, ''),
-        rowStyle: e.days === 0 ? { background: '#fbf6f7' } : {},
+        rowStyle: e.days === 0 ? { background: 'color-mix(in srgb, var(--maroon) 4%, #fff)' } : {},
       })),
       noMailings: !s.mailings.length, hasMailings: s.mailings.length > 0,
       mailings: s.mailings.map((mm) => ({ subject: mm.subject, attachment: mm.attachment ? 'Flyer: ' + mm.attachment : '', audience: mm.audience_label,

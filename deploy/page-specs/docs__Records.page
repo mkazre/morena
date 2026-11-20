@@ -252,7 +252,7 @@ class Component extends DCLogic {
     const me = s.me || {};
     const canManage = me.role === 'admin';
     const rowStyle = (active, depth) => ({ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer',
-      padding: '7px 8px 7px ' + (8 + depth * 14) + 'px', borderRadius: 8, fontWeight: active ? 700 : 500, background: active ? '#f1ede9' : 'transparent', color: active ? '#7a1528' : '#1c1a19' });
+      padding: '7px 8px 7px ' + (8 + depth * 14) + 'px', borderRadius: 8, fontWeight: active ? 700 : 500, background: active ? '#f1ede9' : 'transparent', color: active ? 'var(--maroon)' : '#1c1a19' });
     const accessText = (f) => (f.roles ? 'Open to: Admin, ' + f.roles.filter((r) => r !== 'admin').map((r) => this.ROLE_NAMES[r]).join(', ') : 'Open to all staff') + (f.shared_with_agents ? ' · shared with all agents' : '');
     const hit = s.folderId ? this.findFolder(s.folderId) : null;
     const total = s.folders.reduce((t, f) => t + f.total, 0) + s.unfiled;

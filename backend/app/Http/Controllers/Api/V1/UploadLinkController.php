@@ -147,7 +147,7 @@ class UploadLinkController extends Controller
     {
         $to = $link->client_phone ?: $link->client_email;
         if ($to) {
-            $this->messages->send($to, "Hi {$link->client_name}, please upload your documents for Morena Properties here: ".url('/u/'.$link->token));
+            $this->messages->send($to, "Hi {$link->client_name}, please upload your documents for ".\App\Models\Setting::current()->company_name." here: ".url('/u/'.$link->token));
         }
         $link->update(['last_sent_at' => now()]);
     }

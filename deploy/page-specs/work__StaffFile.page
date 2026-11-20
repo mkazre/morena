@@ -103,7 +103,7 @@ class Component extends DCLogic {
     const initials = s.me ? s.me.initials : '';
     return {
       ...(app ? app.shellVals(s) : {}),
-      bar: { width: (c ? c.percent : 0) + '%', height: '100%', borderRadius: 4, background: c && c.percent === 100 ? '#2f7d5a' : '#7a1528' },
+      bar: { width: (c ? c.percent : 0) + '%', height: '100%', borderRadius: 4, background: c && c.percent === 100 ? '#2f7d5a' : 'var(--maroon)' },
       summary: c ? c.done + ' of ' + c.needed + ' on file' : '…',
       allDone: !!c && c.needed > 0 && c.missing + c.expired === 0, none: !!c && !items.length,
       items: items.map((it) => { const d = DOT[it.status]; return {
@@ -116,7 +116,7 @@ class Component extends DCLogic {
         onUpload: (e) => { e.preventDefault(); this.upload(it); },
       }; }),
       avatar: { width: 112, height: 112, borderRadius: '50%', margin: '4px auto 0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 700, color: '#fff',
-        background: s.photo ? 'center/cover no-repeat url("' + s.photo + '")' : '#7a1528', boxShadow: '0 6px 18px rgba(28,26,25,0.15)' },
+        background: s.photo ? 'center/cover no-repeat url("' + s.photo + '")' : 'var(--maroon)', boxShadow: '0 6px 18px rgba(28,26,25,0.15)' },
       initials: s.photo ? '' : initials, hasPhoto: !!s.photo, photoLabel: s.photo ? 'Change photo' : 'Upload photo',
       onPhoto: this.onPhoto, onRemovePhoto: this.onRemovePhoto,
     };

@@ -6,9 +6,19 @@
 --}}
 @php
     $brand = \App\Models\Setting::current();
-    $logo = isset($message) && is_file(public_path('assets/logo.png')) ? $message->embed(public_path('assets/logo.png')) : url('/assets/logo.png');
+    // The agency's logo is embedded (CID) so it shows even when remote images are blocked; no logo → the name in text.
+    $logo = null;
+    try {
+        if ($brand->logo_path && preg_match('/\.(png|jpe?g)$/i', $brand->logo_path)) {
+            $logo = isset($message) ? $message->embed(\App\Services\FileStore::tempCopy($brand->logo_path)) : url('/branding/logo');
+        } elseif (! $brand->logo_path && ! config('platform.enabled') && is_file(public_path('assets/logo.png'))) {
+            $logo = isset($message) ? $message->embed(public_path('assets/logo.png')) : url('/assets/logo.png');
+        }
+    } catch (\Throwable $e) {
+        report($e);
+    }
     // Escape, keep line breaks, and turn bare links into clickable ones.
-    $html = nl2br(preg_replace('~(https?://[^\s<]+)~', '<a href="$1" style="color:#7a1528;word-break:break-all">$1</a>', e($body ?? '')));
+    $html = nl2br(preg_replace('~(https?://[^\s<]+)~', '<a href="$1" style="color:'.$bp['primary'].';word-break:break-all">$1</a>', e($body ?? '')));
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -22,9 +32,13 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ee">
   <tr><td align="center" style="padding:28px 12px">
     <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e8e3e0">
-      <tr><td style="height:5px;background:#7a1528;font-size:0;line-height:0">&nbsp;</td></tr>
+      <tr><td style="height:5px;background:{{ $bp['primary'] }};font-size:0;line-height:0">&nbsp;</td></tr>
       <tr><td align="center" style="padding:28px 32px 18px;border-bottom:1px solid #f1ede9">
-        <img src="{{ $logo }}" alt="{{ $brand->company_name }}" width="200" style="display:block;width:200px;max-width:70%;height:auto;border:0">
+        @if ($logo)
+          <img src="{{ $logo }}" alt="{{ $brand->company_name }}" width="200" style="display:block;width:200px;max-width:70%;height:auto;border:0">
+        @else
+          <div style="font-size:22px;font-weight:800;letter-spacing:-.01em;color:#1c1a19">{{ $brand->company_name }}</div>
+        @endif
       </td></tr>
       <tr><td style="padding:28px 32px 8px">
         @isset($heading)
@@ -36,11 +50,11 @@
         @endif
         @isset($actionUrl)
           <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px"><tr>
-            <td style="background:#7a1528;border-radius:8px">
+            <td style="background:{{ $bp['primary'] }};border-radius:8px">
               <a href="{{ $actionUrl }}" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none">{{ $actionText ?? 'Open' }}</a>
             </td>
           </tr></table>
-          <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#6b6660">Button not working? Copy this link into your browser:<br><a href="{{ $actionUrl }}" style="color:#7a1528;word-break:break-all">{{ $actionUrl }}</a></p>
+          <p style="margin:12px 0 0;font-size:12px;line-height:1.5;color:#6b6660">Button not working? Copy this link into your browser:<br><a href="{{ $actionUrl }}" style="color:{{ $bp['primary'] }};word-break:break-all">{{ $actionUrl }}</a></p>
         @endisset
         @isset($note)
           <p style="margin:18px 0 0;font-size:13px;line-height:1.5;color:#6b6660">{{ $note }}</p>
@@ -49,12 +63,12 @@
       <tr><td style="padding:22px 32px 26px">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #f1ede9"><tr>
           <td style="padding-top:16px;font-size:12px;line-height:1.5;color:#9a948e">
-            <strong style="color:#7a1528">{{ $brand->company_name }}</strong>@if($brand->vat_number) · VAT {{ $brand->vat_number }}@endif<br>
+            <strong style="color:{{ $bp['primary'] }}">{{ $brand->company_name }}</strong>@if($brand->vat_number) · VAT {{ $brand->vat_number }}@endif<br>
             People · Property · Passion<br>
             Sent by {{ $brand->system_name ?: 'Morena CRM' }}
             @isset($optOutUrl)
               <br><br>You're receiving this because you've dealt with {{ $brand->company_name }} or asked us to keep you informed.
-              Don't want these messages? <a href="{{ $optOutUrl }}" style="color:#7a1528">Unsubscribe / opt out</a>, or simply reply "STOP".
+              Don't want these messages? <a href="{{ $optOutUrl }}" style="color:{{ $bp['primary'] }}">Unsubscribe / opt out</a>, or simply reply "STOP".
             @endisset
           </td>
         </tr></table>

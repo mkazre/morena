@@ -65,7 +65,7 @@ Finance / Document
   <div class="sheet">
     <div class="sheet-head">
       <div>
-        <img src="../assets/logo.png" alt="" style="width:190px;height:auto;margin-bottom:10px" />
+        <img src="/branding/logo" alt="" style="width:190px;height:auto;margin-bottom:10px" />
         <div class="strong">{{ v.company }}</div>
         <sc-if value="{{ v.companyVat }}"><div class="muted small">VAT no. {{ v.companyVat }}</div></sc-if>
       </div>

@@ -7,7 +7,7 @@ Finance / Payroll / Payslip
 <sc-if value="{{ ready }}">
 <div class="sheet">
   <div class="sheet-head">
-    <div><img src="../assets/logo.png" alt="" style="width:180px;height:auto;margin-bottom:8px" /><div class="strong">{{ p.company }}</div></div>
+    <div><img src="/branding/logo" alt="" style="width:180px;height:auto;margin-bottom:8px" /><div class="strong">{{ p.company }}</div></div>
     <div style="text-align:right"><h2>PAYSLIP</h2><div class="strong">{{ p.period }}</div><div class="muted small">Paid {{ p.payDate }}<sc-if value="{{ p.draft }}"> · <span class="badge b-warn">Draft</span></sc-if></div></div>
   </div>
   <div class="grid grid-2" style="margin-bottom:20px;font-size:13px">

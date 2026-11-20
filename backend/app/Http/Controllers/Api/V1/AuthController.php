@@ -158,7 +158,7 @@ class AuthController extends Controller
         $secret = \App\Services\Totp::secret();
         $user->forceFill(['two_factor_secret' => encrypt($secret)])->save();
 
-        return ['secret' => trim(chunk_split($secret, 4, ' ')), 'uri' => \App\Services\Totp::uri($secret, $user->email)];
+        return ['secret' => trim(chunk_split($secret, 4, ' ')), 'uri' => \App\Services\Totp::uri($secret, $user->email, (string) (\App\Models\Setting::current()->company_name ?: config('platform.product_name')))];
     }
 
     public function twoFactorConfirm(Request $request)
