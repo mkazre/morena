@@ -27,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('api', \App\Platform\Http\PlanGate::class);
         // Public business-card forms: no signed-in session to protect, and a card may sit open for hours before
         // the customer sends it (bots are stopped by a honeypot, a timing token and rate limits instead).
-        $middleware->validateCsrfTokens(except: ['card/*/lead', 'card/*/track', 'insights/worth', 'platform/payfast/itn', 'api/public/*']);
+        $middleware->validateCsrfTokens(except: ['card/*/lead', 'card/*/track', 'insights/worth', 'platform/payfast/itn', 'api/public/*', 'showday/*']);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,

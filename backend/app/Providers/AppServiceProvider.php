@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // White-label: public pages and emails get the agency's colours as $bp (primary, dark, light).
-        \Illuminate\Support\Facades\View::composer(['emails.*', 'card.*', 'insights.*', 'optout'], function ($view) {
+        \Illuminate\Support\Facades\View::composer(['emails.*', 'card.*', 'insights.*', 'optout', 'showday'], function ($view) {
             $view->with('bp', \App\Models\Setting::current()->palette());
         });
 

@@ -69,3 +69,7 @@ Route::post('/insights/worth', [\App\Http\Controllers\InsightsPublicController::
 // POPIA opt-out link in every marketing email (birthday, anniversary, group mailings).
 Route::get('/optout/{token}', [\App\Http\Controllers\OptOutController::class, 'show'])->where('token', '[A-Za-z0-9]{4,40}')->middleware('throttle:30,1');
 Route::post('/optout/{token}', [\App\Http\Controllers\OptOutController::class, 'store'])->where('token', '[A-Za-z0-9]{4,40}')->middleware('throttle:10,1');
+
+// Show-day sign-in (QR at the door): visitors become leads for the listing agent.
+Route::get('/showday/{token}', [\App\Http\Controllers\ShowdayController::class, 'show'])->where('token', '[A-Za-z0-9]{32}');
+Route::post('/showday/{token}', [\App\Http\Controllers\ShowdayController::class, 'store'])->where('token', '[A-Za-z0-9]{32}')->middleware('throttle:20,1');

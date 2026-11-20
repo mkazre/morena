@@ -44,6 +44,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
 
         // Profile pictures (one per person — also used on their digital business card).
         Route::get('users/{user}/photo', [V1\ProfilePhotoController::class, 'show'])->whereNumber('user');
+        Route::get('listings/{listing}/showday', [\App\Http\Controllers\ShowdayController::class, 'link'])->middleware($sales);
         Route::post('ai/draft', [V1\AssistantController::class, 'draft'])->middleware([$sales, 'throttle:30,1']);
         Route::post('me/push-token', [V1\PushTokenController::class, 'store']);
         Route::delete('me/push-token', [V1\PushTokenController::class, 'destroy']);

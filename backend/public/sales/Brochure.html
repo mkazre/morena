@@ -42,6 +42,7 @@
       <div style="font-size:13px;color:#6b6660;font-weight:500">Sales / Listings / <span style="color:#1c1a19;font-weight:700">Brochure</span></div>
       <div class="btn-row"><a class="btn no-print" href="{{ cmaHref }}">Run CMA</a>
 <a class="btn no-print" href="{{ shareHref }}" target="_blank" rel="noopener">Share on WhatsApp</a>
+<button class="btn no-print" onClick="{{ onShowday }}"><span class="i i-qr"></span> Show day sign-in</button>
 <button class="btn btn-primary no-print" onClick="{{ onPrint }}">Print / save PDF</button></div>
     </header>
     <main style="flex:1;padding:28px 32px;min-width:0">
@@ -113,6 +114,29 @@ class Component extends DCLogic {
 
   onPrint = () => window.print();
 
+  // Show-day sign-in: a QR code for the door; visitors sign in on their phones and become leads.
+  onShowday = async () => {
+    const out = await this.app.run(() => this.app.api('/listings/' + this.state.l.id + '/showday'));
+    if (!out) return;
+    const qr = await (await import('../assets/extras.js')).qrSvg(out.url, 8);
+    const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(28,26,25,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+    o.innerHTML = '<div style="background:#fff;border-radius:16px;padding:24px;max-width:560px;width:100%;max-height:90vh;overflow:auto">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:17px">Show day sign-in</strong><button class="btn btn-sm" data-x>Close</button></div>'
+      + '<p class="muted" style="margin:6px 0 14px">Print this or show it on a tablet at the door. Visitors scan it, sign in, and land in your leads (POPIA consent included).</p>'
+      + '<div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><div style="width:200px">' + qr + '</div><div style="flex:1;min-width:200px"><div class="strong">' + esc(out.listing) + '</div>'
+      + '<div class="small" style="word-break:break-all;margin:6px 0 10px">' + esc(out.url) + '</div><div class="btn-row"><button class="btn btn-sm" data-copy>Copy link</button><button class="btn btn-sm btn-primary" data-print>Print QR</button></div></div></div>'
+      + '<div class="strong" style="margin-top:18px">Signed in (' + out.visitors.length + ')</div>'
+      + (out.visitors.map((v) => '<div class="small" style="padding:6px 0;border-top:1px solid #f1ede9">' + esc(v.name) + ' · ' + esc(v.phone || v.email || '') + ' · ' + esc(this.app.date(v.created_at)) + '</div>').join('') || '<div class="muted small">Nobody yet.</div>')
+      + '</div>';
+    document.body.appendChild(o);
+    o.querySelector('[data-x]').onclick = () => o.remove();
+    o.onclick = (e) => { if (e.target === o) o.remove(); };
+    o.querySelector('[data-copy]').onclick = async () => { try { await navigator.clipboard.writeText(out.url); this.app.toast('Link copied'); } catch { this.app.toast(out.url); } };
+    o.querySelector('[data-print]').onclick = () => { const w = window.open('', '_blank'); w.document.write('<title>Show day</title><body style="font-family:sans-serif;text-align:center;padding:40px"><h1>Welcome! Please sign in</h1><p>' + esc(out.listing) + '</p><div style="width:360px;margin:20px auto">' + qr + '</div><p>Scan with your phone camera</p></body>'); w.document.close(); w.print(); };
+  };
+
   renderVals() {
     const { app } = this;
     const s = this.state;
@@ -124,7 +148,7 @@ class Component extends DCLogic {
     if (l) { const r = s.prime / 1200, n = 240, loan = l.price * 0.9; bond = R(loan * r / (1 - Math.pow(1 + r, -n))); }
     const share = l ? ('https://wa.me/?text=' + encodeURIComponent(l.title + ', ' + l.suburb + ' — ' + R(l.price) + ' · ' + (l.beds || 0) + ' bed, ' + (l.baths || 0) + ' bath. Contact ' + (l.agent_contact ? l.agent_contact.name + ' ' + (l.agent_contact.phone || '') : 'Morena Properties'))) : '#';
     return {
-      ...(app ? app.shellVals(s) : {}), loading: !l, ready: !!l, onPrint: this.onPrint,
+      ...(app ? app.shellVals(s) : {}), loading: !l, ready: !!l, onPrint: this.onPrint, onShowday: this.onShowday,
       title: l ? l.title : '', suburb: l ? l.suburb : '', price: l ? R(l.price) : '', beds: l ? l.beds ?? '—' : '', baths: l ? l.baths ?? '—' : '',
       type: l ? types[l.property_type] || l.property_type || '—' : '', statusLabel: l ? statuses[l.status] || l.status : '',
       bond, bondNote: 'at ' + s.prime + '% prime',
