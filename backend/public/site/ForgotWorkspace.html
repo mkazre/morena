@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forgot your workspace — Morena CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}input:focus{outline:2px solid rgba(122,21,40,.18);border-color:#c23552}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 20px;">
+    <div style="width:100%;max-width:400px;">
+      <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;margin:0 0 8px;text-align:center;">Forgot your workspace?</h1>
+      <p style="font-size:14px;color:#6b6660;margin:0 0 24px;text-align:center;">Enter your work email and we'll send you a link to your workspace.</p>
+      <form data-api="forgot-workspace" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
+        <div class="field" style="margin-bottom:16px;">
+          <label for="fw-email" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Work email</label>
+          <input id="fw-email" data-field="email" type="email" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
+        </div>
+        <button type="submit" style="width:100%;background:#7a1528;color:#fff;font:700 14.5px 'Plus Jakarta Sans';padding:12px;border:0;border-radius:9px;cursor:pointer;">Send link</button>
+        <div data-form-message style="font-size:12.5px;color:#6b6660;margin-top:10px;text-align:center;"></div>
+      </form>
+      <p style="text-align:center;font-size:13.5px;color:#6b6660;margin-top:18px;"><a href="SignIn.html">← Back to sign in</a></p>
+    </div>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+</body>
+</html>

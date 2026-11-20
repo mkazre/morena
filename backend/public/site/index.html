@@ -1,55 +1,543 @@
-<!doctype html>
-<html lang="en-ZA">
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Morena CRM — the CRM for South African estate agencies</title>
-  <meta name="description" content="Sales pipeline, rentals and trust accounting, HR, documents, digital business cards and Property Insights in one system — in your agency’s own brand.">
-  <meta name="robots" content="index, follow">
-  <meta property="og:title" content="Morena CRM — the CRM for South African estate agencies"><meta property="og:description" content="Sales pipeline, rentals and trust accounting, HR, documents, digital business cards and Property Insights in one system — in your agency’s own brand."><meta property="og:type" content="website">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/site.css">
-  <script src="assets/js/site-api.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
 </head>
 <body>
-<a href="#main" class="sr-only" style="position:absolute;left:-9999px">Skip to content</a>
-<header class="site"><div class="wrap">
-  <a class="logo" href="index.html">Morena<span>CRM</span></a>
-  <nav class="main" aria-label="Main"><a href="index.html#features">Product</a><a href="index.html#insights">Property Insights</a><a href="pricing.html">Pricing</a><a href="contact.html">Contact</a></nav>
-  <a class="btn" href="signin.html">Sign in</a><a class="btn primary" href="signup.html">Start free trial</a>
-  <button class="btn" type="button" data-theme-toggle aria-label="Switch light or dark">◐</button>
-</div></header>
-<main id="main">
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morena CRM — Built for South African estate agencies</title>
+<meta name="description" content="The white-label real estate CRM built for South African agencies. Pipeline, commissions, Property Insights valuations, rentals trust accounting, payroll and a branded mobile app — all in your colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @keyframes mcrm-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes mcrm-fade { 0%,38% { opacity:1; } 45%,88% { opacity:0; } 95%,100% { opacity:1; } }
+  @keyframes mcrm-reveal { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform: translateY(0); } }
+  body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:#faf8f6; color:#1c1a19; -webkit-font-smoothing:antialiased; }
+  a { color:#7a1528; text-decoration:none; }
+  a:hover { color:#561020; }
+  * { box-sizing:border-box; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; } }
+  ::selection { background:#c07c1e; color:#1c1a19; }
+</style>
+</helmet>
 
-<section class="hero"><div class="wrap">
-  <div class="eyebrow">Built for South African agencies</div>
-  <h1>Run your whole agency in one place — in your own brand</h1>
-  <p>Deals and commission, rentals and trust, people and compliance, documents, digital business cards and Property Insights. Your logo, your colours, your app.</p>
-  <a class="btn primary" href="signup.html">Start your 14-day free trial</a> <a class="btn" href="contact.html#demo">Book a demo</a>
-  <p class="muted" style="font-size:13px;margin-top:14px">No card needed · POPIA-ready · Your own workspace at youragency.morenacrm.co.za</p>
-</div></section>
-<section id="features"><div class="wrap"><h2>Everything an agency needs</h2><p class="lead">One system instead of spreadsheets, WhatsApp groups and five subscriptions.</p>
-<div class="grid" style="margin-top:20px">
-  <div class="card"><h3>Sales &amp; pipeline</h3><p class="muted">Pipeline board, deals, commission splits and tiers, targets and top agents. Agents see only their own commission.</p></div>
-  <div class="card"><h3>Rentals &amp; trust</h3><p class="muted">Rentals pipeline, leases, separate trust books, deposits and landlord payouts.</p></div>
-  <div class="card"><h3>People &amp; compliance</h3><p class="muted">Staff files, required documents with expiry alerts, contracts, leave, training and FFC tracking.</p></div>
-  <div class="card"><h3>Documents</h3><p class="muted">Records hub, templates, client upload links and retention rules.</p></div>
-  <div class="card"><h3>Digital business cards</h3><p class="muted">A card for every agent with QR code, live listings and an enquiry form that creates leads.</p></div>
-  <div class="card"><h3>Mobile app</h3><p class="muted">iOS and Android, in your agency’s colours and logo.</p></div>
-</div></div></section>
-<section id="insights"><div class="wrap"><h2>Property Insights</h2><p class="lead">Valuations with a confidence range, area and street reports, sales history, municipal values, SAPS crime trends, schools and amenities — plus a “What’s my home worth?” widget that brings in sellers.</p></div></section>
-<section><div class="wrap"><h2>Simple pricing</h2><div class="toggle" role="group" aria-label="Billing"><button type="button" data-cycle-option="monthly" aria-pressed="true">Monthly</button><button type="button" data-cycle-option="annual" aria-pressed="false">Annual · 2 months free</button></div>
-<div class="plans" data-plans><div data-plan-list style="display:contents"></div><template data-plan-card><article class="card plan"><h3 data-bind="name"></h3><p class="muted" data-bind="tagline"></p>
-  <div class="price" data-bind="price"></div><div class="muted" style="font-size:13px">incl. VAT</div>
-  <p style="font-size:14px"><strong data-bind="limits.users"></strong> users · <strong data-bind="limits.listings"></strong> listings · <strong data-bind="limits.storage_gb"></strong> GB</p>
-  <ul data-bind="modules"></ul><a class="btn primary" data-plan-cta href="signup.html">Start free trial</a></article></template><article class="card plan" data-plans-fallback><h3>Growth</h3><p class="muted">Sales, rentals and people in one place</p><div class="price">R 3 999</div><div class="muted">per month incl. VAT</div><a class="btn primary" href="signup.html">Start free trial</a></article></div>
-<p style="margin-top:16px"><a href="pricing.html">Compare every plan →</a></p></div></section>
+<div style="min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;">
 
-</main>
-<footer class="site"><div class="wrap">
-  <div><strong>Morena CRM</strong><br>Built for South African estate agencies. Made in South Africa.</div>
-  <div><a href="pricing.html">Pricing</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy (POPIA)</a> · <a href="terms.html">Terms</a></div>
-</div></footer>
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+
+  <main style="flex:1;">
+
+    <!-- HERO -->
+    <section style="max-width:1280px;margin:0 auto;padding:64px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:7px;background:#fbeef1;color:#7a1528;font:700 12.5px 'Plus Jakarta Sans';padding:7px 13px;border-radius:999px;margin-bottom:18px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:#7a1528;"></span>
+          Built for South African agencies
+        </div>
+        <h1 style="font-size:clamp(32px,4.5vw,52px);line-height:1.08;font-weight:800;letter-spacing:-0.02em;margin:0 0 20px;">
+          The CRM that runs your agency — <span style="color:#7a1528;">in your brand.</span>
+        </h1>
+        <p style="font-size:18px;line-height:1.6;color:#4a4540;margin:0 0 28px;max-width:480px;">
+          Pipeline, commissions, Property Insights valuations, rentals trust accounts and payroll — one system,
+          re-themed to every agency's logo and colours, right down to the mobile app.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <a href="SignUp.html" style="background:#7a1528;color:#fff;font:700 15px 'Plus Jakarta Sans';padding:14px 24px;border-radius:10px;" style-hover="background:#561020;">Start free trial</a>
+          <a href="BookDemo.html" style="background:#fff;color:#1c1a19;font:700 15px 'Plus Jakarta Sans';padding:14px 24px;border-radius:10px;border:1px solid #e8e3e0;" style-hover="border-color:#7a1528;">Book a demo</a>
+        </div>
+        <p style="font-size:13px;color:#6b6660;margin:0;">14-day free trial — no card needed. Cancel any time.</p>
+      </div>
+
+      <div style="position:relative;">
+        <div style="position:relative;aspect-ratio:4/3.1;border-radius:20px;background:#fff;border:1px solid #e8e3e0;box-shadow:0 30px 70px -20px rgba(20,23,31,0.22);overflow:hidden;">
+          <!-- pipeline board state -->
+          <div style="position:absolute;inset:0;padding:20px;animation:mcrm-fade 9s infinite;">
+            <div style="font-size:11px;font-weight:700;color:#6b6660;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:12px;">Sales Pipeline</div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:calc(100% - 30px);">
+              <sc-for list="{{ pipelineCols }}" as="col" hint-placeholder-count="4">
+                <div style="background:#f1ede9;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:7px;">
+                  <div style="font-size:10.5px;font-weight:700;color:#6b6660;padding:2px 4px;">{{ col.name }}</div>
+                  <sc-for list="{{ col.cards }}" as="card" hint-placeholder-count="2">
+                    <div style="background:#fff;border:1px solid #e8e3e0;border-radius:8px;padding:8px;font-size:10.5px;font-weight:700;color:#1c1a19;">
+                      {{ card.name }}
+                      <div style="font-size:10px;font-weight:600;color:#7a1528;margin-top:3px;">{{ card.amount }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <!-- phone app state -->
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;animation:mcrm-fade 9s infinite;animation-delay:4.5s;">
+            <div style="width:190px;height:390px;border-radius:32px;background:#1c1a19;padding:8px;box-shadow:0 20px 40px rgba(20,23,31,0.3);">
+              <div style="width:100%;height:100%;border-radius:25px;background:#fff;overflow:hidden;display:flex;flex-direction:column;">
+                <div style="background:#7a1528;padding:16px 14px 14px;color:#fff;">
+                  <div style="font-size:9px;opacity:0.8;font-weight:600;">GOOD MORNING</div>
+                  <div style="font-size:14px;font-weight:800;margin-top:2px;">Naledi Mokoena</div>
+                </div>
+                <div style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+                  <sc-for list="{{ phoneRows }}" as="row" hint-placeholder-count="3">
+                    <div style="background:#f1ede9;border-radius:8px;padding:9px;font-size:9.5px;font-weight:700;">{{ row.label }}<div style="font-size:11px;color:#7a1528;margin-top:3px;">{{ row.value }}</div></div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="position:absolute;top:-16px;right:-16px;background:#c07c1e;color:#1c1a19;font:800 12px 'Plus Jakarta Sans';padding:9px 14px;border-radius:12px;box-shadow:0 10px 24px rgba(245,165,36,0.35);animation:mcrm-float 4s ease-in-out infinite;">
+          R2.4m closed this week
+        </div>
+      </div>
+    </section>
+
+    <!-- TRUST STRIP -->
+    <section style="padding:28px 20px;border-top:1px solid #e8e3e0;border-bottom:1px solid #e8e3e0;background:#fff;">
+      <div style="max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,56px);flex-wrap:wrap;">
+        <sc-for list="{{ trustLogos }}" as="t" hint-placeholder-count="5">
+          <span style="font-weight:700;font-size:15px;color:#a39d97;letter-spacing:-0.01em;white-space:nowrap;">{{ t }}</span>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- WHY AGENCIES SWITCH -->
+    <section style="max-width:1280px;margin:0 auto;padding:72px 20px;">
+      <div style="max-width:620px;margin:0 auto 44px;text-align:center;">
+        <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Why agencies switch to Morena CRM</h2>
+        <p style="font-size:16px;color:#4a4540;margin:0;">Built from the ground up for the South African market — not bolted on.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
+        <sc-for list="{{ switchReasons }}" as="r" hint-placeholder-count="6">
+          <div style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
+            <span style="width:40px;height:40px;border-radius:10px;background:#fbeef1;color:#7a1528;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:16px;">{{ r.icon }}</span>
+            <h3 style="font-size:16px;font-weight:700;margin:0 0 8px;">{{ r.title }}</h3>
+            <p style="font-size:14px;color:#6b6660;line-height:1.55;margin:0;">{{ r.body }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- MODULE TOUR -->
+    <section style="background:#1c1a19;padding:72px 20px;">
+      <div style="max-width:1280px;margin:0 auto;">
+        <div style="max-width:620px;margin:0 auto 36px;text-align:center;">
+          <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;color:#fff;">One platform, every part of the agency</h2>
+          <p style="font-size:16px;color:#c9c2bc;margin:0;">From the first lead to the final payslip.</p>
+        </div>
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:32px;">
+          <sc-for list="{{ tourTabs }}" as="tab" hint-placeholder-count="5">
+            <button type="button" onclick="{{ tab.selectFn }}" style="font:700 13px 'Plus Jakarta Sans';padding:10px 16px;border-radius:999px;border:1px solid #3a3230;background:{{ tab.bg }};color:{{ tab.color }};cursor:pointer;">{{ tab.label }}</button>
+          </sc-for>
+        </div>
+        <div style="background:#26201e;border:1px solid #3a3230;border-radius:20px;padding:36px;display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:32px;align-items:center;">
+          <div>
+            <h3 style="color:#fff;font-size:21px;font-weight:700;margin:0 0 12px;">{{ activeTour.title }}</h3>
+            <p style="color:#c9c2bc;font-size:14.5px;line-height:1.6;margin:0 0 18px;">{{ activeTour.desc }}</p>
+            <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;">
+              <sc-for list="{{ activeTour.points }}" as="p" hint-placeholder-count="3">
+                <li style="color:#e8e3e0;font-size:13.5px;display:flex;gap:8px;"><span style="color:#c07c1e;">✓</span>{{ p }}</li>
+              </sc-for>
+            </ul>
+          </div>
+          <div style="background:#fff;border-radius:14px;padding:18px;min-height:220px;">
+            <div style="font-size:10.5px;font-weight:700;color:#6b6660;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:12px;">{{ activeTour.mockLabel }}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <sc-for list="{{ activeTour.mockKpis }}" as="k" hint-placeholder-count="3">
+                <div style="background:#f1ede9;border-radius:9px;padding:11px;">
+                  <div style="font-size:10px;font-weight:700;color:#6b6660;text-transform:uppercase;margin-bottom:5px;">{{ k.label }}</div>
+                  <div style="font-size:16px;font-weight:800;color:#1c1a19;">{{ k.value }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="margin-top:12px;">
+              <sc-for list="{{ activeTour.mockRows }}" as="row" hint-placeholder-count="3">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #f1ede9;font-size:12.5px;">
+                  <span style="font-weight:600;color:#1c1a19;">{{ row.name }}</span>
+                  <span style="background:{{ row.badgeBg }};color:{{ row.badgeColor }};font-weight:700;font-size:11px;padding:3px 9px;border-radius:999px;">{{ row.badge }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROPERTY INSIGHTS SHOWCASE -->
+    <section style="max-width:1280px;margin:0 auto;padding:80px 20px;">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
+        <div>
+          <div style="display:inline-flex;align-items:center;gap:7px;background:#fbf3e3;color:#935f12;font:700 12px 'Plus Jakarta Sans';padding:6px 12px;border-radius:999px;margin-bottom:16px;">Headline feature</div>
+          <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 16px;">Property Insights — like LOOM, but more</h2>
+          <p style="font-size:16px;color:#4a4540;line-height:1.6;margin:0 0 20px;">
+            Automated valuations, area and street reports, SAPS crime trends, nearby schools, price heatmaps and a
+            "likely to sell" prospecting map — pulled from LOOM, Lightstone, AfriGIS and WinDeed, branded with your
+            agency and shared with clients who can see exactly when they opened it.
+          </p>
+          <ul style="margin:0 0 24px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <sc-for list="{{ insightPoints }}" as="p" hint-placeholder-count="4">
+              <li style="font-size:14.5px;color:#1c1a19;display:flex;gap:9px;align-items:flex-start;"><span style="color:#7a1528;flex-shrink:0;margin-top:2px;">✓</span>{{ p }}</li>
+            </sc-for>
+          </ul>
+          <a href="PropertyInsights.html" style="font-weight:700;font-size:14.5px;color:#7a1528;display:inline-flex;align-items:center;gap:5px;">Explore Property Insights →</a>
+        </div>
+        <div style="background:#fff;border:1px solid #e8e3e0;border-radius:18px;padding:18px;box-shadow:0 24px 60px -20px rgba(20,23,31,0.18);">
+          <div style="border-radius:12px;background:linear-gradient(135deg,#fbeef1,#f1ede9);height:200px;position:relative;overflow:hidden;margin-bottom:14px;">
+            <sc-for list="{{ heatDots }}" as="d" hint-placeholder-count="14">
+              <span style="position:absolute;width:16px;height:16px;border-radius:50%;left:{{ d.x }}%;top:{{ d.y }}%;background:{{ d.color }};opacity:0.65;"></span>
+            </sc-for>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div style="font-size:13px;font-weight:700;">14 Rivonia Views, Sandton</div>
+            <span style="background:#eaf3ee;color:#2f7d5a;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;">High confidence</span>
+          </div>
+          <div style="font-size:26px;font-weight:800;color:#1c1a19;margin-bottom:2px;">R4.85m – R5.15m</div>
+          <div style="font-size:12.5px;color:#6b6660;">Estimated market value, updated weekly</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHITE LABEL -->
+    <section style="background:#f1ede9;padding:80px 20px;">
+      <div style="max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.85fr);gap:48px;align-items:center;">
+        <div>
+          <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 16px;">Your brand, your app.</h2>
+          <p style="font-size:16px;color:#4a4540;line-height:1.6;margin:0 0 24px;max-width:460px;">
+            Every agency's logo and colours carry through the web app, client reports, digital cards and the mobile
+            app — hosted at yourname.morenacrm.co.za, never ours.
+          </p>
+          <div style="display:flex;gap:8px;">
+            <sc-for list="{{ brandSwatches }}" as="b" hint-placeholder-count="3">
+              <button type="button" onclick="{{ b.selectFn }}" style="width:52px;height:52px;border-radius:12px;background:{{ b.color }};border:3px solid {{ b.border }};cursor:pointer;"></button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <div style="width:200px;height:410px;border-radius:34px;background:#1c1a19;padding:9px;box-shadow:0 24px 50px rgba(20,23,31,0.25);">
+            <div style="width:100%;height:100%;border-radius:26px;overflow:hidden;background:#fff;">
+              <div style="height:110px;background:{{ activeBrand.color }};padding:16px 14px;color:#fff;">
+                <div style="font-size:9px;opacity:0.85;font-weight:600;">{{ activeBrand.name }}</div>
+                <div style="font-size:15px;font-weight:800;margin-top:20px;">Good morning</div>
+              </div>
+              <div style="padding:14px;display:flex;flex-direction:column;gap:9px;">
+                <sc-for list="{{ phoneRows }}" as="row" hint-placeholder-count="3">
+                  <div style="background:#f1ede9;border-radius:8px;padding:10px;font-size:10px;font-weight:700;">{{ row.label }}<div style="font-size:12px;color:{{ activeBrand.color }};margin-top:3px;">{{ row.value }}</div></div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI COPILOT -->
+    <section style="max-width:1280px;margin:0 auto;padding:80px 20px;">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
+        <div style="background:#fff;border:1px solid #e8e3e0;border-radius:18px;padding:22px;box-shadow:0 24px 60px -20px rgba(20,23,31,0.14);">
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px;">
+            <span style="width:28px;height:28px;border-radius:8px;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">✦</span>
+            <span style="font-weight:700;font-size:13.5px;">AI copilot</span>
+          </div>
+          <div style="background:#f1ede9;border-radius:10px;padding:14px;font-size:13px;color:#4a4540;margin-bottom:12px;">"Draft a WhatsApp follow-up for the Dlamini viewing on Saturday."</div>
+          <div style="border:1px solid #e8e3e0;border-radius:10px;padding:14px;font-size:13px;color:#1c1a19;line-height:1.6;">
+            Hi Thandiwe — thanks for viewing 14 Rivonia Views on Saturday! Keen to chat through an offer, or would you like a second look this week?
+          </div>
+        </div>
+        <div>
+          <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 16px;">An AI copilot, everywhere you work.</h2>
+          <p style="font-size:16px;color:#4a4540;line-height:1.6;margin:0 0 22px;">
+            Drafts listings, emails and WhatsApps in your voice, summarises a deal in one line, and always knows the
+            next best action — from follow-up on a cold lead to chasing an outstanding FFC.
+          </p>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <sc-for list="{{ aiPoints }}" as="p" hint-placeholder-count="3">
+              <li style="font-size:14.5px;color:#1c1a19;display:flex;gap:9px;"><span style="color:#7a1528;">✓</span>{{ p }}</li>
+            </sc-for>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section style="background:#fff;border-top:1px solid #e8e3e0;border-bottom:1px solid #e8e3e0;padding:72px 20px;">
+      <div style="max-width:1280px;margin:0 auto;">
+        <h2 style="font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-0.02em;margin:0 0 36px;text-align:center;">Trusted by agencies across South Africa</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
+          <sc-for list="{{ testimonials }}" as="t" hint-placeholder-count="3">
+            <div style="background:#f1ede9;border-radius:16px;padding:26px;">
+              <p style="font-size:15px;color:#1c1a19;line-height:1.6;margin:0 0 18px;">"{{ t.quote }}"</p>
+              <div style="font-size:13.5px;font-weight:700;">{{ t.name }}</div>
+              <div style="font-size:12.5px;color:#6b6660;">{{ t.role }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING TEASER -->
+    <section style="max-width:1280px;margin:0 auto;padding:80px 20px;text-align:center;">
+      <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Simple pricing for every agency.</h2>
+      <p style="font-size:16px;color:#4a4540;margin:0 0 36px;">From a 5-agent boutique to a 200-agent franchise group.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;max-width:900px;margin:0 auto 28px;">
+        <sc-for list="{{ pricingTeaser }}" as="p" hint-placeholder-count="3">
+          <div style="background:{{ p.bg }};border:1px solid {{ p.border }};border-radius:16px;padding:26px;">
+            <div style="font-size:14px;font-weight:700;color:{{ p.labelColor }};margin-bottom:8px;">{{ p.name }}</div>
+            <div style="font-size:30px;font-weight:800;color:#1c1a19;">{{ p.price }}<span style="font-size:13px;font-weight:600;color:#6b6660;">{{ p.unit }}</span></div>
+            <div style="font-size:12.5px;color:#6b6660;margin-top:6px;">{{ p.sub }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <a href="Pricing.html" style="font-weight:700;font-size:14.5px;color:#7a1528;">See full pricing & feature comparison →</a>
+    </section>
+
+    <!-- SECURITY BADGES -->
+    <section style="background:#f1ede9;padding:48px 20px;">
+      <div style="max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:32px;">
+        <sc-for list="{{ complianceBadges }}" as="b" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="width:36px;height:36px;border-radius:10px;background:#fff;border:1px solid #e8e3e0;display:flex;align-items:center;justify-content:center;">
+              <span style="width:17px;height:17px;display:inline-block;background-color:#7a1528;-webkit-mask-image:url('{{ b.iconUrl }}');mask-image:url('{{ b.iconUrl }}');-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;"></span>
+            </span>
+            <div>
+              <div style="font-size:13px;font-weight:700;">{{ b.title }}</div>
+              <div style="font-size:11.5px;color:#6b6660;">{{ b.sub }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section style="background:#7a1528;padding:72px 20px;text-align:center;">
+      <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 14px;">Ready to run your agency on Morena CRM?</h2>
+      <p style="font-size:16px;color:#f3dbe0;margin:0 0 28px;">14-day free trial — no card needed.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;">Start free trial</a>
+        <a href="BookDemo.html" style="background:transparent;color:#fff;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;border:1px solid rgba(255,255,255,0.4);">Book a demo</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+
+  <!-- COOKIE CONSENT -->
+  <sc-if value="{{ showCookieBanner }}" hint-placeholder-val="{{ true }}">
+    <div style="position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:18px 20px;box-shadow:0 20px 50px rgba(20,23,31,0.2);z-index:900;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+      <p style="font-size:13px;color:#4a4540;margin:0;flex:1;min-width:200px;">We use cookies to run this site and, with your consent, for analytics — in line with POPIA. <a href="#">Cookie Policy</a></p>
+      <div style="display:flex;gap:8px;">
+        <button type="button" onclick="{{ dismissCookie }}" style="font:600 13px 'Plus Jakarta Sans';background:none;border:1px solid #e8e3e0;border-radius:8px;padding:8px 14px;cursor:pointer;">Decline</button>
+        <button type="button" onclick="{{ dismissCookie }}" style="font:700 13px 'Plus Jakarta Sans';background:#7a1528;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;">Accept</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() {
+    window.MCRM.plans().then((d) => this.setState({ plansData: d })).catch(() => {});
+  }
+
+  // Live plan prices from the platform (VAT included).
+  teaser() {
+    const d = this.state && this.state.plansData;
+    if (!d) return [];
+    return d.plans.map((p) => ({ name: p.name, price: window.MCRM.R(p.price_monthly), unit: ' / month', sub: p.tagline + ' · VAT incl.',
+      bg: p.featured ? '#fbeef1' : '#fff', border: p.featured ? '#7a1528' : '#e8e3e0', labelColor: p.featured ? '#7a1528' : '#6b6660' }));
+  }
+
+  state = {
+    openMenu: null,
+    activeTourKey: 'sales',
+    activeBrandKey: 'a',
+    cookieDismissed: false,
+  };
+
+  icons = {
+    pipeline: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%205v11%22%20%2F%3E%3Cpath%20d%3D%22M12%205v6%22%20%2F%3E%3Cpath%20d%3D%22M18%205v14%22%20%2F%3E%3C%2Fsvg%3E",
+    leads: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%20%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%20%2F%3E%3Cline%20x1%3D%2219%22%20x2%3D%2219%22%20y1%3D%228%22%20y2%3D%2214%22%20%2F%3E%3Cline%20x1%3D%2222%22%20x2%3D%2216%22%20y1%3D%2211%22%20y2%3D%2211%22%20%2F%3E%3C%2Fsvg%3E",
+    bank: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2022V4a2%202%200%200%201%202-2h8a2%202%200%200%201%202%202v18Z%22%20%2F%3E%3Cpath%20d%3D%22M6%2012H4a2%202%200%200%200-2%202v6a2%202%200%200%200%202%202h2%22%20%2F%3E%3Cpath%20d%3D%22M18%209h2a2%202%200%200%201%202%202v9a2%202%200%200%201-2%202h-2%22%20%2F%3E%3Cpath%20d%3D%22M10%206h4%22%20%2F%3E%3Cpath%20d%3D%22M10%2010h4%22%20%2F%3E%3Cpath%20d%3D%22M10%2014h4%22%20%2F%3E%3Cpath%20d%3D%22M10%2018h4%22%20%2F%3E%3C%2Fsvg%3E",
+    finance: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%223%22%20x2%3D%2221%22%20y1%3D%2222%22%20y2%3D%2222%22%20%2F%3E%3Cline%20x1%3D%226%22%20x2%3D%226%22%20y1%3D%2218%22%20y2%3D%2211%22%20%2F%3E%3Cline%20x1%3D%2210%22%20x2%3D%2210%22%20y1%3D%2218%22%20y2%3D%2211%22%20%2F%3E%3Cline%20x1%3D%2214%22%20x2%3D%2214%22%20y1%3D%2218%22%20y2%3D%2211%22%20%2F%3E%3Cline%20x1%3D%2218%22%20x2%3D%2218%22%20y1%3D%2218%22%20y2%3D%2211%22%20%2F%3E%3Cpolygon%20points%3D%2212%202%2020%207%204%207%22%20%2F%3E%3C%2Fsvg%3E",
+    staff: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%20%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%20%2F%3E%3Cpath%20d%3D%22M22%2021v-2a4%204%200%200%200-3-3.87%22%20%2F%3E%3Cpath%20d%3D%22M16%203.13a4%204%200%200%201%200%207.75%22%20%2F%3E%3C%2Fsvg%3E",
+    contracts: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m18%205-2.414-2.414A2%202%200%200%200%2014.172%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2%22%20%2F%3E%3Cpath%20d%3D%22M21.378%2012.626a1%201%200%200%200-3.004-3.004l-4.01%204.012a2%202%200%200%200-.506.854l-.837%202.87a.5.5%200%200%200%20.62.62l2.87-.837a2%202%200%200%200%20.854-.506z%22%20%2F%3E%3Cpath%20d%3D%22M8%2018h1%22%20%2F%3E%3C%2Fsvg%3E",
+    contacts: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%202v2%22%20%2F%3E%3Cpath%20d%3D%22M7%2022v-2a2%202%200%200%201%202-2h6a2%202%200%200%201%202%202v2%22%20%2F%3E%3Cpath%20d%3D%22M8%202v2%22%20%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2211%22%20r%3D%223%22%20%2F%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%222%22%20%2F%3E%3C%2Fsvg%3E",
+    sliders: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%2221%22%20x2%3D%2214%22%20y1%3D%224%22%20y2%3D%224%22%20%2F%3E%3Cline%20x1%3D%2210%22%20x2%3D%223%22%20y1%3D%224%22%20y2%3D%224%22%20%2F%3E%3Cline%20x1%3D%2221%22%20x2%3D%2212%22%20y1%3D%2212%22%20y2%3D%2212%22%20%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%223%22%20y1%3D%2212%22%20y2%3D%2212%22%20%2F%3E%3Cline%20x1%3D%2221%22%20x2%3D%2216%22%20y1%3D%2220%22%20y2%3D%2220%22%20%2F%3E%3Cline%20x1%3D%2212%22%20x2%3D%223%22%20y1%3D%2220%22%20y2%3D%2220%22%20%2F%3E%3Cline%20x1%3D%2214%22%20x2%3D%2214%22%20y1%3D%222%22%20y2%3D%226%22%20%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%228%22%20y1%3D%2210%22%20y2%3D%2214%22%20%2F%3E%3Cline%20x1%3D%2216%22%20x2%3D%2216%22%20y1%3D%2218%22%20y2%3D%2222%22%20%2F%3E%3C%2Fsvg%3E",
+    search: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%228%22%20%2F%3E%3Cpath%20d%3D%22m21%2021-4.3-4.3%22%20%2F%3E%3C%2Fsvg%3E",
+    library: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m16%206%204%2014%22%20%2F%3E%3Cpath%20d%3D%22M12%206v14%22%20%2F%3E%3Cpath%20d%3D%22M8%208v12%22%20%2F%3E%3Cpath%20d%3D%22M4%204v16%22%20%2F%3E%3C%2Fsvg%3E",
+    recurring: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m17%202%204%204-4%204%22%20%2F%3E%3Cpath%20d%3D%22M3%2011v-1a4%204%200%200%201%204-4h14%22%20%2F%3E%3Cpath%20d%3D%22m7%2022-4-4%204-4%22%20%2F%3E%3Cpath%20d%3D%22M21%2013v1a4%204%200%200%201-4%204H3%22%20%2F%3E%3C%2Fsvg%3E",
+    link: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2013a5%205%200%200%200%207.54.54l3-3a5%205%200%200%200-7.07-7.07l-1.72%201.71%22%20%2F%3E%3Cpath%20d%3D%22M14%2011a5%205%200%200%200-7.54-.54l-3%203a5%205%200%200%200%207.07%207.07l1.71-1.71%22%20%2F%3E%3C%2Fsvg%3E",
+    home: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%2021v-8a1%201%200%200%200-1-1h-4a1%201%200%200%200-1%201v8%22%20%2F%3E%3Cpath%20d%3D%22M3%2010a2%202%200%200%201%20.709-1.528l7-5.999a2%202%200%200%201%202.582%200l7%205.999A2%202%200%200%201%2021%2010v9a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%22%20%2F%3E%3C%2Fsvg%3E",
+    certifications: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m15.477%2012.89%201.515%208.526a.5.5%200%200%201-.81.47l-3.58-2.687a1%201%200%200%200-1.197%200l-3.586%202.686a.5.5%200%200%201-.81-.469l1.514-8.526%22%20%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%226%22%20%2F%3E%3C%2Fsvg%3E",
+    inbox: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%2222%2012%2016%2012%2014%2015%2010%2015%208%2012%202%2012%22%20%2F%3E%3Cpath%20d%3D%22M5.45%205.11%202%2012v6a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2v-6l-3.45-6.89A2%202%200%200%200%2016.76%204H7.24a2%202%200%200%200-1.79%201.11z%22%20%2F%3E%3C%2Fsvg%3E",
+    shield: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2013c0%205-3.5%207.5-7.66%208.95a1%201%200%200%201-.67-.01C7.5%2020.5%204%2018%204%2013V6a1%201%200%200%201%201-1c2%200%204.5-1.2%206.24-2.72a1.17%201.17%200%200%201%201.52%200C14.51%203.81%2017%205%2019%205a1%201%200%200%201%201%201z%22%20%2F%3E%3Cpath%20d%3D%22m9%2012%202%202%204-4%22%20%2F%3E%3C%2Fsvg%3E",
+    lock: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%2211%22%20x%3D%223%22%20y%3D%2211%22%20rx%3D%222%22%20ry%3D%222%22%20%2F%3E%3Cpath%20d%3D%22M7%2011V7a5%205%200%200%201%2010%200v4%22%20%2F%3E%3C%2Fsvg%3E",
+    onboarding: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%20%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%20%2F%3E%3Cpolyline%20points%3D%2216%2011%2018%2013%2022%209%22%20%2F%3E%3C%2Fsvg%3E",
+  };
+
+  navData = [
+    { key: 'product', label: 'Product', hasMenu: true, menu: [
+      { icon:'pipeline', title:'Sales & Pipeline', desc:'Deals, commissions, targets', href:'#' },
+      { icon:'leads', title:'Leads & Clients', desc:'Scoring, routing, consent', href:'#' },
+      { icon:'bank', title:'Rentals & Trust', desc:'Leases, deposits, payouts', href:'#' },
+      { icon:'finance', title:'Accounting & Payroll', desc:'SARS-ready books', href:'#' },
+      { icon:'staff', title:'People & HR', desc:'Staff, documents, leave', href:'#' },
+      { icon:'contracts', title:'Documents & E-sign', desc:'Templates, upload links', href:'#' },
+      { icon:'contacts', title:'Digital Business Cards', desc:'QR, WhatsApp, enquiries', href:'#' },
+      { icon:'sliders', title:'AI & Automation', desc:'Copilot, next-best action', href:'#' },
+    ]},
+    { key: 'insights', label: 'Property Insights', hasMenu: false },
+    { key: 'pricing', label: 'Pricing', hasMenu: false },
+    { key: 'resources', label: 'Resources', hasMenu: true, menu: [
+      { icon:'search', title:'Help Centre', desc:'Guides and setup docs', href:'#' },
+      { icon:'library', title:'Blog', desc:'Product news and SA market data', href:'#' },
+      { icon:'recurring', title:'Switch to us', desc:'Migration from spreadsheets & CRMs', href:'#' },
+      { icon:'link', title:'Partners', desc:'PayFast, LOOM, Lightstone & more', href:'#' },
+    ]},
+    { key: 'company', label: 'Company', hasMenu: true, menu: [
+      { icon:'home', title:'About', desc:'Our story', href:'#' },
+      { icon:'certifications', title:'Careers', desc:"We're hiring", href:'#' },
+      { icon:'inbox', title:'Contact', desc:'Talk to the team', href:'#' },
+      { icon:'shield', title:'Security', desc:'POPIA & compliance', href:'#' },
+    ]},
+  ];
+
+  tourData = {
+    sales: { label:'Sales & Pipeline', title:'A pipeline agents actually use', desc:'Drag deals through stages, split commissions automatically, and see who is closing.', mockLabel:'Pipeline — this month',
+      points:['Commission splits & tiers, agents see only their own','Advances, payslips and leaderboards','Incoming/outgoing inspections with photos'],
+      mockKpis:[{label:'Open deals',value:'38'},{label:'Pipeline value',value:'R41.2m'},{label:'Avg. days to close',value:'34'}],
+      mockRows:[{name:'14 Rivonia Views',badge:'Offer',badgeBg:'#fbf3e3',badgeColor:'#935f12'},{name:'8 Fontainebleau Rd',badge:'FICA',badgeBg:'#fbeef1',badgeColor:'#7a1528'},{name:'22 Hyde Park Ln',badge:'Sold',badgeBg:'#eaf3ee',badgeColor:'#2f7d5a'}] },
+    insights: { label:'Property Insights', title:'Valuations clients trust', desc:'Automated valuations with a confidence range, area reports and a "likely to sell" prospecting map.', mockLabel:'14 Rivonia Views',
+      points:['Sales history, municipal value & SAPS crime data','AI photo condition scoring','Branded, trackable client reports'],
+      mockKpis:[{label:'Est. value',value:'R4.95m'},{label:'Confidence',value:'High'},{label:'Opens',value:'6'}],
+      mockRows:[{name:'Area report',badge:'Ready',badgeBg:'#eaf3ee',badgeColor:'#2f7d5a'},{name:'Street report',badge:'Ready',badgeBg:'#eaf3ee',badgeColor:'#2f7d5a'},{name:'Market share',badge:'New',badgeBg:'#fbf3e3',badgeColor:'#935f12'}] },
+    rentals: { label:'Rentals & Trust', title:'Trust accounting, done properly', desc:'Separate trust books, deposits and landlord payouts with a full audit trail.', mockLabel:'Trust account',
+      points:['Rentals pipeline & lease lifecycle','Deposits held and reconciled separately','Landlord payout statements'],
+      mockKpis:[{label:'Trust balance',value:'R1.8m'},{label:'Active leases',value:'112'},{label:'Payouts due',value:'9'}],
+      mockRows:[{name:'Unit 4B, Rosebank',badge:'Paid',badgeBg:'#eaf3ee',badgeColor:'#2f7d5a'},{name:'12 Melville Rd',badge:'Due',badgeBg:'#fbf3e3',badgeColor:'#935f12'},{name:'7 Parkview Cl',badge:'Overdue',badgeBg:'#f5e9e9',badgeColor:'#b42318'}] },
+    finance: { label:'Accounting', title:'Books that reconcile themselves', desc:'Sales, rental agency and trust books, invoices, bills and SARS-ready reports.', mockLabel:'Finance — this month',
+      points:['Payroll with payslips & advances','Banking feed & reconciliation','SARS-ready VAT & EMP reports'],
+      mockKpis:[{label:'Revenue',value:'R3.1m'},{label:'Outstanding',value:'R210k'},{label:'VAT due',value:'R94k'}],
+      mockRows:[{name:'Invoice #1042',badge:'Paid',badgeBg:'#eaf3ee',badgeColor:'#2f7d5a'},{name:'Payroll run',badge:'Scheduled',badgeBg:'#fbeef1',badgeColor:'#7a1528'},{name:'Bill — Bunny.net',badge:'Due',badgeBg:'#fbf3e3',badgeColor:'#935f12'}] },
+    people: { label:'People & HR', title:'Every staff document, in one place', desc:'Contracts, FFC certificates, leave and onboarding, tracked per agent.', mockLabel:'Staff documents',
+      points:['Required documents: ID, CV, FFC, contract','Leave, onboarding & CPD tracking','Audit trail on every change'],
+      mockKpis:[{label:'Staff',value:'64'},{label:'FFC expiring',value:'3'},{label:'Onboarding',value:'2'}],
+      mockRows:[{name:'Naledi Mokoena',badge:'Complete',badgeBg:'#eaf3ee',badgeColor:'#2f7d5a'},{name:'Kagiso M.',badge:'FFC due',badgeBg:'#f5e9e9',badgeColor:'#b42318'},{name:'Busisiwe N.',badge:'Complete',badgeBg:'#eaf3ee',badgeColor:'#2f7d5a'}] },
+  };
+
+  brandData = {
+    a: { name:'RIVONIA PROPERTIES', color:'#7a1528' },
+    b: { name:'ATLAS REALTY', color:'#166534' },
+    c: { name:'HARBOUR HOMES', color:'#6D28D9' },
+  };
+
+  renderVals() {
+    const nav = this.navData.map(n => ({
+      label: n.label, hasMenu: n.hasMenu,
+      openFn: () => n.hasMenu && this.setState({ openMenu: n.key }),
+    }));
+    const open = this.navData.find(n => n.key === this.state.openMenu);
+    const menuItems = open ? open.menu.map(m => ({ ...m, iconUrl: this.icons[m.icon] })) : [];
+
+    const tourKeys = Object.keys(this.tourData);
+    const tourTabs = tourKeys.map(k => ({
+      label: this.tourData[k].label,
+      selectFn: () => this.setState({ activeTourKey: k }),
+      bg: k === this.state.activeTourKey ? '#7a1528' : 'transparent',
+      color: k === this.state.activeTourKey ? '#fff' : '#c9c2bc',
+    }));
+
+    const brandKeys = Object.keys(this.brandData);
+    const brandSwatches = brandKeys.map(k => ({
+      selectFn: () => this.setState({ activeBrandKey: k }),
+      color: this.brandData[k].color,
+      border: k === this.state.activeBrandKey ? '#1c1a19' : 'transparent',
+    }));
+
+    return {
+      navItems: nav,
+      openMegaMenu: !!open,
+      megaMenuItems: menuItems,
+      closeMenu: () => this.setState({ openMenu: null }),
+
+      pipelineCols: [
+        { name:'New', cards:[{name:'8 Fontainebleau',amount:'R2.1m'},{name:'5 Katherine St',amount:'R3.4m'}] },
+        { name:'Viewing', cards:[{name:'22 Hyde Park',amount:'R6.8m'},{name:'14 Rivonia',amount:'R4.9m'}] },
+        { name:'Offer', cards:[{name:'3 Melrose Arch',amount:'R5.2m'}] },
+        { name:'FICA', cards:[{name:'9 Sandhurst',amount:'R8.1m'}] },
+      ],
+      phoneRows: [
+        { label:'TODAY', value:'3 viewings scheduled' },
+        { label:'COMMISSION MTD', value:'R68,400' },
+        { label:'NEW LEADS', value:'5 this week' },
+      ],
+      trustLogos: ['Lightstone', 'LOOM', 'AfriGIS', 'WinDeed', 'PayFast'],
+
+      switchReasons: [
+        { icon:'◆', title:'Built for SA, not adapted to it', body:'PPRA, FFC, FICA and POPIA built into the workflow, Rand pricing throughout.' },
+        { icon:'◆', title:'Your brand, not ours', body:'Every agency gets a fully re-themed workspace, reports and mobile app.' },
+        { icon:'◆', title:'Property Insights, standard', body:'Automated valuations and area reports most agencies pay extra for elsewhere.' },
+        { icon:'◆', title:'Agents only see their own commission', body:'Clear role scoping across deals, leads, documents and payslips.' },
+        { icon:'◆', title:'Trust accounting done right', body:'Separate trust books for sales and rentals, reconciled and audited.' },
+        { icon:'◆', title:'An AI copilot that knows the deal', body:'Drafts, summarises and suggests the next best action — everywhere.' },
+      ],
+
+      activeTour: this.tourData[this.state.activeTourKey],
+      tourTabs,
+
+      insightPoints: [
+        'Property, area, street and sectional scheme reports',
+        'AI photo condition scoring and sales history',
+        'SAPS crime trends, schools and amenities nearby',
+        'A branded "What\u2019s my home worth?" widget that creates seller leads',
+      ],
+      heatDots: Array.from({length:14}).map((_,i)=>({
+        x: 8 + (i*37)%85, y: 10 + (i*53)%78,
+        color: ['#7a1528','#F5A524','#2f7d5a'][i%3],
+      })),
+
+      brandSwatches,
+      activeBrand: this.brandData[this.state.activeBrandKey],
+
+      aiPoints: [
+        'Drafts listings, emails and WhatsApps in your agency\u2019s voice',
+        'One-line deal summaries and next-best-action prompts',
+        'Available on every page, in the sidebar and on mobile',
+      ],
+
+      testimonials: [
+        { quote:'We moved off three different tools. Everything from the first lead to the payslip lives in one place now.', name:'Thandiwe Nkosi', role:'Principal, Pretoria agency' },
+        { quote:'Property Insights alone paid for the subscription in the first month — clients love the reports.', name:'Kagiso Mahlangu', role:'Branch manager' },
+        { quote:'Our agents finally trust the commission numbers, because they can see exactly how each split works.', name:'Naledi Dlamini', role:'Top agent, 38 deals/yr' },
+      ],
+
+      pricingTeaser: this.teaser(),
+
+      complianceBadges: [
+        { iconUrl: this.icons.shield, title:'POPIA compliant', sub:'Data handled under SA law' },
+        { iconUrl: this.icons.home, title:'PPRA aligned', sub:'FFC & mandate tracking built in' },
+        { iconUrl: this.icons.lock, title:'Bank-grade security', sub:'Isolated data, daily backups, 2FA' },
+        { iconUrl: this.icons.onboarding, title:'FICA ready', sub:'Verification built into onboarding' },
+      ],
+
+      footerCols: [
+        { title:'Product', links:[{label:'Features',href:'#'},{label:'Property Insights',href:'#'},{label:'Pricing',href:'#'},{label:'White-label & Mobile',href:'#'}] },
+        { title:'Company', links:[{label:'About',href:'#'},{label:'Careers',href:'#'},{label:'Contact',href:'#'},{label:'Partners',href:'#'}] },
+        { title:'Resources', links:[{label:'Help Centre',href:'#'},{label:'Blog',href:'#'},{label:'Switch to us',href:'#'},{label:'Status',href:'#'}] },
+        { title:'Legal', links:[{label:'Terms of Service',href:'#'},{label:'Privacy Policy',href:'#'},{label:'DPA',href:'#'},{label:'Cookie Policy',href:'#'}] },
+      ],
+
+      showCookieBanner: !this.state.cookieDismissed,
+      dismissCookie: () => this.setState({ cookieDismissed: true }),
+    };
+  }
+}
+
+</script>
 </body>
 </html>

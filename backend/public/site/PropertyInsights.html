@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Insights — Morena CRM</title>
+<meta name="description" content="Automated valuations, area and street reports, market share, prospecting maps and a What's my home worth? widget — powered by LOOM, Lightstone, AfriGIS and WinDeed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:#faf8f6; color:#1c1a19; }
+  a { color:#7a1528; text-decoration:none; }
+  a:hover { color:#561020; }
+  * { box-sizing:border-box; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+
+  <main style="flex:1;">
+    <section style="max-width:800px;margin:0 auto;padding:64px 20px 20px;text-align:center;">
+      <div style="display:inline-flex;align-items:center;gap:7px;background:#fbf3e3;color:#935f12;font:700 12px 'Plus Jakarta Sans';padding:6px 12px;border-radius:999px;margin-bottom:16px;">Headline feature</div>
+      <h1 style="font-size:clamp(30px,4.5vw,46px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Property Insights — like LOOM, but more.</h1>
+      <p style="font-size:16px;color:#4a4540;margin:0;">Automated valuations, area reports and a prospecting map, branded for your agency and shared with clients who can see exactly when they opened it.</p>
+    </section>
+
+    <!-- VALUATION SHOWCASE -->
+    <section style="max-width:1120px;margin:0 auto;padding:40px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;">
+      <div style="background:#fff;border:1px solid #e8e3e0;border-radius:18px;padding:20px;box-shadow:0 24px 60px -20px rgba(20,23,31,0.18);">
+        <div style="border-radius:12px;background:linear-gradient(135deg,#fbeef1,#f1ede9);height:200px;position:relative;overflow:hidden;margin-bottom:14px;">
+          <sc-for list="{{ heatDots }}" as="d" hint-placeholder-count="14">
+            <span style="position:absolute;width:16px;height:16px;border-radius:50%;left:{{ d.x }}%;top:{{ d.y }}%;background:{{ d.color }};opacity:0.65;"></span>
+          </sc-for>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="font-size:13px;font-weight:700;">14 Rivonia Views, Sandton</div>
+          <span style="background:#eaf3ee;color:#2f7d5a;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;">High confidence</span>
+        </div>
+        <div style="font-size:26px;font-weight:800;margin-bottom:2px;">R4.85m – R5.15m</div>
+        <div style="font-size:12.5px;color:#6b6660;">Estimated market value, updated weekly</div>
+      </div>
+      <div>
+        <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">An automated valuation your client can trust</h2>
+        <p style="font-size:14.5px;color:#4a4540;line-height:1.6;margin:0 0 18px;">Every valuation comes with a confidence range, not a single misleading number — built from sales history, municipal values and nearby comparable sales.</p>
+        <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;">
+          <sc-for list="{{ valuationPoints }}" as="p" hint-placeholder-count="4">
+            <li style="font-size:13.5px;color:#1c1a19;display:flex;gap:8px;"><span style="color:#2f7d5a;">✓</span>{{ p }}</li>
+          </sc-for>
+        </ul>
+      </div>
+    </section>
+
+    <!-- REPORT TYPES -->
+    <section style="max-width:1120px;margin:0 auto;padding:56px 20px;">
+      <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;text-align:center;margin:0 0 32px;">Five report types, one click away</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+        <sc-for list="{{ reportTypes }}" as="r" hint-placeholder-count="5">
+          <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;">
+            <h3 style="font-size:14.5px;font-weight:700;margin:0 0 8px;">{{ r.title }}</h3>
+            <p style="font-size:13px;color:#6b6660;line-height:1.55;margin:0;">{{ r.body }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- PROSPECTING MAP -->
+    <section style="background:#1c1a19;padding:64px 20px;">
+      <div style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;">
+        <div>
+          <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 14px;">Know which doors to knock on</h2>
+          <p style="font-size:14.5px;color:#c9c2bc;line-height:1.6;margin:0 0 18px;">A "likely to sell" prospecting map scores every property in your farming area, so your morning canvassing list is already sorted. Weekly alerts flag new movement street by street.</p>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px;">
+            <li style="color:#e8e3e0;font-size:13.5px;display:flex;gap:8px;"><span style="color:#c07c1e;">✓</span>Farming-area weekly alerts</li>
+            <li style="color:#e8e3e0;font-size:13.5px;display:flex;gap:8px;"><span style="color:#c07c1e;">✓</span>AI photo condition scoring from street-view and listing photos</li>
+            <li style="color:#e8e3e0;font-size:13.5px;display:flex;gap:8px;"><span style="color:#c07c1e;">✓</span>SAPS crime trends by police station, schools and amenities nearby</li>
+          </ul>
+        </div>
+        <div style="background:#26201e;border:1px solid #3a3230;border-radius:14px;height:220px;position:relative;overflow:hidden;">
+          <sc-for list="{{ prospectDots }}" as="d" hint-placeholder-count="16">
+            <span style="position:absolute;width:12px;height:12px;border-radius:50%;left:{{ d.x }}%;top:{{ d.y }}%;background:{{ d.color }};"></span>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- WIDGET -->
+    <section style="max-width:1120px;margin:0 auto;padding:64px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.8fr);gap:40px;align-items:center;">
+      <div>
+        <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">A lead-generating widget for your website</h2>
+        <p style="font-size:14.5px;color:#4a4540;line-height:1.6;margin:0;">Drop a "What's my home worth?" widget on your agency site. Every submission becomes a scored seller lead, straight into the pipeline.</p>
+      </div>
+      <div style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:22px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:12px;">What's my home worth?</div>
+        <div style="background:#f1ede9;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#6b6660;margin-bottom:8px;">14 Rivonia Views, Sandton</div>
+        <div style="background:#f1ede9;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#6b6660;margin-bottom:12px;">thandiwe@example.co.za</div>
+        <div style="background:#7a1528;color:#fff;text-align:center;border-radius:8px;padding:10px;font-size:13px;font-weight:700;">Get my estimate</div>
+      </div>
+    </section>
+
+    <!-- DATA SOURCES -->
+    <section style="background:#f1ede9;padding:56px 20px;">
+      <div style="max-width:1120px;margin:0 auto;text-align:center;">
+        <h2 style="font-size:22px;font-weight:800;letter-spacing:-0.02em;margin:0 0 28px;">Powered by the data South African agencies trust</h2>
+        <div style="display:flex;justify-content:center;gap:clamp(24px,6vw,56px);flex-wrap:wrap;">
+          <sc-for list="{{ dataSources }}" as="s" hint-placeholder-count="4">
+            <span style="font-weight:700;font-size:16px;color:#6b6660;">{{ s }}</span>
+          </sc-for>
+        </div>
+        <p style="font-size:13px;color:#6b6660;margin:24px 0 0;">Need to connect your own data feed? <a href="#">See the Property Insights API →</a></p>
+      </div>
+    </section>
+
+    <section style="background:#7a1528;padding:60px 20px;text-align:center;">
+      <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 12px;">See your own listings valued</h2>
+      <a href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;display:inline-block;margin-top:12px;">Start free trial</a>
+    </section>
+  </main>
+
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      heatDots: Array.from({length:14}).map((_,i)=>({ x: 8+(i*37)%85, y: 10+(i*53)%78, color:['#7a1528','#c07c1e','#2f7d5a'][i%3] })),
+      prospectDots: Array.from({length:16}).map((_,i)=>({ x: 6+(i*41)%88, y: 8+(i*29)%82, color:['#c07c1e','#7a1528','#e8e3e0'][i%3] })),
+      valuationPoints: [
+        'Confidence range, not a single misleading figure',
+        'Sales history and municipal valuation side by side',
+        'Updated weekly as new comparables sell',
+        'Branded report, trackable when a client opens it',
+      ],
+      reportTypes: [
+        { title:'Property report', body:'Full valuation, sales history, municipal value and AI photo condition score for one address.' },
+        { title:'Area & street report', body:'Price trends, time-on-market and demand for a suburb or a single street.' },
+        { title:'Estate & sectional scheme report', body:'Levies, scheme sales history and comparable units within the same complex.' },
+        { title:'Market share report', body:'Your agency\u2019s share of listings and sales against competitors in an area.' },
+        { title:'Prospecting map', body:'A "likely to sell" score across your farming area, refreshed weekly.' },
+      ],
+      dataSources: ['LOOM', 'Lightstone', 'AfriGIS', 'WinDeed'],
+    };
+  }
+}
+
+</script>
+</body>
+</html>

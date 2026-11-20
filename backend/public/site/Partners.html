@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partners & Integrations — Morena CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;">
+    <section style="max-width:760px;margin:0 auto;padding:64px 20px 40px;text-align:center;">
+      <h1 style="font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Partners & integrations</h1>
+      <p style="font-size:16px;color:#4a4540;margin:0;">Morena CRM connects to the tools South African agencies already use.</p>
+    </section>
+    <section style="max-width:1120px;margin:0 auto;padding:0 20px 72px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+        <sc-for list="{{ partners }}" as="p" hint-placeholder-count="8">
+          <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;position:relative;">
+            <sc-if value="{{ p.comingSoon }}" hint-placeholder-val="{{ false }}">
+              <span style="position:absolute;top:12px;right:12px;background:#fbf3e3;color:#935f12;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;">Coming soon</span>
+            </sc-if>
+            <div style="font-size:15px;font-weight:700;margin-bottom:6px;">{{ p.name }}</div>
+            <div style="font-size:13px;color:#6b6660;line-height:1.5;">{{ p.desc }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return { partners: [
+      { name:'PayFast', desc:'Card, EFT and subscription billing for South Africa.' },
+      { name:'WhatsApp Business', desc:'Click-to-chat and notification templates.' },
+      { name:'LOOM', desc:'Property data feeding Property Insights valuations.' },
+      { name:'Lightstone', desc:'Sales history and area market data.' },
+      { name:'AfriGIS', desc:'Mapping, geocoding and boundary data.' },
+      { name:'WinDeed', desc:'Deeds Office title and bond data.' },
+      { name:'Google Workspace', desc:'Calendar and email sync.', comingSoon:true },
+      { name:'Microsoft 365', desc:'Calendar and email sync.', comingSoon:true },
+      { name:'Bunny.net', desc:'Fast, reliable file and media delivery.' },
+    ] };
+  }
+}
+
+</script>
+</body>
+</html>

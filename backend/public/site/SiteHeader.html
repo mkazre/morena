@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<header style="position:sticky;top:0;z-index:500;background:rgba(250,248,246,0.92);backdrop-filter:blur(8px);border-bottom:1px solid #e8e3e0;font-family:'Plus Jakarta Sans',sans-serif;">
+  <div style="max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
+    <a href="index.html" aria-label="Morena CRM home" style="display:flex;align-items:center;flex-shrink:0;">
+      <img src="assets/logo.png" alt="Morena CRM" style="height:40px;width:auto;display:block;">
+    </a>
+
+    <nav aria-label="Primary" style="display:flex;align-items:center;gap:2px;position:relative;" onMouseLeave="{{ closeMenu }}">
+      <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="5">
+        <div style="position:relative;" onMouseEnter="{{ item.openFn }}">
+          <a href="{{ item.href }}" style="font:600 14px 'Plus Jakarta Sans';color:#3a3d47;padding:10px 12px;border-radius:8px;display:flex;align-items:center;gap:5px;" style-hover="background:#f1ede9;color:#1c1a19;">
+            {{ item.label }}
+            <sc-if value="{{ item.hasMenu }}" hint-placeholder-val="{{ true }}">
+              <span style="font-size:10px;opacity:0.6;">▾</span>
+            </sc-if>
+          </a>
+        </div>
+      </sc-for>
+
+      <sc-if value="{{ openMegaMenu }}" hint-placeholder-val="{{ false }}">
+        <div onMouseEnter="{{ keepOpen }}" style="position:absolute;top:100%;left:0;right:0;padding-top:10px;">
+          <div style="margin:0 auto;width:640px;max-width:90vw;background:#fff;border:1px solid #e8e3e0;border-radius:16px;box-shadow:0 20px 50px rgba(20,23,31,0.14);padding:22px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;">
+            <sc-for list="{{ megaMenuItems }}" as="mi" hint-placeholder-count="8">
+              <a href="{{ mi.href }}" style="display:flex;gap:12px;padding:10px;border-radius:10px;align-items:flex-start;" style-hover="background:#f6f4ef;">
+                <span style="width:34px;height:34px;border-radius:9px;background:#fbeef1;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <span style="width:17px;height:17px;display:inline-block;background-color:#7a1528;-webkit-mask-image:url('{{ mi.iconUrl }}');mask-image:url('{{ mi.iconUrl }}');-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;"></span>
+                </span>
+                <span>
+                  <span style="display:block;font-weight:700;font-size:13.5px;color:#1c1a19;">{{ mi.title }}</span>
+                  <span style="display:block;font-size:12px;color:#6b6660;margin-top:2px;">{{ mi.desc }}</span>
+                </span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    </nav>
+
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+      <a href="SignIn.html" style="font:600 14px 'Plus Jakarta Sans';color:#3a3d47;padding:9px 14px;" style-hover="color:#1c1a19;">Sign in</a>
+      <a href="SignUp.html" style="background:#7a1528;color:#fff;font:700 14px 'Plus Jakarta Sans';padding:10px 18px;border-radius:9px;white-space:nowrap;" style-hover="background:#561020;">Start free trial</a>
+    </div>
+  </div>
+</header>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:70}}">
+class Component extends DCLogic {
+  state = { openMenu: null };
+
+  icons = {
+    pipeline: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%205v11%22%20%2F%3E%3Cpath%20d%3D%22M12%205v6%22%20%2F%3E%3Cpath%20d%3D%22M18%205v14%22%20%2F%3E%3C%2Fsvg%3E",
+    leads: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%20%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%20%2F%3E%3Cline%20x1%3D%2219%22%20x2%3D%2219%22%20y1%3D%228%22%20y2%3D%2214%22%20%2F%3E%3Cline%20x1%3D%2222%22%20x2%3D%2216%22%20y1%3D%2211%22%20y2%3D%2211%22%20%2F%3E%3C%2Fsvg%3E",
+    bank: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%2022V4a2%202%200%200%201%202-2h8a2%202%200%200%201%202%202v18Z%22%20%2F%3E%3Cpath%20d%3D%22M6%2012H4a2%202%200%200%200-2%202v6a2%202%200%200%200%202%202h2%22%20%2F%3E%3Cpath%20d%3D%22M18%209h2a2%202%200%200%201%202%202v9a2%202%200%200%201-2%202h-2%22%20%2F%3E%3Cpath%20d%3D%22M10%206h4%22%20%2F%3E%3Cpath%20d%3D%22M10%2010h4%22%20%2F%3E%3Cpath%20d%3D%22M10%2014h4%22%20%2F%3E%3Cpath%20d%3D%22M10%2018h4%22%20%2F%3E%3C%2Fsvg%3E",
+    finance: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%223%22%20x2%3D%2221%22%20y1%3D%2222%22%20y2%3D%2222%22%20%2F%3E%3Cline%20x1%3D%226%22%20x2%3D%226%22%20y1%3D%2218%22%20y2%3D%2211%22%20%2F%3E%3Cline%20x1%3D%2210%22%20x2%3D%2210%22%20y1%3D%2218%22%20y2%3D%2211%22%20%2F%3E%3Cline%20x1%3D%2214%22%20x2%3D%2214%22%20y1%3D%2218%22%20y2%3D%2211%22%20%2F%3E%3Cline%20x1%3D%2218%22%20x2%3D%2218%22%20y1%3D%2218%22%20y2%3D%2211%22%20%2F%3E%3Cpolygon%20points%3D%2212%202%2020%207%204%207%22%20%2F%3E%3C%2Fsvg%3E",
+    staff: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2021v-2a4%204%200%200%200-4-4H6a4%204%200%200%200-4%204v2%22%20%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%20%2F%3E%3Cpath%20d%3D%22M22%2021v-2a4%204%200%200%200-3-3.87%22%20%2F%3E%3Cpath%20d%3D%22M16%203.13a4%204%200%200%201%200%207.75%22%20%2F%3E%3C%2Fsvg%3E",
+    contracts: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m18%205-2.414-2.414A2%202%200%200%200%2014.172%202H6a2%202%200%200%200-2%202v16a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2%22%20%2F%3E%3Cpath%20d%3D%22M21.378%2012.626a1%201%200%200%200-3.004-3.004l-4.01%204.012a2%202%200%200%200-.506.854l-.837%202.87a.5.5%200%200%200%20.62.62l2.87-.837a2%202%200%200%200%20.854-.506z%22%20%2F%3E%3Cpath%20d%3D%22M8%2018h1%22%20%2F%3E%3C%2Fsvg%3E",
+    contacts: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%202v2%22%20%2F%3E%3Cpath%20d%3D%22M7%2022v-2a2%202%200%200%201%202-2h6a2%202%200%200%201%202%202v2%22%20%2F%3E%3Cpath%20d%3D%22M8%202v2%22%20%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2211%22%20r%3D%223%22%20%2F%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%222%22%20%2F%3E%3C%2Fsvg%3E",
+    sliders: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cline%20x1%3D%2221%22%20x2%3D%2214%22%20y1%3D%224%22%20y2%3D%224%22%20%2F%3E%3Cline%20x1%3D%2210%22%20x2%3D%223%22%20y1%3D%224%22%20y2%3D%224%22%20%2F%3E%3Cline%20x1%3D%2221%22%20x2%3D%2212%22%20y1%3D%2212%22%20y2%3D%2212%22%20%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%223%22%20y1%3D%2212%22%20y2%3D%2212%22%20%2F%3E%3Cline%20x1%3D%2221%22%20x2%3D%2216%22%20y1%3D%2220%22%20y2%3D%2220%22%20%2F%3E%3Cline%20x1%3D%2212%22%20x2%3D%223%22%20y1%3D%2220%22%20y2%3D%2220%22%20%2F%3E%3Cline%20x1%3D%2214%22%20x2%3D%2214%22%20y1%3D%222%22%20y2%3D%226%22%20%2F%3E%3Cline%20x1%3D%228%22%20x2%3D%228%22%20y1%3D%2210%22%20y2%3D%2214%22%20%2F%3E%3Cline%20x1%3D%2216%22%20x2%3D%2216%22%20y1%3D%2218%22%20y2%3D%2222%22%20%2F%3E%3C%2Fsvg%3E",
+    search: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%228%22%20%2F%3E%3Cpath%20d%3D%22m21%2021-4.3-4.3%22%20%2F%3E%3C%2Fsvg%3E",
+    library: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m16%206%204%2014%22%20%2F%3E%3Cpath%20d%3D%22M12%206v14%22%20%2F%3E%3Cpath%20d%3D%22M8%208v12%22%20%2F%3E%3Cpath%20d%3D%22M4%204v16%22%20%2F%3E%3C%2Fsvg%3E",
+    recurring: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m17%202%204%204-4%204%22%20%2F%3E%3Cpath%20d%3D%22M3%2011v-1a4%204%200%200%201%204-4h14%22%20%2F%3E%3Cpath%20d%3D%22m7%2022-4-4%204-4%22%20%2F%3E%3Cpath%20d%3D%22M21%2013v1a4%204%200%200%201-4%204H3%22%20%2F%3E%3C%2Fsvg%3E",
+    link: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10%2013a5%205%200%200%200%207.54.54l3-3a5%205%200%200%200-7.07-7.07l-1.72%201.71%22%20%2F%3E%3Cpath%20d%3D%22M14%2011a5%205%200%200%200-7.54-.54l-3%203a5%205%200%200%200%207.07%207.07l1.71-1.71%22%20%2F%3E%3C%2Fsvg%3E",
+    home: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%2021v-8a1%201%200%200%200-1-1h-4a1%201%200%200%200-1%201v8%22%20%2F%3E%3Cpath%20d%3D%22M3%2010a2%202%200%200%201%20.709-1.528l7-5.999a2%202%200%200%201%202.582%200l7%205.999A2%202%200%200%201%2021%2010v9a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%22%20%2F%3E%3C%2Fsvg%3E",
+    certifications: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m15.477%2012.89%201.515%208.526a.5.5%200%200%201-.81.47l-3.58-2.687a1%201%200%200%200-1.197%200l-3.586%202.686a.5.5%200%200%201-.81-.469l1.514-8.526%22%20%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%226%22%20%2F%3E%3C%2Fsvg%3E",
+    inbox: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%2222%2012%2016%2012%2014%2015%2010%2015%208%2012%202%2012%22%20%2F%3E%3Cpath%20d%3D%22M5.45%205.11%202%2012v6a2%202%200%200%200%202%202h16a2%202%200%200%200%202-2v-6l-3.45-6.89A2%202%200%200%200%2016.76%204H7.24a2%202%200%200%200-1.79%201.11z%22%20%2F%3E%3C%2Fsvg%3E",
+    shield: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2013c0%205-3.5%207.5-7.66%208.95a1%201%200%200%201-.67-.01C7.5%2020.5%204%2018%204%2013V6a1%201%200%200%201%201-1c2%200%204.5-1.2%206.24-2.72a1.17%201.17%200%200%201%201.52%200C14.51%203.81%2017%205%2019%205a1%201%200%200%201%201%201z%22%20%2F%3E%3Cpath%20d%3D%22m9%2012%202%202%204-4%22%20%2F%3E%3C%2Fsvg%3E",
+  };
+
+  navData = [
+    { key: 'product', label: 'Product', hasMenu: true, href: 'Features.html', menu: [
+      { icon:'pipeline', title:'Sales & Pipeline', desc:'Deals, commissions, targets', href:'SalesPipeline.html' },
+      { icon:'leads', title:'Leads & Clients', desc:'Scoring, routing, consent', href:'LeadsClients.html' },
+      { icon:'bank', title:'Rentals & Trust', desc:'Leases, deposits, payouts', href:'Rentals.html' },
+      { icon:'finance', title:'Accounting & Payroll', desc:'SARS-ready books', href:'Accounting.html' },
+      { icon:'staff', title:'People & HR', desc:'Staff, documents, leave', href:'PeopleHR.html' },
+      { icon:'contracts', title:'Documents & E-sign', desc:'Templates, upload links', href:'Documents.html' },
+      { icon:'contacts', title:'Digital Business Cards', desc:'QR, WhatsApp, enquiries', href:'DigitalCards.html' },
+      { icon:'sliders', title:'AI & Automation', desc:'Copilot, next-best action', href:'AIAutomation.html' },
+      { icon:'recurring', title:'White-label & Mobile', desc:'Your brand, your app', href:'WhiteLabel.html' },
+    ]},
+    { key: 'insights', label: 'Property Insights', hasMenu: false, href: 'PropertyInsights.html' },
+    { key: 'pricing', label: 'Pricing', hasMenu: false, href: 'Pricing.html' },
+    { key: 'resources', label: 'Resources', hasMenu: true, href: '#', menu: [
+      { icon:'search', title:'Help Centre', desc:'Guides and setup docs', href:'HelpCentre.html' },
+      { icon:'library', title:'Blog', desc:'Product news and SA market data', href:'Blog.html' },
+      { icon:'recurring', title:'Switch to us', desc:'Migration from spreadsheets & CRMs', href:'SwitchToUs.html' },
+      { icon:'link', title:'Partners', desc:'PayFast, LOOM, Lightstone & more', href:'Partners.html' },
+    ]},
+    { key: 'company', label: 'Company', hasMenu: true, href: '#', menu: [
+      { icon:'home', title:'About', desc:'Our story', href:'About.html' },
+      { icon:'certifications', title:'Careers', desc:"We're hiring", href:'Careers.html' },
+      { icon:'inbox', title:'Contact', desc:'Talk to the team', href:'Contact.html' },
+      { icon:'shield', title:'Security & Compliance', desc:'POPIA, PPRA & backups', href:'Security.html' },
+    ]},
+  ];
+
+  renderVals() {
+    const nav = this.navData.map(n => ({
+      label: n.label, hasMenu: n.hasMenu, href: n.href,
+      openFn: () => n.hasMenu && this.setState({ openMenu: n.key }),
+    }));
+    const open = this.navData.find(n => n.key === this.state.openMenu);
+    const menuItems = open ? open.menu.map(m => ({ ...m, iconUrl: this.icons[m.icon] })) : [];
+    return {
+      navItems: nav,
+      openMegaMenu: !!open,
+      megaMenuItems: menuItems,
+      closeMenu: () => this.setState({ openMenu: null }),
+      keepOpen: () => {},
+    };
+  }
+}
+
+</script>
+</body>
+</html>

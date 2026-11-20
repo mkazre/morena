@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing states — Morena CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;max-width:520px;margin:0 auto;padding:56px 20px 72px;">
+    <h1 style="font-size:22px;font-weight:800;letter-spacing:-0.02em;margin:0 0 24px;text-align:center;">Billing reminder states</h1>
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <sc-for list="{{ states }}" as="s" hint-placeholder-count="3">
+        <div style="background:#fff;border:1px solid #e8e3e0;border-left:3px solid {{ s.accent }};border-radius:12px;padding:20px;">
+          <div style="font-size:14px;font-weight:700;margin-bottom:6px;">{{ s.title }}</div>
+          <p style="font-size:13.5px;color:#6b6660;line-height:1.6;margin:0 0 14px;">{{ s.body }}</p>
+          <a href="Pricing.html" style="background:{{ s.accent }};color:#fff;font:700 13px 'Plus Jakarta Sans';padding:10px 16px;border-radius:8px;display:inline-block;">{{ s.cta }}</a>
+        </div>
+      </sc-for>
+    </div>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return { states: [
+      { title:'Trial ending in 3 days', body:'Your 14-day free trial ends soon. Pick a plan to keep your workspace and data.', accent:'#935f12', cta:'Choose a plan' },
+      { title:'Payment due', body:'We couldn\u2019t process your last payment. Update your billing details to avoid interruption.', accent:'#b42318', cta:'Update payment method' },
+      { title:'Account paused', body:'Your workspace is paused due to an outstanding payment. Your data is safe and will be restored on reactivation.', accent:'#6b6660', cta:'Reactivate workspace' },
+    ] };
+  }
+}
+
+</script>
+</body>
+</html>

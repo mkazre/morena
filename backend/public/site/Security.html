@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security & Compliance — Morena CRM</title>
+<meta name="description" content="POPIA, PPRA and FICA-aligned, with isolated per-agency databases, daily backups and 2FA.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:#faf8f6; color:#1c1a19; }
+  a { color:#7a1528; text-decoration:none; }
+  a:hover { color:#561020; }
+  * { box-sizing:border-box; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+
+  <main style="flex:1;">
+    <section style="max-width:800px;margin:0 auto;padding:64px 20px 20px;text-align:center;">
+      <h1 style="font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Security & Compliance</h1>
+      <p style="font-size:16px;color:#4a4540;margin:0;">Built for South African regulation from day one — POPIA, PPRA and FICA aren't bolted on, they're part of how the product works.</p>
+    </section>
+
+    <section style="max-width:1120px;margin:0 auto;padding:40px 20px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
+        <sc-for list="{{ pillars }}" as="p" hint-placeholder-count="6">
+          <div style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
+            <span style="width:40px;height:40px;border-radius:10px;background:#fbeef1;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
+              <span style="width:19px;height:19px;display:inline-block;background-color:#7a1528;-webkit-mask-image:url('{{ p.iconUrl }}');mask-image:url('{{ p.iconUrl }}');-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;"></span>
+            </span>
+            <h3 style="font-size:16px;font-weight:700;margin:0 0 8px;">{{ p.title }}</h3>
+            <p style="font-size:14px;color:#6b6660;line-height:1.55;margin:0;">{{ p.body }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- ISOLATION DIAGRAM -->
+    <section style="background:#1c1a19;padding:64px 20px;">
+      <div style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
+        <div>
+          <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 16px;">A separate database for every agency.</h2>
+          <p style="font-size:15px;color:#c9c2bc;line-height:1.6;margin:0 0 20px;">No shared tables, no row-level flags to get wrong — each agency's deals, clients, documents and financials live in their own isolated database, backed up daily.</p>
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;">
+            <sc-for list="{{ isolationPoints }}" as="pt" hint-placeholder-count="4">
+              <li style="color:#e8e3e0;font-size:14px;display:flex;gap:9px;"><span style="color:#c07c1e;">✓</span>{{ pt }}</li>
+            </sc-for>
+          </ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <sc-for list="{{ agencyBoxes }}" as="a" hint-placeholder-count="3">
+            <div style="background:#26201e;border:1px solid #3a3230;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:between;gap:12px;">
+              <span style="width:8px;height:8px;border-radius:50%;background:#2f7d5a;flex-shrink:0;"></span>
+              <span style="color:#fff;font-size:13.5px;font-weight:700;flex:1;">{{ a.name }}</span>
+              <span style="color:#8a847e;font-size:12px;">{{ a.db }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPLIANCE CENTRE -->
+    <section style="max-width:1120px;margin:0 auto;padding:64px 20px;">
+      <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;text-align:center;margin:0 0 32px;">A POPIA compliance centre, built in</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+        <sc-for list="{{ popiaFeatures }}" as="f" hint-placeholder-count="4">
+          <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:20px;">
+            <div style="font-size:14px;font-weight:700;margin-bottom:6px;">{{ f.title }}</div>
+            <div style="font-size:13px;color:#6b6660;line-height:1.5;">{{ f.body }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <!-- STATUS / UPTIME -->
+    <section style="background:#f1ede9;padding:56px 20px;">
+      <div style="max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
+        <div>
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
+            <span style="width:9px;height:9px;border-radius:50%;background:#2f7d5a;"></span>
+            <span style="font-size:14px;font-weight:700;">All systems operational</span>
+          </div>
+          <p style="font-size:13px;color:#6b6660;margin:0;">99.95% uptime over the last 12 months.</p>
+        </div>
+        <a href="#" style="background:#fff;border:1px solid #e8e3e0;color:#1c1a19;font:700 13.5px 'Plus Jakarta Sans';padding:11px 18px;border-radius:9px;">View status page →</a>
+      </div>
+    </section>
+
+    <section style="background:#7a1528;padding:60px 20px;text-align:center;">
+      <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 12px;">Questions for your IT or compliance team?</h2>
+      <p style="font-size:15px;color:#f3dbe0;margin:0 0 24px;">We're happy to walk through our architecture and POPIA posture in detail.</p>
+      <a href="BookDemo.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;display:inline-block;">Book a demo</a>
+    </section>
+  </main>
+
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  icons = {
+    shield: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2013c0%205-3.5%207.5-7.66%208.95a1%201%200%200%201-.67-.01C7.5%2020.5%204%2018%204%2013V6a1%201%200%200%201%201-1c2%200%204.5-1.2%206.24-2.72a1.17%201.17%200%200%201%201.52%200C14.51%203.81%2017%205%2019%205a1%201%200%200%201%201%201z%22%20%2F%3E%3Cpath%20d%3D%22m9%2012%202%202%204-4%22%20%2F%3E%3C%2Fsvg%3E",
+    lock: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20width%3D%2218%22%20height%3D%2211%22%20x%3D%223%22%20y%3D%2211%22%20rx%3D%222%22%20ry%3D%222%22%20%2F%3E%3Cpath%20d%3D%22M7%2011V7a5%205%200%200%201%2010%200v4%22%20%2F%3E%3C%2Fsvg%3E",
+    audit: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012a9%209%200%201%200%209-9%209.75%209.75%200%200%200-6.74%202.74L3%208%22%20%2F%3E%3Cpath%20d%3D%22M3%203v5h5%22%20%2F%3E%3Cpath%20d%3D%22M12%207v5l4%202%22%20%2F%3E%3C%2Fsvg%3E",
+    user_cog: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2215%22%20r%3D%223%22%20%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%227%22%20r%3D%224%22%20%2F%3E%3Cpath%20d%3D%22M10%2015H6a4%204%200%200%200-4%204v2%22%20%2F%3E%3C%2Fsvg%3E",
+    documents: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%207h-3a2%202%200%200%201-2-2V2%22%20%2F%3E%3Cpath%20d%3D%22M9%2018a2%202%200%200%201-2-2V4a2%202%200%200%201%202-2h7l4%204v10a2%202%200%200%201-2%202Z%22%20%2F%3E%3Cpath%20d%3D%22M3%207.6v12.8A1.6%201.6%200%200%200%204.6%2022h9.8%22%20%2F%3E%3C%2Fsvg%3E",
+    home: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%2021v-8a1%201%200%200%200-1-1h-4a1%201%200%200%200-1%201v8%22%20%2F%3E%3Cpath%20d%3D%22M3%2010a2%202%200%200%201%20.709-1.528l7-5.999a2%202%200%200%201%202.582%200l7%205.999A2%202%200%200%201%2021%2010v9a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%22%20%2F%3E%3C%2Fsvg%3E",
+  };
+
+  renderVals() {
+    return {
+      pillars: [
+        { iconUrl:this.icons.shield, title:'POPIA compliant', body:'Lawful processing, consent tracking and data subject request handling built into client and lead records.' },
+        { iconUrl:this.icons.home, title:'PPRA aligned', body:'FFC certificates, mandate expiry and firm registration are tracked against every listing and agent.' },
+        { iconUrl:this.icons.lock, title:'Bank-grade security', body:'TLS everywhere, encrypted backups, and infrastructure hosted with reputable South African and global providers.' },
+        { iconUrl:this.icons.user_cog, title:'Two-factor authentication', body:'Optional TOTP 2FA with recovery codes for every user; admins can reset a lost device.' },
+        { iconUrl:this.icons.audit, title:'Full audit trail', body:'Every change to a deal, document or financial record is logged — who, what, and when.' },
+        { iconUrl:this.icons.documents, title:'FICA ready', body:'Identity and proof-of-address verification is part of onboarding every buyer, seller, landlord and tenant.' },
+      ],
+      isolationPoints: [
+        'No cross-agency data access, ever',
+        'Daily automated backups, retained for 30 days',
+        'Account lockout after 5 failed sign-in attempts',
+        'Data residency choices for larger groups',
+      ],
+      agencyBoxes: [
+        { name:'Rivonia Properties', db:'db-rivonia-01' },
+        { name:'Atlas Realty', db:'db-atlas-01' },
+        { name:'Harbour Homes', db:'db-harbour-01' },
+      ],
+      popiaFeatures: [
+        { title:'Consent tracking', body:'Marketing consent recorded per client, with a clear opt-out trail.' },
+        { title:'Data subject requests', body:'Export or delete a client\u2019s data on request, with a log of the action.' },
+        { title:'Retention schedules', body:'Documents and records expire on a schedule set per category.' },
+        { title:'Processing agreement', body:'A standard Data Processing Agreement available for every agency.' },
+      ],
+    };
+  }
+}
+
+</script>
+</body>
+</html>

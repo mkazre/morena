@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog — Morena CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;">
+    <section style="max-width:800px;margin:0 auto;padding:64px 20px 40px;text-align:center;">
+      <h1 style="font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Blog</h1>
+      <p style="font-size:16px;color:#4a4540;margin:0;">Product news and South African property market data.</p>
+    </section>
+    <section style="max-width:1120px;margin:0 auto;padding:0 20px 72px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
+        <sc-for list="{{ posts }}" as="p" hint-placeholder-count="6">
+          <a href="BlogArticle.html" style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;display:block;" style-hover="border-color:#7a1528;">
+            <div style="font-size:11.5px;font-weight:700;color:#7a1528;text-transform:uppercase;letter-spacing:0.03em;margin-bottom:8px;">{{ p.category }}</div>
+            <h3 style="font-size:15px;font-weight:700;margin:0 0 8px;color:#1c1a19;">{{ p.title }}</h3>
+            <div style="font-size:12.5px;color:#6b6660;">{{ p.date }}</div>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return { posts: [
+      { category:'Market data', title:'Gauteng sectional title prices, Q3 2026', date:'12 Nov 2026' },
+      { category:'Product', title:'Property Insights now scores photo condition with AI', date:'3 Nov 2026' },
+      { category:'Compliance', title:'What POPIA actually requires from your agency', date:'22 Oct 2026' },
+      { category:'Product', title:'Branded mobile apps, explained', date:'14 Oct 2026' },
+      { category:'Market data', title:'Where Western Cape buyers are moving in 2026', date:'29 Sep 2026' },
+      { category:'Compliance', title:'FFC certificates: what changed this year', date:'15 Sep 2026' },
+    ] };
+  }
+}
+
+</script>
+</body>
+</html>

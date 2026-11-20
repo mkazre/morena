@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start your free trial — Morena CRM</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  @keyframes mcrm-spin { to { transform: rotate(360deg); } }
+  body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:#faf8f6; color:#1c1a19; }
+  a { color:#7a1528; text-decoration:none; }
+  a:hover { color:#561020; }
+  * { box-sizing:border-box; }
+  input:focus, select:focus { outline:2px solid rgba(122,21,40,.18); border-color:#c23552; }
+  input[aria-invalid="true"] { border-color:#b42318 !important; }
+  button[disabled] { opacity:.6; cursor:progress !important; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+
+  <main style="flex:1;display:flex;justify-content:center;padding:48px 20px 72px;">
+    <div style="width:100%;max-width:520px;">
+
+      <sc-if value="{{ !provisioning }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:28px;" aria-hidden="true">
+          <sc-for list="{{ stepDots }}" as="d" hint-placeholder-count="3">
+            <span style="width:{{ d.width }};height:6px;border-radius:999px;background:{{ d.color }};"></span>
+          </sc-for>
+        </div>
+
+        <form data-api="signup" data-handled-by-page onsubmit="{{ onSubmit }}" novalidate style="background:#fff;border:1px solid #e8e3e0;border-radius:18px;padding:30px;">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;" onChange="{{ onField }}" value="{{ f.website }}">
+
+          <!-- STEP 1 -->
+          <sc-if value="{{ step === 1 }}" hint-placeholder-val="{{ true }}">
+            <h1 style="font-size:22px;font-weight:800;margin:0 0 4px;">Choose your plan</h1>
+            <p style="font-size:13.5px;color:#6b6660;margin:0 0 20px;">{{ trialDays }}-day free trial on any plan — no card needed.</p>
+            <div style="display:inline-flex;background:#f1ede9;border-radius:999px;padding:4px;gap:4px;margin-bottom:18px;">
+              <button type="button" onclick="{{ setMonthly }}" aria-pressed="{{ isMonthly }}" style="font:700 12.5px 'Plus Jakarta Sans';padding:7px 16px;border-radius:999px;border:0;cursor:pointer;background:{{ monthlyBg }};color:{{ monthlyColor }};">Monthly</button>
+              <button type="button" onclick="{{ setAnnual }}" aria-pressed="{{ isAnnual }}" style="font:700 12.5px 'Plus Jakarta Sans';padding:7px 16px;border-radius:999px;border:0;cursor:pointer;background:{{ annualBg }};color:{{ annualColor }};">{{ annualLabel }}</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px;">
+              <sc-for list="{{ plans }}" as="p" hint-placeholder-count="3">
+                <label style="display:flex;align-items:center;gap:12px;padding:14px;border:2px solid {{ p.border }};border-radius:12px;cursor:pointer;background:{{ p.bg }};">
+                  <input type="radio" name="plan" onChange="{{ p.select }}" checked="{{ p.checked }}" style="flex-shrink:0;">
+                  <span style="flex:1;">
+                    <span style="display:block;font-size:14px;font-weight:700;">{{ p.name }}</span>
+                    <span style="display:block;font-size:12px;color:#6b6660;">{{ p.tagline }}</span>
+                  </span>
+                  <span style="font-size:15px;font-weight:800;white-space:nowrap;">{{ p.price }}</span>
+                </label>
+              </sc-for>
+              <sc-if value="{{ plansLoading }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#6b6660;">Loading plans…</div></sc-if>
+            </div>
+            <p style="font-size:12.5px;color:#6b6660;margin:-8px 0 18px;">Prices include VAT. Need a group or franchise plan? <a href="BookDemo.html">Talk to us</a>.</p>
+            <button type="button" onclick="{{ goStep2 }}" style="width:100%;background:#7a1528;color:#fff;font:700 14.5px 'Plus Jakarta Sans';padding:13px;border:0;border-radius:9px;cursor:pointer;">Continue</button>
+          </sc-if>
+
+          <!-- STEP 2 -->
+          <sc-if value="{{ step === 2 }}" hint-placeholder-val="{{ false }}">
+            <h1 style="font-size:22px;font-weight:800;margin:0 0 4px;">Your agency</h1>
+            <p style="font-size:13.5px;color:#6b6660;margin:0 0 20px;">We'll set up your branded workspace.</p>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:22px;">
+              <div class="field">
+                <label for="agency-name" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Agency name</label>
+                <input id="agency-name" name="company_name" value="{{ f.company_name }}" onChange="{{ onField }}" aria-invalid="{{ inv.company_name }}" type="text" autocomplete="organization" placeholder="Rivonia Properties" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
+                <div style="font-size:12px;color:#b42318;margin-top:5px;">{{ errors.company_name }}</div>
+              </div>
+              <div class="field">
+                <label for="ws-slug" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Workspace address</label>
+                <div style="display:flex;align-items:center;border:1px solid {{ slugBorder }};border-radius:9px;overflow:hidden;">
+                  <input id="ws-slug" name="slug" value="{{ f.slug }}" onChange="{{ onField }}" type="text" autocapitalize="off" spellcheck="false" placeholder="rivonia" style="flex:1;min-width:0;padding:11px 13px;border:0;font:500 14px 'Plus Jakarta Sans';">
+                  <span style="padding:0 13px;color:#6b6660;font-size:13px;background:#f1ede9;align-self:stretch;display:flex;align-items:center;white-space:nowrap;">.{{ domain }}</span>
+                </div>
+                <div aria-live="polite" style="font-size:12px;margin-top:5px;color:{{ slugStatusColor }};">{{ slugStatusText }}</div>
+                <div style="font-size:12px;color:#6b6660;margin-top:2px;">{{ slugPreview }}</div>
+              </div>
+              <div class="field">
+                <label for="ppra" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">PPRA firm registration number <span style="font-weight:500;">(optional)</span></label>
+                <input id="ppra" name="ppra_number" value="{{ f.ppra_number }}" onChange="{{ onField }}" type="text" placeholder="FF123456" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+                <div class="field">
+                  <label for="province" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Province</label>
+                  <select id="province" name="province" value="{{ f.province }}" onChange="{{ onField }}" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';background:#fff;">
+                    <sc-for list="{{ provinces }}" as="prov" hint-placeholder-count="9">
+                      <option value="{{ prov }}">{{ prov }}</option>
+                    </sc-for>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="agents" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Number of agents</label>
+                  <input id="agents" name="agents" value="{{ f.agents }}" onChange="{{ onField }}" type="number" min="1" inputmode="numeric" placeholder="12" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="button" onclick="{{ goBack }}" style="flex:1;background:#f1ede9;color:#1c1a19;font:700 14.5px 'Plus Jakarta Sans';padding:13px;border:0;border-radius:9px;cursor:pointer;">Back</button>
+              <button type="button" onclick="{{ goStep3 }}" style="flex:2;background:#7a1528;color:#fff;font:700 14.5px 'Plus Jakarta Sans';padding:13px;border:0;border-radius:9px;cursor:pointer;">Continue</button>
+            </div>
+          </sc-if>
+
+          <!-- STEP 3 -->
+          <sc-if value="{{ step === 3 }}" hint-placeholder-val="{{ false }}">
+            <h1 style="font-size:22px;font-weight:800;margin:0 0 4px;">You're the admin</h1>
+            <p style="font-size:13.5px;color:#6b6660;margin:0 0 20px;">Create your account to finish setting up.</p>
+            <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:18px;">
+              <div class="field">
+                <label for="full-name" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Full name</label>
+                <input id="full-name" name="name" value="{{ f.name }}" onChange="{{ onField }}" aria-invalid="{{ inv.name }}" type="text" autocomplete="name" placeholder="Thandiwe Nkosi" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
+                <div style="font-size:12px;color:#b42318;margin-top:5px;">{{ errors.name }}</div>
+              </div>
+              <div class="field">
+                <label for="work-email2" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Work email</label>
+                <input id="work-email2" name="email" value="{{ f.email }}" onChange="{{ onField }}" aria-invalid="{{ inv.email }}" type="email" autocomplete="email" placeholder="thandiwe@agency.co.za" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
+                <div style="font-size:12px;color:#b42318;margin-top:5px;">{{ errors.email }}</div>
+              </div>
+              <div class="field">
+                <label for="mobile" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Mobile number</label>
+                <input id="mobile" name="mobile" value="{{ f.mobile }}" onChange="{{ onField }}" type="tel" autocomplete="tel" placeholder="082 123 4567" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
+              </div>
+              <div class="field">
+                <label for="password" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Password</label>
+                <input id="password" name="password" value="{{ f.password }}" onChange="{{ onField }}" aria-invalid="{{ inv.password }}" type="password" autocomplete="new-password" placeholder="At least 10 characters, letters and numbers" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
+                <div style="display:flex;gap:4px;margin-top:8px;" aria-hidden="true">
+                  <sc-for list="{{ strengthBars }}" as="b" hint-placeholder-count="4">
+                    <span style="height:4px;flex:1;border-radius:2px;background:{{ b.color }};"></span>
+                  </sc-for>
+                </div>
+                <div aria-live="polite" style="font-size:12px;color:#6b6660;margin-top:5px;">{{ strengthLabel }}</div>
+                <div style="font-size:12px;color:#b42318;margin-top:5px;">{{ errors.password }}</div>
+              </div>
+              <label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:#4a4540;">
+                <input type="checkbox" name="terms" checked="{{ f.terms }}" onChange="{{ onField }}" style="margin-top:2px;">
+                <span>I accept the <a href="Terms.html" target="_blank" rel="noopener">Terms of Service</a> and consent to processing of my data under POPIA, as set out in the <a href="Privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+              </label>
+              <div style="font-size:12px;color:#b42318;margin-top:-8px;">{{ errors.terms }}</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="button" onclick="{{ goBack }}" style="flex:1;background:#f1ede9;color:#1c1a19;font:700 14.5px 'Plus Jakarta Sans';padding:13px;border:0;border-radius:9px;cursor:pointer;">Back</button>
+              <button type="submit" disabled="{{ busy }}" style="flex:2;background:#7a1528;color:#fff;font:700 14.5px 'Plus Jakarta Sans';padding:13px;border:0;border-radius:9px;cursor:pointer;">{{ submitLabel }}</button>
+            </div>
+          </sc-if>
+          <div role="alert" style="font-size:13px;color:#b42318;margin-top:12px;text-align:center;">{{ message }}</div>
+        </form>
+      </sc-if>
+
+      <!-- PROVISIONING (live from the platform) -->
+      <sc-if value="{{ provisioning }}" hint-placeholder-val="{{ false }}">
+        <div data-provisioning style="background:#fff;border:1px solid #e8e3e0;border-radius:18px;padding:40px 30px;text-align:center;">
+          <sc-if value="{{ !failed }}" hint-placeholder-val="{{ true }}">
+            <div style="width:44px;height:44px;border-radius:50%;border:3px solid #f1ede9;border-top-color:#7a1528;margin:0 auto 22px;animation:mcrm-spin 0.9s linear infinite;"></div>
+          </sc-if>
+          <h1 style="font-size:20px;font-weight:800;margin:0 0 24px;">{{ provisionTitle }}</h1>
+          <div style="display:flex;flex-direction:column;gap:14px;text-align:left;max-width:300px;margin:0 auto;">
+            <sc-for list="{{ provisionSteps }}" as="s" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span style="width:22px;height:22px;border-radius:50%;background:{{ s.dotBg }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;">{{ s.mark }}</span>
+                <span style="font-size:13.5px;color:{{ s.textColor }};font-weight:{{ s.weight }};">{{ s.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <p style="font-size:13px;color:#6b6660;margin:22px 0 0;">{{ provisionNote }}</p>
+          <sc-if value="{{ readyUrl }}" hint-placeholder-val="{{ false }}">
+            <a href="{{ readyUrl }}" style="display:inline-block;margin-top:16px;background:#7a1528;color:#fff;font:700 14.5px 'Plus Jakarta Sans';padding:12px 22px;border-radius:9px;">Go to my workspace</a>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <p style="text-align:center;font-size:13.5px;color:#6b6660;margin-top:22px;">Already have a workspace? <a href="SignIn.html">Sign in</a></p>
+    </div>
+  </main>
+
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = {
+    step: 1, cycle: 'monthly', plan: 'growth', plans: [], plansLoading: true, saving: 0, trialDays: 14,
+    f: { company_name: '', slug: '', ppra_number: '', province: 'Gauteng', agents: '', name: '', email: '', mobile: '', password: '', terms: false, website: '' },
+    slugTouched: false, slug: { state: '', text: '', preview: '' }, errors: {}, message: '', busy: false,
+    provisioning: false, done: {}, failed: false, readyUrl: '', domain: '',
+  };
+
+  // Which step each field lives on (server errors jump back to it).
+  FIELD_STEP = { plan: 1, billing_cycle: 1, company_name: 2, slug: 2, ppra_number: 2, province: 2, agents: 2, name: 3, email: 3, mobile: 3, password: 3, terms: 3, popia: 3 };
+
+  componentDidMount() {
+    const M = window.MCRM;
+    const plan = M.param('plan'), cycle = M.param('cycle');
+    this.setState({ domain: location.host.replace(/^www\./, ''), ...(cycle === 'annual' ? { cycle: 'annual' } : {}) });
+    M.plans().then((d) => {
+      const keys = d.plans.map((p) => p.key);
+      const featured = (d.plans.find((p) => p.featured) || d.plans[0] || {}).key;
+      this.setState({ plans: d.plans, plansLoading: false, saving: M.annualSaving(d.plans), trialDays: d.trial_days || 14,
+        plan: keys.includes(plan) ? plan : featured });
+    }).catch((e) => this.setState({ plansLoading: false, message: e.message }));
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this._slugTimer);
+    clearTimeout(this._poll);
+  }
+
+  onField = (e) => {
+    const t = e.target;
+    const name = t.name;
+    let value = t.type === 'checkbox' ? t.checked : t.value;
+    const f = { ...this.state.f };
+    const errors = { ...this.state.errors };
+    delete errors[name];
+    let slugTouched = this.state.slugTouched;
+    if (name === 'slug') { value = window.MCRM.slugify(value).slice(0, 40); slugTouched = value !== ''; }
+    f[name] = value;
+    if (name === 'company_name' && !slugTouched) f.slug = window.MCRM.slugify(value);
+    this.setState({ f, errors, slugTouched, message: '' });
+    if (name === 'slug' || (name === 'company_name' && !slugTouched)) this.checkSlug(f.slug);
+  };
+
+  // Live "is this address free?" check, debounced.
+  checkSlug = (slug) => {
+    clearTimeout(this._slugTimer);
+    if (!slug) { this.setState({ slug: { state: '', text: '', preview: '' } }); return; }
+    this.setState({ slug: { state: 'checking', text: 'Checking…', preview: slug + '.' + this.state.domain } });
+    const mine = (this._slugSeq = (this._slugSeq || 0) + 1);
+    this._slugTimer = setTimeout(async () => {
+      try {
+        const r = await window.MCRM.api('slug-available?slug=' + encodeURIComponent(slug));
+        if (mine !== this._slugSeq) return;
+        this.setState({ slug: { state: r.available ? 'available' : 'taken', text: r.available ? 'Available' : r.reason, preview: r.preview } });
+      } catch (e) { if (mine === this._slugSeq) this.setState({ slug: { state: '', text: '', preview: '' } }); }
+    }, 350);
+  };
+
+  check(step) {
+    const f = this.state.f;
+    const e = {};
+    if (step === 2) {
+      if (!f.company_name.trim()) e.company_name = 'Enter your agency’s name.';
+      if (!f.slug) e.slug = 'Choose your workspace address.';
+      else if (this.state.slug.state === 'taken') e.slug = this.state.slug.text;
+    }
+    if (step === 3) {
+      if (!f.name.trim()) e.name = 'Enter your full name.';
+      if (!/^\S+@\S+\.\S+$/.test(f.email)) e.email = 'Enter a valid email address.';
+      if (f.password.length < 10 || !/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) e.password = 'Use at least 10 characters with letters and numbers.';
+      if (!f.terms) e.terms = 'Please accept the terms and POPIA consent to continue.';
+    }
+    this.setState({ errors: e, message: e.slug && step === 2 ? e.slug : '' });
+    return !Object.keys(e).length;
+  }
+
+  onSubmit = async (ev) => {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (this.state.step !== 3) { this.next(); return; }
+    if (!this.check(3) || this.state.busy) return;
+    const s = this.state, f = s.f;
+    this.setState({ busy: true, message: '' });
+    try {
+      const out = await window.MCRM.api('signup', { method: 'POST', body: {
+        plan: s.plan, billing_cycle: s.cycle, company_name: f.company_name.trim(), slug: f.slug, ppra_number: f.ppra_number || null,
+        province: f.province || null, agents: f.agents ? parseInt(f.agents, 10) : null, name: f.name.trim(), email: f.email.trim(),
+        mobile: f.mobile || null, password: f.password, terms: !!f.terms, popia: !!f.terms, website: f.website || undefined } });
+      this.setState({ provisioning: true, busy: false });
+      if (out.id) this.poll(out.id, 0); // (the honeypot path answers without an id)
+    } catch (e) {
+      const errors = {};
+      Object.entries(e.errors || {}).forEach(([k, m]) => { errors[k === 'popia' ? 'terms' : k] = m[0]; });
+      const first = Object.keys(errors).sort((a, b) => (this.FIELD_STEP[a] || 3) - (this.FIELD_STEP[b] || 3))[0];
+      this.setState({ busy: false, errors, step: first ? (this.FIELD_STEP[first] || 3) : s.step,
+        message: Object.keys(errors).length ? (errors.slug || errors.plan || 'Please check the highlighted fields.') : e.message });
+    }
+  };
+
+  // Follow the set-up on the platform, then open the new workspace.
+  poll = async (id, tries) => {
+    try {
+      const st = await window.MCRM.api('signup/' + id);
+      const done = {};
+      st.steps.forEach((x) => { done[x.key] = x.done; });
+      if (st.status === 'ready') {
+        this.setState({ done, readyUrl: st.url });
+        setTimeout(() => { location.href = st.url; }, 1500);
+        return;
+      }
+      if (st.status === 'failed') { this.setState({ done, failed: true }); return; }
+      this.setState({ done });
+    } catch (e) { /* keep trying */ }
+    if (tries < 200) this._poll = setTimeout(() => this.poll(id, tries + 1), 1500);
+    else this.setState({ failed: true });
+  };
+
+  next = () => {
+    const s = this.state;
+    if (s.step === 1 && !s.plan) { this.setState({ message: 'Choose a plan.' }); return; }
+    if (s.step === 2 && !this.check(2)) return;
+    this.setState({ step: Math.min(3, s.step + 1), message: '' });
+  };
+
+  renderVals() {
+    const s = this.state;
+    const M = window.MCRM;
+    const plans = s.plans.map((p) => {
+      const on = s.plan === p.key;
+      const price = s.cycle === 'annual' ? M.R(p.price_annual) + '/yr' : M.R(p.price_monthly) + '/mo';
+      return { name: p.name, tagline: p.tagline + ' · ' + (p.limits.users == null ? 'unlimited' : p.limits.users) + ' users', price, checked: on,
+        border: on ? '#7a1528' : '#e8e3e0', bg: on ? '#fbeef1' : '#fff', select: () => this.setState({ plan: p.key }) };
+    });
+    const sl = s.slug;
+    const slugBad = sl.state === 'taken' || !!s.errors.slug;
+    const pw = s.f.password;
+    const score = [pw.length >= 10, /[A-Z]/.test(pw) && /[a-z]/.test(pw), /[0-9]/.test(pw), /[^A-Za-z0-9]/.test(pw) || pw.length >= 14].filter(Boolean).length;
+    const strengthBars = [0, 1, 2, 3].map((i) => ({ color: i < score ? (score <= 1 ? '#b42318' : score <= 2 ? '#935f12' : '#2f7d5a') : '#f1ede9' }));
+    const order = [['workspace', 'Creating your workspace', ['database']], ['books', 'Setting up your books', ['tables', 'reference']],
+      ['brand', 'Adding your brand', ['brand', 'admin']], ['ready', 'Ready', ['ready']]];
+    const doneStep = order.map(([, , keys]) => keys.every((k) => s.done[k]));
+    const active = doneStep.indexOf(false);
+    const provisionSteps = order.map(([key, label], i) => ({ key, label,
+      dotBg: s.failed && i === active ? '#b42318' : doneStep[i] ? '#2f7d5a' : i === active ? '#7a1528' : '#e8e3e0',
+      mark: doneStep[i] ? '✓' : i === active ? (s.failed ? '!' : '…') : '', textColor: doneStep[i] || i === active ? '#1c1a19' : '#a39d97', weight: i === active ? 700 : 500 }));
+    const inv = {};
+    Object.keys(s.errors).forEach((k) => { inv[k] = 'true'; });
+    return {
+      step: s.step, provisioning: s.provisioning, f: s.f, errors: s.errors, inv, message: s.message, plans, plansLoading: s.plansLoading,
+      trialDays: s.trialDays, domain: s.domain, busy: s.busy, submitLabel: s.busy ? 'Creating…' : 'Create my workspace',
+      stepDots: [1, 2, 3].map((n) => ({ width: n === s.step ? '28px' : '8px', color: n <= s.step ? '#7a1528' : '#e8e3e0' })),
+      isMonthly: s.cycle === 'monthly' ? 'true' : 'false', isAnnual: s.cycle === 'annual' ? 'true' : 'false',
+      monthlyBg: s.cycle === 'monthly' ? '#fff' : 'transparent', monthlyColor: s.cycle === 'monthly' ? '#1c1a19' : '#6b6660',
+      annualBg: s.cycle === 'annual' ? '#fff' : 'transparent', annualColor: s.cycle === 'annual' ? '#1c1a19' : '#6b6660',
+      annualLabel: s.saving > 0 ? 'Annual — save ' + s.saving + '%' : 'Annual',
+      setMonthly: () => this.setState({ cycle: 'monthly' }), setAnnual: () => this.setState({ cycle: 'annual' }),
+      provinces: ['Gauteng', 'Western Cape', 'KwaZulu-Natal', 'Eastern Cape', 'Free State', 'Mpumalanga', 'Limpopo', 'North West', 'Northern Cape'],
+      goStep2: this.next, goStep3: this.next, goBack: () => this.setState({ step: Math.max(1, s.step - 1), message: '' }),
+      onField: this.onField, onSubmit: this.onSubmit,
+      slugStatusText: s.errors.slug || sl.text, slugStatusColor: slugBad ? '#b42318' : sl.state === 'available' ? '#2f7d5a' : '#6b6660',
+      slugBorder: slugBad ? '#b42318' : '#e8e3e0', slugPreview: sl.preview,
+      strengthBars, strengthLabel: !pw ? 'Use at least 10 characters with letters and numbers' : ['Weak', 'Weak', 'Fair', 'Good', 'Strong'][score],
+      provisionSteps, failed: s.failed, readyUrl: s.readyUrl,
+      provisionTitle: s.failed ? 'This is taking longer than usual' : s.readyUrl ? 'Your workspace is ready!' : 'Setting up your workspace…',
+      provisionNote: s.failed ? 'We’ve been alerted and will finish it for you shortly — we’ll email you as soon as it’s ready.'
+        : s.readyUrl ? 'Taking you to your sign-in page…' : 'This takes about a minute. Please keep this page open.',
+    };
+  }
+}
+
+</script>
+</body>
+</html>

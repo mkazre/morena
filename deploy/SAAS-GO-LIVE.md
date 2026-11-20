@@ -111,13 +111,7 @@ Fix every **FAIL**. Each WARN line says what it means.
 
 ## 7. Website
 
-When Claude Design delivers the pages, put them in `public/site/`, replacing the starter pages. Add this line to each page, after the design's own `site.js`:
-
-```
-<script src="/site/assets/js/site-api.js" defer></script>
-```
-
-`deploy/site-contract.md` lists the `data-*` attributes the pages must carry.
+The designed marketing site is already in `public/site/` and connected; `deploy/site-contract.md` explains how. Sign-ups are fully automatic: website form → workspace created → free trial → PayFast invoice when the trial ends. Plan prices, limits and modules on the website come live from Console → Packages, so edit them there, not in the pages.
 
 ## 8. Mobile apps
 

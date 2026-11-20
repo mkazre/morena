@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment successful — Morena CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 20px;text-align:center;">
+    <div style="width:100%;max-width:400px;">
+      <span style="width:52px;height:52px;border-radius:50%;background:#eaf3ee;color:#2f7d5a;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 20px;">✓</span>
+      <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;margin:0 0 10px;">Payment successful</h1>
+      <p style="font-size:14.5px;color:#6b6660;line-height:1.6;margin:0 0 22px;">Thanks — your subscription is active. A receipt has been sent to your email.</p>
+      <a href="#" style="background:#7a1528;color:#fff;font:700 14.5px 'Plus Jakarta Sans';padding:12px 22px;border-radius:9px;display:inline-block;">Go to your workspace</a>
+    </div>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+</body>
+</html>

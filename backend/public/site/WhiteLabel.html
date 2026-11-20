@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>White-label & Mobile — Morena CRM</title>
+<meta name="description" content="Your agency's logo and colours, carried through the web app, reports, digital cards and a mobile app at yourname.morenacrm.co.za.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:#faf8f6; color:#1c1a19; }
+  a { color:#7a1528; text-decoration:none; }
+  a:hover { color:#561020; }
+  * { box-sizing:border-box; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+
+  <main style="flex:1;">
+    <section style="max-width:1280px;margin:0 auto;padding:64px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.85fr);gap:48px;align-items:center;">
+      <div>
+        <h1 style="font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.02em;margin:0 0 16px;">Your brand, your app.</h1>
+        <p style="font-size:16px;color:#4a4540;line-height:1.6;margin:0 0 24px;max-width:460px;">
+          Every agency gets a fully re-themed workspace — web app, client reports, digital cards and the mobile app —
+          hosted at yourname.morenacrm.co.za, never ours.
+        </p>
+        <div style="display:flex;gap:8px;margin-bottom:24px;">
+          <sc-for list="{{ brandSwatches }}" as="b" hint-placeholder-count="3">
+            <button type="button" onclick="{{ b.selectFn }}" style="width:52px;height:52px;border-radius:12px;background:{{ b.color }};border:3px solid {{ b.border }};cursor:pointer;"></button>
+          </sc-for>
+        </div>
+        <a href="SignUp.html" style="background:#7a1528;color:#fff;font:700 15px 'Plus Jakarta Sans';padding:13px 22px;border-radius:10px;display:inline-block;">Start free trial</a>
+      </div>
+      <div style="display:flex;justify-content:center;">
+        <div style="width:200px;height:410px;border-radius:34px;background:#1c1a19;padding:9px;box-shadow:0 24px 50px rgba(20,23,31,0.25);">
+          <div style="width:100%;height:100%;border-radius:26px;overflow:hidden;background:#fff;">
+            <div style="height:110px;background:{{ activeBrand.color }};padding:16px 14px;color:#fff;">
+              <div style="font-size:9px;opacity:0.85;font-weight:600;">{{ activeBrand.name }}</div>
+              <div style="font-size:15px;font-weight:800;margin-top:20px;">Good morning</div>
+            </div>
+            <div style="padding:14px;display:flex;flex-direction:column;gap:9px;">
+              <sc-for list="{{ phoneRows }}" as="row" hint-placeholder-count="3">
+                <div style="background:#f1ede9;border-radius:8px;padding:10px;font-size:10px;font-weight:700;">{{ row.label }}<div style="font-size:12px;color:{{ activeBrand.color }};margin-top:3px;">{{ row.value }}</div></div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="max-width:1120px;margin:0 auto;padding:40px 20px 72px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;">
+        <sc-for list="{{ whiteLabelAreas }}" as="w" hint-placeholder-count="4">
+          <div style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:24px;">
+            <h3 style="font-size:15px;font-weight:700;margin:0 0 8px;">{{ w.title }}</h3>
+            <p style="font-size:13.5px;color:#6b6660;line-height:1.55;margin:0;">{{ w.body }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background:#1c1a19;padding:64px 20px;">
+      <div style="max-width:1120px;margin:0 auto;text-align:center;">
+        <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 16px;">iOS, Android, and your own branded app</h2>
+        <p style="font-size:15px;color:#c9c2bc;max-width:600px;margin:0 auto 32px;">Every agency gets our apps re-themed to their logo and colours. Larger agencies can add their own listing on the App Store and Google Play under their own name.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:760px;margin:0 auto;">
+          <sc-for list="{{ mobileTiers }}" as="t" hint-placeholder-count="2">
+            <div style="background:#26201e;border:1px solid #3a3230;border-radius:14px;padding:22px;text-align:left;">
+              <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:6px;">{{ t.title }}</div>
+              <div style="font-size:13px;color:#c9c2bc;line-height:1.5;">{{ t.body }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="background:#7a1528;padding:60px 20px;text-align:center;">
+      <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 12px;">See your own brand in the app</h2>
+      <p style="font-size:15px;color:#f3dbe0;margin:0 0 24px;">We'll set up a trial workspace with your logo and colours during onboarding.</p>
+      <a href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;display:inline-block;">Start free trial</a>
+    </section>
+  </main>
+
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { activeBrandKey: 'a' };
+  brandData = {
+    a: { name:'RIVONIA PROPERTIES', color:'#7a1528' },
+    b: { name:'ATLAS REALTY', color:'#166534' },
+    c: { name:'HARBOUR HOMES', color:'#6D28D9' },
+  };
+  renderVals() {
+    const brandKeys = Object.keys(this.brandData);
+    return {
+      activeBrand: this.brandData[this.state.activeBrandKey],
+      brandSwatches: brandKeys.map(k => ({
+        selectFn: () => this.setState({ activeBrandKey: k }),
+        color: this.brandData[k].color,
+        border: k === this.state.activeBrandKey ? '#1c1a19' : 'transparent',
+      })),
+      phoneRows: [
+        { label:'TODAY', value:'3 viewings scheduled' },
+        { label:'COMMISSION MTD', value:'R68,400' },
+        { label:'NEW LEADS', value:'5 this week' },
+      ],
+      whiteLabelAreas: [
+        { title:'Web app', body:'Logo, colours and workspace name appear across every screen, every agent sees.' },
+        { title:'Client reports', body:'Property Insights reports and invoices carry your branding, not ours.' },
+        { title:'Digital business cards', body:'Every agent\u2019s card is themed to the agency, with QR and WhatsApp built in.' },
+        { title:'Emails', body:'Notifications, invites and reminders send from your agency\u2019s name.' },
+      ],
+      mobileTiers: [
+        { title:'Included — re-themed app', body:'Our iOS and Android apps pick up your logo and colours automatically, no extra cost.' },
+        { title:'Premium — your own branded app', body:'A dedicated build under your own name on the App Store and Google Play.' },
+      ],
+    };
+  }
+}
+
+</script>
+</body>
+</html>

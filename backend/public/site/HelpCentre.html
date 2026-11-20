@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help Centre — Morena CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}input:focus{outline:2px solid rgba(122,21,40,.18);border-color:#c23552}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;">
+    <section style="max-width:700px;margin:0 auto;padding:64px 20px 32px;text-align:center;">
+      <h1 style="font-size:clamp(28px,4.5vw,40px);font-weight:800;letter-spacing:-0.02em;margin:0 0 20px;">How can we help?</h1>
+      <input type="search" placeholder="Search guides and setup docs…" style="width:100%;padding:13px 16px;border:1px solid #e8e3e0;border-radius:10px;font:500 14.5px 'Plus Jakarta Sans';">
+    </section>
+    <section style="max-width:1120px;margin:0 auto;padding:0 20px 72px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;">
+        <sc-for list="{{ categories }}" as="c" hint-placeholder-count="6">
+          <a href="#" style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;display:block;" style-hover="border-color:#7a1528;">
+            <div style="font-size:14.5px;font-weight:700;margin-bottom:6px;">{{ c.title }}</div>
+            <div style="font-size:12.5px;color:#6b6660;">{{ c.count }} articles</div>
+          </a>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return { categories: [
+      { title:'Getting started', count:12 },
+      { title:'Sales & Pipeline', count:9 },
+      { title:'Property Insights', count:7 },
+      { title:'Rentals & Trust', count:8 },
+      { title:'Accounting & Payroll', count:11 },
+      { title:'Billing & plans', count:6 },
+    ] };
+  }
+}
+
+</script>
+</body>
+</html>

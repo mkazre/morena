@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Morena CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:#faf8f6; color:#1c1a19; }
+  a { color:#7a1528; text-decoration:none; }
+  a:hover { color:#561020; }
+  * { box-sizing:border-box; }
+  input:focus { outline:2px solid rgba(122,21,40,.18); border-color:#c23552; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+
+  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 20px;">
+    <div style="width:100%;max-width:420px;">
+      <h1 style="font-size:28px;font-weight:800;letter-spacing:-0.02em;margin:0 0 8px;text-align:center;">Find your workspace</h1>
+      <p style="font-size:14.5px;color:#6b6660;margin:0 0 28px;text-align:center;">Enter your work email and we'll email you a link to your agency's workspace.</p>
+
+      <sc-if value="{{ step === 'email' }}" hint-placeholder-val="{{ true }}">
+        <form data-api="find-workspace" data-handled-by-page onsubmit="{{ onFindWorkspace }}" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
+          <div class="field" style="margin-bottom:16px;">
+            <label for="work-email" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Work email</label>
+            <input id="work-email" name="email" value="{{ email }}" onChange="{{ onEmail }}" type="email" autocomplete="email" required placeholder="you@agency.co.za" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
+            <div style="font-size:12px;color:#b42318;margin-top:5px;">{{ emailError }}</div>
+          </div>
+          <button type="submit" disabled="{{ busy }}" style="width:100%;background:#7a1528;color:#fff;font:700 14.5px 'Plus Jakarta Sans';padding:12px;border:0;border-radius:9px;cursor:pointer;">{{ continueLabel }}</button>
+        </form>
+        <p style="text-align:center;font-size:13.5px;color:#6b6660;margin-top:18px;">
+          Know your workspace address? <a href="#" onclick="{{ onDirectAddress }}">Enter it directly</a>
+        </p>
+      </sc-if>
+
+      <sc-if value="{{ step === 'results' }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;text-align:center;">
+          <div style="font-size:30px;margin-bottom:8px;">✉️</div>
+          <div style="font-size:17px;font-weight:800;margin-bottom:6px;">Check your email</div>
+          <div style="font-size:13.5px;color:#6b6660;line-height:1.6;">If <strong style="color:#1c1a19;">{{ enteredEmail }}</strong> belongs to a workspace, we've emailed you the link to sign in. It can take a minute — check spam too.</div>
+          <button type="button" onclick="{{ onBackToEmail }}" style="margin-top:16px;background:none;border:0;font:600 13px 'Plus Jakarta Sans';color:#6b6660;cursor:pointer;">← Try a different email</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ step === 'address' }}" hint-placeholder-val="{{ false }}">
+        <form onsubmit="{{ onGo }}" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
+          <div class="field" style="margin-bottom:16px;">
+            <label for="ws-addr" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Workspace address</label>
+            <div style="display:flex;align-items:center;border:1px solid #e8e3e0;border-radius:9px;overflow:hidden;">
+              <input id="ws-addr" name="slug" value="{{ slug }}" onChange="{{ onSlug }}" type="text" autocapitalize="off" spellcheck="false" placeholder="yourname" style="flex:1;min-width:0;padding:11px 13px;border:0;font:500 14px 'Plus Jakarta Sans';">
+              <span style="padding:0 13px;color:#6b6660;font-size:13.5px;background:#f1ede9;align-self:stretch;display:flex;align-items:center;">.{{ domain }}</span>
+            </div>
+            <div role="alert" style="font-size:12px;color:#b42318;margin-top:5px;">{{ slugError }}</div>
+          </div>
+          <button type="submit" disabled="{{ busy }}" style="width:100%;background:#7a1528;color:#fff;font:700 14.5px 'Plus Jakarta Sans';padding:12px;border:0;border-radius:9px;cursor:pointer;">{{ continueLabel }}</button>
+          <button type="button" onclick="{{ onBackToEmail }}" style="width:100%;background:none;border:0;font:600 13px 'Plus Jakarta Sans';color:#6b6660;margin-top:10px;cursor:pointer;">← Back</button>
+        </form>
+      </sc-if>
+
+      <p style="text-align:center;font-size:13.5px;color:#6b6660;margin-top:22px;">New to Morena CRM? <a href="SignUp.html">Start a free trial</a></p>
+    </div>
+  </main>
+
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { step: 'email', email: '', enteredEmail: '', emailError: '', slug: '', slugError: '', busy: false, domain: '' };
+
+  componentDidMount() {
+    this.setState({ domain: location.host.replace(/^www\./, '') });
+    if (window.MCRM.param('address') !== null) this.setState({ step: 'address' });
+  }
+
+  // Emails the workspace link(s): addresses are never shown on screen, so nobody can check who is a customer.
+  onFindWorkspace = async (e) => {
+    e.preventDefault();
+    const email = this.state.email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(email)) { this.setState({ emailError: 'Enter your work email address.' }); return; }
+    this.setState({ busy: true, emailError: '' });
+    try {
+      await window.MCRM.api('find-workspace', { method: 'POST', body: { email } });
+      this.setState({ step: 'results', enteredEmail: email, busy: false });
+    } catch (err) {
+      this.setState({ busy: false, emailError: (err.errors && err.errors.email && err.errors.email[0]) || err.message });
+    }
+  };
+
+  // "youragency" → https://youragency.<domain>/auth/Login.html
+  onGo = async (e) => {
+    e.preventDefault();
+    const slug = window.MCRM.slugify(this.state.slug.replace(/\..*$/, ''));
+    if (slug.length < 3) { this.setState({ slugError: 'Enter your workspace address, e.g. youragency' }); return; }
+    this.setState({ busy: true, slugError: '' });
+    try {
+      const w = await window.MCRM.api('workspace/' + encodeURIComponent(slug));
+      location.href = w.url + 'auth/Login.html';
+    } catch (err) {
+      this.setState({ busy: false, slugError: err.status === 404 ? 'There is no workspace at ' + slug + '.' + this.state.domain + '. Check the address, or use your email instead.' : err.message });
+    }
+  };
+
+  renderVals() {
+    const s = this.state;
+    return {
+      step: s.step, email: s.email, enteredEmail: s.enteredEmail, emailError: s.emailError, slug: s.slug, slugError: s.slugError,
+      domain: s.domain, busy: s.busy, continueLabel: s.busy ? 'One moment…' : 'Continue',
+      onEmail: (e) => this.setState({ email: e.target.value, emailError: '' }),
+      onSlug: (e) => this.setState({ slug: e.target.value.toLowerCase(), slugError: '' }),
+      onFindWorkspace: this.onFindWorkspace, onGo: this.onGo,
+      onDirectAddress: (e) => { e.preventDefault(); this.setState({ step: 'address' }); },
+      onBackToEmail: () => this.setState({ step: 'email', busy: false }),
+    };
+  }
+}
+
+</script>
+</body>
+</html>

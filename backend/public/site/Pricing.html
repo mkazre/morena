@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing — Morena CRM</title>
+<meta name="description" content="Simple, per-agent pricing for South African estate agencies. Monthly or annual, with a full module and limits comparison.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:#faf8f6; color:#1c1a19; -webkit-font-smoothing:antialiased; }
+  a { color:#7a1528; text-decoration:none; }
+  a:hover { color:#561020; }
+  * { box-sizing:border-box; }
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+
+  <main style="flex:1;">
+    <section style="max-width:900px;margin:0 auto;padding:64px 20px 20px;text-align:center;">
+      <h1 style="font-size:clamp(32px,4.5vw,46px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Simple pricing for every agency.</h1>
+      <p style="font-size:17px;color:#4a4540;margin:0 0 32px;">One price per agency, VAT included. Every plan starts with a {{ trialDays }}-day free trial — no card needed.</p>
+
+      <div style="display:inline-flex;background:#f1ede9;border-radius:999px;padding:4px;gap:4px;margin-bottom:8px;">
+        <button type="button" onclick="{{ setMonthly }}" style="font:700 13.5px 'Plus Jakarta Sans';padding:9px 20px;border-radius:999px;border:0;cursor:pointer;background:{{ monthlyBg }};color:{{ monthlyColor }};">Monthly</button>
+        <button type="button" onclick="{{ setAnnual }}" style="font:700 13.5px 'Plus Jakarta Sans';padding:9px 20px;border-radius:999px;border:0;cursor:pointer;background:{{ annualBg }};color:{{ annualColor }};">{{ annualLabel }}</button>
+      </div>
+    </section>
+
+    <section style="max-width:1120px;margin:0 auto;padding:20px 20px 72px;">
+      <div data-plans style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
+        <sc-for list="{{ plans }}" as="p" hint-placeholder-count="3">
+          <div data-plan-card style="background:{{ p.bg }};border:2px solid {{ p.border }};border-radius:18px;padding:30px 26px;position:relative;display:flex;flex-direction:column;">
+            <sc-if value="{{ p.popular }}" hint-placeholder-val="{{ false }}">
+              <span style="position:absolute;top:-12px;left:26px;background:#7a1528;color:#fff;font:700 11px 'Plus Jakarta Sans';padding:5px 12px;border-radius:999px;">Most popular</span>
+            </sc-if>
+            <div data-bind="name" style="font-size:15px;font-weight:700;color:{{ p.labelColor }};margin-bottom:4px;">{{ p.name }}</div>
+            <div data-bind="tagline" style="font-size:13px;color:#6b6660;margin-bottom:18px;">{{ p.tagline }}</div>
+            <div style="margin-bottom:4px;">
+              <span data-bind="price_monthly" style="font-size:36px;font-weight:800;">{{ p.price }}</span>
+              <span style="font-size:14px;font-weight:600;color:#6b6660;">{{ p.unit }}</span>
+            </div>
+            <div style="font-size:12.5px;color:#6b6660;margin-bottom:22px;">{{ p.billedNote }}</div>
+            <ul style="margin:0 0 26px;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;flex:1;">
+              <sc-for list="{{ p.features }}" as="f" hint-placeholder-count="5">
+                <li style="font-size:13.5px;color:#1c1a19;display:flex;gap:8px;"><span style="color:#2f7d5a;flex-shrink:0;">✓</span>{{ f }}</li>
+              </sc-for>
+            </ul>
+            <a data-plan-cta href="{{ p.href }}" style="text-align:center;background:{{ p.ctaBg }};color:{{ p.ctaColor }};font:700 14px 'Plus Jakarta Sans';padding:12px;border-radius:9px;">{{ p.ctaLabel }}</a>
+          </div>
+        </sc-for>
+      </div>
+      <p style="text-align:center;font-size:13.5px;color:#6b6660;margin-top:24px;">All prices include 15% VAT. Running a franchise group or need something bigger? <a href="BookDemo.html">Talk to sales</a>.</p>
+    </section>
+
+    <!-- COMPARISON TABLE -->
+    <section style="max-width:1120px;margin:0 auto;padding:0 20px 72px;">
+      <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;text-align:center;margin:0 0 32px;">Compare modules & limits</h2>
+      <div style="overflow-x:auto;border:1px solid #e8e3e0;border-radius:14px;background:#fff;">
+        <table style="width:100%;border-collapse:collapse;font-size:13.5px;min-width:600px;">
+          <thead>
+            <tr>
+              <th style="text-align:left;padding:14px 18px;color:#6b6660;font-size:11.5px;text-transform:uppercase;letter-spacing:0.03em;background:#f1ede9;">Feature</th>
+              <sc-for list="{{ plans }}" as="p" hint-placeholder-count="3">
+                <th style="text-align:center;padding:14px 18px;color:#1c1a19;font-weight:700;background:#f1ede9;white-space:nowrap;">{{ p.name }}</th>
+              </sc-for>
+            </tr>
+          </thead>
+          <tbody data-bind="modules">
+            <sc-for list="{{ comparisonRows }}" as="row" hint-placeholder-count="10">
+              <tr data-plan-row>
+                <td style="padding:12px 18px;border-top:1px solid #f1ede9;font-weight:600;">{{ row.label }}</td>
+                <sc-for list="{{ row.cells }}" as="c" hint-placeholder-count="3">
+                  <td style="padding:12px 18px;border-top:1px solid #f1ede9;text-align:center;color:{{ c.color }};font-weight:600;">{{ c.value }}</td>
+                </sc-for>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ADD-ONS -->
+    <section style="background:#f1ede9;padding:56px 20px;">
+      <div style="max-width:1120px;margin:0 auto;">
+        <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;text-align:center;margin:0 0 28px;">Add-ons</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+          <sc-for list="{{ addons }}" as="a" hint-placeholder-count="4">
+            <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:20px;">
+              <div style="font-size:14px;font-weight:700;margin-bottom:6px;">{{ a.name }}</div>
+              <div style="font-size:13px;color:#6b6660;margin-bottom:12px;">{{ a.desc }}</div>
+              <div style="font-size:15px;font-weight:700;color:#7a1528;">{{ a.price }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section style="max-width:760px;margin:0 auto;padding:72px 20px;">
+      <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;text-align:center;margin:0 0 28px;">Pricing questions</h2>
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="5">
+          <div style="border-bottom:1px solid #e8e3e0;">
+            <button type="button" onclick="{{ f.toggle }}" style="width:100%;text-align:left;background:none;border:0;padding:18px 4px;font:700 14.5px 'Plus Jakarta Sans';color:#1c1a19;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              {{ f.q }}
+              <span style="flex-shrink:0;color:#6b6660;">{{ f.sign }}</span>
+            </button>
+            <sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}">
+              <p style="margin:0 0 18px;padding:0 4px;font-size:14px;color:#4a4540;line-height:1.6;">{{ f.a }}</p>
+            </sc-if>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background:#7a1528;padding:60px 20px;text-align:center;">
+      <h2 style="font-size:28px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 12px;">Ready to see it on your own listings?</h2>
+      <p style="font-size:15px;color:#f3dbe0;margin:0 0 24px;">14-day free trial — no card needed.</p>
+      <a href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;display:inline-block;">Start free trial</a>
+    </section>
+  </main>
+
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { cycle: 'monthly', openFaq: 0, d: null };
+
+  componentDidMount() {
+    window.MCRM.plans().then((d) => this.setState({ d })).catch(() => {});
+    if (window.MCRM.param('cycle') === 'annual') this.setState({ cycle: 'annual' });
+  }
+
+  faqData = [
+    { q: 'What happens after the free trial?', a: 'Pick a plan and pay your first invoice securely with PayFast — your card is saved so later months renew automatically. If an invoice stays unpaid, your workspace becomes read-only after 7 days; your data is always kept safe and everything opens again the moment it is paid.' },
+    { q: 'Is pricing per agent or per agency?', a: 'Per agency: one price per plan, with a number of users included. Need more people? Add extra users at any time from Billing.' },
+    { q: 'Can I switch plans later?', a: 'Yes — upgrade or downgrade any time from Billing in your workspace. You only pay (or are credited) the difference for the rest of the period.' },
+    { q: 'Do prices include VAT?', a: 'Yes. All prices are in rand and include 15% VAT; you get a proper tax invoice every time.' },
+    { q: 'What if we are a large group or franchise?', a: 'Talk to our sales team about the Enterprise plan: unlimited users and branches, onboarding and volume pricing.' },
+  ];
+
+  renderVals() {
+    const M = window.MCRM;
+    const s = this.state;
+    const d = s.d;
+    const annual = s.cycle === 'annual';
+    const lim = (v, unit) => (v == null ? 'Unlimited' : Number(v).toLocaleString('en-ZA') + (unit || ''));
+    const plans = d ? d.plans : [];
+    const shown = plans.map((p, i) => {
+      const prev = i > 0 ? plans[i - 1] : null;
+      const extra = p.modules.filter((m) => m.key !== 'core' && !(prev && prev.modules.some((x) => x.key === m.key))).map((m) => m.label);
+      const features = [lim(p.limits.users) + ' users · ' + lim(p.limits.branches) + ' branch' + (p.limits.branches === 1 ? '' : 'es'),
+        lim(p.limits.listings) + ' active listings · ' + lim(p.limits.storage_gb, ' GB') + ' storage',
+        ...(prev ? ['Everything in ' + prev.name] : []), ...extra.slice(0, prev ? 5 : 6)];
+      return { name: p.name, tagline: p.tagline, popular: !!p.featured, features,
+        price: M.R(annual ? p.price_annual : p.price_monthly), unit: annual ? ' / year' : ' / month',
+        billedNote: annual ? 'billed yearly · ' + M.R(p.price_annual / 12) + ' a month' : 'billed monthly · VAT included',
+        bg: p.featured ? '#fbeef1' : '#fff', border: p.featured ? '#7a1528' : '#e8e3e0', labelColor: p.featured ? '#7a1528' : '#6b6660',
+        ctaBg: p.featured ? '#7a1528' : '#f1ede9', ctaColor: p.featured ? '#fff' : '#1c1a19', ctaLabel: 'Start free trial',
+        href: 'SignUp.html?plan=' + encodeURIComponent(p.key) + '&cycle=' + s.cycle };
+    });
+    const enterprise = { name: 'Enterprise', tagline: 'Groups and franchises', popular: false, price: 'Custom', unit: '', billedNote: 'volume pricing',
+      features: ['Everything in ' + (plans.length ? plans[plans.length - 1].name : 'Pro'), 'Unlimited users and branches', 'Dedicated onboarding', 'Branded mobile app option', 'Priority support'],
+      bg: '#fff', border: '#e8e3e0', labelColor: '#6b6660', ctaBg: '#f1ede9', ctaColor: '#1c1a19', ctaLabel: 'Talk to sales', href: 'BookDemo.html' };
+    const cols = d ? [...shown, enterprise] : [];
+    const limitRows = [['users', 'Users', ''], ['branches', 'Branches', ''], ['listings', 'Active listings', ''], ['storage_gb', 'Document storage', ' GB'], ['insight_reports', 'Property Insights reports / month', '']]
+      .map(([k, label, unit]) => ({ label, cells: [...plans.map((p) => ({ value: lim(p.limits[k], unit), color: '#1c1a19' })), { value: 'Unlimited', color: '#1c1a19' }] }));
+    const moduleRows = d ? d.modules.filter((m) => m.key !== 'core').map((m) => ({ label: m.label,
+      cells: [...plans.map((p) => (p.modules.some((x) => x.key === m.key) ? { value: '✓', color: '#2f7d5a' } : { value: '—', color: '#a39d97' })), { value: '✓', color: '#2f7d5a' }] })) : [];
+    const a = d ? d.addons : {};
+    const addons = d ? [
+      { name: 'Extra users', desc: 'Beyond your plan’s users', price: M.R(a.users) + ' / user / month' },
+      { name: 'Extra storage', desc: 'For documents, photos and videos', price: M.R(a.storage_gb) + ' / GB / month' },
+      { name: 'Insight reports', desc: 'More Property Insights reports each month', price: M.R(a.insight_reports) + ' / report / month' },
+      { name: 'Branded mobile app', desc: 'Your own app in the App Store and Google Play', price: 'Talk to us' },
+    ] : [];
+    return {
+      monthlyBg: !annual ? '#fff' : 'transparent', monthlyColor: !annual ? '#1c1a19' : '#6b6660',
+      annualBg: annual ? '#fff' : 'transparent', annualColor: annual ? '#1c1a19' : '#6b6660',
+      annualLabel: d && M.annualSaving(plans) > 0 ? 'Annual — save ' + M.annualSaving(plans) + '%' : 'Annual',
+      trialDays: d ? d.trial_days : 14,
+      setMonthly: () => this.setState({ cycle: 'monthly' }), setAnnual: () => this.setState({ cycle: 'annual' }),
+      plans: cols, comparisonRows: [...limitRows, ...moduleRows], addons,
+      faqs: this.faqData.map((f, i) => ({ ...f, open: s.openFaq === i, sign: s.openFaq === i ? '–' : '+', toggle: () => this.setState({ openFaq: s.openFaq === i ? -1 : i }) })),
+    };
+  }
+}
+
+</script>
+</body>
+</html>

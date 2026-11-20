@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<script src="./site-platform.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cookie Policy — Morena CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;max-width:760px;margin:0 auto;padding:56px 20px 72px;">
+    <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.02em;margin:0 0 6px;">Cookie Policy</h1>
+    <p style="font-size:13px;color:#6b6660;margin:0 0 32px;">Last updated: 1 November 2026 · POPIA-aligned consent</p>
+    <sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
+      <section style="margin-bottom:28px;">
+        <h2 style="font-size:17px;font-weight:700;margin:0 0 10px;">{{ s.title }}</h2>
+        <p style="font-size:14.5px;line-height:1.7;color:#2c2926;margin:0;">{{ s.body }}</p>
+      </section>
+    </sc-for>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    return { sections: [
+      { title:'1. Essential cookies', body:'Used to keep you signed in and remember your workspace. These cannot be disabled, as the site won\u2019t function without them.' },
+      { title:'2. Analytics cookies', body:'Used only with your consent, to understand how visitors use the site so we can improve it.' },
+      { title:'3. Managing your consent', body:'You can change your preference at any time using the cookie banner, or in your browser settings.' },
+      { title:'4. Third parties', body:'We do not share cookie data with third parties for advertising purposes.' },
+    ] };
+  }
+}
+
+</script>
+</body>
+</html>
