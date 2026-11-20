@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/branding/theme.css">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/ui.css">
+  <link rel="manifest" href="/branding/manifest.webmanifest">
+  <meta name="theme-color" content="#7a1528">
+  <link rel="apple-touch-icon" href="/branding/icon?s=180">
+  <link rel="icon" type="image/png" href="/branding/icon?s=192">
+  <style>body{margin:0} a{color:var(--maroon);text-decoration:none} a:hover{color:var(--maroon-dark)}</style>
+  <script src="../assets/logo-scale.js"></script>
+</helmet>
+<div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
+  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+    <nav style="flex:1;padding:16px 12px;overflow-y:auto">
+      <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
+        <div style="margin-bottom:18px">
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
+            <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+    </div>
+  </aside>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+    <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
+      <div style="font-size:13px;color:#6b6660;font-weight:500">Sales / <span style="color:#1c1a19;font-weight:700">Lead routing</span></div>
+      <div class="btn-row"><button class="btn btn-primary" onClick="{{ onAdd }}">+ Add rule</button></div>
+    </header>
+    <main style="flex:1;padding:28px 32px;min-width:0">
+<div class="page-head">
+  <div><h1>Lead routing</h1><p>New leads that nobody picked up — from your website, business cards, the valuation widget and imports — go straight to an agent. The first matching rule wins; agents take turns.</p></div>
+</div>
+
+<sc-if value="{{ warn.show }}"><div class="card" style="margin-bottom:16px;background:#fbf3e3;border-color:#c07c1e;color:#7a4b10"><strong>{{ warn.text }}</strong></div></sc-if>
+
+<div class="card flush">
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Order</th><th>Rule</th><th>Sources</th><th>Areas</th><th>Agents (in turn)</th><th class="num">Leads given</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <sc-for list="{{ rules }}" as="r"><tr>
+        <td>{{ r.priority }}</td><td class="strong">{{ r.name }}</td><td class="small">{{ r.sources }}</td><td class="small">{{ r.areas }}</td>
+        <td class="small">{{ r.agents }}</td><td class="num">{{ r.count }}</td><td><span style="{{ r.badge }}">{{ r.status }}</span></td>
+        <td class="num"><div class="btn-row" style="justify-content:flex-end"><button class="btn btn-sm" onClick="{{ r.onEdit }}">Edit</button><button class="btn btn-sm btn-danger" onClick="{{ r.onDelete }}">Delete</button></div></td>
+      </tr></sc-for>
+      <sc-if value="{{ empty }}"><tr><td colspan="8" class="empty">No rules yet — new leads stay unassigned until someone picks them up. Add a rule such as “Website leads → all sales agents in turn”.</td></tr></sc-if>
+    </tbody>
+  </table></div>
+</div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { navSections: [], d: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('lead-routing', ['admin']));
+    this.load();
+  }
+
+  load = async () => {
+    const d = await this.app.run(() => this.app.api('/automations/lead-routing'));
+    if (d) this.setState({ d });
+  };
+
+  edit = async (r) => {
+    const d = this.state.d;
+    const out = await this.app.form({ title: r ? 'Edit rule' : 'New routing rule', submitLabel: 'Save', wide: true,
+      intro: 'Leave sources or areas empty to match everything. Areas match words in the enquiry, e.g. Garsfontein, Moreleta Park.',
+      fields: [
+        { name: 'name', label: 'Rule name', value: r ? r.name : '', required: true, half: true },
+        { name: 'priority', label: 'Order (lower runs first)', type: 'number', value: r ? r.priority : 10, half: true },
+        { name: 'sources', label: 'Lead sources', type: 'checks', value: r ? r.sources || [] : [], options: Object.entries(d.sources).map(([value, label]) => ({ value, label })) },
+        { name: 'areas', label: 'Areas (comma-separated)', value: r && r.areas ? r.areas.join(', ') : '' },
+        { name: 'agent_ids', label: 'Agents who take turns', type: 'checks', value: r ? r.agent_ids : [], required: true,
+          options: d.agents.map((a) => ({ value: a.id, label: a.name + (a.active ? '' : ' (suspended)') })) },
+        { name: 'active', label: 'Rule is on', type: 'checkbox', value: r ? r.active : true },
+      ],
+      onSubmit: (v) => this.app.api('/automations/lead-routing' + (r ? '/' + r.id : ''), { method: r ? 'PUT' : 'POST',
+        body: { ...v, priority: +v.priority || 10, areas: String(v.areas || '').split(',').map((x) => x.trim()).filter(Boolean),
+          sources: v.sources || [], agent_ids: (v.agent_ids || []).map(Number) } }) });
+    if (out) { this.app.toast('Rule saved'); this.load(); }
+  };
+
+  onAdd = () => this.edit(null);
+
+  renderVals() {
+    const app = this.app;
+    const d = this.state.d;
+    const base = { ...(app ? app.shellVals(this.state) : {}), onAdd: this.onAdd };
+    if (!d || !app) return { ...base, rules: [], empty: false, warn: {} };
+    const agent = (id) => (d.agents.find((a) => a.id === id) || {}).name || 'Agent #' + id;
+    return {
+      ...base, empty: !d.data.length,
+      warn: { show: d.unassigned_7d > 0, text: d.unassigned_7d + ' lead' + (d.unassigned_7d === 1 ? ' was' : 's were') + ' left unassigned in the last 7 days.' },
+      rules: d.data.map((r) => ({ priority: r.priority, name: r.name, count: r.assigned_count,
+        sources: r.sources ? r.sources.map((s) => d.sources[s] || s).join(', ') : 'Any', areas: r.areas ? r.areas.join(', ') : 'Anywhere',
+        agents: r.agent_ids.map(agent).join(' → '), status: r.active ? 'On' : 'Off', badge: app.badge(r.active ? 'ok' : 'muted'),
+        onEdit: () => this.edit(r),
+        onDelete: async () => { if (window.confirm('Delete "' + r.name + '"? New leads will no longer be given out by this rule.')) { await app.run(() => app.api('/automations/lead-routing/' + r.id, { method: 'DELETE' }), 'Rule deleted'); this.load(); } } })),
+    };
+  }
+}
+</script>
+</body>
+</html>

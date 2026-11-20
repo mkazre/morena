@@ -493,6 +493,21 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
           if (String(o.value) === String(f.value ?? '')) opt.selected = true;
           input.appendChild(opt);
         }
+      } else if (type === 'checks') { // several tick boxes → array of the ticked values
+        input = document.createElement('div');
+        input.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 16px;padding:4px 0';
+        for (const o of f.options || []) {
+          const l = document.createElement('label');
+          l.style.cssText = 'display:flex;align-items:center;gap:6px;font-size:13px';
+          const c = document.createElement('input');
+          c.type = 'checkbox';
+          c.value = o.value;
+          if (typeof o.value === 'number') c.dataset.num = '1';
+          c.checked = (f.value || []).map(String).includes(String(o.value));
+          l.appendChild(c);
+          l.appendChild(document.createTextNode(o.label));
+          input.appendChild(l);
+        }
       } else if (type === 'textarea' || type === 'lines') {
         input = document.createElement('textarea');
         input.rows = f.rows || 4;
@@ -517,7 +532,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
         const l = document.createElement('label');
         l.style.cssText = css.label;
         l.textContent = f.label + (f.required ? ' *' : '');
-        input.style.cssText = css.input;
+        if (type !== 'checks') input.style.cssText = css.input;
         wrap.appendChild(l);
         wrap.appendChild(input);
       }
@@ -564,7 +579,8 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
       let missing = false;
       for (const [name, { el, f }] of Object.entries(inputs)) {
         const t = f.type || 'text';
-        let v = t === 'checkbox' ? el.checked : t === 'file' ? (f.multiple ? (el.files.length ? [...el.files] : null) : (el.files[0] || null))
+        let v = t === 'checks' ? [...el.querySelectorAll('input:checked')].map((c) => (c.dataset.num ? Number(c.value) : c.value))
+          : t === 'checkbox' ? el.checked : t === 'file' ? (f.multiple ? (el.files.length ? [...el.files] : null) : (el.files[0] || null))
           : t === 'lines' ? el.value.split('\n').map((s) => s.trim()).filter(Boolean)
           : t === 'number' ? (el.value === '' ? null : Number(el.value)) : el.value.trim();
         if (v === '' ) v = null;

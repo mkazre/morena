@@ -456,6 +456,11 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::post('billing/cancel', [\App\Platform\Http\Controllers\BillingController::class, 'cancel']);
             Route::get('billing/invoices/{id}', [\App\Platform\Http\Controllers\BillingController::class, 'invoice'])->whereNumber('id');
             Route::get('users', [V1\UserController::class, 'index']);
+            // Lead routing rules (automation module)
+            Route::get('automations/lead-routing', [V1\LeadRoutingController::class, 'index']);
+            Route::post('automations/lead-routing', [V1\LeadRoutingController::class, 'store']);
+            Route::put('automations/lead-routing/{rule}', [V1\LeadRoutingController::class, 'update']);
+            Route::delete('automations/lead-routing/{rule}', [V1\LeadRoutingController::class, 'destroy']);
             Route::post('users/invite', [V1\UserController::class, 'invite']);
             Route::put('users/{user}/role', [V1\UserController::class, 'updateRole']);
             Route::put('settings', [V1\SettingsController::class, 'update']);

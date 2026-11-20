@@ -51,6 +51,6 @@ return [
 
     'mobile' => ['label' => 'Mobile app', 'about' => 'The iOS and Android app in your colours.'],
     'ai' => ['label' => 'AI assistant', 'about' => 'Drafts listings, emails and WhatsApps; summarises deals and leads.', 'api' => ['ai']],
-    'automation' => ['label' => 'Automation', 'about' => 'Lead routing rules, journeys and workflows.', 'api' => ['automations']],
+    'automation' => ['label' => 'Automation', 'about' => 'Lead routing rules, journeys and workflows.', 'api' => ['automations'], 'nav' => ['lead-routing']],
     'api' => ['label' => 'Open API & webhooks', 'about' => 'API keys and webhooks for your own systems.', 'api' => ['developer']],
 ];

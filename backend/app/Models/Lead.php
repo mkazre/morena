@@ -12,6 +12,9 @@ class Lead extends Model
 
     protected $guarded = ['id'];
 
+    /** Set while creating: the agent a routing rule chose (not a column). */
+    public ?Staff $routedTo = null;
+
     public const SOURCES = [
         'referral' => 'Referral', 'website' => 'Website', 'whatsapp' => 'WhatsApp',
         'walk_in' => 'Walk-in', 'portal' => 'Portals (Property24/P24)', 'business_card' => 'Digital business card', 'valuation' => 'Home valuation (Insights)',
@@ -24,6 +27,14 @@ class Lead extends Model
 
     protected static function booted(): void
     {
+        // Unassigned new leads are routed to an agent (Sales → Lead routing), who is told straight away.
+        static::creating(fn (Lead $l) => $l->routedTo = app(\App\Services\LeadRouter::class)->assign($l));
+        static::created(function (Lead $l) {
+            if ($l->routedTo) {
+                app(\App\Services\Notifier::class)->send($l->routedTo->user_id, 'lead', 'New lead for you: '.$l->name,
+                    trim(($l->interest_description ?: '').' · '.(self::SOURCES[$l->source] ?? $l->source), ' ·'), '/sales/Leads.html?search='.rawurlencode((string) $l->name));
+            }
+        });
         static::saving(function (Lead $l) {
             if ($l->isDirty('marketing_consent') && $l->marketing_consent) {
                 $l->consent_recorded_at ??= now();

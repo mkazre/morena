@@ -1,0 +1,77 @@
+@@crumb
+Sales / Lead routing
+@@actions
+<button class="btn btn-primary" onClick="{{ onAdd }}">+ Add rule</button>
+@@body
+<div class="page-head">
+  <div><h1>Lead routing</h1><p>New leads that nobody picked up — from your website, business cards, the valuation widget and imports — go straight to an agent. The first matching rule wins; agents take turns.</p></div>
+</div>
+
+<sc-if value="{{ warn.show }}"><div class="card" style="margin-bottom:16px;background:#fbf3e3;border-color:#c07c1e;color:#7a4b10"><strong>{{ warn.text }}</strong></div></sc-if>
+
+<div class="card flush">
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Order</th><th>Rule</th><th>Sources</th><th>Areas</th><th>Agents (in turn)</th><th class="num">Leads given</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <sc-for list="{{ rules }}" as="r"><tr>
+        <td>{{ r.priority }}</td><td class="strong">{{ r.name }}</td><td class="small">{{ r.sources }}</td><td class="small">{{ r.areas }}</td>
+        <td class="small">{{ r.agents }}</td><td class="num">{{ r.count }}</td><td><span style="{{ r.badge }}">{{ r.status }}</span></td>
+        <td class="num"><div class="btn-row" style="justify-content:flex-end"><button class="btn btn-sm" onClick="{{ r.onEdit }}">Edit</button><button class="btn btn-sm btn-danger" onClick="{{ r.onDelete }}">Delete</button></div></td>
+      </tr></sc-for>
+      <sc-if value="{{ empty }}"><tr><td colspan="8" class="empty">No rules yet — new leads stay unassigned until someone picks them up. Add a rule such as “Website leads → all sales agents in turn”.</td></tr></sc-if>
+    </tbody>
+  </table></div>
+</div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [], d: null };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('lead-routing', ['admin']));
+    this.load();
+  }
+
+  load = async () => {
+    const d = await this.app.run(() => this.app.api('/automations/lead-routing'));
+    if (d) this.setState({ d });
+  };
+
+  edit = async (r) => {
+    const d = this.state.d;
+    const out = await this.app.form({ title: r ? 'Edit rule' : 'New routing rule', submitLabel: 'Save', wide: true,
+      intro: 'Leave sources or areas empty to match everything. Areas match words in the enquiry, e.g. Garsfontein, Moreleta Park.',
+      fields: [
+        { name: 'name', label: 'Rule name', value: r ? r.name : '', required: true, half: true },
+        { name: 'priority', label: 'Order (lower runs first)', type: 'number', value: r ? r.priority : 10, half: true },
+        { name: 'sources', label: 'Lead sources', type: 'checks', value: r ? r.sources || [] : [], options: Object.entries(d.sources).map(([value, label]) => ({ value, label })) },
+        { name: 'areas', label: 'Areas (comma-separated)', value: r && r.areas ? r.areas.join(', ') : '' },
+        { name: 'agent_ids', label: 'Agents who take turns', type: 'checks', value: r ? r.agent_ids : [], required: true,
+          options: d.agents.map((a) => ({ value: a.id, label: a.name + (a.active ? '' : ' (suspended)') })) },
+        { name: 'active', label: 'Rule is on', type: 'checkbox', value: r ? r.active : true },
+      ],
+      onSubmit: (v) => this.app.api('/automations/lead-routing' + (r ? '/' + r.id : ''), { method: r ? 'PUT' : 'POST',
+        body: { ...v, priority: +v.priority || 10, areas: String(v.areas || '').split(',').map((x) => x.trim()).filter(Boolean),
+          sources: v.sources || [], agent_ids: (v.agent_ids || []).map(Number) } }) });
+    if (out) { this.app.toast('Rule saved'); this.load(); }
+  };
+
+  onAdd = () => this.edit(null);
+
+  renderVals() {
+    const app = this.app;
+    const d = this.state.d;
+    const base = { ...(app ? app.shellVals(this.state) : {}), onAdd: this.onAdd };
+    if (!d || !app) return { ...base, rules: [], empty: false, warn: {} };
+    const agent = (id) => (d.agents.find((a) => a.id === id) || {}).name || 'Agent #' + id;
+    return {
+      ...base, empty: !d.data.length,
+      warn: { show: d.unassigned_7d > 0, text: d.unassigned_7d + ' lead' + (d.unassigned_7d === 1 ? ' was' : 's were') + ' left unassigned in the last 7 days.' },
+      rules: d.data.map((r) => ({ priority: r.priority, name: r.name, count: r.assigned_count,
+        sources: r.sources ? r.sources.map((s) => d.sources[s] || s).join(', ') : 'Any', areas: r.areas ? r.areas.join(', ') : 'Anywhere',
+        agents: r.agent_ids.map(agent).join(' → '), status: r.active ? 'On' : 'Off', badge: app.badge(r.active ? 'ok' : 'muted'),
+        onEdit: () => this.edit(r),
+        onDelete: async () => { if (window.confirm('Delete "' + r.name + '"? New leads will no longer be given out by this rule.')) { await app.run(() => app.api('/automations/lead-routing/' + r.id, { method: 'DELETE' }), 'Rule deleted'); this.load(); } } })),
+    };
+  }
+}

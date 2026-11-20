@@ -6,7 +6,7 @@ import { iconMask } from '../assets/icons.js';
 // Sidebar icons (Lucide line icons, tinted with the brand colours) by nav key.
 export const NAV_ICONS = {
   dashboard: 'dashboard', analytics: 'analytics', pipeline: 'pipeline', deals: 'deals', leads: 'leads', listings: 'listings',
-  commissions: 'commissions', clients: 'contacts', 'top-agents': 'trend-up', 'pipeline-settings': 'settings', 'commission-settings': 'sliders', targets: 'target',
+  commissions: 'commissions', clients: 'contacts', 'top-agents': 'trend-up', 'pipeline-settings': 'settings', 'commission-settings': 'sliders', 'lead-routing': 'leads', targets: 'target',
   staff: 'staff', contracts: 'contracts', leave: 'leave', onboarding: 'onboarding', records: 'records', 'doc-library': 'library',
   'doc-templates': 'templates', 'doc-templates-sales': 'templates', 'doc-templates-rentals': 'templates', 'doc-templates-hr': 'templates', 'doc-templates-policies': 'library', 'upload-links': 'link', retention: 'shield', courses: 'courses', certifications: 'certifications',
   users: 'user-cog', audit: 'audit', archive: 'trash', settings: 'settings', billing: 'receipt', 'get-started': 'sparkles', tasks: 'tasks', calendar: 'calendar', payslips: 'receipt', policies: 'library', tools: 'calculator', security: 'lock',
@@ -85,6 +85,7 @@ export function getNavForRole(role) {
         { key: 'cards', label: 'Agent Business Cards', href: '../sales/Cards.html' },
         { key: 'pipeline-settings', label: 'Pipeline Settings', href: '../sales/PipelineSettings.html' },
         { key: 'commission-settings', label: 'Commission Settings', href: '../sales/CommissionSettings.html' },
+        { key: 'lead-routing', label: 'Lead routing', href: '../sales/LeadRouting.html' },
       ]},
       { ...INSIGHTS_SECTION, items: [...INSIGHTS_SECTION.items, { key: 'insights-sources', label: 'Data Sources', href: '../insights/Sources.html' }] },
       { title: 'People', items: [
