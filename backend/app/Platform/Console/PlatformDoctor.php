@@ -80,7 +80,7 @@ class PlatformDoctor extends Command
         $driver = config('platform.databases.driver');
         try {
             Tenancy::creator()->exists('platform_doctor_probe');
-            $this->good('Agency databases can be managed ('.$driver.')');
+            $this->good('Agency databases can be managed ('.$driver.($driver === 'cpanel' ? ', '.\App\Platform\Database\CpanelUapiCreator::mode() : '').')');
         } catch (Throwable $e) {
             $this->bad('Agency database creator ('.$driver.'): '.$e->getMessage());
         }

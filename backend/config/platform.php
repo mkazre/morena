@@ -44,7 +44,10 @@ return [
     'cpanel' => [
         'host' => env('CPANEL_HOST'),          // https://server.example.com:2083
         'user' => env('CPANEL_USER'),          // the cPanel account name
-        'token' => env('CPANEL_API_TOKEN'),    // cPanel → Security → Manage API Tokens
+        'token' => env('CPANEL_API_TOKEN'),    // cPanel → Security → Manage API Tokens (if the host offers it)
+        'password' => env('CPANEL_PASSWORD'),  // …or the cPanel login password (UAPI Basic auth)
+        'auth' => env('CPANEL_AUTH'),          // …or "cli": the server's own uapi program, no password needed
+        'uapi_bin' => env('CPANEL_UAPI_BIN', '/usr/bin/uapi'),
     ],
 
     // Each agency's files go in tenants/{id}/ on the platform's own Bunny storage zone (or local disk).
