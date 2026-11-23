@@ -7,8 +7,9 @@ use App\Models\Insights\GeoCache;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Address ↔ map position. Uses Google or AfriGIS when their keys are set (most precise), otherwise OpenStreetMap
- * (Nominatim, free; results cached for 90 days and requests kept polite as its usage policy asks).
+ * Address ↔ map position. Uses AfriGIS or Google when their keys are set (most precise — AfriGIS is South African
+ * address data), otherwise OpenStreetMap (Nominatim, free; results cached for 90 days and requests kept polite as its
+ * usage policy asks). If a paid service fails, the free one answers instead.
  */
 class Geocoder
 {
@@ -26,7 +27,11 @@ class Geocoder
         }
 
         $google = Connector::for('google');
-        $result = $google->ready() ? $this->google($q, $google->cred('api_key')) : $this->osm($q);
+        $result = match (true) {
+            Afrigis::ready() => $this->afrigis($q),
+            $google->ready() => $this->google($q, $google->cred('api_key')),
+            default => $this->osm($q),
+        };
         if ($result === false) {
             return null; // the service didn't answer — try again next time rather than remembering a failure
         }
@@ -35,10 +40,25 @@ class Geocoder
         return $result;
     }
 
-    /** Address suggestions while typing (OpenStreetMap; South Africa only). */
+    /** Address suggestions while typing (AfriGIS when switched on, else OpenStreetMap; South Africa only). */
     public function suggest(string $q, int $limit = 6): array
     {
-        if (mb_strlen(trim($q)) < 4 || ! Connector::for('osm')->enabled) {
+        if (mb_strlen(trim($q)) < 4) {
+            return [];
+        }
+        if (Afrigis::ready()) {
+            $key = 'sug-ag:'.md5(mb_strtolower(trim($q)));
+            if ($hit = GeoCache::where('key', $key)->where('fetched_at', '>', now()->subDays(30))->first()) {
+                return $hit->result ?? [];
+            }
+            $rows = rescue(fn () => app(Afrigis::class)->suggest($q, $limit), null, report: false);
+            if ($rows !== null) {
+                GeoCache::updateOrCreate(['key' => $key], ['kind' => 'geocode', 'result' => $rows, 'fetched_at' => now()]);
+
+                return $rows;
+            }
+        }
+        if (! Connector::for('osm')->enabled) {
             return [];
         }
         $key = 'sug:'.md5(mb_strtolower(trim($q)));
@@ -57,6 +77,36 @@ class Geocoder
         GeoCache::updateOrCreate(['key' => $key], ['kind' => 'geocode', 'result' => $out, 'fetched_at' => now()]);
 
         return $out;
+    }
+
+    /** The address at a map position (AfriGIS only; null when it isn't switched on). */
+    public function reverse(float $lat, float $lng): ?array
+    {
+        if (! Afrigis::ready()) {
+            return null;
+        }
+        $key = 'rev:'.round($lat, 5).','.round($lng, 5);
+        if ($hit = GeoCache::where('key', $key)->where('fetched_at', '>', now()->subDays(90))->first()) {
+            return $hit->result ?: null;
+        }
+        $r = rescue(fn () => app(Afrigis::class)->reverse($lat, $lng), false, report: false);
+        if ($r === false) {
+            return null;
+        }
+        GeoCache::updateOrCreate(['key' => $key], ['kind' => 'geocode', 'result' => $r, 'fetched_at' => now()]);
+
+        return $r;
+    }
+
+    private function afrigis(string $q): array|null|false
+    {
+        try {
+            return app(Afrigis::class)->geocode($q) ?? $this->osm($q);
+        } catch (\Throwable $e) {
+            Afrigis::connector()->mark('error', $e->getMessage());
+
+            return $this->osm($q); // fall back to the free service
+        }
     }
 
     /** @return array|null|false  false = the service didn't answer (not cached) */

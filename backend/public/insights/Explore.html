@@ -40,7 +40,8 @@
   <div style="flex:1;display:flex;flex-direction:column;min-width:0">
     <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
       <div style="font-size:13px;color:#6b6660;font-weight:500">Insights / <span style="color:#1c1a19;font-weight:700">Explore</span></div>
-      <div class="btn-row"><a class="btn" href="./Reports.html"><span class="i i-documents"></span> My reports</a>
+      <div class="btn-row"><sc-if value="{{ canOwnerSearch }}"><button class="btn" onClick="{{ onOwnerSearch }}"><span class="i i-search"></span> Owner search</button></sc-if>
+<a class="btn" href="./Reports.html"><span class="i i-documents"></span> My reports</a>
 <sc-if value="{{ isAdmin }}"><a class="btn" href="./Sources.html"><span class="i i-settings"></span> Data sources</a></sc-if></div>
     </header>
     <main style="flex:1;padding:28px 32px;min-width:0">
@@ -284,9 +285,28 @@ class Component extends DCLogic {
     } else if (e.key === 'Enter' && items.length) { e.preventDefault(); items[Math.max(0, this.state.active)].click(); }
   };
 
+  onOwnerSearch = async () => {
+    const app = this.app;
+    const out = await app.form({ title: 'Owner search (Deeds Office)', submitLabel: 'Search',
+      intro: 'Lists the properties registered to a South African ID number — for FICA and to confirm a seller owns the property. Every search is logged with its reason.',
+      fields: [
+        { name: 'id_number', label: 'ID number', required: true, hint: '13 digits' },
+        { name: 'reason', label: 'Reason', required: true, hint: 'e.g. FICA for the seller of 12 Oak Street' },
+      ],
+      onSubmit: (v) => app.api('/insights/owner-search', { method: 'POST', body: v }) });
+    if (!out) return;
+    const money = (n) => (n ? 'R ' + Math.round(n).toLocaleString('en-ZA').replace(/,/g, ' ') : '');
+    const lines = out.found && out.properties.length ? out.properties.map((p, i) => (i + 1) + '. ' + [
+      p.address || [p.type, p.erf && 'Erf ' + p.erf + (p.portion ? ' ptn ' + p.portion : ''), p.scheme && p.scheme.name && p.scheme.name + (p.scheme.unit ? ' unit ' + p.scheme.unit : ''), p.township].filter(Boolean).join(' · '),
+      [p.title_deed, p.registration_date && 'registered ' + app.date(p.registration_date), money(p.price), p.share && p.share + '% share'].filter(Boolean).join(' · ')].join('\n   ')).join('\n\n') : '';
+    await app.form({ title: out.found ? (out.name || 'Owner') : 'No properties found', submitLabel: 'Close', wide: true,
+      intro: out.found ? (out.properties.length + ' propert' + (out.properties.length === 1 ? 'y' : 'ies') + ' registered at the Deeds Office.\n\n' + lines) : 'The Deeds Office has no property registered to that ID number.',
+      fields: [], onSubmit: async () => true });
+  };
+
   locate = async (e, a) => {
     e.preventDefault();
-    const out = await this.app.run(() => this.app.api('/insights/locate', { method: 'POST', body: { address: a.label, lat: a.lat, lng: a.lng, suburb: a.suburb } }));
+    const out = await this.app.run(() => this.app.api('/insights/locate', { method: 'POST', body: { address: a.label, lat: a.lat, lng: a.lng, suburb: a.suburb, seoid: a.seoid } }));
     if (out) location.href = './Property.html?id=' + out.id;
   };
 
@@ -313,6 +333,7 @@ class Component extends DCLogic {
     return {
       ...(app ? app.shellVals(s) : {}),
       isAdmin: me.role === 'admin',
+      canOwnerSearch: ['admin', 'branch_manager', 'agent'].includes(me.role) && !!(d && d.sources.some((x) => x.key === 'afrigis' && x.on)), onOwnerSearch: this.onOwnerSearch,
       q: s.q, onQuery: this.onQuery, onKey: this.onKey, searching: s.searching, hasResults: groups.length > 0, results: groups,
       k: d ? { properties: d.counts.properties.toLocaleString('en-ZA'), valued: d.counts.valued.toLocaleString('en-ZA'), sales: d.counts.sales_12m.toLocaleString('en-ZA'),
         listings: d.counts.active_listings.toLocaleString('en-ZA'), prime: d.prime + '%' } : { properties: '…', valued: '…', sales: '…', listings: '…', prime: '…' },

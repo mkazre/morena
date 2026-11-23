@@ -284,6 +284,10 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
             Route::post('properties/{property}/loom', [V1\InsightsController::class, 'loom'])->whereNumber('property')->middleware('throttle:20,1');
             Route::get('properties/{property}/loom-report', [V1\InsightsController::class, 'loomReport'])->whereNumber('property')->middleware('throttle:20,1');
             Route::post('properties/{property}/condition', [V1\InsightsController::class, 'condition'])->whereNumber('property')->middleware('throttle:10,1');
+            Route::post('properties/{property}/afrigis', [V1\InsightsController::class, 'afrigis'])->whereNumber('property')->middleware('throttle:20,1');
+            Route::get('properties/{property}/diagrams', [V1\InsightsController::class, 'diagrams'])->whereNumber('property')->middleware('throttle:20,1');
+            Route::get('diagram', [V1\InsightsController::class, 'diagram'])->middleware('throttle:60,1');
+            Route::post('owner-search', [V1\InsightsController::class, 'ownerSearch'])->middleware(['role:admin|branch_manager|agent', 'throttle:10,1']);
             Route::get('area', [V1\InsightsController::class, 'area']);
             Route::get('schemes/{scheme}', [V1\InsightsController::class, 'scheme'])->whereNumber('scheme');
             Route::get('market', [V1\InsightsController::class, 'market']);
@@ -303,6 +307,7 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
                 Route::post('sources/{key}/test', [V1\InsightsSourcesController::class, 'test'])->where('key', '[a-z_]+')->middleware('throttle:20,1');
                 Route::post('imports', [V1\InsightsSourcesController::class, 'import']);
                 Route::post('sources/loom/explore', [V1\InsightsSourcesController::class, 'exploreLoom'])->middleware('throttle:30,1');
+                Route::post('sources/afrigis/explore', [V1\InsightsSourcesController::class, 'exploreAfrigis'])->middleware('throttle:30,1');
             });
         });
         Route::middleware($sales)->group(function () {
