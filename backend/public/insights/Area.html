@@ -88,6 +88,13 @@
     <div class="card"><div class="card-title">Market</div>
       <sc-for list="{{ facts }}" as="f"><div class="list-row" style="padding:6px 0"><div class="grow small">{{ f.k }}</div><div class="small strong">{{ f.v }}</div></div></sc-for>
     </div>
+    <sc-if value="{{ ag.on }}"><div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="card-title" style="margin:0">{{ ag.title }}</div><span class="badge" style="background:#eaf3ee;color:#2f7d5a">AfriGIS</span></div>
+      <sc-if value="{{ ag.none }}"><div class="muted small" style="margin-top:8px">AfriGIS has no Deeds Office figures for this suburb.</div></sc-if>
+      <sc-if value="{{ ag.has }}"><div id="agatrend" style="margin-top:6px"></div>
+        <sc-for list="{{ ag.rows }}" as="f"><div class="list-row" style="padding:5px 0"><div class="grow small">{{ f.k }}</div><div class="small strong" style="{{ f.style }}">{{ f.v }}</div></div></sc-for>
+        <div class="muted small" style="margin-top:6px">{{ ag.foot }}</div></sc-if>
+    </div></sc-if>
     <sc-if value="{{ hasLoom }}"><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div class="card-title" style="margin:0">LOOM insights</div><span class="badge" style="background:#eef0fb;color:#3b4cca">LOOM</span></div>
       <sc-for list="{{ loomRows }}" as="f"><div class="list-row" style="padding:6px 0"><div class="grow small">{{ f.k }}</div><div class="small strong">{{ f.v }}</div></div></sc-for></div></sc-if>
     <sc-if value="{{ hasSafety }}"><div class="card"><div class="card-title">{{ safety.title }}</div>
@@ -184,6 +191,8 @@ class Component extends DCLogic {
       const centre = this.params.lat ? { lat: Number(this.params.lat), lng: Number(this.params.lng) } : (x.subject.lat ? { lat: x.subject.lat, lng: x.subject.lng } : null);
       ix.drawMap(document.getElementById('amap'), { style: this.style, subject: this.params.lat ? centre : null, points: sales, geometry: x.geometry });
       ix.paint('atrend', ix.trendSvg(x.stats.trend));
+      const agt = x.afrigis && x.afrigis.trends;
+      if (agt) ix.paint('agatrend', ix.trendSvg(agt.years.filter((y) => y.sales).slice(-12).map((y) => ({ period: String(y.year), median: y.median, count: y.sales })), { width: 360, height: 150 }));
     }, 30);
   }
 
@@ -236,7 +245,7 @@ class Component extends DCLogic {
     const shareV = sh ? { salesTitle: 'Share of sales · last ' + sh.months + ' months (' + sh.sales_total + ')', listingsTitle: 'Share of listings (' + sh.listings_total + ')', none: !sh.sales.length, sales: shRows(sh.sales), listings: shRows(sh.listings),
       monthly: sh.monthly.map((m) => { const max = Math.max(...sh.monthly.map((q) => q.count), 1); return { month: m.month, text: m.own + ' of ' + m.count,
         own: { width: (m.own / max * 100) + '%', background: '#7a1528' }, other: { width: ((m.count - m.own) / max * 100) + '%', background: '#d8cbc5' } }; }) } : { sales: [], listings: [], monthly: [] };
-    if (!x || !ix) return { ...base, title, kind, sub: '', loomRows: [], kpis: [], ownership: [], units: [], sales: [], facts: [], safety: { groups: [] }, am: { cats: [] }, mix: [], share: shareV, prospects, noProspects: !!s.prospects && !prospects.length };
+    if (!x || !ix) return { ...base, title, kind, sub: '', ag: { rows: [] }, loomRows: [], kpis: [], ownership: [], units: [], sales: [], facts: [], safety: { groups: [] }, am: { cats: [] }, mix: [], share: shareV, prospects, noProspects: !!s.prospects && !prospects.length };
     const st = x.stats;
     const sf = x.safety;
     const am = x.amenities;
@@ -268,6 +277,24 @@ class Component extends DCLogic {
         { k: 'Median rent', v: st.median_rent ? ix.rand(st.median_rent) + '/m' : '—' }, { k: 'Gross rental yield', v: st.gross_yield_percent ? st.gross_yield_percent + '%' : '—' },
         { k: 'Bond on the median (prime)', v: x.rates && x.rates.monthly_bond ? ix.rand(x.rates.monthly_bond) + '/m' : '—' },
       ],
+      ag: (() => {
+        const a = x.afrigis || {};
+        if (!a.on) return { on: false, rows: [] };
+        const t = a.trends;
+        const ys = t ? t.years.filter((y) => y.sales) : [];
+        const l = ys[ys.length - 1];
+        const ten = ys.find((y) => l && y.year === l.year - 10);
+        const cagr = l && ten && ten.median ? (Math.pow(l.median / ten.median, 0.1) - 1) * 100 : null;
+        const tone = (v) => ({ color: (v || 0) >= 0 ? '#2f7d5a' : '#b42318' });
+        return { on: true, has: !!l, none: !l, title: 'Deeds Office' + (t && t.area ? ' · ' + t.area.split(',')[0] : ''),
+          rows: l ? [
+            { k: 'Median price ' + l.year, v: ix.rand(l.median) }, { k: 'Change in a year', v: ix.pct(l.median_growth_percent), style: tone(l.median_growth_percent) },
+            { k: 'Growth per year (10 yrs)', v: cagr != null ? ix.pct(Math.round(cagr * 10) / 10) : '—', style: tone(cagr) },
+            { k: 'Sales registered ' + l.year, v: l.sales.toLocaleString('en-ZA') }, { k: 'Middle half sold for', v: l.p25 && l.p75 ? ix.short(l.p25) + ' – ' + ix.short(l.p75) : '—' },
+            { k: 'Bonds registered ' + l.year, v: l.bonds != null ? l.bonds.toLocaleString('en-ZA') : '—' }, { k: 'Median bond', v: l.bond_median ? ix.rand(l.bond_median) : '—' },
+          ] : [],
+          foot: t ? 'AfriGIS · Deeds Office registrations' + (t.updated ? ', updated ' + t.updated : '') + '. ' + (l ? l.year + ' is year-to-date.' : '') : '' };
+      })(),
       hasLoom: !!(x.loom && x.loom.length), loomRows: (x.loom || []).map((f) => ({ k: f.label, v: f.value > 10000 ? ix.rand(f.value) : f.value.toLocaleString('en-ZA', { maximumFractionDigits: 1 }) })),
       hasSafety: !!sf, safety: sf ? { title: 'Safety · ' + sf.precinct + ' SAPS ' + sf.latest_year + (sf.station_km != null ? ' (nearest station, ' + sf.station_km + ' km)' : ''), change: ix.pct(sf.change_percent), style: { color: (sf.change_percent || 0) <= 0 ? '#2f7d5a' : '#b42318' },
         groups: sf.groups.map((g) => ({ group: g.group, count: g.count.toLocaleString('en-ZA'), change: g.change_percent != null ? ix.pct(g.change_percent) : '', style: { color: (g.change_percent || 0) <= 0 ? '#2f7d5a' : '#b42318', minWidth: '52px', textAlign: 'right' } })) } : { groups: [] },

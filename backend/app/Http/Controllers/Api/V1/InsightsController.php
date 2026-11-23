@@ -12,6 +12,7 @@ use App\Models\Insights\Scheme;
 use App\Models\Insights\Transfer;
 use App\Models\Insights\Watch;
 use App\Services\Insights\Ai;
+use App\Services\Insights\Afrigis;
 use App\Services\Insights\DeedsLookup;
 use App\Services\Insights\Geo;
 use App\Services\Insights\Geocoder;
@@ -84,18 +85,29 @@ class InsightsController extends Controller
             'lat' => ['nullable', 'numeric', 'between:-35.5,-21.5'], 'lng' => ['nullable', 'numeric', 'between:16,33.5'],
             'suburb' => ['nullable', 'string', 'max:120'], 'unit' => ['nullable', 'string', 'max:20'], 'scheme' => ['nullable', 'string', 'max:160'],
             'erf' => ['nullable', 'string', 'max:40'], 'property_type' => ['nullable', Rule::in(array_keys(\App\Models\Listing::PROPERTY_TYPES))],
+            'seoid' => ['nullable', 'string', 'max:80'],
         ], ['lat.between' => 'That point is outside South Africa.', 'lng.between' => 'That point is outside South Africa.']);
-        $hit = isset($d['lat']) ? null : $geo->geocode($d['address']);
+        // An AfriGIS suggestion carries its own id: take its exact address. A map click gets its address from AfriGIS too.
+        $hit = ! empty($d['seoid']) && \App\Services\Insights\Afrigis::ready()
+            ? rescue(fn () => app(\App\Services\Insights\Afrigis::class)->details($d['seoid']), null, report: false)
+            : null;
+        $hit ??= isset($d['lat']) ? $geo->reverse((float) $d['lat'], (float) $d['lng']) : $geo->geocode($d['address']);
         abort_if(! isset($d['lat']) && ! $hit, 422, 'We couldn\'t find that address on the map. Try adding the suburb and town.');
-        $address = $d['address'] ?? null;
+        $address = $d['address'] ?? ($hit['label'] ?? null);
         if ($hit && $hit['road']) {
             $address = trim(($hit['house_number'] ? $hit['house_number'].' ' : '').$hit['road']);
         }
         $p = $resolver->resolve([
             'address' => $address, 'suburb' => $d['suburb'] ?? $hit['suburb'] ?? null, 'town' => $hit['town'] ?? null, 'province' => $hit['province'] ?? null,
-            'postal_code' => $hit['postal_code'] ?? null, 'lat' => $d['lat'] ?? $hit['lat'], 'lng' => $d['lng'] ?? $hit['lng'], 'geo_source' => $hit['source'] ?? 'manual',
+            'postal_code' => $hit['postal_code'] ?? null, 'municipality' => $hit['municipality'] ?? null,
+            'lat' => $d['lat'] ?? $hit['lat'], 'lng' => $d['lng'] ?? $hit['lng'], 'geo_source' => isset($d['lat']) ? 'manual' : ($hit['source'] ?? 'manual'),
             'unit' => $d['unit'] ?? null, 'scheme' => $d['scheme'] ?? null, 'erf' => $d['erf'] ?? null, 'property_type' => $d['property_type'] ?? null,
         ], 'lookup', (string) $request->user()->id);
+        // Remember AfriGIS's id for a street address: deeds, diagrams and area trends start from it.
+        if (($hit['source'] ?? null) === 'afrigis' && ! empty($hit['seoid']) && array_intersect(['street_address', 'street_address_level_1'], $hit['types'] ?? [])
+            && empty($p->sources['afrigis_seoid']) && ! $p->scheme_id) {
+            $p->forceFill(['sources' => ['afrigis_seoid' => $hit['seoid']] + ($p->sources ?? [])])->save();
+        }
 
         return ['id' => $p->id, 'label' => $p->label()];
     }
@@ -109,8 +121,64 @@ class InsightsController extends Controller
         $loom = \App\Services\Insights\Loom::connector();
         $data['loom'] = ['on' => $loom->ready(), 'valuation' => $property->sources['loom_valuation'] ?? null, 'report' => $loom->ready() && filled($loom->cred('report_path'))];
         $data['crm_listings'] = \App\Models\Listing::where('insight_property_id', $property->id)->get(['id', 'title', 'price', 'status', 'listed_at']);
+        $data['afrigis'] = $this->afrigisFor($property, $request->input('trend_class', 'all'));
 
         return $data + ['summary' => $this->reports->fallbackSummary('property', $data)];
+    }
+
+    /** What AfriGIS knows about a property: Deeds Office details (once pulled) and the suburb's yearly sales & bonds. */
+    private function afrigisFor(Property $property, string $class = 'all'): array
+    {
+        if (! Afrigis::ready()) {
+            return ['on' => false];
+        }
+        // Per suburb (shared by every property in it, so a page view rarely costs a call); the property's own id if no suburb.
+        $seoid = ($property->sources['afrigis_seoid'] ?? null) ?: ($property->sources['afrigis_parcel_seoid'] ?? null);
+        $trends = $property->suburb ? rescue(fn () => app(Afrigis::class)->suburbTrends($property->suburb, $property->town, $class), null, report: false)
+            : ($seoid ? rescue(fn () => app(Afrigis::class)->trends($seoid, 'sublocality_level_1', $class), null, report: false) : null);
+
+        return ['on' => true, 'deeds' => $property->sources['afrigis'] ?? null, 'trends' => $trends];
+    }
+
+    /** POST /insights/properties/{id}/afrigis — Deeds Office owners, title deed, SG code and the latest transfer from AfriGIS. */
+    public function afrigis(Request $request, Property $property, Afrigis $afrigis)
+    {
+        return $afrigis->enrich($property, $request->user());
+    }
+
+    /** GET /insights/properties/{id}/diagrams — the Surveyor-General diagrams AfriGIS holds for this property. */
+    public function diagrams(Property $property, Afrigis $afrigis)
+    {
+        abort_unless(Afrigis::ready(), 422, 'Switch AfriGIS on under Insights → Data Sources to see SG diagrams.');
+        try {
+            return $afrigis->diagrams($property);
+        } catch (\Throwable $e) {
+            abort(422, mb_substr($e->getMessage(), 0, 300));
+        }
+    }
+
+    /** GET /insights/diagram?kind=image|thumbnail|zip&id= — one SG diagram (or all of them as a ZIP), passed through from AfriGIS. */
+    public function diagram(Request $request, Afrigis $afrigis)
+    {
+        $d = $request->validate(['kind' => ['required', Rule::in(['image', 'thumbnail', 'zip'])], 'id' => ['required', 'string', 'max:2000']]);
+        abort_unless(Afrigis::ready(), 422, 'AfriGIS isn’t switched on.');
+        $file = $afrigis->download($d['kind'], $d['id']);
+        $ext = $d['kind'] === 'zip' ? 'zip' : (str_contains($file['type'], 'jpeg') ? 'jpg' : (str_contains($file['type'], 'pdf') ? 'pdf' : 'png'));
+
+        return response($file['body'], 200, ['Content-Type' => $file['type'], 'Cache-Control' => 'private, max-age=86400',
+            'Content-Disposition' => ($d['kind'] === 'zip' ? 'attachment' : 'inline').'; filename="sg-diagram.'.$ext.'"']);
+    }
+
+    /** POST /insights/owner-search {id_number, reason} — properties registered to a South African ID number (AfriGIS). */
+    public function ownerSearch(Request $request, Afrigis $afrigis)
+    {
+        $d = $request->validate([
+            'id_number' => ['required', 'regex:/^\d{13}$/'],
+            'reason' => ['required', 'string', 'min:5', 'max:200'],
+        ], ['id_number.regex' => 'Enter a 13-digit South African ID number.', 'reason.required' => 'Say why you are searching (e.g. FICA for the seller of 12 Oak St). It is kept in the audit log.']);
+        \App\Models\AuditLog::write('insights', 'Deeds search by ID number '.substr($d['id_number'], 0, 6).'******* — '.$d['reason']);
+
+        return $afrigis->person($d['id_number'], $request->user());
     }
 
     /** PUT /insights/properties/{id} — agents correct or add details (size, bedrooms, position). */
@@ -188,6 +256,9 @@ class InsightsController extends Controller
         $data['loom'] = $loomArea ? collect(\Illuminate\Support\Arr::dot((array) $loomArea))->filter(fn ($v) => is_numeric($v))->take(16)
             ->map(fn ($v, $k) => ['label' => ucfirst(mb_strtolower(trim(str_replace('_', ' ', preg_replace('/(?<!^)([A-Z])/', ' $1', (string) \Illuminate\Support\Str::afterLast((string) $k, '.')))))),
                 'value' => (float) $v])->values()->all() : null;
+        $data['afrigis'] = Afrigis::ready() && isset($scope['suburb'])
+            ? ['on' => true, 'trends' => rescue(fn () => app(Afrigis::class)->suburbTrends($scope['suburb'], null, $request->input('trend_class', 'all')), null, report: false)]
+            : ['on' => false];
 
         return $data + ['scope' => $scope, 'summary' => $this->reports->fallbackSummary('area', $data)];
     }

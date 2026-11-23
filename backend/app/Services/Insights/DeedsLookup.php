@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Paid deeds / property data (AfriGIS, Lexis WinDeed, Lightstone, Searchworks). Each provider gives its exact endpoint
+ * Paid deeds / property data. LOOM and AfriGIS have their own classes (Loom, Afrigis) that know their APIs; for the
+ * others (Lexis WinDeed, Lightstone, Searchworks) each provider gives its exact endpoint
  * when the account is opened, so an admin pastes the credentials and the lookup URL from the provider's API docs; this
  * class signs the request the provider's way (OAuth client credentials, basic auth or API key), and maps the answer
  * — whatever the provider calls its fields — into transfers on the property. Every lookup is logged for billing.
@@ -46,6 +47,9 @@ class DeedsLookup
         if ($c->key === 'loom') {
             return app(Loom::class)->enrich($p, $by);
         }
+        if ($c->key === 'afrigis') {
+            return app(Afrigis::class)->enrich($p, $by);
+        }
         $url = strtr((string) $c->cred('lookup_url'), array_map(fn ($v) => rawurlencode((string) $v), [
             '{address}' => $p->address ?: trim($p->street_number.' '.$p->street.', '.$p->suburb), '{erf}' => $p->erf, '{township}' => $p->township ?: $p->suburb,
             '{sg_code}' => $p->sg_code, '{scheme}' => $p->scheme?->name, '{unit}' => $p->unit,
@@ -70,6 +74,9 @@ class DeedsLookup
     /** Test the keys without spending a lookup where the provider allows (token fetch / bare request). */
     public function test(Connector $c): array
     {
+        if ($c->key === 'afrigis') {
+            return app(Afrigis::class)->test();
+        }
         try {
             $auth = config('insights.connectors.'.$c->key.'.auth');
             if ($auth === 'oauth') {

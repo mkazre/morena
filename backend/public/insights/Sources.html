@@ -81,7 +81,7 @@
           <span class="badge" style="{{ c.badge }}">{{ c.status }}</span><span class="muted small grow">{{ c.message }}</span>
           <button class="btn btn-sm" onClick="{{ c.onKeys }}"><span class="i i-key"></span> {{ c.keysLabel }}</button>
           <sc-if value="{{ c.canTest }}"><button class="btn btn-sm" onClick="{{ c.onTest }}">Test</button></sc-if>
-          <sc-if value="{{ c.canExplore }}"><button class="btn btn-sm" onClick="{{ onExplore }}"><span class="i i-search"></span> API explorer</button></sc-if>
+          <sc-if value="{{ c.canExplore }}"><button class="btn btn-sm" onClick="{{ c.onExplore }}"><span class="i i-search"></span> API explorer</button></sc-if>
         </div>
       </div>
     </sc-for>
@@ -194,15 +194,19 @@ class Component extends DCLogic {
     if (out) { this.replace(out); app.toast(out.ready ? 'LOOM saved — press Test' : 'Saved — some sign-in details are still missing'); }
   };
 
-  onExplore = async () => {
+  onExplore = async (key = 'loom') => {
     const app = this.app;
-    const out = await app.form({ title: 'LOOM API explorer', submitLabel: 'Send', wide: true,
-      intro: 'Call any LOOM endpoint (GET) and see its raw answer — handy for checking field names against LOOM’s data models.',
-      fields: [{ name: 'path', label: 'Path', required: true, value: this.lastPath || '', hint: 'Only the part after the base URL, e.g. /properties/search?address=1 Church St Pretoria' }],
-      onSubmit: (v) => { this.lastPath = v.path; return app.api('/insights/sources/loom/explore', { method: 'POST', body: v }); } });
+    const who = key === 'afrigis' ? 'AfriGIS' : 'LOOM';
+    const out = await app.form({ title: who + ' API explorer', submitLabel: 'Send', wide: true,
+      intro: key === 'afrigis'
+        ? 'Call any AfriGIS endpoint (GET) with your keys and see its raw answer. Paths start after https://afrigis.services — see developers.afrigis.co.za for the full list.'
+        : 'Call any LOOM endpoint (GET) and see its raw answer — handy for checking field names against LOOM’s data models.',
+      fields: [{ name: 'path', label: 'Path', required: true, value: (this.lastPaths || {})[key] || '',
+        hint: key === 'afrigis' ? 'e.g. /geocode/api/v4/address?query=12 Kloof Street, Gardens, Cape Town' : 'Only the part after the base URL, e.g. /properties/search?address=1 Church St Pretoria' }],
+      onSubmit: (v) => { this.lastPaths = { ...(this.lastPaths || {}), [key]: v.path }; return app.api('/insights/sources/' + key + '/explore', { method: 'POST', body: v }); } });
     if (!out) return;
     const body = typeof out.body === 'string' ? out.body : JSON.stringify(out.body, null, 2);
-    await app.form({ title: 'LOOM answered HTTP ' + out.status, submitLabel: 'Close', wide: true,
+    await app.form({ title: who + ' answered HTTP ' + out.status, submitLabel: 'Close', wide: true,
       intro: (out.fields.length ? 'Fields: ' + out.fields.slice(0, 60).join(', ') + '\n\n' : '') + body.slice(0, 3500) + (body.length > 3500 ? '\n…' : ''), fields: [], onSubmit: async () => true });
   };
 
@@ -248,7 +252,7 @@ class Component extends DCLogic {
         onToggle: (e) => this.toggle(c, e.target.checked),
         canTest: !importable && (c.tier === 'free' || c.ready), testLabel: s.busy === c.key ? 'Testing…' : c.key === 'crm' ? 'Sync now' : 'Test',
         onTest: () => this.test(c), canImport: importable && c.enabled, onImport: () => this.importFile(c),
-        canExplore: c.key === 'loom' && c.ready,
+        canExplore: (c.key === 'loom' || c.key === 'afrigis') && c.ready, onExplore: () => this.onExplore(c.key),
         onKeys: () => (c.key === 'loom' ? this.loomKeys(c) : this.keys(c)), keysLabel: c.fields.some((f) => f.set) ? 'Change keys' : 'Add keys',
       };
     };

@@ -90,7 +90,8 @@ class InsightsSourcesController extends Controller
                 ? ['ok' => true, 'message' => 'Claude answered: “'.mb_substr($t, 0, 140).'…”'] : ['ok' => false, 'message' => 'Claude did not answer — check the key and model.'],
             'crm' => ['ok' => true, 'message' => 'Synced: '.collect(app(CrmSync::class)->all())->map(fn ($n, $k) => $n.' '.$k)->implode(', ').'.'],
             'loom' => app(\App\Services\Insights\Loom::class)->test(),
-            'afrigis', 'windeed', 'lightstone', 'searchworks' => $c->ready() ? $deeds->test($c) : ['ok' => false, 'message' => 'Fill in every field and switch it on first.'],
+            'afrigis' => app(\App\Services\Insights\Afrigis::class)->test(),
+            'windeed', 'lightstone', 'searchworks' => $c->ready() ? $deeds->test($c) : ['ok' => false, 'message' => 'Fill in every field and switch it on first.'],
             default => ['ok' => $c->ready(), 'message' => $c->ready() ? 'Switched on.' : 'Switched off or missing keys.'],
         };
         $c->fresh()->mark($result['ok'] ? 'ok' : 'error', $result['message']);
@@ -116,6 +117,15 @@ class InsightsSourcesController extends Controller
         abort_if(preg_match('#^https?://#i', $d['path']), 422, 'Enter only the path after the base URL, e.g. /properties/search?address=…');
 
         return $loom->explore($d['path']);
+    }
+
+    /** POST /insights/sources/afrigis/explore {path} — any AfriGIS GET (e.g. /geocode/api/v4/address?query=…) with its raw answer. */
+    public function exploreAfrigis(Request $request, \App\Services\Insights\Afrigis $afrigis)
+    {
+        $d = $request->validate(['path' => ['required', 'string', 'max:500', 'regex:/^\/?[^\s]*$/']]);
+        abort_if(preg_match('#^https?://#i', $d['path']), 422, 'Enter only the path after https://afrigis.services, e.g. /geocode/api/v4/address?query=…');
+
+        return $afrigis->explore($d['path']);
     }
 
     /** POST /insights/imports (file, kind, preset, municipality, year, level, area_kind, name_field) */
