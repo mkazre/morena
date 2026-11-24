@@ -3,39 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
 <body>
 <x-dc>
-<footer style="background:#1c1a19;padding:56px 20px 28px;font-family:'Plus Jakarta Sans',sans-serif;">
-  <div style="max-width:1280px;margin:0 auto;">
-    <div style="display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:32px;margin-bottom:40px;">
-      <div>
-        <a href="index.html" style="display:inline-block;margin-bottom:14px;">
-          <img src="assets/logo.png" alt="Morena CRM" style="height:32px;width:auto;filter:brightness(0) invert(1);display:block;">
-        </a>
-        <p style="font-size:13px;color:#8b8f99;line-height:1.6;margin:0;max-width:220px;">The white-label CRM built for South African estate agencies.</p>
-        <p style="font-size:12px;color:#5b5e68;margin:18px 0 0;">Made in South Africa</p>
+<footer class="sf">
+  <div class="sf-in">
+    <div class="sf-cols">
+      <div class="sf-brand">
+        <a href="index.html" aria-label="Morena CRM home" style="display:inline-block;"><img src="assets/logo.png" alt="Morena CRM"></a>
+        <p>The white-label CRM built for South African estate agencies.</p>
+        <p class="made">Made in South Africa</p>
       </div>
       <sc-for list="{{ footerCols }}" as="col" hint-placeholder-count="4">
-        <div>
-          <div style="font-size:12px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:14px;">{{ col.title }}</div>
-          <div style="display:flex;flex-direction:column;gap:10px;">
+        <nav aria-label="{{ col.title }}">
+          <h2>{{ col.title }}</h2>
+          <ul>
             <sc-for list="{{ col.links }}" as="l" hint-placeholder-count="4">
-              <a href="{{ l.href }}" style="font-size:13.5px;color:#a7abb6;" style-hover="color:#fff;">{{ l.label }}</a>
+              <li><a href="{{ l.href }}">{{ l.label }}</a></li>
             </sc-for>
-          </div>
-        </div>
+          </ul>
+        </nav>
       </sc-for>
     </div>
-    <div style="border-top:1px solid #272b36;padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-      <span style="font-size:12.5px;color:#5b5e68;">© 2026 Morena CRM. All rights reserved.</span>
-      <div style="display:flex;gap:18px;flex-wrap:wrap;">
-        <a href="Privacy.html" style="font-size:12.5px;color:#8b8f99;">Privacy Policy</a>
-        <a href="Terms.html" style="font-size:12.5px;color:#8b8f99;">Terms of Service</a>
-        <a href="#" style="font-size:12.5px;color:#8b8f99;">Status</a>
-      </div>
+    <div class="sf-end">
+      <span>© 2026 Morena CRM. All rights reserved.</span>
+      <div class="sf-legal"><a href="Privacy.html">Privacy</a><a href="Terms.html">Terms</a><a href="CookiePolicy.html">Cookies</a></div>
     </div>
   </div>
 </footer>
@@ -48,8 +43,8 @@ class Component extends DCLogic {
       footerCols: [
         { title:'Product', links:[{label:'Sales & Pipeline',href:'SalesPipeline.html'},{label:'Property Insights',href:'PropertyInsights.html'},{label:'Pricing',href:'Pricing.html'},{label:'White-label & Mobile',href:'WhiteLabel.html'}] },
         { title:'Company', links:[{label:'About',href:'About.html'},{label:'Careers',href:'Careers.html'},{label:'Contact',href:'Contact.html'},{label:'Security & Compliance',href:'Security.html'}] },
-        { title:'Resources', links:[{label:'Help Centre',href:'HelpCentre.html'},{label:'Blog',href:'Blog.html'},{label:'Switch to us',href:'SwitchToUs.html'},{label:'Status',href:'#'}] },
-        { title:'Account', links:[{label:'Sign in',href:'SignIn.html'},{label:'Start free trial',href:'SignUp.html'},{label:'Terms of Service',href:'Terms.html'},{label:'Privacy Policy',href:'Privacy.html'}] },
+        { title:'Resources', links:[{label:'Help Centre',href:'HelpCentre.html'},{label:'Blog',href:'Blog.html'},{label:'Switch to us',href:'SwitchToUs.html'},{label:'Partners',href:'Partners.html'}] },
+        { title:'Account', links:[{label:'Sign in',href:'SignIn.html'},{label:'Start free trial',href:'SignUp.html'},{label:'Book a demo',href:'BookDemo.html'},{label:'Forgot workspace',href:'ForgotWorkspace.html'}] },
       ],
     };
   }

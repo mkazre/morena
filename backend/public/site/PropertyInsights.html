@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
@@ -26,14 +27,14 @@
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
 
   <main style="flex:1;">
-    <section style="max-width:800px;margin:0 auto;padding:64px 20px 20px;text-align:center;">
+    <section style="max-width:800px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px 20px;text-align:center;">
       <div style="display:inline-flex;align-items:center;gap:7px;background:#fbf3e3;color:#935f12;font:700 12px 'Plus Jakarta Sans';padding:6px 12px;border-radius:999px;margin-bottom:16px;">Headline feature</div>
       <h1 style="font-size:clamp(30px,4.5vw,46px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Property Insights — like LOOM, but more.</h1>
       <p style="font-size:16px;color:#4a4540;margin:0;">Automated valuations, area reports and a prospecting map, branded for your agency and shared with clients who can see exactly when they opened it.</p>
     </section>
 
     <!-- VALUATION SHOWCASE -->
-    <section style="max-width:1120px;margin:0 auto;padding:40px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;">
+    <section class="s-split" style="max-width:1120px;margin:0 auto;padding:clamp(26px,3.6vw,40px) 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;">
       <div style="background:#fff;border:1px solid #e8e3e0;border-radius:18px;padding:20px;box-shadow:0 24px 60px -20px rgba(20,23,31,0.18);">
         <div style="border-radius:12px;background:linear-gradient(135deg,#fbeef1,#f1ede9);height:200px;position:relative;overflow:hidden;margin-bottom:14px;">
           <sc-for list="{{ heatDots }}" as="d" hint-placeholder-count="14">
@@ -59,9 +60,9 @@
     </section>
 
     <!-- REPORT TYPES -->
-    <section style="max-width:1120px;margin:0 auto;padding:56px 20px;">
+    <section style="max-width:1120px;margin:0 auto;padding:clamp(37px,5.1vw,56px) 20px;">
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;text-align:center;margin:0 0 32px;">Five report types, one click away</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+      <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;">
         <sc-for list="{{ reportTypes }}" as="r" hint-placeholder-count="5">
           <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;">
             <h3 style="font-size:14.5px;font-weight:700;margin:0 0 8px;">{{ r.title }}</h3>
@@ -72,8 +73,8 @@
     </section>
 
     <!-- PROSPECTING MAP -->
-    <section style="background:#1c1a19;padding:64px 20px;">
-      <div style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;">
+    <section style="background:#1c1a19;padding:clamp(42px,5.8vw,64px) 20px;">
+      <div class="s-split" style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;">
         <div>
           <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 14px;">Know which doors to knock on</h2>
           <p style="font-size:14.5px;color:#c9c2bc;line-height:1.6;margin:0 0 18px;">A "likely to sell" prospecting map scores every property in your farming area, so your morning canvassing list is already sorted. Weekly alerts flag new movement street by street.</p>
@@ -92,7 +93,7 @@
     </section>
 
     <!-- WIDGET -->
-    <section style="max-width:1120px;margin:0 auto;padding:64px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.8fr);gap:40px;align-items:center;">
+    <section class="s-split" style="max-width:1120px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.8fr);gap:40px;align-items:center;">
       <div>
         <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">A lead-generating widget for your website</h2>
         <p style="font-size:14.5px;color:#4a4540;line-height:1.6;margin:0;">Drop a "What's my home worth?" widget on your agency site. Every submission becomes a scored seller lead, straight into the pipeline.</p>
@@ -106,7 +107,7 @@
     </section>
 
     <!-- DATA SOURCES -->
-    <section style="background:#f1ede9;padding:56px 20px;">
+    <section style="background:#f1ede9;padding:clamp(37px,5.1vw,56px) 20px;">
       <div style="max-width:1120px;margin:0 auto;text-align:center;">
         <h2 style="font-size:22px;font-weight:800;letter-spacing:-0.02em;margin:0 0 28px;">Powered by the data South African agencies trust</h2>
         <div style="display:flex;justify-content:center;gap:clamp(24px,6vw,56px);flex-wrap:wrap;">
@@ -114,13 +115,13 @@
             <span style="font-weight:700;font-size:16px;color:#6b6660;">{{ s }}</span>
           </sc-for>
         </div>
-        <p style="font-size:13px;color:#6b6660;margin:24px 0 0;">Need to connect your own data feed? <a href="#">See the Property Insights API →</a></p>
+        <p style="font-size:13px;color:#6b6660;margin:24px 0 0;">Need to connect your own data feed? <a href="Contact.html">Ask about the Property Insights API →</a></p>
       </div>
     </section>
 
-    <section style="background:#7a1528;padding:60px 20px;text-align:center;">
+    <section style="background:#7a1528;padding:clamp(40px,5.5vw,60px) 20px;text-align:center;">
       <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 12px;">See your own listings valued</h2>
-      <a href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;display:inline-block;margin-top:12px;">Start free trial</a>
+      <a class="s-btn" href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;display:inline-block;margin-top:12px;">Start free trial</a>
     </section>
   </main>
 

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
@@ -25,13 +26,13 @@
 <div style="min-height:100vh;display:flex;flex-direction:column;">
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
 
-  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 20px;">
+  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(32px,4.4vw,48px) 20px;">
     <div style="width:100%;max-width:420px;">
       <h1 style="font-size:28px;font-weight:800;letter-spacing:-0.02em;margin:0 0 8px;text-align:center;">Find your workspace</h1>
       <p style="font-size:14.5px;color:#6b6660;margin:0 0 28px;text-align:center;">Enter your work email and we'll email you a link to your agency's workspace.</p>
 
       <sc-if value="{{ step === 'email' }}" hint-placeholder-val="{{ true }}">
-        <form data-api="find-workspace" data-handled-by-page onsubmit="{{ onFindWorkspace }}" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
+        <form class="s-panel" data-api="find-workspace" data-handled-by-page onsubmit="{{ onFindWorkspace }}" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
           <div class="field" style="margin-bottom:16px;">
             <label for="work-email" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Work email</label>
             <input id="work-email" name="email" value="{{ email }}" onChange="{{ onEmail }}" type="email" autocomplete="email" required placeholder="you@agency.co.za" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">
@@ -54,7 +55,7 @@
       </sc-if>
 
       <sc-if value="{{ step === 'address' }}" hint-placeholder-val="{{ false }}">
-        <form onsubmit="{{ onGo }}" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
+        <form class="s-panel" onsubmit="{{ onGo }}" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
           <div class="field" style="margin-bottom:16px;">
             <label for="ws-addr" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Workspace address</label>
             <div style="display:flex;align-items:center;border:1px solid #e8e3e0;border-radius:9px;overflow:hidden;">

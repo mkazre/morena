@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
@@ -17,11 +18,11 @@
 </helmet>
 <div style="min-height:100vh;display:flex;flex-direction:column;">
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
-  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 20px;">
+  <main style="flex:1;display:flex;align-items:center;justify-content:center;padding:clamp(32px,4.4vw,48px) 20px;">
     <div style="width:100%;max-width:400px;">
       <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;margin:0 0 8px;text-align:center;">Forgot your workspace?</h1>
       <p style="font-size:14px;color:#6b6660;margin:0 0 24px;text-align:center;">Enter your work email and we'll send you a link to your workspace.</p>
-      <form data-api="forgot-workspace" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
+      <form class="s-panel" data-api="forgot-workspace" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
         <div class="field" style="margin-bottom:16px;">
           <label for="fw-email" style="display:block;font-size:12.5px;font-weight:600;color:#6b6660;margin-bottom:6px;">Work email</label>
           <input id="fw-email" data-field="email" type="email" style="width:100%;padding:11px 13px;border:1px solid #e8e3e0;border-radius:9px;font:500 14px 'Plus Jakarta Sans';">

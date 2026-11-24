@@ -32,3 +32,9 @@ There is one price per plan, per agency, and prices include VAT. This was decide
 ## Adding or changing pages
 
 Keep `support.js`, `SiteHeader.html` and `SiteFooter.html` in the same folder. Add `<script src="./site-platform.js"></script>` after `support.js` on any new page. Add a page to `SiteController::NOT_LISTED` if it should stay out of the sitemap.
+
+## Phones and tablets
+
+- Every page links `site.css` in its `<head>` (before `support.js`). It holds the header menu, the footer and everything that changes with the screen size.
+- New pages: use the classes listed at the top of `site.css` (`s-split`, `s-cards`, `s-btns`, `s-btn`, `s-panel`, `s-two`, `s-tabs`) and no fixed widths over 320px.
+- Bump `site.css?v=1` in the pages when the stylesheet changes, so browsers fetch the new one.

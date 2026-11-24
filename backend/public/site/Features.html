@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
@@ -18,12 +19,12 @@
 <div style="min-height:100vh;display:flex;flex-direction:column;">
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
   <main style="flex:1;">
-    <section style="max-width:800px;margin:0 auto;padding:64px 20px 20px;text-align:center;">
+    <section style="max-width:800px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px 20px;text-align:center;">
       <h1 style="font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Everything your agency runs on.</h1>
       <p style="font-size:16px;color:#4a4540;margin:0;">One system for sales, lettings, finance, people and client experience — built for South Africa.</p>
     </section>
-    <section style="max-width:1120px;margin:0 auto;padding:40px 20px 72px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;">
+    <section style="max-width:1120px;margin:0 auto;padding:clamp(26px,3.6vw,40px) 20px clamp(48px,6.5vw,72px);">
+      <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;">
         <sc-for list="{{ modules }}" as="m" hint-placeholder-count="12">
           <a href="{{ m.href }}" style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:24px;display:block;" style-hover="border-color:#7a1528;">
             <span style="width:38px;height:38px;border-radius:10px;background:#fbeef1;display:flex;align-items:center;justify-content:center;margin-bottom:14px;">

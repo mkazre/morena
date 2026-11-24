@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
@@ -27,14 +28,14 @@
 </style>
 </helmet>
 
-<div style="min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;">
+<div style="min-height:100vh;display:flex;flex-direction:column;overflow-x:clip;">
 
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
 
   <main style="flex:1;">
 
     <!-- HERO -->
-    <section style="max-width:1280px;margin:0 auto;padding:64px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
+    <section class="s-split" style="max-width:1280px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px clamp(26px,3.6vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
       <div>
         <div style="display:inline-flex;align-items:center;gap:7px;background:#fbeef1;color:#7a1528;font:700 12.5px 'Plus Jakarta Sans';padding:7px 13px;border-radius:999px;margin-bottom:18px;">
           <span style="width:6px;height:6px;border-radius:50%;background:#7a1528;"></span>
@@ -47,19 +48,19 @@
           Pipeline, commissions, Property Insights valuations, rentals trust accounts and payroll — one system,
           re-themed to every agency's logo and colours, right down to the mobile app.
         </p>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-          <a href="SignUp.html" style="background:#7a1528;color:#fff;font:700 15px 'Plus Jakarta Sans';padding:14px 24px;border-radius:10px;" style-hover="background:#561020;">Start free trial</a>
-          <a href="BookDemo.html" style="background:#fff;color:#1c1a19;font:700 15px 'Plus Jakarta Sans';padding:14px 24px;border-radius:10px;border:1px solid #e8e3e0;" style-hover="border-color:#7a1528;">Book a demo</a>
+        <div class="s-btns" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+          <a class="s-btn" href="SignUp.html" style="background:#7a1528;color:#fff;font:700 15px 'Plus Jakarta Sans';padding:14px 24px;border-radius:10px;" style-hover="background:#561020;">Start free trial</a>
+          <a class="s-btn" href="BookDemo.html" style="background:#fff;color:#1c1a19;font:700 15px 'Plus Jakarta Sans';padding:14px 24px;border-radius:10px;border:1px solid #e8e3e0;" style-hover="border-color:#7a1528;">Book a demo</a>
         </div>
         <p style="font-size:13px;color:#6b6660;margin:0;">14-day free trial — no card needed. Cancel any time.</p>
       </div>
 
       <div style="position:relative;">
-        <div style="position:relative;aspect-ratio:4/3.1;border-radius:20px;background:#fff;border:1px solid #e8e3e0;box-shadow:0 30px 70px -20px rgba(20,23,31,0.22);overflow:hidden;">
+        <div class="s-stage" style="position:relative;aspect-ratio:4/3.1;border-radius:20px;background:#fff;border:1px solid #e8e3e0;box-shadow:0 30px 70px -20px rgba(20,23,31,0.22);overflow:hidden;">
           <!-- pipeline board state -->
           <div style="position:absolute;inset:0;padding:20px;animation:mcrm-fade 9s infinite;">
             <div style="font-size:11px;font-weight:700;color:#6b6660;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:12px;">Sales Pipeline</div>
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:calc(100% - 30px);">
+            <div class="s-board" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:calc(100% - 30px);">
               <sc-for list="{{ pipelineCols }}" as="col" hint-placeholder-count="4">
                 <div style="background:#f1ede9;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:7px;">
                   <div style="font-size:10.5px;font-weight:700;color:#6b6660;padding:2px 4px;">{{ col.name }}</div>
@@ -90,7 +91,7 @@
             </div>
           </div>
         </div>
-        <div style="position:absolute;top:-16px;right:-16px;background:#c07c1e;color:#1c1a19;font:800 12px 'Plus Jakarta Sans';padding:9px 14px;border-radius:12px;box-shadow:0 10px 24px rgba(245,165,36,0.35);animation:mcrm-float 4s ease-in-out infinite;">
+        <div class="s-stage-badge" style="position:absolute;top:-16px;right:-16px;background:#c07c1e;color:#1c1a19;font:800 12px 'Plus Jakarta Sans';padding:9px 14px;border-radius:12px;box-shadow:0 10px 24px rgba(245,165,36,0.35);animation:mcrm-float 4s ease-in-out infinite;">
           R2.4m closed this week
         </div>
       </div>
@@ -106,12 +107,12 @@
     </section>
 
     <!-- WHY AGENCIES SWITCH -->
-    <section style="max-width:1280px;margin:0 auto;padding:72px 20px;">
+    <section style="max-width:1280px;margin:0 auto;padding:clamp(48px,6.5vw,72px) 20px;">
       <div style="max-width:620px;margin:0 auto 44px;text-align:center;">
         <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Why agencies switch to Morena CRM</h2>
         <p style="font-size:16px;color:#4a4540;margin:0;">Built from the ground up for the South African market — not bolted on.</p>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
+      <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;">
         <sc-for list="{{ switchReasons }}" as="r" hint-placeholder-count="6">
           <div style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
             <span style="width:40px;height:40px;border-radius:10px;background:#fbeef1;color:#7a1528;display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:16px;">{{ r.icon }}</span>
@@ -123,18 +124,18 @@
     </section>
 
     <!-- MODULE TOUR -->
-    <section style="background:#1c1a19;padding:72px 20px;">
+    <section style="background:#1c1a19;padding:clamp(48px,6.5vw,72px) 20px;">
       <div style="max-width:1280px;margin:0 auto;">
         <div style="max-width:620px;margin:0 auto 36px;text-align:center;">
           <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;color:#fff;">One platform, every part of the agency</h2>
           <p style="font-size:16px;color:#c9c2bc;margin:0;">From the first lead to the final payslip.</p>
         </div>
-        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:32px;">
+        <div class="s-tabs" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:32px;">
           <sc-for list="{{ tourTabs }}" as="tab" hint-placeholder-count="5">
             <button type="button" onclick="{{ tab.selectFn }}" style="font:700 13px 'Plus Jakarta Sans';padding:10px 16px;border-radius:999px;border:1px solid #3a3230;background:{{ tab.bg }};color:{{ tab.color }};cursor:pointer;">{{ tab.label }}</button>
           </sc-for>
         </div>
-        <div style="background:#26201e;border:1px solid #3a3230;border-radius:20px;padding:36px;display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:32px;align-items:center;">
+        <div class="s-split s-panel" style="background:#26201e;border:1px solid #3a3230;border-radius:20px;padding:36px;display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:32px;align-items:center;">
           <div>
             <h3 style="color:#fff;font-size:21px;font-weight:700;margin:0 0 12px;">{{ activeTour.title }}</h3>
             <p style="color:#c9c2bc;font-size:14.5px;line-height:1.6;margin:0 0 18px;">{{ activeTour.desc }}</p>
@@ -168,8 +169,8 @@
     </section>
 
     <!-- PROPERTY INSIGHTS SHOWCASE -->
-    <section style="max-width:1280px;margin:0 auto;padding:80px 20px;">
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
+    <section style="max-width:1280px;margin:0 auto;padding:clamp(53px,7.3vw,80px) 20px;">
+      <div class="s-split" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
         <div>
           <div style="display:inline-flex;align-items:center;gap:7px;background:#fbf3e3;color:#935f12;font:700 12px 'Plus Jakarta Sans';padding:6px 12px;border-radius:999px;margin-bottom:16px;">Headline feature</div>
           <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 16px;">Property Insights — like LOOM, but more</h2>
@@ -183,7 +184,7 @@
               <li style="font-size:14.5px;color:#1c1a19;display:flex;gap:9px;align-items:flex-start;"><span style="color:#7a1528;flex-shrink:0;margin-top:2px;">✓</span>{{ p }}</li>
             </sc-for>
           </ul>
-          <a href="PropertyInsights.html" style="font-weight:700;font-size:14.5px;color:#7a1528;display:inline-flex;align-items:center;gap:5px;">Explore Property Insights →</a>
+          <a class="s-link" href="PropertyInsights.html" style="font-weight:700;font-size:14.5px;color:#7a1528;display:inline-flex;align-items:center;gap:5px;">Explore Property Insights →</a>
         </div>
         <div style="background:#fff;border:1px solid #e8e3e0;border-radius:18px;padding:18px;box-shadow:0 24px 60px -20px rgba(20,23,31,0.18);">
           <div style="border-radius:12px;background:linear-gradient(135deg,#fbeef1,#f1ede9);height:200px;position:relative;overflow:hidden;margin-bottom:14px;">
@@ -202,8 +203,8 @@
     </section>
 
     <!-- WHITE LABEL -->
-    <section style="background:#f1ede9;padding:80px 20px;">
-      <div style="max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.85fr);gap:48px;align-items:center;">
+    <section style="background:#f1ede9;padding:clamp(53px,7.3vw,80px) 20px;">
+      <div class="s-split" style="max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.85fr);gap:48px;align-items:center;">
         <div>
           <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 16px;">Your brand, your app.</h2>
           <p style="font-size:16px;color:#4a4540;line-height:1.6;margin:0 0 24px;max-width:460px;">
@@ -212,7 +213,7 @@
           </p>
           <div style="display:flex;gap:8px;">
             <sc-for list="{{ brandSwatches }}" as="b" hint-placeholder-count="3">
-              <button type="button" onclick="{{ b.selectFn }}" style="width:52px;height:52px;border-radius:12px;background:{{ b.color }};border:3px solid {{ b.border }};cursor:pointer;"></button>
+              <button type="button" onclick="{{ b.selectFn }}" style="width:52px;height:52px;border-radius:12px;background:{{ b.color }};border:3px solid {{ b.border }};cursor:pointer;" aria-label="Show this brand colour"></button>
             </sc-for>
           </div>
         </div>
@@ -235,8 +236,8 @@
     </section>
 
     <!-- AI COPILOT -->
-    <section style="max-width:1280px;margin:0 auto;padding:80px 20px;">
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
+    <section style="max-width:1280px;margin:0 auto;padding:clamp(53px,7.3vw,80px) 20px;">
+      <div class="s-split" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
         <div style="background:#fff;border:1px solid #e8e3e0;border-radius:18px;padding:22px;box-shadow:0 24px 60px -20px rgba(20,23,31,0.14);">
           <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px;">
             <span style="width:28px;height:28px;border-radius:8px;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;">✦</span>
@@ -263,10 +264,10 @@
     </section>
 
     <!-- TESTIMONIALS -->
-    <section style="background:#fff;border-top:1px solid #e8e3e0;border-bottom:1px solid #e8e3e0;padding:72px 20px;">
+    <section style="background:#fff;border-top:1px solid #e8e3e0;border-bottom:1px solid #e8e3e0;padding:clamp(48px,6.5vw,72px) 20px;">
       <div style="max-width:1280px;margin:0 auto;">
         <h2 style="font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-0.02em;margin:0 0 36px;text-align:center;">Trusted by agencies across South Africa</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
+        <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;">
           <sc-for list="{{ testimonials }}" as="t" hint-placeholder-count="3">
             <div style="background:#f1ede9;border-radius:16px;padding:26px;">
               <p style="font-size:15px;color:#1c1a19;line-height:1.6;margin:0 0 18px;">"{{ t.quote }}"</p>
@@ -279,10 +280,10 @@
     </section>
 
     <!-- PRICING TEASER -->
-    <section style="max-width:1280px;margin:0 auto;padding:80px 20px;text-align:center;">
+    <section style="max-width:1280px;margin:0 auto;padding:clamp(53px,7.3vw,80px) 20px;text-align:center;">
       <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Simple pricing for every agency.</h2>
       <p style="font-size:16px;color:#4a4540;margin:0 0 36px;">From a 5-agent boutique to a 200-agent franchise group.</p>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;max-width:900px;margin:0 auto 28px;">
+      <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;max-width:900px;margin:0 auto 28px;">
         <sc-for list="{{ pricingTeaser }}" as="p" hint-placeholder-count="3">
           <div style="background:{{ p.bg }};border:1px solid {{ p.border }};border-radius:16px;padding:26px;">
             <div style="font-size:14px;font-weight:700;color:{{ p.labelColor }};margin-bottom:8px;">{{ p.name }}</div>
@@ -291,12 +292,12 @@
           </div>
         </sc-for>
       </div>
-      <a href="Pricing.html" style="font-weight:700;font-size:14.5px;color:#7a1528;">See full pricing & feature comparison →</a>
+      <a class="s-link" href="Pricing.html" style="font-weight:700;font-size:14.5px;color:#7a1528;">See full pricing & feature comparison →</a>
     </section>
 
     <!-- SECURITY BADGES -->
-    <section style="background:#f1ede9;padding:48px 20px;">
-      <div style="max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:32px;">
+    <section style="background:#f1ede9;padding:clamp(32px,4.4vw,48px) 20px;">
+      <div class="s-badges" style="max-width:1280px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:32px;">
         <sc-for list="{{ complianceBadges }}" as="b" hint-placeholder-count="4">
           <div style="display:flex;align-items:center;gap:10px;">
             <span style="width:36px;height:36px;border-radius:10px;background:#fff;border:1px solid #e8e3e0;display:flex;align-items:center;justify-content:center;">
@@ -312,12 +313,12 @@
     </section>
 
     <!-- FINAL CTA -->
-    <section style="background:#7a1528;padding:72px 20px;text-align:center;">
+    <section style="background:#7a1528;padding:clamp(48px,6.5vw,72px) 20px;text-align:center;">
       <h2 style="font-size:clamp(26px,3.5vw,38px);font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 14px;">Ready to run your agency on Morena CRM?</h2>
       <p style="font-size:16px;color:#f3dbe0;margin:0 0 28px;">14-day free trial — no card needed.</p>
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <a href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;">Start free trial</a>
-        <a href="BookDemo.html" style="background:transparent;color:#fff;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;border:1px solid rgba(255,255,255,0.4);">Book a demo</a>
+      <div class="s-btns" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a class="s-btn" href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;">Start free trial</a>
+        <a class="s-btn" href="BookDemo.html" style="background:transparent;color:#fff;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;border:1px solid rgba(255,255,255,0.4);">Book a demo</a>
       </div>
     </section>
   </main>
@@ -327,8 +328,8 @@
 
   <!-- COOKIE CONSENT -->
   <sc-if value="{{ showCookieBanner }}" hint-placeholder-val="{{ true }}">
-    <div style="position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:18px 20px;box-shadow:0 20px 50px rgba(20,23,31,0.2);z-index:900;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
-      <p style="font-size:13px;color:#4a4540;margin:0;flex:1;min-width:200px;">We use cookies to run this site and, with your consent, for analytics — in line with POPIA. <a href="#">Cookie Policy</a></p>
+    <div class="s-cookie" style="position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:18px 20px;box-shadow:0 20px 50px rgba(20,23,31,0.2);z-index:900;display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+      <p style="font-size:13px;color:#4a4540;margin:0;flex:1;min-width:200px;">We use cookies to run this site and, with your consent, for analytics — in line with POPIA. <a href="CookiePolicy.html">Cookie Policy</a></p>
       <div style="display:flex;gap:8px;">
         <button type="button" onclick="{{ dismissCookie }}" style="font:600 13px 'Plus Jakarta Sans';background:none;border:1px solid #e8e3e0;border-radius:8px;padding:8px 14px;cursor:pointer;">Decline</button>
         <button type="button" onclick="{{ dismissCookie }}" style="font:700 13px 'Plus Jakarta Sans';background:#7a1528;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;">Accept</button>

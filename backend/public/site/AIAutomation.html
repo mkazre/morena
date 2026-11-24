@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
@@ -18,20 +19,20 @@
 <div style="min-height:100vh;display:flex;flex-direction:column;">
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
   <main style="flex:1;">
-    <section style="max-width:1120px;margin:0 auto;padding:64px 20px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;">
+    <section class="s-split" style="max-width:1120px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px clamp(26px,3.6vw,40px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;">
       <div>
         <div style="display:inline-flex;background:#fbeef1;color:#7a1528;font:700 12px 'Plus Jakarta Sans';padding:6px 12px;border-radius:999px;margin-bottom:16px;">AI & Automation</div>
         <h1 style="font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">An AI copilot, everywhere you work.</h1>
         <p style="font-size:15px;color:#4a4540;line-height:1.6;margin:0 0 22px;">Drafts listings, emails and WhatsApps in your voice, summarises a deal in one line, and always knows the next best action.</p>
-        <a href="SignUp.html" style="background:#7a1528;color:#fff;font:700 15px 'Plus Jakarta Sans';padding:13px 22px;border-radius:10px;display:inline-block;">Start free trial</a>
+        <a class="s-btn" href="SignUp.html" style="background:#7a1528;color:#fff;font:700 15px 'Plus Jakarta Sans';padding:13px 22px;border-radius:10px;display:inline-block;">Start free trial</a>
       </div>
       <div style="background:#fff;border:1px solid #e8e3e0;border-radius:18px;padding:22px;box-shadow:0 24px 60px -20px rgba(20,23,31,0.18);">
         <div style="background:#f1ede9;border-radius:10px;padding:14px;font-size:13px;color:#4a4540;margin-bottom:12px;">"Draft a WhatsApp follow-up for the Dlamini viewing on Saturday."</div>
         <div style="border:1px solid #e8e3e0;border-radius:10px;padding:14px;font-size:13px;color:#1c1a19;line-height:1.6;">Hi Thandiwe — thanks for viewing 14 Rivonia Views on Saturday! Keen to chat through an offer, or would you like a second look this week?</div>
       </div>
     </section>
-    <section style="max-width:1120px;margin:0 auto;padding:20px 20px 64px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;">
+    <section style="max-width:1120px;margin:0 auto;padding:20px 20px clamp(42px,5.8vw,64px);">
+      <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;">
         <sc-for list="{{ features }}" as="f" hint-placeholder-count="4">
           <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;">
             <h3 style="font-size:14.5px;font-weight:700;margin:0 0 8px;">{{ f.title }}</h3>
@@ -40,9 +41,9 @@
         </sc-for>
       </div>
     </section>
-    <section style="background:#7a1528;padding:56px 20px;text-align:center;">
+    <section style="background:#7a1528;padding:clamp(37px,5.1vw,56px) 20px;text-align:center;">
       <h2 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 20px;">Let the copilot handle the busywork</h2>
-      <a href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:13px 24px;border-radius:10px;display:inline-block;">Start free trial</a>
+      <a class="s-btn" href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:13px 24px;border-radius:10px;display:inline-block;">Start free trial</a>
     </section>
   </main>
   <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>

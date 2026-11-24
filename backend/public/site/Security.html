@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
@@ -26,13 +27,13 @@
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
 
   <main style="flex:1;">
-    <section style="max-width:800px;margin:0 auto;padding:64px 20px 20px;text-align:center;">
+    <section style="max-width:800px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px 20px;text-align:center;">
       <h1 style="font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Security & Compliance</h1>
       <p style="font-size:16px;color:#4a4540;margin:0;">Built for South African regulation from day one — POPIA, PPRA and FICA aren't bolted on, they're part of how the product works.</p>
     </section>
 
-    <section style="max-width:1120px;margin:0 auto;padding:40px 20px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
+    <section style="max-width:1120px;margin:0 auto;padding:clamp(26px,3.6vw,40px) 20px;">
+      <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;">
         <sc-for list="{{ pillars }}" as="p" hint-placeholder-count="6">
           <div style="background:#fff;border:1px solid #e8e3e0;border-radius:16px;padding:26px;">
             <span style="width:40px;height:40px;border-radius:10px;background:#fbeef1;display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
@@ -46,8 +47,8 @@
     </section>
 
     <!-- ISOLATION DIAGRAM -->
-    <section style="background:#1c1a19;padding:64px 20px;">
-      <div style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
+    <section style="background:#1c1a19;padding:clamp(42px,5.8vw,64px) 20px;">
+      <div class="s-split" style="max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;">
         <div>
           <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 16px;">A separate database for every agency.</h2>
           <p style="font-size:15px;color:#c9c2bc;line-height:1.6;margin:0 0 20px;">No shared tables, no row-level flags to get wrong — each agency's deals, clients, documents and financials live in their own isolated database, backed up daily.</p>
@@ -59,7 +60,7 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;">
           <sc-for list="{{ agencyBoxes }}" as="a" hint-placeholder-count="3">
-            <div style="background:#26201e;border:1px solid #3a3230;border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:between;gap:12px;">
+            <div style="background:#26201e;border:1px solid #3a3230;border-radius:12px;padding:14px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
               <span style="width:8px;height:8px;border-radius:50%;background:#2f7d5a;flex-shrink:0;"></span>
               <span style="color:#fff;font-size:13.5px;font-weight:700;flex:1;">{{ a.name }}</span>
               <span style="color:#8a847e;font-size:12px;">{{ a.db }}</span>
@@ -70,9 +71,9 @@
     </section>
 
     <!-- COMPLIANCE CENTRE -->
-    <section style="max-width:1120px;margin:0 auto;padding:64px 20px;">
+    <section style="max-width:1120px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px;">
       <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;text-align:center;margin:0 0 32px;">A POPIA compliance centre, built in</h2>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+      <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;">
         <sc-for list="{{ popiaFeatures }}" as="f" hint-placeholder-count="4">
           <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:20px;">
             <div style="font-size:14px;font-weight:700;margin-bottom:6px;">{{ f.title }}</div>
@@ -83,7 +84,7 @@
     </section>
 
     <!-- STATUS / UPTIME -->
-    <section style="background:#f1ede9;padding:56px 20px;">
+    <section style="background:#f1ede9;padding:clamp(37px,5.1vw,56px) 20px;">
       <div style="max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
         <div>
           <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
@@ -92,14 +93,14 @@
           </div>
           <p style="font-size:13px;color:#6b6660;margin:0;">99.95% uptime over the last 12 months.</p>
         </div>
-        <a href="#" style="background:#fff;border:1px solid #e8e3e0;color:#1c1a19;font:700 13.5px 'Plus Jakarta Sans';padding:11px 18px;border-radius:9px;">View status page →</a>
+        <a class="s-btn2" href="#" style="background:#fff;border:1px solid #e8e3e0;color:#1c1a19;font:700 13.5px 'Plus Jakarta Sans';padding:11px 18px;border-radius:9px;">View status page →</a>
       </div>
     </section>
 
-    <section style="background:#7a1528;padding:60px 20px;text-align:center;">
+    <section style="background:#7a1528;padding:clamp(40px,5.5vw,60px) 20px;text-align:center;">
       <h2 style="font-size:26px;font-weight:800;letter-spacing:-0.02em;color:#fff;margin:0 0 12px;">Questions for your IT or compliance team?</h2>
       <p style="font-size:15px;color:#f3dbe0;margin:0 0 24px;">We're happy to walk through our architecture and POPIA posture in detail.</p>
-      <a href="BookDemo.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;display:inline-block;">Book a demo</a>
+      <a class="s-btn" href="BookDemo.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:14px 26px;border-radius:10px;display:inline-block;">Book a demo</a>
     </section>
   </main>
 

@@ -3,59 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
 <body>
 <x-dc>
-<header style="position:sticky;top:0;z-index:500;background:rgba(250,248,246,0.92);backdrop-filter:blur(8px);border-bottom:1px solid #e8e3e0;font-family:'Plus Jakarta Sans',sans-serif;">
-  <div style="max-width:1280px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
-    <a href="index.html" aria-label="Morena CRM home" style="display:flex;align-items:center;flex-shrink:0;">
-      <img src="assets/logo.png" alt="Morena CRM" style="height:40px;width:auto;display:block;">
-    </a>
+<header class="sh">
+  <div class="sh-bar"><div class="sh-in">
+    <a class="sh-logo" href="index.html" aria-label="Morena CRM home"><img src="assets/logo.png" alt="Morena CRM"></a>
 
-    <nav aria-label="Primary" style="display:flex;align-items:center;gap:2px;position:relative;" onMouseLeave="{{ closeMenu }}">
+    <nav class="sh-nav" aria-label="Primary" onMouseLeave="{{ closeMenu }}">
       <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="5">
-        <div style="position:relative;" onMouseEnter="{{ item.openFn }}">
-          <a href="{{ item.href }}" style="font:600 14px 'Plus Jakarta Sans';color:#3a3d47;padding:10px 12px;border-radius:8px;display:flex;align-items:center;gap:5px;" style-hover="background:#f1ede9;color:#1c1a19;">
-            {{ item.label }}
-            <sc-if value="{{ item.hasMenu }}" hint-placeholder-val="{{ true }}">
-              <span style="font-size:10px;opacity:0.6;">▾</span>
-            </sc-if>
-          </a>
-        </div>
+        <sc-if value="{{ item.hasMenu }}" hint-placeholder-val="{{ true }}">
+          <button type="button" class="sh-link" aria-expanded="{{ item.isOpen }}" aria-haspopup="true" onClick="{{ item.toggle }}" onMouseEnter="{{ item.open }}">{{ item.label }}<span class="car" aria-hidden="true">▾</span></button>
+        </sc-if>
+        <sc-if value="{{ item.plain }}" hint-placeholder-val="{{ false }}">
+          <a class="sh-link" href="{{ item.href }}" onMouseEnter="{{ closeMenu }}">{{ item.label }}</a>
+        </sc-if>
       </sc-for>
-
       <sc-if value="{{ openMegaMenu }}" hint-placeholder-val="{{ false }}">
-        <div onMouseEnter="{{ keepOpen }}" style="position:absolute;top:100%;left:0;right:0;padding-top:10px;">
-          <div style="margin:0 auto;width:640px;max-width:90vw;background:#fff;border:1px solid #e8e3e0;border-radius:16px;box-shadow:0 20px 50px rgba(20,23,31,0.14);padding:22px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px;">
-            <sc-for list="{{ megaMenuItems }}" as="mi" hint-placeholder-count="8">
-              <a href="{{ mi.href }}" style="display:flex;gap:12px;padding:10px;border-radius:10px;align-items:flex-start;" style-hover="background:#f6f4ef;">
-                <span style="width:34px;height:34px;border-radius:9px;background:#fbeef1;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <span style="width:17px;height:17px;display:inline-block;background-color:#7a1528;-webkit-mask-image:url('{{ mi.iconUrl }}');mask-image:url('{{ mi.iconUrl }}');-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;"></span>
-                </span>
-                <span>
-                  <span style="display:block;font-weight:700;font-size:13.5px;color:#1c1a19;">{{ mi.title }}</span>
-                  <span style="display:block;font-size:12px;color:#6b6660;margin-top:2px;">{{ mi.desc }}</span>
-                </span>
-              </a>
-            </sc-for>
-          </div>
-        </div>
+        <div class="sh-mega"><div>
+          <sc-for list="{{ megaMenuItems }}" as="mi" hint-placeholder-count="8">
+            <a class="sh-item" href="{{ mi.href }}">
+              <span class="sh-ico"><span style="-webkit-mask-image:url('{{ mi.iconUrl }}');mask-image:url('{{ mi.iconUrl }}');"></span></span>
+              <span><b>{{ mi.title }}</b><small>{{ mi.desc }}</small></span>
+            </a>
+          </sc-for>
+        </div></div>
       </sc-if>
     </nav>
 
-    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
-      <a href="SignIn.html" style="font:600 14px 'Plus Jakarta Sans';color:#3a3d47;padding:9px 14px;" style-hover="color:#1c1a19;">Sign in</a>
-      <a href="SignUp.html" style="background:#7a1528;color:#fff;font:700 14px 'Plus Jakarta Sans';padding:10px 18px;border-radius:9px;white-space:nowrap;" style-hover="background:#561020;">Start free trial</a>
+    <div class="sh-acts">
+      <a class="sh-signin" href="SignIn.html">Sign in</a>
+      <a class="sh-cta" href="SignUp.html">Start free trial</a>
+      <button type="button" class="sh-burger" aria-label="{{ burgerLabel }}" aria-expanded="{{ panelOpen }}" aria-controls="site-menu" onClick="{{ togglePanel }}"><span aria-hidden="true"></span></button>
     </div>
-  </div>
+  </div></div>
+
+  <!-- Phones and tablets -->
+  <sc-if value="{{ panelOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="sh-panel" id="site-menu">
+      <nav class="sh-list" aria-label="Menu">
+        <sc-for list="{{ navItems }}" as="item" hint-placeholder-count="5">
+          <sc-if value="{{ item.plain }}" hint-placeholder-val="{{ false }}">
+            <a class="sh-row" href="{{ item.href }}">{{ item.label }}</a>
+          </sc-if>
+          <sc-if value="{{ item.hasMenu }}" hint-placeholder-val="{{ true }}">
+            <button type="button" class="sh-row" aria-expanded="{{ item.isSub }}" onClick="{{ item.toggleSub }}">{{ item.label }}<span class="chev" aria-hidden="true"></span></button>
+          </sc-if>
+          <sc-if value="{{ item.isSub }}" hint-placeholder-val="{{ false }}">
+            <div class="sh-sub">
+              <sc-for list="{{ item.menu }}" as="mi" hint-placeholder-count="4">
+                <a class="sh-item" href="{{ mi.href }}">
+                  <span class="sh-ico"><span style="-webkit-mask-image:url('{{ mi.iconUrl }}');mask-image:url('{{ mi.iconUrl }}');"></span></span>
+                  <span><b>{{ mi.title }}</b><small>{{ mi.desc }}</small></span>
+                </a>
+              </sc-for>
+            </div>
+          </sc-if>
+        </sc-for>
+      </nav>
+      <div class="sh-foot"><a class="out" href="SignIn.html">Sign in</a><a class="in" href="SignUp.html">Start free trial</a></div>
+    </div>
+  </sc-if>
 </header>
 
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:70}}">
 class Component extends DCLogic {
-  state = { openMenu: null };
+  state = { openMenu: null, panel: false, sub: null };
 
   icons = {
     pipeline: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%205v11%22%20%2F%3E%3Cpath%20d%3D%22M12%205v6%22%20%2F%3E%3Cpath%20d%3D%22M18%205v14%22%20%2F%3E%3C%2Fsvg%3E",
@@ -78,6 +95,7 @@ class Component extends DCLogic {
 
   navData = [
     { key: 'product', label: 'Product', hasMenu: true, href: 'Features.html', menu: [
+      { icon:'home', title:'All features', desc:'Everything in one place', href:'Features.html' },
       { icon:'pipeline', title:'Sales & Pipeline', desc:'Deals, commissions, targets', href:'SalesPipeline.html' },
       { icon:'leads', title:'Leads & Clients', desc:'Scoring, routing, consent', href:'LeadsClients.html' },
       { icon:'bank', title:'Rentals & Trust', desc:'Leases, deposits, payouts', href:'Rentals.html' },
@@ -104,19 +122,51 @@ class Component extends DCLogic {
     ]},
   ];
 
+  componentDidMount() {
+    this.onKey = (e) => { if (e.key === 'Escape') { this.setPanel(false); this.setState({ openMenu: null }); } };
+    this.onClick = (e) => { if (this.state.openMenu && !(e.target.closest && e.target.closest('.sh-nav'))) this.setState({ openMenu: null }); };
+    this.wide = window.matchMedia('(min-width: 1024px)');
+    this.onWide = () => { if (this.wide.matches) this.setPanel(false); };
+    document.addEventListener('keydown', this.onKey);
+    document.addEventListener('click', this.onClick);
+    this.wide.addEventListener('change', this.onWide);
+    // Coming back with the browser's Back button must not show the menu still open.
+    this.onShow = (e) => { if (e.persisted) this.setPanel(false); };
+    window.addEventListener('pageshow', this.onShow);
+  }
+
+  componentWillUnmount() {
+    document.removeEventListener('keydown', this.onKey);
+    document.removeEventListener('click', this.onClick);
+    this.wide.removeEventListener('change', this.onWide);
+    window.removeEventListener('pageshow', this.onShow);
+    document.documentElement.classList.remove('s-menu');
+  }
+
+  /** The phone menu: the page behind it doesn't scroll and can't be reached by keyboard while it is open. */
+  setPanel(panel) {
+    if (panel === this.state.panel) return;
+    document.documentElement.classList.toggle('s-menu', panel);
+    document.querySelectorAll('main, footer').forEach((el) => { el.inert = panel; });
+    this.setState({ panel, sub: null });
+  }
+
   renderVals() {
-    const nav = this.navData.map(n => ({
-      label: n.label, hasMenu: n.hasMenu, href: n.href,
-      openFn: () => n.hasMenu && this.setState({ openMenu: n.key }),
-    }));
-    const open = this.navData.find(n => n.key === this.state.openMenu);
-    const menuItems = open ? open.menu.map(m => ({ ...m, iconUrl: this.icons[m.icon] })) : [];
+    const withIcons = (menu) => (menu || []).map((m) => ({ ...m, iconUrl: this.icons[m.icon] }));
+    const st = this.state;
+    const open = this.navData.find((n) => n.key === st.openMenu);
     return {
-      navItems: nav,
-      openMegaMenu: !!open,
-      megaMenuItems: menuItems,
+      navItems: this.navData.map((n) => ({
+        label: n.label, hasMenu: n.hasMenu, plain: !n.hasMenu, href: n.href, menu: withIcons(n.menu),
+        isOpen: st.openMenu === n.key, isSub: n.hasMenu && st.sub === n.key,
+        open: () => this.setState({ openMenu: n.key }),
+        // A mouse opens it by hovering, so a click there keeps it open; keyboard and touch toggle it.
+        toggle: (e) => this.setState({ openMenu: st.openMenu === n.key && !(e && e.detail && window.matchMedia('(hover: hover)').matches) ? null : n.key }),
+        toggleSub: () => this.setState({ sub: st.sub === n.key ? null : n.key }),
+      })),
+      openMegaMenu: !!open, megaMenuItems: open ? withIcons(open.menu) : [],
       closeMenu: () => this.setState({ openMenu: null }),
-      keepOpen: () => {},
+      panelOpen: st.panel, burgerLabel: st.panel ? 'Close menu' : 'Open menu', togglePanel: () => this.setPanel(!this.state.panel),
     };
   }
 }

@@ -40,6 +40,12 @@
     annualSaving: (plans) => { const p = plans.find((x) => x.price_monthly > 0); return p ? Math.round((1 - p.price_annual / (p.price_monthly * 12)) * 100) : 0; },
   };
 
+  // A link without a page yet (href="#") stays where it is: with <base href> a bare "#" would open /site/.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href="#"]');
+    if (a) e.preventDefault();
+  });
+
   // ---- plain forms ---------------------------------------------------------------------------
   const ROUTES = { contact: 'contact', demo: 'demo', newsletter: 'newsletter', 'forgot-workspace': 'find-workspace', 'find-workspace': 'find-workspace' };
 

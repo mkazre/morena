@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="./site.css?v=1">
 <script src="./support.js"></script>
 <script src="./site-platform.js"></script>
 </head>
@@ -17,7 +18,7 @@
 </helmet>
 <div style="min-height:100vh;display:flex;flex-direction:column;">
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
-  <main style="flex:1;max-width:760px;margin:0 auto;padding:56px 20px 72px;">
+  <main class="s-legal" style="flex:1;max-width:760px;margin:0 auto;padding:clamp(37px,5.1vw,56px) 20px clamp(48px,6.5vw,72px);">
     <h1 style="font-size:30px;font-weight:800;letter-spacing:-0.02em;margin:0 0 6px;">Cookie Policy</h1>
     <p style="font-size:13px;color:#6b6660;margin:0 0 32px;">Last updated: 1 November 2026 · POPIA-aligned consent</p>
     <sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
