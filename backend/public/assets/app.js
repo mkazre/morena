@@ -126,6 +126,7 @@ export async function shell(activeKey, roles) {
   const hidden = (k) => ((k === 'billing' || k === 'get-started') && !session.plan) || (!!hide && !hide.except.includes(k) && (hide.keys.includes(k) || hide.prefixes.some((p) => k.startsWith(p))));
   const navSections = nav.decorateNav(u.nav_role, key).map((sec) => ({ ...sec, items: sec.items.filter((i) => !hidden(i.key)) })).filter((sec) => sec.items.length);
   if (BOOK) bookBanner();
+  if (PLAN && PLAN.announcements && PLAN.announcements.length) announcements(PLAN.announcements);
   import('./extras.js').then((x) => x.install(session, navSections)).catch(() => {});
   return {
     me: u,
@@ -136,6 +137,45 @@ export async function shell(activeKey, roles) {
     userInitials: u.initials,
     onSignOut: signOut,
   };
+}
+
+/** Messages from the platform (made in its console), at the top of the page until they are closed or expire. */
+function announcements(list) {
+  let closed = [];
+  try { closed = JSON.parse(localStorage.getItem('announcements-closed') || '[]'); } catch (e) { /* private window */ }
+  const show = list.filter((a) => !closed.includes(a.id));
+  if (!show.length || document.querySelector('.px-announce')) return;
+  const tones = { info: ['#eef0fb', '#2c3a9e', '#cdd3f3'], success: ['#eaf3ee', '#22543d', '#bfdcc4'], warning: ['#fbf3e3', '#7a4d0b', '#ecd6a8'] };
+  const place = () => {
+    const main = document.querySelector('main');
+    if (!main) return false;
+    const box = document.createElement('div');
+    box.className = 'px-announce no-print';
+    for (const a of show) {
+      const [bg, fg, line] = tones[a.tone] || tones.info;
+      const el = document.createElement('div');
+      el.setAttribute('role', 'status');
+      el.style.cssText = `display:flex;align-items:flex-start;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:12px;font-size:13.5px;line-height:1.5;background:${bg};color:${fg};border:1px solid ${line}`;
+      const text = document.createElement('div');
+      text.style.cssText = 'flex:1;min-width:0;overflow-wrap:anywhere';
+      const b = document.createElement('strong');
+      b.textContent = a.title;
+      text.appendChild(b);
+      if (a.body) { const p = document.createElement('div'); p.textContent = a.body; p.style.whiteSpace = 'pre-line'; text.appendChild(p); }
+      if (a.link_url) { const l = document.createElement('a'); l.href = a.link_url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = a.link_text || 'Read more'; l.style.cssText = 'font-weight:700;color:inherit;text-decoration:underline'; text.appendChild(l); }
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Close this message');
+      x.textContent = '×';
+      x.style.cssText = 'border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer;padding:0 4px;min-width:28px;min-height:28px';
+      x.onclick = () => { el.remove(); try { localStorage.setItem('announcements-closed', JSON.stringify([...closed, a.id].slice(-50))); closed.push(a.id); } catch (e) { /* ignore */ } };
+      el.append(text, x);
+      box.appendChild(el);
+    }
+    main.prepend(box);
+    return true;
+  };
+  if (!place()) { let n = 0; const t = setInterval(() => { if (place() || ++n > 40) clearInterval(t); }, 100); }
 }
 
 /** A coloured strip on every finance page that is not in the sales books, so nobody captures into the wrong books. */

@@ -118,6 +118,7 @@ class Entitlements
             'modules' => collect(config('modules'))->keys()->filter(fn ($k) => $this->allows($k))->values(),
             'limits' => collect(Plan::LIMITS)->map(fn ($label, $k) => ['label' => $label, 'limit' => $this->limit($k), 'used' => $this->usage($k)]),
             'hidden_nav' => $this->hiddenNav(),
+            'announcements' => Models\Announcement::forTenant($tenant),
         ];
     }
 }

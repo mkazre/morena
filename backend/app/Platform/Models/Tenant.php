@@ -23,12 +23,32 @@ class Tenant extends Model
     protected function casts(): array
     {
         return ['data' => 'array', 'addons' => 'array', 'usage' => 'array', 'trial_ends_at' => 'datetime', 'provisioned_at' => 'datetime',
-            'payfast_token' => 'encrypted', 'current_period_end' => 'datetime', 'next_billing_at' => 'datetime', 'past_due_since' => 'datetime', 'cancel_at_period_end' => 'datetime'];
+            'tags' => 'array', 'payfast_token' => 'encrypted', 'current_period_end' => 'datetime', 'next_billing_at' => 'datetime', 'past_due_since' => 'datetime', 'cancel_at_period_end' => 'datetime'];
     }
 
     public function plan()
     {
         return $this->belongsTo(Plan::class);
+    }
+
+    public function manager()
+    {
+        return $this->belongsTo(PlatformUser::class, 'account_manager_id');
+    }
+
+    /** Price per billing period in cents, incl. VAT: their own price if they have one, else the package's. */
+    public function priceCents(): int
+    {
+        return $this->custom_price_cents ?? ($this->plan?->price($this->billing_cycle) ?? 0);
+    }
+
+    /** What this agency is worth per month, with add-ons, in cents. */
+    public function monthlyCents(): float
+    {
+        $base = $this->billing_cycle === 'annual' ? $this->priceCents() / 12 : $this->priceCents();
+        $addons = collect($this->addons ?? [])->map(fn ($q, $k) => $q * (\App\Platform\Billing\Billing::ADDON_PRICES[$k] ?? 0) * 100)->sum();
+
+        return $base + $addons;
     }
 
     public function events()

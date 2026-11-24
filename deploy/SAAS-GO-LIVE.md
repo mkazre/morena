@@ -103,11 +103,23 @@ Fix every **FAIL**. Each WARN line says what it means.
 ## 6. Test with PayFast sandbox
 
 1. On the website, sign up a test agency. Its workspace should open by itself.
-2. In the console, use **Extend trial** → 0 days, or wait for the trial to end. Then run `php artisan billing:run`.
+2. In the console, open the agency and use **New invoice** for a small amount (or create the agency with **New agency** and a 0-day trial, then run `php artisan billing:run`).
 3. On the agency's Billing page, press **Pay**. Use the PayFast sandbox card details from PayFast's docs.
 4. Confirm the invoice shows **Paid** and the card shows **Saved**.
-5. Test a failed charge: in the console, set the agency's next billing date to today with a declined sandbox card. Check that a "Payment failed" email arrives and that after 7 days the workspace is read-only. Pay again and confirm it opens at once.
+5. Test a failed charge: save a sandbox card that declines, make another invoice in the console and press **Charge the saved card**. Check that a "Payment failed" email arrives and that after 7 days the workspace is read-only. Pay again and confirm it opens at once.
 6. Set `PAYFAST_SANDBOX=false`, then run `php artisan optimize`. You're live.
+
+## The console (`/console/`)
+
+| Section | What it does |
+|---|---|
+| Dashboard | Revenue, agencies, trials ending, what needs attention |
+| All agencies / New agency | Every agency with its package, usage, invoices, people, notes, backups and history; create one by hand, with its own price if agreed |
+| Invoices, Payments, Collections, Packages | Create, send, charge, mark paid or void invoices; chase overdue ones; edit packages and prices (the website follows) |
+| Sales leads, Messages | Website enquiries on a board; announcements inside workspaces and emails to agencies |
+| System, Activity log, Team, Settings | Health, jobs and backups; everything our people did; our people and their roles (owner, support, finance, sales); product name, support details, sign-ups on/off, trial and overdue rules, invoice details |
+
+Settings saved in the console win over `.env`. Keys and passwords stay in `.env`.
 
 ## 7. Website
 

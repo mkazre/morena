@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 /** First console user (and more later from the console). The password is printed once; 2FA is set up at first sign-in. */
 class PlatformUserCreate extends Command
 {
-    protected $signature = 'platform:user {email} {name} {--role=owner : owner, support or finance}';
+    protected $signature = 'platform:user {email} {name} {--role=owner : owner, support, finance or sales}';
 
     protected $description = 'Create a platform console user';
 

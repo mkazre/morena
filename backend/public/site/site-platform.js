@@ -43,7 +43,16 @@
   // A link without a page yet (href="#") stays where it is: with <base href> a bare "#" would open /site/.
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href="#"]');
-    if (a) e.preventDefault();
+    if (!a) return;
+    e.preventDefault();
+    // "Chat to us on WhatsApp": the number (or email) set in the console.
+    if (a.dataset.support) {
+      window.MCRM.plans().then((d) => {
+        const s = d.support || {};
+        const n = String(s.whatsapp || '').replace(/\D/g, '');
+        location.href = n ? 'https://wa.me/' + n : 'mailto:' + (s.email || '');
+      }).catch(() => {});
+    }
   });
 
   // ---- plain forms ---------------------------------------------------------------------------

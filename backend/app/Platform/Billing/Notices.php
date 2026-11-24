@@ -21,7 +21,7 @@ class Notices
         $t->log('notice.'.$key);
     }
 
-    private function send(Tenant $t, string $subject, string $heading, array $lines, ?string $url = null, ?string $button = null): void
+    public function send(Tenant $t, string $subject, string $heading, array $lines, ?string $url = null, ?string $button = null): void
     {
         if (! $t->email) {
             return;

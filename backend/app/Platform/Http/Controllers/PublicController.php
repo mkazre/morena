@@ -33,6 +33,7 @@ class PublicController extends Controller
     {
         return ['plans' => Plan::where('is_public', true)->orderBy('sort')->get()->map->toPublic(), 'currency' => 'ZAR', 'vat_included' => true,
             'addons' => Billing::ADDON_PRICES, 'trial_days' => (int) config('platform.trial_days'),
+            'signups_open' => (bool) config('platform.signups_open', true), 'support' => config('platform.support'),
             'modules' => collect(config('modules'))->map(fn ($m, $k) => ['key' => $k, 'label' => $m['label'], 'about' => $m['about'] ?? ''])->values()];
     }
 
@@ -50,6 +51,7 @@ class PublicController extends Controller
         if ($request->filled('website')) { // honeypot: bots fill every field
             return response()->json(['message' => 'Thanks!'], 202);
         }
+        abort_unless(config('platform.signups_open', true), 422, 'We are not taking new sign-ups right now. Book a demo and we’ll be in touch.');
         $d = $request->validate([
             'plan' => ['required', Rule::exists('central.plans', 'key')->where('is_public', true)],
             'billing_cycle' => ['required', Rule::in(['monthly', 'annual'])],

@@ -32,6 +32,13 @@ class PlatformServiceProvider extends ServiceProvider
                 Console\TenantsBackup::class, Console\PlatformDoctor::class]);
         }
 
+        // Settings saved in the console also apply to scheduled work (never while the config cache is being written).
+        Event::listen(\Illuminate\Console\Events\CommandStarting::class, function ($e) {
+            if (in_array($e->command, ['billing:run', 'queue:work', 'tenants:create', 'tenants:run', 'schedule:run'], true)) {
+                PlatformSettings::apply();
+            }
+        });
+
         // Rate limits for the public website and console — each with its own counter per visitor.
         $limit = fn (string $name, int $n, int $minutes) => \Illuminate\Support\Facades\RateLimiter::for($name,
             fn ($r) => \Illuminate\Cache\RateLimiting\Limit::perMinutes($minutes, $n)->by($name.'|'.$r->ip()));

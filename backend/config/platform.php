@@ -55,6 +55,10 @@ return [
 
     'trial_days' => (int) env('PLATFORM_TRIAL_DAYS', 14),
 
+    // New sign-ups from the website, and how agencies reach us (all can be changed in the console: Settings).
+    'signups_open' => (bool) env('PLATFORM_SIGNUPS_OPEN', true),
+    'support' => ['email' => env('PLATFORM_SUPPORT_EMAIL', env('PLATFORM_BILLING_EMAIL', 'billing@morenacrm.co.za')), 'phone' => env('PLATFORM_SUPPORT_PHONE'), 'whatsapp' => env('PLATFORM_SUPPORT_WHATSAPP')],
+
     // Our own details on tax invoices to agencies.
     'billing' => [
         'legal_name' => env('PLATFORM_LEGAL_NAME', 'Morena CRM (Pty) Ltd'),

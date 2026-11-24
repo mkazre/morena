@@ -13,20 +13,23 @@ class PlatformUser extends Authenticatable
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
 
-    public const ROLES = ['owner', 'support', 'finance'];
+    public const ROLES = ['owner', 'support', 'finance', 'sales'];
+
+    /** What each role may change in the console (everyone signed in may look). */
+    public const ABILITIES = [
+        'owner' => ['agencies', 'support', 'billing', 'plans', 'leads', 'comms', 'system', 'staff', 'settings'],
+        'support' => ['agencies', 'support', 'leads', 'comms'],
+        'finance' => ['billing'],
+        'sales' => ['agencies', 'leads'],
+    ];
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'two_factor_secret' => 'encrypted', 'two_factor_confirmed_at' => 'datetime', 'last_login_at' => 'datetime'];
+        return ['password' => 'hashed', 'two_factor_secret' => 'encrypted', 'two_factor_confirmed_at' => 'datetime', 'last_login_at' => 'datetime', 'is_active' => 'boolean'];
     }
 
     public function can_($what): bool
     {
-        return match ($what) {
-            'billing' => in_array($this->role, ['owner', 'finance'], true),
-            'support' => in_array($this->role, ['owner', 'support'], true),
-            'plans', 'staff' => $this->role === 'owner',
-            default => false,
-        };
+        return in_array($what, self::ABILITIES[$this->role] ?? [], true);
     }
 }

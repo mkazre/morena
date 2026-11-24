@@ -122,7 +122,8 @@ return [
 
     'failed' => [
         'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
-        'database' => env('DB_CONNECTION', 'sqlite'),
+        // SaaS: with the queue on the central database, its failures belong there too (not in an agency's database).
+        'database' => env('DB_QUEUE_CONNECTION') ?: env('DB_CONNECTION', 'sqlite'),
         'table' => 'failed_jobs',
     ],
 

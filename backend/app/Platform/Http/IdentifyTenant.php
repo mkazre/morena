@@ -26,6 +26,7 @@ class IdentifyTenant
         if (! Tenancy::enabled()) {
             return $next($request);
         }
+        \App\Platform\PlatformSettings::apply();
         $host = strtolower($request->getHost());
         $domain = strtolower(config('platform.central_domain'));
 

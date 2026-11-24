@@ -54,7 +54,7 @@ class Billing
             return;
         }
         // Trial over: first invoice; with a saved card it is charged now, otherwise the agency pays from the link.
-        $invoice = $this->openInvoice($t) ?? $this->invoiceForPeriod($t, $ends);
+        $invoice = $this->openPeriodInvoice($t) ?? $this->invoiceForPeriod($t, $ends);
         $t->update(['status' => 'past_due', 'past_due_since' => $now]);
         $t->log('trial_ended', 'Trial ended — invoice '.$invoice->number);
         $t->payfast_token ? $this->chargeCard($t, $invoice) : $this->notices->paymentDue($t, $invoice, $this->payLink($invoice));
@@ -72,7 +72,7 @@ class Billing
 
             return;
         }
-        $invoice = $this->openInvoice($t) ?? $this->invoiceForPeriod($t, $t->next_billing_at);
+        $invoice = $this->openPeriodInvoice($t) ?? $this->invoiceForPeriod($t, $t->next_billing_at);
         $t->update(['status' => 'past_due', 'past_due_since' => $now]);
         $t->payfast_token ? $this->chargeCard($t, $invoice) : $this->notices->paymentDue($t, $invoice, $this->payLink($invoice));
     }
@@ -116,12 +116,18 @@ class Billing
         return Invoice::where('tenant_id', $t->id)->where('status', 'open')->oldest()->first();
     }
 
+    /** An unpaid invoice for the subscription itself (not an extra one made by hand). */
+    private function openPeriodInvoice(Tenant $t): ?Invoice
+    {
+        return Invoice::where('tenant_id', $t->id)->where('status', 'open')->whereNotNull('period_start')->oldest()->first();
+    }
+
     /** Invoice for the plan period starting at $start (monthly or annual), less any credit. */
     public function invoiceForPeriod(Tenant $t, Carbon $start): Invoice
     {
         $plan = $t->plan ?? Plan::where('key', 'starter')->firstOrFail();
         $end = $t->billing_cycle === 'annual' ? $start->copy()->addYear() : $start->copy()->addMonth();
-        $lines = [['label' => $plan->name.' plan — '.($t->billing_cycle === 'annual' ? 'annual' : 'monthly').' ('.$start->format('j M Y').' – '.$end->copy()->subDay()->format('j M Y').')', 'cents' => $plan->price($t->billing_cycle)]];
+        $lines = [['label' => $plan->name.' plan — '.($t->billing_cycle === 'annual' ? 'annual' : 'monthly').' ('.$start->format('j M Y').' – '.$end->copy()->subDay()->format('j M Y').')', 'cents' => $t->custom_price_cents ?? $plan->price($t->billing_cycle)]];
         foreach ($this->addonLines($t) as $line) {
             $lines[] = $line;
         }
@@ -246,9 +252,13 @@ class Billing
         $start = $invoice->period_start ? Carbon::parse($invoice->period_start) : now();
         $end = $invoice->period_end ? Carbon::parse($invoice->period_end) : null;
         $reopened = in_array($t->status, ['past_due', 'suspended', 'locked', 'trialing'], true);
-        $t->update(array_filter(['status' => $this->openInvoice($t) ? $t->status : 'active', 'past_due_since' => null,
-            'current_period_end' => $end, 'next_billing_at' => $end ?? $t->next_billing_at, 'trial_ends_at' => $t->status === 'trialing' ? $start : $t->trial_ends_at],
-            fn ($v) => $v !== false) + ['past_due_since' => null]);
+        if ($end) {
+            $t->update(['current_period_end' => $end, 'next_billing_at' => $end, 'trial_ends_at' => $t->status === 'trialing' ? $start : $t->trial_ends_at]);
+        }
+        // An extra invoice (training, an upgrade …) pays for no period: the trial and the paid-until date stay as they are.
+        $stays = ! $end && $t->status === 'trialing';
+        $owing = (bool) $this->openInvoice($t);
+        $t->update(['status' => $owing || $stays ? $t->status : 'active', 'past_due_since' => $owing ? $t->past_due_since : null]);
         $t->log('paid', 'Invoice '.$invoice->number.' paid'.($reopened ? ' — workspace fully open again' : ''));
         $this->notices->receipt($t->fresh(), $invoice);
     }
@@ -259,12 +269,18 @@ class Billing
      * Change plan or cycle now, pro rata: unused days of the current period are credited, the new plan is charged for
      * the rest of the period (annual ↔ monthly starts a new period today).
      */
-    public function changePlan(Tenant $t, Plan $plan, string $cycle): ?Invoice
+    public function changePlan(Tenant $t, Plan $plan, string $cycle, int|false|null $custom = false): ?Invoice
     {
         $old = $t->plan;
         $now = now();
+        $oldPrice = $t->priceCents();
+        // false = not given: keep their own price on the same package and cycle, else go back to the package's price.
+        if ($custom === false) {
+            $custom = $old && $plan->is($old) && $cycle === $t->billing_cycle ? $t->custom_price_cents : null;
+        }
+        $newPrice = $custom ?? $plan->price($cycle);
         if ($t->status === 'trialing' || ! $t->current_period_end || ! $old) {
-            $t->update(['plan_id' => $plan->id, 'billing_cycle' => $cycle]);
+            $t->update(['plan_id' => $plan->id, 'billing_cycle' => $cycle, 'custom_price_cents' => $custom]);
             $t->log('plan', 'Plan set to '.$plan->name.' ('.$cycle.')');
 
             return null;
@@ -272,13 +288,13 @@ class Billing
         $periodStart = $t->billing_cycle === 'annual' ? $t->current_period_end->copy()->subYear() : $t->current_period_end->copy()->subMonth();
         $total = max(1, $periodStart->diffInSeconds($t->current_period_end));
         $left = max(0, $now->diffInSeconds($t->current_period_end, false)) / $total;
-        $credit = (int) round($old->price($t->billing_cycle) * $left);
+        $credit = (int) round($oldPrice * $left);
         if ($cycle !== $t->billing_cycle) { // new period from today
-            $t->update(['plan_id' => $plan->id, 'billing_cycle' => $cycle, 'credit_cents' => $t->credit_cents + $credit]);
+            $t->update(['plan_id' => $plan->id, 'billing_cycle' => $cycle, 'custom_price_cents' => $custom, 'credit_cents' => $t->credit_cents + $credit]);
             $inv = $this->invoiceForPeriod($t->fresh(), $now);
         } else {
-            $charge = (int) round($plan->price($cycle) * $left);
-            $t->update(['plan_id' => $plan->id]);
+            $charge = (int) round($newPrice * $left);
+            $t->update(['plan_id' => $plan->id, 'custom_price_cents' => $custom]);
             if ($charge - $credit > 0) {
                 $inv = $this->createInvoice($t, $plan, [['label' => $plan->name.' for the rest of this period', 'cents' => $charge], ['label' => 'Unused '.$old->name, 'cents' => -$credit]],
                     null, null, 'Upgrade to '.$plan->name);
