@@ -31,6 +31,9 @@ use Illuminate\Validation\ValidationException;
  */
 class TrustService
 {
+    /** On the agency's fee invoices; also how PaymentService recognises them (their receipts mirror a trust transfer). */
+    public const FEE_NOTE = 'Deducted from rent collected on your behalf (trust account).';
+
     public function __construct(private DocumentService $docs, private PaymentService $payments, private Ledger $ledger, private RentalService $rentals) {}
 
     /** Tenant + landlord in the trust account and the landlord as a customer of the agency — created or kept up to date. */
@@ -271,7 +274,7 @@ class TrustService
                     'account_id' => Account::system('commission_income')->id, 'tax_rate_id' => $std];
             }
             $inv = $this->docs->save(new Invoice, ['contact_id' => $rental->agency_contact_id, 'date' => $date, 'due_date' => $date, 'reference' => $rental->reference,
-                'notes' => 'Deducted from rent collected on your behalf (trust account).', 'lines' => $lines], $by);
+                'notes' => self::FEE_NOTE, 'lines' => $lines], $by);
             $this->docs->approve($inv, $by);
             $this->payments->record(['direction' => 'received', 'bank_account_id' => Account::system('bank_main')->id, 'date' => $date,
                 'contact_id' => $rental->agency_contact_id, 'reference' => 'Trust transfer '.$rental->reference,

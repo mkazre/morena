@@ -23,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(\App\Platform\Http\IdentifyTenant::class);
         $middleware->statefulApi();
         $middleware->appendToGroup('api', \App\Http\Middleware\UseBook::class);
+        // Choose the set of books before records in the URL are looked up (otherwise {payment}, {journal}… are always
+        // searched for in the sales books), but only once the user is signed in.
+        $middleware->prependToPriorityList(\Illuminate\Routing\Middleware\SubstituteBindings::class, \App\Http\Middleware\UseBook::class);
         // SaaS: modules in the plan, read-only when suspended (no-op on the single-company CRM).
         $middleware->appendToGroup('api', \App\Platform\Http\PlanGate::class);
         // Public business-card forms: no signed-in session to protect, and a card may sit open for hours before

@@ -418,6 +418,8 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
 
             Route::get('payments', [V1\Finance\PaymentController::class, 'index']);
             Route::post('payments', [V1\Finance\PaymentController::class, 'store']);
+            Route::get('payments/{payment}', [V1\Finance\PaymentController::class, 'show'])->whereNumber('payment');
+            Route::put('payments/{payment}', [V1\Finance\PaymentController::class, 'update'])->whereNumber('payment');
             Route::post('payments/{payment}/void', [V1\Finance\PaymentController::class, 'void']);
 
             Route::get('bank-accounts', [V1\Finance\BankController::class, 'accounts']);
