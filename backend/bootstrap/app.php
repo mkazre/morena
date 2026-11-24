@@ -20,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Sanctum's cookie/session auth (SPA mode) rather than bearer tokens.
         $middleware->statefulApi();
         $middleware->appendToGroup('api', \App\Http\Middleware\UseBook::class);
+        // Choose the set of books before records in the URL are looked up (otherwise {payment}, {journal}… are always
+        // searched for in the sales books), but only once the user is signed in.
+        $middleware->prependToPriorityList(\Illuminate\Routing\Middleware\SubstituteBindings::class, \App\Http\Middleware\UseBook::class);
         // Public business-card forms: no signed-in session to protect, and a card may sit open for hours before
         // the customer sends it (bots are stopped by a honeypot, a timing token and rate limits instead).
         $middleware->validateCsrfTokens(except: ['card/*/lead', 'card/*/track', 'insights/worth']);
