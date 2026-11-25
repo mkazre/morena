@@ -29,7 +29,7 @@ class PlatformServiceProvider extends ServiceProvider
             $this->commands([Console\TenantsCreate::class, Console\TenantsList::class, Console\TenantsRun::class,
                 Console\TenantsMigrate::class, Console\PlatformDeploy::class, Console\PlansSeed::class, Console\TenantsUsage::class,
                 Console\BillingRun::class, Console\PlatformUserCreate::class, Console\TenantsDirectory::class,
-                Console\TenantsBackup::class, Console\PlatformDoctor::class]);
+                Console\TenantsBackup::class, Console\PlatformDoctor::class, Console\SiteTidy::class]);
         }
 
         // Settings saved in the console also apply to scheduled work (never while the config cache is being written).

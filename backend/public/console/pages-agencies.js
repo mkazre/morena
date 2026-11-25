@@ -1,6 +1,6 @@
 // Agencies: the list, a new one, and everything about one agency.
-import { $, $$, R, R0, ago, api, bind, can, day, dt, fields, flash, go, head, html, icon, inDays, initials, iso, loading, meter, n0, on, panel, plural, put, raw, rowPanel, run, size, state, table, tag, tile, today } from './core.js?v=2';
-import { crumbs } from './app.js?v=2';
+import { $, $$, R, R0, ago, api, bind, can, day, dt, fields, flash, go, head, html, icon, inDays, initials, iso, loading, meter, n0, on, panel, plural, put, raw, rowPanel, run, size, state, table, tag, tile, today } from './core.js?v=3';
+import { crumbs } from './app.js?v=3';
 
 const STATUSES = ['trialing', 'active', 'past_due', 'suspended', 'locked', 'cancelled', 'failed', 'provisioning'];
 const STATUS_WORD = { trialing: 'Trial', active: 'Active', past_due: 'Overdue', suspended: 'Read-only', locked: 'Locked', cancelled: 'Cancelled', failed: 'Failed', provisioning: 'Setting up' };

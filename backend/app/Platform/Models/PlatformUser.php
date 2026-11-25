@@ -13,14 +13,15 @@ class PlatformUser extends Authenticatable
 
     protected $hidden = ['password', 'remember_token', 'two_factor_secret'];
 
-    public const ROLES = ['owner', 'support', 'finance', 'sales'];
+    public const ROLES = ['owner', 'support', 'finance', 'sales', 'website'];
 
     /** What each role may change in the console (everyone signed in may look). */
     public const ABILITIES = [
-        'owner' => ['agencies', 'support', 'billing', 'plans', 'leads', 'comms', 'system', 'staff', 'settings'],
-        'support' => ['agencies', 'support', 'leads', 'comms'],
+        'owner' => ['agencies', 'support', 'billing', 'plans', 'leads', 'comms', 'system', 'staff', 'settings', 'website', 'applicants'],
+        'support' => ['agencies', 'support', 'leads', 'comms', 'website'],
         'finance' => ['billing'],
         'sales' => ['agencies', 'leads'],
+        'website' => ['website', 'applicants'],
     ];
 
     protected function casts(): array

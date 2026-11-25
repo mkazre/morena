@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="en-ZA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="./site.css?v=1">
+<title>Blog — Morena CRM</title>
+<link rel="stylesheet" href="./site.css?v=2">
 <script src="./support.js"></script>
-<script src="./site-platform.js"></script>
+<script src="./site-platform.js?v=2"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Property Insights now scores photo condition with AI — Morena CRM Blog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
@@ -19,19 +19,69 @@
 <div style="min-height:100vh;display:flex;flex-direction:column;">
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
   <main style="flex:1;">
-    <article style="max-width:680px;margin:0 auto;padding:56px 20px 72px;">
-      <a href="Blog.html" style="font-size:13px;font-weight:600;">← Back to blog</a>
-      <div style="font-size:11.5px;font-weight:700;color:#7a1528;text-transform:uppercase;letter-spacing:0.03em;margin:24px 0 10px;">Product</div>
-      <h1 style="font-size:clamp(26px,4vw,36px);font-weight:800;letter-spacing:-0.02em;margin:0 0 10px;">Property Insights now scores photo condition with AI</h1>
-      <div style="font-size:13px;color:#6b6660;margin-bottom:32px;">3 Nov 2026 · 4 min read</div>
-      <p style="font-size:15.5px;line-height:1.75;color:#2c2926;margin:0 0 20px;">Every listing photo uploaded to Morena CRM is now scored automatically for condition — flooring, paintwork, fixtures and kerb appeal — giving agents an objective starting point for a valuation conversation before a single viewing happens.</p>
-      <p style="font-size:15.5px;line-height:1.75;color:#2c2926;margin:0 0 20px;">The score feeds directly into the Property Insights valuation range, narrowing the estimate for well-maintained homes and flagging properties that may need a price adjustment to account for deferred maintenance.</p>
-      <p style="font-size:15.5px;line-height:1.75;color:#2c2926;margin:0 0 20px;">This is available today on the Growth and Enterprise plans, with no extra setup required — just upload listing photos as usual.</p>
-    </article>
+<sc-if value="{{ draft }}" hint-placeholder-val="{{ false }}"><div class="c-preview">Preview: only people signed in to the console can see this.</div></sc-if>
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="c-wait" role="status" aria-label="Loading"><span></span></div></sc-if>
+    <sc-if value="{{ gone }}" hint-placeholder-val="{{ false }}">
+      <section class="c-gone"><h1>{{ goneTitle }}</h1><p>{{ goneText }}</p><a class="s-btn c-btn" href="{{ goneHref }}">{{ goneLink }}</a></section>
+    </sc-if>
+    <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+      <article class="c-article">
+        <a class="c-back" href="/blog">← Back to blog</a>
+        <div class="c-cat">{{ category }}</div>
+        <h1>{{ title }}</h1>
+        <div class="c-meta">{{ meta }}</div>
+        <sc-if value="{{ cover }}" hint-placeholder-val="{{ false }}"><img class="c-hero" src="{{ cover }}" alt="{{ alt }}"></sc-if>
+        <div class="s-prose" id="cms-body"></div>
+        <div class="c-share"><span>Share</span><a href="{{ wa }}" target="_blank" rel="noopener">WhatsApp</a><a href="{{ li }}" target="_blank" rel="noopener">LinkedIn</a><a href="{{ mail }}">Email</a><button type="button" onclick="{{ copy }}">{{ copyLabel }}</button></div>
+      </article>
+      <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}">
+        <section class="c-wide">
+          <h2 class="c-h2">Read next</h2>
+          <div class="c-posts">
+            <sc-for list="{{ more }}" as="p" hint-placeholder-count="3">
+              <a class="c-post" href="{{ p.href }}">
+                <span class="c-cover"><sc-if value="{{ p.cover }}" hint-placeholder-val="{{ false }}"><img src="{{ p.cover }}" alt="{{ p.alt }}" loading="lazy"></sc-if></span>
+                <span class="c-body"><span class="c-cat">{{ p.category }}</span><span class="c-title">{{ p.title }}</span><span class="c-meta">{{ p.meta }}</span></span>
+              </a>
+            </sc-for>
+          </div>
+        </section>
+      </sc-if>
+      <section style="background:#7a1528;padding:clamp(37px,5.1vw,56px) 20px;text-align:center;">
+        <h2 style="font-size:24px;font-weight:800;color:#fff;margin:0 0 18px;">See it on your own listings</h2>
+        <a class="s-btn" href="SignUp.html" style="background:#fff;color:#7a1528;font:700 15px 'Plus Jakarta Sans';padding:13px 24px;border-radius:10px;display:inline-block;">Start free trial</a>
+      </section>
+    </sc-if>
   </main>
   <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
 </div>
 
 </x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { d: null, gone: null, copied: false };
+
+  componentDidMount() {
+    const slug = window.MCRM.slug('blog');
+    if (!slug) { location.replace('/blog'); return; }
+    window.MCRM.content('site/blog/' + slug).then((d) => this.setState({ d })).catch((e) => this.setState({ gone: e.status === 404 ? 'gone' : 'failed' }));
+  }
+
+  componentDidUpdate() { if (this.state.d) { window.MCRM.fill('cms-body', this.state.d.post.body); document.title = this.state.d.post.title + ' — Morena CRM'; } }
+
+  renderVals() {
+    const { d, gone, copied } = this.state, M = window.MCRM, p = d ? d.post : {};
+    const url = location.origin + location.pathname;
+    return {
+      ready: !!d, loading: !d && !gone, gone: !!gone, draft: !!p.draft, goneTitle: gone === 'gone' ? 'This post is no longer here' : 'The post could not be loaded', goneText: gone === 'gone' ? 'It may have been moved or taken down.' : 'Please check your connection and try again.', goneHref: '/blog', goneLink: 'All posts',
+      category: p.category || 'News', title: p.title || '', meta: p.date ? [p.author, M.date(p.date), p.minutes + ' min read'].filter(Boolean).join(' · ') : '', cover: p.cover || '', alt: p.cover_alt || '',
+      wa: 'https://wa.me/?text=' + encodeURIComponent((p.title || '') + ' ' + url), li: 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(url), mail: 'mailto:?subject=' + encodeURIComponent(p.title || '') + '&body=' + encodeURIComponent(url),
+      copy: () => { navigator.clipboard && navigator.clipboard.writeText(url).then(() => this.setState({ copied: true })).catch(() => {}); }, copyLabel: copied ? 'Copied' : 'Copy link',
+      hasMore: !!d && d.more.length > 0, more: d ? d.more.map((x) => ({ href: x.path, category: x.category || 'News', title: x.title, cover: x.cover || '', alt: x.cover_alt || '', meta: M.date(x.date) + ' · ' + x.minutes + ' min read' })) : [],
+    };
+  }
+}
+
+</script>
 </body>
 </html>

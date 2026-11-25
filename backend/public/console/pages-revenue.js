@@ -1,7 +1,7 @@
 // Invoices, payments, collections and packages.
-import { $, $$, R, R0, api, bind, can, copy, day, dt, field, fields, flash, go, head, html, icon, iso, n0, on, panel, plural, put, raw, rowPanel, table, tag, tile } from './core.js?v=2';
-import { badge, crumbs, reload } from './app.js?v=2';
-import { invoiceAction } from './pages-agencies.js?v=2';
+import { $, $$, R, R0, api, bind, can, copy, day, dt, field, fields, flash, go, head, html, icon, iso, n0, on, panel, plural, put, raw, rowPanel, table, tag, tile } from './core.js?v=3';
+import { badge, crumbs, reload } from './app.js?v=3';
+import { invoiceAction } from './pages-agencies.js?v=3';
 
 const query = () => new URLSearchParams(location.hash.split('?')[1] || '');
 const actOn = (tenant) => (action, body) => api('tenants/' + tenant + '/action', { method: 'POST', body: { action, ...body } });

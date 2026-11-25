@@ -34,7 +34,7 @@ export const size = (b) => (b == null ? '—' : b > 1048576 ? (b / 1048576).toFi
 export const plural = (n, w) => n0(n) + ' ' + w + (n === 1 ? '' : 's');
 
 const TONES = { trialing: 'info', active: 'ok', past_due: 'warn', suspended: 'bad', locked: 'bad', failed: 'bad', cancelled: '', provisioning: 'info', paid: 'ok', open: 'warn', void: '', complete: 'ok', pending: 'info',
-  new: 'info', contacted: 'brand', demo: 'brand', proposal: 'warn', won: 'ok', lost: '', good: 'ok', watch: 'warn', risk: 'bad', none: '', live: 'ok', scheduled: 'info', ended: '', off: '', invited: 'info' };
+  new: 'info', contacted: 'brand', demo: 'brand', proposal: 'warn', won: 'ok', lost: '', good: 'ok', watch: 'warn', risk: 'bad', none: '', live: 'ok', published: 'ok', draft: '', scheduled: 'info', ended: '', off: '', invited: 'info' };
 const WORDS = { past_due: 'Overdue', trialing: 'Trial', suspended: 'Read-only', provisioning: 'Setting up', none: '—', risk: 'At risk', good: 'Healthy', watch: 'Watch' };
 export const tag = (s, word) => (s === 'none' ? html`<span class="muted">—</span>` : html`<span class="tag ${TONES[s] ?? ''}">${word || WORDS[s] || String(s).charAt(0).toUpperCase() + String(s).slice(1).replace(/_/g, ' ')}</span>`);
 
@@ -49,7 +49,7 @@ export async function api(path, { method = 'GET', body, retry = true } = {}) {
   if (method !== 'GET' && !xsrf()) await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).catch(() => {});
   let res;
   try {
-    res = await fetch('/platform/api/' + path, { method, credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': xsrf() }, body: body ? JSON.stringify(body) : undefined });
+    res = await fetch('/platform/api/' + path, { method, credentials: 'same-origin', headers: { Accept: 'application/json', ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), 'X-XSRF-TOKEN': xsrf() }, body: body instanceof FormData ? body : body ? JSON.stringify(body) : undefined });
   } catch (e) { throw Object.assign(new Error('No connection. Check your internet and try again.'), { errors: {} }); }
   if (res.status === 419 && retry) { await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' }).catch(() => {}); return api(path, { method, body, retry: false }); }
   const data = await res.json().catch(() => ({}));

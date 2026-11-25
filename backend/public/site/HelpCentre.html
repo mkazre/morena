@@ -1,37 +1,47 @@
 <!DOCTYPE html>
-<html>
+<html lang="en-ZA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="./site.css?v=1">
+<title>Help Centre — Morena CRM</title>
+<link rel="stylesheet" href="./site.css?v=2">
 <script src="./support.js"></script>
-<script src="./site-platform.js"></script>
+<script src="./site-platform.js?v=2"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Help Centre — Morena CRM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}input:focus{outline:2px solid rgba(122,21,40,.18);border-color:#c23552}</style>
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
 </helmet>
 <div style="min-height:100vh;display:flex;flex-direction:column;">
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
   <main style="flex:1;">
     <section style="max-width:700px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px 32px;text-align:center;">
       <h1 style="font-size:clamp(28px,4.5vw,40px);font-weight:800;letter-spacing:-0.02em;margin:0 0 20px;">How can we help?</h1>
-      <input type="search" placeholder="Search guides and setup docs…" style="width:100%;padding:13px 16px;border:1px solid #e8e3e0;border-radius:10px;font:500 14.5px 'Plus Jakarta Sans';">
+      <input class="c-search" type="search" aria-label="Search the help centre" placeholder="Search guides and setup docs…" value="{{ q }}" onChange="{{ onSearch }}">
     </section>
-    <section style="max-width:1120px;margin:0 auto;padding:0px 20px clamp(48px,6.5vw,72px);">
-      <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;">
-        <sc-for list="{{ categories }}" as="c" hint-placeholder-count="6">
-          <a href="#" style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;display:block;" style-hover="border-color:#7a1528;">
-            <div style="font-size:14.5px;font-weight:700;margin-bottom:6px;">{{ c.title }}</div>
-            <div style="font-size:12.5px;color:#6b6660;">{{ c.count }} articles</div>
-          </a>
-        </sc-for>
-      </div>
+    <section class="c-wide">
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="c-wait" role="status" aria-label="Loading"><span></span></div></sc-if>
+      <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p class="c-none">{{ noneText }} <a href="/contact">Contact us</a></p></sc-if>
+      <sc-if value="{{ showTopics }}" hint-placeholder-val="{{ true }}">
+        <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;">
+          <sc-for list="{{ topics }}" as="c" hint-placeholder-count="6">
+            <a class="c-topic" href="{{ c.href }}" onclick="{{ c.open }}"><b>{{ c.name }}</b><span>{{ c.about }}</span><small>{{ c.count }}</small></a>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ showList }}" hint-placeholder-val="{{ false }}">
+        <div class="c-list">
+          <sc-if value="{{ inTopic }}" hint-placeholder-val="{{ false }}"><a class="c-back" href="/help-centre" onclick="{{ back }}">← All topics</a></sc-if>
+          <h2 class="c-h2">{{ listTitle }}</h2>
+          <sc-for list="{{ list }}" as="a" hint-placeholder-count="4">
+            <a class="c-row" href="{{ a.href }}"><span><b>{{ a.title }}</b><small>{{ a.about }}</small></span><i aria-hidden="true">→</i></a>
+          </sc-for>
+        </div>
+      </sc-if>
     </section>
   </main>
   <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
@@ -40,15 +50,31 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  state = { d: null, failed: false, q: '', topic: '' };
+
+  componentDidMount() {
+    const t = window.MCRM.param('topic');
+    if (t) this.setState({ topic: t });
+    window.MCRM.api('site/help').then((d) => this.setState({ d })).catch(() => this.setState({ failed: true }));
+    window.addEventListener('popstate', () => this.setState({ topic: window.MCRM.param('topic') || '', q: '' }));
+  }
+
   renderVals() {
-    return { categories: [
-      { title:'Getting started', count:12 },
-      { title:'Sales & Pipeline', count:9 },
-      { title:'Property Insights', count:7 },
-      { title:'Rentals & Trust', count:8 },
-      { title:'Accounting & Payroll', count:11 },
-      { title:'Billing & plans', count:6 },
-    ] };
+    const { d, failed, q, topic } = this.state;
+    const topics = d ? d.topics : [];
+    const open = topics.find((t) => t.slug === topic);
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let hits = [];
+    if (words.length) topics.forEach((t) => t.articles.forEach((a) => { const title = a.title.toLowerCase(), all = title + ' ' + (a.excerpt || '').toLowerCase() + ' ' + t.name.toLowerCase() + ' ' + a.words; if (words.every((w) => all.includes(w))) hits.push({ ...a, score: words.filter((w) => title.includes(w)).length }); }));
+    hits.sort((a, b) => b.score - a.score);
+    const list = words.length ? hits : open ? open.articles : [];
+    const to = (slug) => (e) => { e.preventDefault(); history.pushState(null, '', '/help-centre' + (slug ? '?topic=' + encodeURIComponent(slug) : '')); this.setState({ topic: slug, q: '' }); window.scrollTo(0, 0); };
+    return {
+      q, onSearch: (e) => this.setState({ q: e.target.value }), loading: !d && !failed,
+      none: failed || (words.length > 0 && !!d && !hits.length) || (!!d && !topics.length), noneText: failed ? 'The articles could not be loaded.' : words.length ? 'Nothing found for “' + q.trim() + '”.' : 'Articles are on their way.',
+      showTopics: !words.length && !open && topics.length > 0, topics: topics.map((t) => ({ name: t.name, about: t.description || '', count: t.articles.length + ' article' + (t.articles.length === 1 ? '' : 's'), href: '/help-centre?topic=' + encodeURIComponent(t.slug), open: to(t.slug) })),
+      showList: list.length > 0, inTopic: !words.length && !!open, back: to(''), listTitle: words.length ? hits.length + ' result' + (hits.length === 1 ? '' : 's') : open ? open.name : '', list: list.map((a) => ({ title: a.title, about: a.excerpt || '', href: a.path })),
+    };
   }
 }
 

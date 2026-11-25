@@ -1,10 +1,11 @@
 // Platform console (our staff): sign-in, layout and router. Pages are in pages-*.js; building blocks in core.js.
-import { $, $$, api, bind, can, field, flash, go, html, icon, initials, loading, on, onSignedOut, put, run, skyline, state } from './core.js?v=2';
-import * as home from './pages-home.js?v=2';
-import * as agencies from './pages-agencies.js?v=2';
-import * as revenue from './pages-revenue.js?v=2';
-import * as growth from './pages-growth.js?v=2';
-import * as system from './pages-system.js?v=2';
+import { $, $$, api, bind, can, field, flash, go, html, icon, initials, loading, on, onSignedOut, put, run, skyline, state } from './core.js?v=3';
+import * as home from './pages-home.js?v=3';
+import * as agencies from './pages-agencies.js?v=3';
+import * as revenue from './pages-revenue.js?v=3';
+import * as growth from './pages-growth.js?v=3';
+import * as system from './pages-system.js?v=3';
+import * as website from './pages-website.js?v=3';
 
 const app = $('#app');
 
@@ -80,7 +81,8 @@ const NAV = [
   ['Agencies', [['agencies', 'All agencies', 'building'], ['new-agency', 'New agency', 'plus-circle', 'agencies']]],
   ['Revenue', [['invoices', 'Invoices', 'receipt'], ['payments', 'Payments', 'payments'], ['collections', 'Collections', 'wallet'], ['packages', 'Packages', 'tag']]],
   ['Growth', [['leads', 'Sales leads', 'leads'], ['messages', 'Messages', 'mail']]],
-  ['Platform', [['system', 'System', 'meter'], ['activity', 'Activity log', 'audit'], ['team', 'Team', 'team'], ['settings', 'Settings', 'settings']]],
+  ['Website', [['blog', 'Blog', 'library'], ['help', 'Help centre', 'documents'], ['careers', 'Careers', 'certifications'], ['status', 'Status page', 'meter']]],
+  ['Platform', [['system', 'System', 'database'], ['activity', 'Activity log', 'audit'], ['team', 'Team', 'team'], ['settings', 'Settings', 'settings']]],
 ];
 
 const PAGES = {
@@ -88,6 +90,7 @@ const PAGES = {
   agencies: (r, id, tab) => (id ? agencies.agency(r, id, tab) : agencies.list(r)), 'new-agency': agencies.create,
   invoices: revenue.invoices, payments: revenue.payments, collections: revenue.collections, packages: (r, id) => (id ? revenue.packageForm(r, id) : revenue.packages(r)),
   leads: (r, id) => (id === 'new' ? growth.leadNew(r) : id ? growth.lead(r, id) : growth.leads(r)), messages: growth.messages,
+  blog: website.blog, help: website.help, careers: website.careers, status: website.status,
   system: system.system, activity: system.activity, team: system.team, settings: system.settings,
 };
 
@@ -98,7 +101,7 @@ function shell() {
     <div class="side-user"><a class="avatar" href="#/account" aria-label="Your account">${initials(me.name)}</a><a class="who" href="#/account"><b>${me.name}</b><small>${me.role}</small></a><button type="button" class="icon-btn" id="out" aria-label="Sign out">${icon('arrow-right')}</button></div></aside>
     <button type="button" class="scrim" aria-label="Close menu"></button>
     <div class="main"><header class="top"><button type="button" class="icon-btn burger" aria-label="Menu" aria-expanded="false">${icon('menu')}</button><nav class="crumbs" aria-label="Breadcrumb"></nav>
-      <div class="search" role="search">${icon('search')}<input type="search" placeholder="Search agencies, invoices, leads" aria-label="Search" autocomplete="off"><div class="search-out hide"></div></div></header><main class="page" id="page"></main></div></div>`);
+      <div class="search" role="search">${icon('search')}<input type="search" placeholder="Search agencies, invoices, posts" aria-label="Search" autocomplete="off"><div class="search-out hide"></div></div></header><main class="page" id="page"></main></div></div>`);
   const nav = (open) => { document.documentElement.classList.toggle('nav-open', open); $('.burger').setAttribute('aria-expanded', String(open)); };
   $('.burger').onclick = () => nav(true);
   $('.scrim').onclick = () => nav(false);

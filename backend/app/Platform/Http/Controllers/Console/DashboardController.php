@@ -46,6 +46,7 @@ class DashboardController extends Base
                 'mrr' => round($paying->where('plan_id', $p->id)->sum(fn ($t) => $t->monthlyCents()) / 100, 2)]),
             'new_leads' => $this->central('platform_leads')->where('status', 'new')->count(),
             'follow_ups' => $this->central('platform_leads')->whereNotIn('status', ['won', 'lost'])->whereDate('follow_up_on', '<=', now()->toDateString())->count(),
+            'new_applications' => $this->me()->can_('applicants') ? rescue(fn () => \App\Platform\Site\Application::where('stage', 'new')->count(), 0, false) : 0,
             'attention' => $this->attention($all),
             'activity' => TenantEvent::with('tenant:id,name')->where('type', 'not like', 'step.%')->where('type', 'not like', 'notice.%')->whereNotIn('type', ['backup'])->latest('id')->limit(12)->get()
                 ->map(fn ($e) => ['type' => $e->type, 'message' => $e->message, 'tenant' => $e->tenant?->only(['id', 'name']), 'at' => self::iso($e->created_at)]),
@@ -77,6 +78,10 @@ class DashboardController extends Base
             $add('info', 'inbox', $n.' new sales lead'.($n === 1 ? '' : 's'), '#/leads');
         }
 
+        if ($this->me()->can_('applicants') && $n = rescue(fn () => \App\Platform\Site\Application::where('stage', 'new')->count(), 0, false)) {
+            $add('info', 'certifications', $n.' new job application'.($n === 1 ? '' : 's'), '#/careers/applications');
+        }
+
         return array_slice($out, 0, 12);
     }
 
@@ -95,6 +100,11 @@ class DashboardController extends Base
         $leads = $this->central('platform_leads')->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('email', 'like', $like)->orWhere('company', 'like', $like))->limit(5)->get()
             ->map(fn ($l) => ['kind' => 'Lead', 'icon' => 'leads', 'title' => $l->company ?: $l->name ?: $l->email, 'sub' => $l->email, 'href' => '#/leads/'.$l->id]);
 
-        return ['results' => $agencies->concat($invoices)->concat($leads)->values()];
+        $articles = \App\Platform\Site\Article::where('title', 'like', $like)->limit(6)->get()
+            ->map(fn ($a) => ['kind' => $a->area === 'blog' ? 'Post' : 'Help', 'icon' => $a->area === 'blog' ? 'library' : 'documents', 'title' => $a->title, 'sub' => ucfirst($a->state()), 'href' => '#/'.$a->area.'/'.$a->id]);
+        $jobs = \App\Platform\Site\Job::where('title', 'like', $like)->limit(3)->get()
+            ->map(fn ($j) => ['kind' => 'Job', 'icon' => 'certifications', 'title' => $j->title, 'sub' => $j->location, 'href' => '#/careers/'.$j->id]);
+
+        return ['results' => $agencies->concat($invoices)->concat($leads)->concat($articles)->concat($jobs)->values()];
     }
 }

@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html lang="en-ZA">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="./site.css?v=1">
+<title>Blog — Morena CRM</title>
+<link rel="stylesheet" href="./site.css?v=2">
 <script src="./support.js"></script>
-<script src="./site-platform.js"></script>
+<script src="./site-platform.js?v=2"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Blog — Morena CRM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
@@ -19,20 +19,33 @@
 <div style="min-height:100vh;display:flex;flex-direction:column;">
   <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
   <main style="flex:1;">
-    <section style="max-width:800px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px clamp(26px,3.6vw,40px);text-align:center;">
+    <section style="max-width:800px;margin:0 auto;padding:clamp(42px,5.8vw,64px) 20px clamp(22px,3vw,32px);text-align:center;">
       <h1 style="font-size:clamp(30px,4.5vw,44px);font-weight:800;letter-spacing:-0.02em;margin:0 0 14px;">Blog</h1>
       <p style="font-size:16px;color:#4a4540;margin:0;">Product news and South African property market data.</p>
     </section>
-    <section style="max-width:1120px;margin:0 auto;padding:0px 20px clamp(48px,6.5vw,72px);">
-      <div class="s-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;">
+    <section class="c-wide">
+      <sc-if value="{{ hasTabs }}" hint-placeholder-val="{{ false }}">
+        <div class="s-tabs c-chips" role="group" aria-label="Category">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" class="{{ t.cls }}" aria-pressed="{{ t.on }}" onclick="{{ t.pick }}">{{ t.label }}</button></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="c-wait" role="status" aria-label="Loading"><span></span></div></sc-if>
+      <sc-if value="{{ none }}" hint-placeholder-val="{{ false }}"><p class="c-none">{{ noneText }}</p></sc-if>
+      <div class="c-posts">
         <sc-for list="{{ posts }}" as="p" hint-placeholder-count="6">
-          <a href="BlogArticle.html" style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;display:block;" style-hover="border-color:#7a1528;">
-            <div style="font-size:11.5px;font-weight:700;color:#7a1528;text-transform:uppercase;letter-spacing:0.03em;margin-bottom:8px;">{{ p.category }}</div>
-            <h3 style="font-size:15px;font-weight:700;margin:0 0 8px;color:#1c1a19;">{{ p.title }}</h3>
-            <div style="font-size:12.5px;color:#6b6660;">{{ p.date }}</div>
+          <a class="{{ p.cls }}" href="{{ p.href }}">
+            <span class="c-cover"><sc-if value="{{ p.cover }}" hint-placeholder-val="{{ false }}"><img src="{{ p.cover }}" alt="{{ p.alt }}" loading="lazy"></sc-if></span>
+            <span class="c-body"><span class="c-cat">{{ p.category }}</span><span class="c-title">{{ p.title }}</span><span class="c-ex">{{ p.excerpt }}</span><span class="c-meta">{{ p.meta }}</span></span>
           </a>
         </sc-for>
       </div>
+    </section>
+    <section class="c-wide" style="padding-top:0;">
+      <form class="c-news s-panel" data-api="newsletter">
+        <div><h2>Get new posts by email</h2><p>About once a month. You can stop at any time.</p></div>
+        <div class="c-news-f"><input data-field="email" type="email" required aria-label="Email" placeholder="you@agency.co.za"><button type="submit">Subscribe</button><div data-error="email" class="c-err"></div><div data-form-message class="c-msg"></div></div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="c-hp">
+      </form>
     </section>
   </main>
   <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
@@ -41,15 +54,25 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
+  state = { d: null, failed: false, cat: '' };
+
+  componentDidMount() {
+    const c = window.MCRM.param('category');
+    if (c) this.setState({ cat: c });
+    window.MCRM.api('site/blog').then((d) => this.setState({ d })).catch(() => this.setState({ failed: true }));
+  }
+
   renderVals() {
-    return { posts: [
-      { category:'Market data', title:'Gauteng sectional title prices, Q3 2026', date:'12 Nov 2026' },
-      { category:'Product', title:'Property Insights now scores photo condition with AI', date:'3 Nov 2026' },
-      { category:'Compliance', title:'What POPIA actually requires from your agency', date:'22 Oct 2026' },
-      { category:'Product', title:'Branded mobile apps, explained', date:'14 Oct 2026' },
-      { category:'Market data', title:'Where Western Cape buyers are moving in 2026', date:'29 Sep 2026' },
-      { category:'Compliance', title:'FFC certificates: what changed this year', date:'15 Sep 2026' },
-    ] };
+    const { d, failed, cat } = this.state, M = window.MCRM;
+    const cats = d ? d.categories : [];
+    const rows = (d ? d.posts : []).filter((p) => !cat || p.category_slug === cat);
+    if (!cat) rows.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+    const chip = (label, slug) => ({ label, on: cat === slug ? 'true' : 'false', cls: 'c-chip' + (cat === slug ? ' on' : ''), pick: () => this.setState({ cat: slug }) });
+    return {
+      loading: !d && !failed, none: failed || (!!d && !rows.length), noneText: failed ? 'The posts could not be loaded. Please try again in a moment.' : 'Nothing here yet.',
+      hasTabs: cats.length > 1, tabs: [chip('All', ''), ...cats.map((c) => chip(c.name, c.slug))],
+      posts: rows.map((p, i) => ({ href: p.path, cls: 'c-post' + (i === 0 && !cat && rows.length > 3 ? ' lead' : ''), category: p.category || 'News', title: p.title, excerpt: p.excerpt || '', cover: p.cover || '', alt: p.cover_alt || '', meta: M.date(p.date) + ' · ' + p.minutes + ' min read' })),
+    };
   }
 }
 

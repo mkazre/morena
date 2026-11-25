@@ -1,6 +1,6 @@
 // Sales leads (board, list, one lead) and messages (announcements inside workspaces, emails to agencies).
-import { $, $$, R0, ago, api, bind, can, day, dt, fields, flash, go, head, html, icon, initials, iso, on, panel, plural, put, raw, run, state, table, tag, tile, today, n0 } from './core.js?v=2';
-import { badge, crumbs } from './app.js?v=2';
+import { $, $$, R0, ago, api, bind, can, day, dt, fields, flash, go, head, html, icon, initials, iso, on, panel, plural, put, raw, run, state, table, tag, tile, today, n0 } from './core.js?v=3';
+import { badge, crumbs } from './app.js?v=3';
 
 const KIND = { contact: 'Contact form', demo: 'Demo request', newsletter: 'Newsletter', manual: 'Added by hand' };
 

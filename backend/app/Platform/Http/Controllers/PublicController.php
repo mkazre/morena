@@ -33,7 +33,7 @@ class PublicController extends Controller
     {
         return ['plans' => Plan::where('is_public', true)->orderBy('sort')->get()->map->toPublic(), 'currency' => 'ZAR', 'vat_included' => true,
             'addons' => Billing::ADDON_PRICES, 'trial_days' => (int) config('platform.trial_days'),
-            'signups_open' => (bool) config('platform.signups_open', true), 'support' => config('platform.support'),
+            'signups_open' => (bool) config('platform.signups_open', true), 'support' => \Illuminate\Support\Arr::only(config('platform.support'), ['email', 'phone', 'whatsapp']),
             'modules' => collect(config('modules'))->map(fn ($m, $k) => ['key' => $k, 'label' => $m['label'], 'about' => $m['about'] ?? ''])->values()];
     }
 

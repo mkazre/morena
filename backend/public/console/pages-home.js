@@ -1,6 +1,6 @@
 // Dashboard and your own account.
-import { $, R0, ago, api, bind, chart, day, dt, fields, hbars, head, html, icon, inDays, n0, plural, put, short, skyline, state, tag, tile, can, flash } from './core.js?v=2';
-import { badge, crumbs, reload } from './app.js?v=2';
+import { $, R0, ago, api, bind, chart, day, dt, fields, hbars, head, html, icon, inDays, n0, plural, put, short, skyline, state, tag, tile, can, flash } from './core.js?v=3';
+import { badge, crumbs, reload } from './app.js?v=3';
 
 const tone = (t) => (/fail|suspend|lock|cancel|mismatch/.test(t) ? 'bad' : /paid|ready|reactivat|signup|created/.test(t) ? 'ok' : 'brand');
 
@@ -8,6 +8,7 @@ export async function dashboard(root) {
   const d = await api('dashboard');
   crumbs(['Dashboard']);
   badge('leads', d.new_leads);
+  badge('careers', d.new_applications);
   badge('collections', (d.counts.past_due || 0) + (d.counts.suspended || 0) + (d.counts.locked || 0));
   const hour = new Date().getHours();
   const diff = d.signups_30d - d.signups_prev_30d;

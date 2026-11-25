@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help Centre — Morena CRM</title>
+<link rel="stylesheet" href="./site.css?v=2">
+<script src="./support.js"></script>
+<script src="./site-platform.js?v=2"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;">
+<sc-if value="{{ draft }}" hint-placeholder-val="{{ false }}"><div class="c-preview">Preview: only people signed in to the console can see this.</div></sc-if>
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="c-wait" role="status" aria-label="Loading"><span></span></div></sc-if>
+    <sc-if value="{{ gone }}" hint-placeholder-val="{{ false }}">
+      <section class="c-gone"><h1>{{ goneTitle }}</h1><p>{{ goneText }}</p><a class="s-btn c-btn" href="{{ goneHref }}">{{ goneLink }}</a></section>
+    </sc-if>
+    <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+      <div class="c-help">
+        <article>
+          <a class="c-back" href="{{ topicHref }}">← {{ topic }}</a>
+          <h1>{{ title }}</h1>
+          <div class="c-meta">{{ meta }}</div>
+          <div class="s-prose" id="cms-body"></div>
+          <div class="c-helpful">
+            <sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}"><b>Did this help?</b><button type="button" onclick="{{ yes }}">Yes</button><button type="button" onclick="{{ no }}">No</button></sc-if>
+            <sc-if value="{{ thanks }}" hint-placeholder-val="{{ false }}"><span role="status">{{ thanks }} <sc-if value="{{ saidNo }}" hint-placeholder-val="{{ false }}"><a href="/contact">Ask us directly</a></sc-if></span></sc-if>
+          </div>
+        </article>
+        <aside>
+          <sc-if value="{{ hasMore }}" hint-placeholder-val="{{ false }}"><nav aria-label="In this topic"><h2>In this topic</h2><sc-for list="{{ more }}" as="a" hint-placeholder-count="3"><a href="{{ a.path }}">{{ a.title }}</a></sc-for></nav></sc-if>
+          <div class="c-ask"><h2>Still stuck?</h2><p>We usually reply within a business day.</p><a class="c-btn" href="/contact">Contact us</a></div>
+        </aside>
+      </div>
+    </sc-if>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { d: null, gone: null, thanks: '', no: false };
+
+  componentDidMount() {
+    const slug = window.MCRM.slug('help-centre');
+    if (!slug) { location.replace('/help-centre'); return; }
+    window.MCRM.content('site/help/' + slug).then((d) => this.setState({ d })).catch((e) => this.setState({ gone: e.status === 404 ? 'gone' : 'failed' }));
+  }
+
+  componentDidUpdate() { if (this.state.d) { window.MCRM.fill('cms-body', this.state.d.article.body); document.title = this.state.d.article.title + ' — Morena CRM Help'; } }
+
+  vote(helpful) { window.MCRM.api('site/help/' + this.state.d.article.slug + '/helpful', { method: 'POST', body: { helpful } }).then((o) => this.setState({ thanks: o.message, no: !helpful })).catch(() => this.setState({ thanks: 'Thank you.', no: !helpful })); }
+
+  renderVals() {
+    const { d, gone, thanks, no } = this.state, M = window.MCRM, a = d ? d.article : {};
+    return {
+      ready: !!d, loading: !d && !gone, gone: !!gone, draft: !!a.draft, goneTitle: gone === 'gone' ? 'This article is no longer here' : 'The article could not be loaded', goneText: gone === 'gone' ? 'It may have been moved or replaced.' : 'Please check your connection and try again.', goneHref: '/help-centre', goneLink: 'Help centre',
+      topic: a.category || 'Help centre', topicHref: '/help-centre' + (a.category_slug ? '?topic=' + encodeURIComponent(a.category_slug) : ''), title: a.title || '', meta: a.updated ? 'Updated ' + M.date(a.updated) : '',
+      asking: !thanks, thanks, saidNo: no, yes: () => this.vote(true), no: () => this.vote(false), hasMore: !!d && d.more.length > 0, more: d ? d.more : [],
+    };
+  }
+}
+
+</script>
+</body>
+</html>

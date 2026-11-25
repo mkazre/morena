@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Careers — Morena CRM</title>
+<link rel="stylesheet" href="./site.css?v=2">
+<script src="./support.js"></script>
+<script src="./site-platform.js?v=2"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;">
+<sc-if value="{{ draft }}" hint-placeholder-val="{{ false }}"><div class="c-preview">Preview: only people signed in to the console can see this.</div></sc-if>
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="c-wait" role="status" aria-label="Loading"><span></span></div></sc-if>
+    <sc-if value="{{ gone }}" hint-placeholder-val="{{ false }}">
+      <section class="c-gone"><h1>{{ goneTitle }}</h1><p>{{ goneText }}</p><a class="s-btn c-btn" href="{{ goneHref }}">{{ goneLink }}</a></section>
+    </sc-if>
+    <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+      <div class="c-help c-job">
+        <article>
+          <a class="c-back" href="/careers">← All positions</a>
+          <h1>{{ title }}</h1>
+          <div class="c-facts"><sc-for list="{{ facts }}" as="f" hint-placeholder-count="3"><span>{{ f }}</span></sc-for></div>
+          <div class="s-prose" id="cms-body"></div>
+        </article>
+        <aside>
+          <form class="c-apply" id="apply" onsubmit="{{ send }}" novalidate>
+            <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div class="c-done" role="status"><b>Application sent</b><p>{{ done }}</p></div></sc-if>
+            <sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+              <h2>Apply for this position</h2>
+              <div class="field"><label for="j-name">Full name</label><input id="j-name" name="name" type="text" autocomplete="name"><div class="c-err" data-e="name"></div></div><div class="field"><label for="j-email">Email</label><input id="j-email" name="email" type="email" autocomplete="email"><div class="c-err" data-e="email"></div></div><div class="field"><label for="j-phone">Phone <i>(optional)</i></label><input id="j-phone" name="phone" type="tel" autocomplete="tel"><div class="c-err" data-e="phone"></div></div><div class="field"><label for="j-link">LinkedIn or portfolio <i>(optional)</i></label><input id="j-link" name="link" type="url" placeholder="https://…"><div class="c-err" data-e="link"></div></div>
+              <div class="field"><label for="j-message">Why you? <i>(optional)</i></label><textarea id="j-message" name="message" rows="4"></textarea><div class="c-err" data-e="message"></div></div>
+              <div class="field"><label for="j-cv">CV <i>(PDF or Word, up to 5 MB)</i></label><input id="j-cv" name="cv" type="file" accept=".pdf,.doc,.docx"><div class="c-err" data-e="cv"></div></div>
+              <label class="c-check"><input type="checkbox" name="popia" value="1"><span>I agree that Morena CRM may use this information to consider me for the position. It is deleted after 12 months. See our <a href="/privacy">privacy policy</a>.</span></label><div class="c-err" data-e="popia"></div>
+              <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="c-hp">
+              <button type="submit" disabled="{{ busy }}">{{ sendLabel }}</button>
+              <div class="c-msg bad" role="alert">{{ problem }}</div>
+            </sc-if>
+          </form>
+        </aside>
+      </div>
+    </sc-if>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { d: null, gone: null, busy: false, done: '', problem: '' };
+
+  componentDidMount() {
+    const slug = window.MCRM.slug('careers');
+    if (!slug) { location.replace('/careers'); return; }
+    window.MCRM.content('site/careers/' + slug).then((d) => this.setState({ d })).catch((e) => this.setState({ gone: e.status === 404 ? 'gone' : 'failed' }));
+  }
+
+  componentDidUpdate() { if (this.state.d) { window.MCRM.fill('cms-body', this.state.d.job.body); document.title = this.state.d.job.title + ' — Careers at Morena CRM'; } }
+
+  async send(e) {
+    e.preventDefault();
+    const form = e.currentTarget, say = (k, m) => { const s = form.querySelector('[data-e="' + k + '"]'); if (s) s.textContent = m; const i = form.elements[k]; if (i && i.setAttribute) i.setAttribute('aria-invalid', 'true'); };
+    form.querySelectorAll('[data-e]').forEach((x) => { x.textContent = ''; });
+    form.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid'));
+    const body = new FormData(form);
+    this.setState({ busy: true, problem: '' });
+    try {
+      const o = await window.MCRM.api('site/careers/' + this.state.d.job.slug + '/apply', { method: 'POST', form: body });
+      this.setState({ busy: false, done: o.message });
+      document.getElementById('apply').scrollIntoView({ block: 'center' });
+    } catch (err) {
+      const errs = Object.entries(err.errors || {});
+      errs.forEach(([k, m]) => say(k, m[0]));
+      this.setState({ busy: false, problem: errs.length ? 'Please check the highlighted fields.' : err.message });
+      const bad = form.querySelector('[aria-invalid]');
+      if (bad) bad.focus();
+    }
+  }
+
+  renderVals() {
+    const { d, gone, busy, done, problem } = this.state, M = window.MCRM, j = d ? d.job : {};
+    return {
+      ready: !!d, loading: !d && !gone, gone: !!gone, draft: !!j.draft, goneTitle: gone === 'gone' ? 'This vacancy is closed' : 'The vacancy could not be loaded', goneText: gone === 'gone' ? 'Thank you for your interest. Please look at our other positions.' : 'Please check your connection and try again.', goneHref: '/careers', goneLink: 'All positions',
+      title: j.title || '', facts: [j.location, j.department, j.type, j.pay, j.closes_on ? 'Apply by ' + M.date(j.closes_on) : ''].filter(Boolean),
+      send: (e) => this.send(e), busy, sendLabel: busy ? 'Sending…' : 'Send application', done, open: !done, problem,
+    };
+  }
+}
+
+</script>
+</body>
+</html>

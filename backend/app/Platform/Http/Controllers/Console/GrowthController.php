@@ -154,6 +154,9 @@ class GrowthController extends Base
         $this->allow('comms');
         $d = $request->validate(['title' => ['required', 'string', 'max:120'], 'body' => ['nullable', 'string', 'max:1000'], 'tone' => ['required', Rule::in(['info', 'success', 'warning'])],
             'starts_at' => ['nullable', 'date'], 'ends_at' => ['nullable', 'date', 'after:starts_at'], 'is_active' => ['boolean']] + $this->audienceRules());
+        foreach (['starts_at', 'ends_at'] as $k) {
+            $d[$k] = self::moment($d[$k] ?? null);
+        }
         $a = $id ? tap(Announcement::findOrFail($id))->update($d) : Announcement::create($d + ['created_by' => $this->me()->id]);
         $this->audit('announcement', 'Announcement '.($id ? 'changed' : 'made').': '.$a->title);
 

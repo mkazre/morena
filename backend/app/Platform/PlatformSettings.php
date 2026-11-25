@@ -17,6 +17,7 @@ class PlatformSettings
         'support_email' => ['platform.support.email', 'Support email', 'email', 'brand', 'Shown to agencies and on the website.'],
         'support_phone' => ['platform.support.phone', 'Support phone', 'text', 'brand', null],
         'support_whatsapp' => ['platform.support.whatsapp', 'WhatsApp number', 'text', 'brand', 'With country code, e.g. 27821234567. Used by "Chat to us on WhatsApp" on the website.'],
+        'careers_email' => ['platform.support.careers', 'Careers email', 'email', 'brand', 'Told about new job applications. Empty = the support email.'],
         'signups_open' => ['platform.signups_open', 'Accept new sign-ups from the website', 'bool', 'signup', 'Switch off to pause sign-ups; existing agencies are not affected.'],
         'trial_days' => ['platform.trial_days', 'Free trial (days)', 'number', 'signup', 'For packages that don’t set their own.'],
         'legal_name' => ['platform.billing.legal_name', 'Legal name', 'text', 'invoice', 'On every tax invoice.'],

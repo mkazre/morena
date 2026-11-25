@@ -6,6 +6,7 @@ use App\Platform\Http\Controllers\Console;
 use App\Platform\Http\Controllers\ImpersonationController;
 use App\Platform\Http\Controllers\PayFastController;
 use App\Platform\Http\Controllers\PublicController as P;
+use App\Platform\Http\Controllers\SiteContentController as C;
 use App\Platform\Http\Controllers\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,23 @@ Route::middleware(['web', CentralOnly::class])->group(function () {
         Route::get('workspace/{slug}', [P::class, 'workspace'])->middleware('throttle:platform-read');
         Route::post('{kind}', [P::class, 'lead'])->whereIn('kind', ['contact', 'demo', 'newsletter'])->middleware('throttle:platform-email');
     });
+
+    // What the website shows from the console (blog, help centre, careers, status page)
+    Route::prefix('api/public/site')->group(function () {
+        Route::middleware('throttle:platform-read')->group(function () {
+            Route::get('blog', [C::class, 'blog']);
+            Route::get('blog/{slug}', [C::class, 'post']);
+            Route::get('help', [C::class, 'help']);
+            Route::get('help/{slug}', [C::class, 'helpArticle']);
+            Route::post('help/{slug}/helpful', [C::class, 'helpful']);
+            Route::get('careers', [C::class, 'careers']);
+            Route::get('careers/{slug}', [C::class, 'vacancy']);
+            Route::get('status', [C::class, 'status']);
+        });
+        Route::post('careers/{slug}/apply', [C::class, 'apply'])->middleware('throttle:platform-email');
+    });
+    Route::get('site-media/{id}/{name}', [C::class, 'media'])->whereNumber('id');
+    Route::get('blog/feed', [C::class, 'feed']);
 
     // Platform console (our staff)
     Route::get('platform', fn () => redirect('/console/index.html')); // the console page (its API stays under platform/api)
@@ -83,6 +101,46 @@ Route::middleware(['web', CentralOnly::class])->group(function () {
             Route::put('announcements/{id}', [Console\GrowthController::class, 'saveAnnouncement'])->whereNumber('id');
             Route::delete('announcements/{id}', [Console\GrowthController::class, 'deleteAnnouncement'])->whereNumber('id');
             Route::post('broadcasts', [Console\GrowthController::class, 'broadcast']);
+
+            // Website
+            Route::prefix('site')->group(function () {
+                Route::get('media', [Console\WebsiteController::class, 'media']);
+                Route::post('media', [Console\WebsiteController::class, 'upload']);
+                Route::delete('media/{id}', [Console\WebsiteController::class, 'deleteMedia'])->whereNumber('id');
+                Route::get('careers', [Console\CareersController::class, 'index']);
+                Route::post('careers', [Console\CareersController::class, 'save']);
+                Route::get('careers/{id}', [Console\CareersController::class, 'show'])->whereNumber('id');
+                Route::put('careers/{id}', [Console\CareersController::class, 'save'])->whereNumber('id');
+                Route::delete('careers/{id}', [Console\CareersController::class, 'destroy'])->whereNumber('id');
+                Route::post('careers/{id}/action', [Console\CareersController::class, 'action'])->whereNumber('id');
+                Route::get('applications', [Console\CareersController::class, 'applications']);
+                Route::get('applications/{id}', [Console\CareersController::class, 'applicationShow'])->whereNumber('id');
+                Route::put('applications/{id}', [Console\CareersController::class, 'applicationUpdate'])->whereNumber('id');
+                Route::delete('applications/{id}', [Console\CareersController::class, 'applicationDelete'])->whereNumber('id');
+                Route::get('applications/{id}/cv', [Console\CareersController::class, 'cv'])->whereNumber('id');
+                Route::get('status', [Console\StatusController::class, 'index']);
+                Route::post('status/components', [Console\StatusController::class, 'saveComponent']);
+                Route::put('status/components/{id}', [Console\StatusController::class, 'saveComponent'])->whereNumber('id');
+                Route::post('status/components/{id}/action', [Console\StatusController::class, 'componentAction'])->whereNumber('id');
+                Route::delete('status/components/{id}', [Console\StatusController::class, 'deleteComponent'])->whereNumber('id');
+                Route::post('status/incidents', [Console\StatusController::class, 'store']);
+                Route::put('status/incidents/{id}', [Console\StatusController::class, 'update'])->whereNumber('id');
+                Route::post('status/incidents/{id}/updates', [Console\StatusController::class, 'post'])->whereNumber('id');
+                Route::match(['put', 'delete'], 'status/incidents/{id}/updates/{update}', [Console\StatusController::class, 'updateText'])->whereNumber('id')->whereNumber('update');
+                Route::delete('status/incidents/{id}', [Console\StatusController::class, 'destroy'])->whereNumber('id');
+                Route::prefix('{area}')->whereIn('area', ['blog', 'help'])->group(function () {
+                    Route::get('/', [Console\WebsiteController::class, 'index']);
+                    Route::post('/', [Console\WebsiteController::class, 'save']);
+                    Route::get('{id}', [Console\WebsiteController::class, 'show'])->whereNumber('id');
+                    Route::put('{id}', [Console\WebsiteController::class, 'save'])->whereNumber('id');
+                    Route::delete('{id}', [Console\WebsiteController::class, 'destroy'])->whereNumber('id');
+                    Route::post('{id}/action', [Console\WebsiteController::class, 'action'])->whereNumber('id');
+                    Route::post('categories', [Console\WebsiteController::class, 'saveCategory']);
+                    Route::put('categories/{id}', [Console\WebsiteController::class, 'saveCategory'])->whereNumber('id');
+                    Route::post('categories/{id}/action', [Console\WebsiteController::class, 'categoryAction'])->whereNumber('id');
+                    Route::delete('categories/{id}', [Console\WebsiteController::class, 'deleteCategory'])->whereNumber('id');
+                });
+            });
 
             Route::get('health', [Console\SystemController::class, 'health']);
             Route::post('tasks', [Console\SystemController::class, 'runTask']);

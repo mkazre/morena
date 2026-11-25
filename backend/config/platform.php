@@ -57,7 +57,7 @@ return [
 
     // New sign-ups from the website, and how agencies reach us (all can be changed in the console: Settings).
     'signups_open' => (bool) env('PLATFORM_SIGNUPS_OPEN', true),
-    'support' => ['email' => env('PLATFORM_SUPPORT_EMAIL', env('PLATFORM_BILLING_EMAIL', 'billing@morenacrm.co.za')), 'phone' => env('PLATFORM_SUPPORT_PHONE'), 'whatsapp' => env('PLATFORM_SUPPORT_WHATSAPP')],
+    'support' => ['email' => env('PLATFORM_SUPPORT_EMAIL', env('PLATFORM_BILLING_EMAIL', 'billing@morenacrm.co.za')), 'phone' => env('PLATFORM_SUPPORT_PHONE'), 'whatsapp' => env('PLATFORM_SUPPORT_WHATSAPP'), 'careers' => env('PLATFORM_CAREERS_EMAIL')],
 
     // Our own details on tax invoices to agencies.
     'billing' => [

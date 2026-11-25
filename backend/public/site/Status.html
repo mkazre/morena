@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status — Morena CRM</title>
+<link rel="stylesheet" href="./site.css?v=2">
+<script src="./support.js"></script>
+<script src="./site-platform.js?v=2"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19}a{color:#7a1528;text-decoration:none}a:hover{color:#561020}*{box-sizing:border-box}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;">
+  <dc-import name="SiteHeader" hint-size="100%,70px"></dc-import>
+  <main style="flex:1;">
+    <section class="c-status">
+      <h1>Platform status</h1>
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div class="c-wait" role="status" aria-label="Loading"><span></span></div></sc-if>
+      <sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}"><p class="c-none">The status could not be loaded. Please try again in a moment.</p></sc-if>
+      <sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+        <div class="{{ bannerCls }}" role="status"><i aria-hidden="true"></i><div><b>{{ banner }}</b><small>{{ checked }}</small></div></div>
+        <sc-for list="{{ open }}" as="i" hint-placeholder-count="1">
+        <div class="{{ i.cls }}"><div class="c-inc-h"><b>{{ i.title }}</b><span>{{ i.label }}</span></div><small>{{ i.when }}</small>
+          <sc-for list="{{ i.updates }}" as="u" hint-placeholder-count="2"><div class="c-upd"><b>{{ u.label }}</b><p>{{ u.body }}</p><small>{{ u.at }}</small></div></sc-for>
+        </div>
+      </sc-for>
+        <div class="c-parts">
+          <sc-for list="{{ parts }}" as="p" hint-placeholder-count="6"><div><span><b>{{ p.name }}</b><small>{{ p.about }}</small></span><em class="{{ p.cls }}">{{ p.label }}</em></div></sc-for>
+        </div>
+        <sc-if value="{{ hasPlanned }}" hint-placeholder-val="{{ false }}"><h2 class="c-h2">Planned maintenance</h2></sc-if>
+        <sc-for list="{{ planned }}" as="i" hint-placeholder-count="1">
+        <div class="{{ i.cls }}"><div class="c-inc-h"><b>{{ i.title }}</b><span>{{ i.label }}</span></div><small>{{ i.when }}</small>
+          <sc-for list="{{ i.updates }}" as="u" hint-placeholder-count="2"><div class="c-upd"><b>{{ u.label }}</b><p>{{ u.body }}</p><small>{{ u.at }}</small></div></sc-for>
+        </div>
+      </sc-for>
+        <h2 class="c-h2">Last 90 days</h2>
+        <sc-if value="{{ quiet }}" hint-placeholder-val="{{ true }}"><p class="c-quiet">No incidents reported.</p></sc-if>
+        <sc-for list="{{ past }}" as="i" hint-placeholder-count="1">
+        <div class="{{ i.cls }}"><div class="c-inc-h"><b>{{ i.title }}</b><span>{{ i.label }}</span></div><small>{{ i.when }}</small>
+          <sc-for list="{{ i.updates }}" as="u" hint-placeholder-count="2"><div class="c-upd"><b>{{ u.label }}</b><p>{{ u.body }}</p><small>{{ u.at }}</small></div></sc-for>
+        </div>
+      </sc-for>
+        <p class="c-quiet">Something not working for you? <a href="/contact">Contact us</a>.</p>
+      </sc-if>
+    </section>
+  </main>
+  <dc-import name="SiteFooter" hint-size="100%,320px"></dc-import>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { d: null, failed: false };
+
+  componentDidMount() {
+    const get = () => window.MCRM.api('site/status').then((d) => this.setState({ d, failed: false })).catch(() => this.setState({ failed: !this.state.d }));
+    get();
+    this.timer = setInterval(get, 60000);
+  }
+
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  renderVals() {
+    const { d, failed } = this.state, M = window.MCRM;
+    const WORDS = { operational: 'All systems operational', maintenance: 'Maintenance in progress', degraded: 'Some services are slow or limited', partial: 'Some services are partly down', major: 'Some services are down' };
+    const at = (v) => (v ? new Date(v).toLocaleString('en-ZA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+    const inc = (i) => ({ title: i.title, label: i.kind === 'maintenance' ? i.status_label : i.status_label + ' · ' + i.impact_label, cls: 'c-inc ' + (i.resolved_at ? 'done' : i.kind === 'maintenance' ? 'maintenance' : i.impact), when: i.kind === 'maintenance' ? at(i.starts_at) + (i.ends_at ? ' to ' + at(i.ends_at) : '') : at(i.starts_at) + (i.resolved_at ? ' to ' + at(i.resolved_at) : ''), updates: i.updates.map((u) => ({ label: u.label, body: u.body, at: at(u.at) })) });
+    return { loading: !d && !failed, failed, ready: !!d, banner: d ? WORDS[d.overall] : '', bannerCls: 'c-banner ' + (d ? d.overall : ''), checked: d ? 'Updated ' + at(d.at) : '',
+      parts: d ? d.components.map((p) => ({ name: p.name, about: p.description || '', label: d.levels[p.status], cls: 'c-lv ' + p.status })) : [],
+      open: d ? d.open.map(inc) : [], hasPlanned: !!d && d.planned.length > 0, planned: d ? d.planned.map(inc) : [], past: d ? d.past.map(inc) : [], quiet: !!d && !d.past.length };
+  }
+}
+
+</script>
+</body>
+</html>

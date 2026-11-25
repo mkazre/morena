@@ -45,6 +45,12 @@ abstract class Base extends Controller
         return PlatformUser::pluck('name', 'id')->all();
     }
 
+    /** A moment sent by the browser (UTC), in the app's own time zone as the database keeps it. */
+    protected static function moment($v): ?\Illuminate\Support\Carbon
+    {
+        return $v ? \Illuminate\Support\Carbon::parse($v)->setTimezone(config('app.timezone')) : null;
+    }
+
     protected static function iso($v): ?string
     {
         return $v ? \Illuminate\Support\Carbon::parse($v)->toIso8601String() : null;

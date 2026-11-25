@@ -12,7 +12,7 @@
     let res;
     try {
       res = await fetch(API + path, { method: opts.method || 'GET', credentials: 'same-origin',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+        headers: opts.form ? { Accept: 'application/json' } : { Accept: 'application/json', 'Content-Type': 'application/json' }, body: opts.form || (opts.body ? JSON.stringify(opts.body) : undefined) });
     } catch (e) {
       const err = new Error('No connection — check your internet and try again.'); err.errors = {}; throw err;
     }
@@ -35,6 +35,13 @@
     /** "Rivonia Properties" → "rivonia-properties" */
     slugify: (v) => String(v || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40),
     domain: () => location.host.replace(/^www\./, '').replace(/:\d+$/, '') === 'localhost' ? 'localhost' : location.host.replace(/^www\./, ''),
+    /** "/blog/my-post" → "my-post" (null anywhere else, e.g. the page opened without a post) */
+    slug: (section) => { const m = location.pathname.match(/^\/([a-z-]+)\/([a-z0-9-]+)\/?$/); return m && m[1] === section ? m[2] : null; },
+    /** Content from the console; ?preview=1 is passed on, so our people can look before publishing. */
+    content: (path) => api(path + (new URLSearchParams(location.search).has('preview') ? '?preview=1' : '')),
+    /** Puts the text written in the console (made safe on the server) in the page, once. */
+    fill: (id, html) => { const el = document.getElementById(id); if (el && el.dataset.filled !== '1') { el.innerHTML = html || ''; el.dataset.filled = '1'; } },
+    date: (v) => (v ? new Date(v).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''),
     param: (k) => new URLSearchParams(location.search).get(k),
     /** % saved by paying annually, from the first plan with prices. */
     annualSaving: (plans) => { const p = plans.find((x) => x.price_monthly > 0); return p ? Math.round((1 - p.price_annual / (p.price_monthly * 12)) * 100) : 0; },

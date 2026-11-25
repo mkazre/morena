@@ -117,7 +117,8 @@ Fix every **FAIL**. Each WARN line says what it means.
 | All agencies / New agency | Every agency with its package, usage, invoices, people, notes, backups and history; create one by hand, with its own price if agreed |
 | Invoices, Payments, Collections, Packages | Create, send, charge, mark paid or void invoices; chase overdue ones; edit packages and prices (the website follows) |
 | Sales leads, Messages | Website enquiries on a board; announcements inside workspaces and emails to agencies |
-| System, Activity log, Team, Settings | Health, jobs and backups; everything our people did; our people and their roles (owner, support, finance, sales); product name, support details, sign-ups on/off, trial and overdue rules, invoice details |
+| Blog, Help centre, Careers, Status page | Everything on those website pages: write, schedule, publish, reorder and delete; pictures; job applications; incidents and maintenance |
+| System, Activity log, Team, Settings | Health, jobs and backups; everything our people did; our people and their roles (owner, support, finance, sales, website); product name, support details, sign-ups on/off, trial and overdue rules, invoice details |
 
 Settings saved in the console win over `.env`. Keys and passwords stay in `.env`.
 

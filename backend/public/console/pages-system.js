@@ -1,6 +1,6 @@
 // System health, jobs, backups, activity log, team and settings.
-import { $, $$, ago, api, bind, can, copy, dt, field, fields, flash, head, html, icon, initials, n0, on, panel, plural, put, raw, run, state, table, tag, tile } from './core.js?v=2';
-import { crumbs, reload } from './app.js?v=2';
+import { $, $$, ago, api, bind, can, copy, dt, field, fields, flash, head, html, icon, initials, n0, on, panel, plural, put, raw, run, state, table, tag, tile } from './core.js?v=3';
+import { crumbs, reload } from './app.js?v=3';
 
 const TABS = [['health', 'Health'], ['jobs', 'Jobs'], ['backups', 'Backups']];
 
@@ -51,7 +51,7 @@ export async function activity(root) {
 
 // ---- team -------------------------------------------------------------------------------------------------------------
 
-const ROLE = { owner: 'Everything, including settings, team and backups', support: 'Agencies, support sign-in, leads and messages', finance: 'Invoices, payments and packages of agencies', sales: 'Leads and new agencies' };
+const ROLE = { owner: 'Everything, including settings, team and backups', support: 'Agencies, support sign-in, leads and messages', finance: 'Invoices, payments and packages of agencies', sales: 'Leads and new agencies', website: 'Blog, help centre, careers and applications, status page' };
 
 export async function team(root) {
   const d = await api('users');
