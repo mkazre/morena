@@ -8,6 +8,7 @@ use App\Models\DocumentAccessLog;
 use App\Models\DocumentFolder;
 use App\Models\DocumentVersion;
 use App\Services\FileStore;
+use App\Services\OfficePreview;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -86,6 +87,7 @@ class RecordsController extends Controller
                 'id' => $v->id, 'version' => $v->version, 'original_name' => $v->original_name, 'note' => $v->note,
                 'size' => $v->size_bytes, 'by' => $v->uploader?->name, 'at' => $v->created_at?->toIso8601String(),
                 'current' => $v->version === $document->version, 'download_url' => '/api/v1/records/versions/'.$v->id.'/download',
+                'view_url' => '/api/v1/records/versions/'.$v->id.'/view', 'view_kind' => self::viewKind($v->file_path),
             ]),
             'activity' => $request->user()->hasAnyRole(['admin', 'hr', 'finance', 'branch_manager'])
                 ? $document->accessLog->take(30)->map(fn ($l) => ['action' => $l->action, 'detail' => $l->detail, 'by' => $l->user?->name, 'at' => $l->created_at->toIso8601String()])
@@ -128,6 +130,8 @@ class RecordsController extends Controller
     public function newVersion(Request $request, Document $document)
     {
         $this->authorizeDoc($request, $document);
+        abort_if(! $request->user()->hasAnyRole(['admin', 'branch_manager', 'hr', 'finance']) && ! $document->linked_model_id, 403,
+            'Agents can view records but not upload to the records hub. Replace a deal or rental document from the deal or rental itself.');
         $data = $request->validate(['file' => ['required', 'file', 'max:'.FileStore::MAX_KB * 2], 'note' => ['nullable', 'string', 'max:255']]);
         $file = $request->file('file');
         DB::transaction(function () use ($document, $file, $data, $request) {
@@ -136,7 +140,7 @@ class RecordsController extends Controller
             $document->versions()->create(['version' => $next, 'file_path' => $path, 'original_name' => $file->getClientOriginalName(),
                 'size_bytes' => $file->getSize(), 'note' => $data['note'] ?? null, 'uploaded_by' => $request->user()->id, 'created_at' => now()]);
             $document->update(['version' => $next, 'file_path' => $path, 'size_bytes' => $file->getSize(), 'mime_type' => $file->getMimeType()]);
-            DocumentAccessLog::record($document, 'new_version', $request->user(), 'v'.$next.($data['note'] ? ' — '.$data['note'] : ''));
+            DocumentAccessLog::record($document, 'new_version', $request->user(), 'v'.$next.(! empty($data['note']) ? ' — '.$data['note'] : ''));
         });
 
         return $this->show($request, $document->fresh());
@@ -189,6 +193,69 @@ class RecordsController extends Controller
         DocumentAccessLog::record($version->document, 'downloaded', $request->user(), 'v'.$version->version);
 
         return $this->files->download($version->file_path, $version->original_name ?: $version->document->name);
+    }
+
+    /** The kinds of file a browser can show by itself. */
+    private const VIEWABLE = ['pdf' => 'application/pdf', 'png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'gif' => 'image/gif',
+        'webp' => 'image/webp', 'mp4' => 'video/mp4', 'txt' => 'text/plain; charset=utf-8', 'csv' => 'text/plain; charset=utf-8'];
+
+    /** What the in-page viewer can do with a file: pdf, image, video, text, page (Word/Excel shown as a page) or none. */
+    public static function viewKind(?string $path): string
+    {
+        $ext = strtolower(pathinfo((string) $path, PATHINFO_EXTENSION));
+
+        return match (true) {
+            $ext === 'pdf' => 'pdf',
+            in_array($ext, ['png', 'jpg', 'jpeg', 'gif', 'webp'], true) => 'image',
+            $ext === 'mp4' => 'video',
+            in_array($ext, ['txt', 'csv'], true) => 'text',
+            OfficePreview::supports($ext) => 'page',
+            default => 'none',
+        };
+    }
+
+    /** GET records/documents/{document}/view — the current file, shown in the browser (never as a download). */
+    public function view(Request $request, Document $document)
+    {
+        $this->authorizeDoc($request, $document);
+
+        return $this->inline($request, $document, $document->file_path, $document->name, null);
+    }
+
+    /** GET records/versions/{version}/view — an older version, shown in the browser. */
+    public function viewVersion(Request $request, DocumentVersion $version)
+    {
+        $this->authorizeDoc($request, $version->document);
+
+        return $this->inline($request, $version->document, $version->file_path, $version->original_name ?: $version->document->name, 'v'.$version->version);
+    }
+
+    private function inline(Request $request, Document $document, string $path, string $name, ?string $detail)
+    {
+        $kind = self::viewKind($path);
+        abort_if($kind === 'none', 415, 'This kind of file cannot be shown in the browser.');
+        // One log line per person per document per hour, not one for every piece of a PDF that streams in parts.
+        $recent = DocumentAccessLog::where('document_id', $document->id)->where('user_id', $request->user()->id)->where('action', 'viewed')
+            ->where('created_at', '>=', now()->subHour())->exists();
+        if (! $recent) {
+            DocumentAccessLog::record($document, 'viewed', $request->user(), $detail);
+        }
+        $safe = ['X-Content-Type-Options' => 'nosniff', 'X-Frame-Options' => 'SAMEORIGIN', 'Cache-Control' => 'private, no-store'];
+        if ($kind === 'page') {
+            $tmp = FileStore::tempCopy($path);
+            try {
+                $html = OfficePreview::page($tmp, pathinfo($path, PATHINFO_EXTENSION), $name);
+            } finally {
+                @unlink($tmp);
+            }
+
+            return response($html, 200, $safe + ['Content-Type' => 'text/html; charset=utf-8',
+                'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; img-src data:; frame-ancestors 'self'"]);
+        }
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $file = str_ends_with(strtolower($name), '.'.$ext) ? $name : $name.'.'.$ext;
+
+        return FileStore::serve($path, self::VIEWABLE[$ext], $file, true, $safe + ($kind === 'text' ? ['Content-Security-Policy' => "default-src 'none'"] : []));
     }
 
     // ---- folder management (admin) -------------------------------------------------------------
@@ -256,6 +323,7 @@ class RecordsController extends Controller
             'uploaded_by' => $d->uploader?->name, 'updated_at' => $d->updated_at?->toIso8601String(),
             'retention_expires_at' => $d->retention_expires_at?->toDateString(),
             'download_url' => '/api/v1/documents/'.$d->id.'/download',
+            'view_url' => '/api/v1/records/documents/'.$d->id.'/view', 'view_kind' => self::viewKind($d->file_path),
             // Naming convention: Type_Property_Client_Year.ext (shown as a suggestion, never forced).
             'suggested_name' => self::suggestName($d),
         ];

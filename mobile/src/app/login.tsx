@@ -34,7 +34,7 @@ export default function Login() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.cream }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
-          <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" accessibilityLabel="Morena Properties" />
+          <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" accessibilityLabel="Morena CRM" />
           <Text style={s.eyebrow}>{needsCode ? 'Two-step verification' : 'Welcome back'}</Text>
           <Text style={s.title}>{needsCode ? 'Enter your code' : 'Sign in to your workspace'}</Text>
 

@@ -1,7 +1,7 @@
 // Morena CRM service worker: makes the portal installable and quick to open on phones.
 // Static files (pages, scripts, styles, icons) are served from cache and refreshed in the background.
 // The API (/api, /sanctum) and file downloads are NEVER cached — client data stays on the server (POPIA).
-const VERSION = 'morena-v1';
+const VERSION = 'morena-v2';
 const OFFLINE = '/offline.html';
 
 self.addEventListener('install', (e) => {

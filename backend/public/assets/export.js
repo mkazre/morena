@@ -249,11 +249,20 @@ function zip(files) {
 
 // ---- PDF ------------------------------------------------------------------------------------
 
+// The company logo as a PNG plus its shape, so it is never stretched. The agency's own logo where there is one
+// (/branding/logo), else the logo file. Drawn through a canvas, so an SVG logo works too.
 let logoData;
+function loadImage(src) {
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+}
 async function logo() {
-  logoData ??= fetch(new URL('./logo.png', import.meta.url)).then((r) => r.blob()).then((b) => new Promise((res) => {
-    const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b);
-  })).catch(() => null);
+  logoData ??= loadImage('/branding/logo').catch(() => loadImage(new URL('./logo.png', import.meta.url).href)).then((i) => {
+    const w = i.naturalWidth || 300, h = i.naturalHeight || 100, k = Math.min(1, 900 / w);
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
+    return { data: c.toDataURL('image/png'), ratio: w / h };
+  }).catch(() => null);
   return logoData;
 }
 
@@ -270,7 +279,10 @@ export async function toPdf(sets, { title, meta, company, system, images = [] } 
   const img = await logo();
   const header = () => {
     doc.setFillColor(122, 21, 40); doc.rect(0, 0, W, 5, 'F');
-    if (img) doc.addImage(img, 'PNG', M, 18, 110, 41, 'logo', 'FAST'); // one embedded copy reused on every page
+    if (img) { // fits a 160 × 41 box, keeping its shape; one embedded copy reused on every page
+      const w = Math.min(160, 41 * img.ratio), h = w / img.ratio;
+      doc.addImage(img.data, 'PNG', M, 18 + (41 - h) / 2, w, h, 'logo', 'FAST');
+    }
     doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(28, 26, 25);
     doc.text(pdfSafe(title || 'Report'), W - M, 36, { align: 'right' });
     doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(107, 102, 96);

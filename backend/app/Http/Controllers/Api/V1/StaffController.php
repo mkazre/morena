@@ -25,9 +25,9 @@ class StaffController extends Controller
         $user = $request->user();
         $status = (string) $request->string('status');
         $q = Staff::query()->with(['user', 'branch', 'contracts'])->whereHas('user')
-            ->when($user->hasRole('branch_manager'), fn ($q) => $q->where('branch_id', $user->branch_id))
-            ->when($request->filled('department'), fn ($q) => $q->where('department', $request->string('department')))
-            ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->integer('branch_id')))
+            ->when($user->hasRole('branch_manager'), fn ($q) => $q->where('staff.branch_id', $user->branch_id)) // staff.*: users has a branch_id too
+            ->when($request->filled('department'), fn ($q) => $q->where('staff.department', $request->string('department')))
+            ->when($request->filled('branch_id'), fn ($q) => $q->where('staff.branch_id', $request->integer('branch_id')))
             // active = still working here (incl. on leave); inactive = left. Pickers default to active staff only.
             ->when($status === 'active', fn ($q) => $q->active())
             ->when($status === 'inactive', fn ($q) => $q->where('staff.status', 'terminated'))
