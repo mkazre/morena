@@ -13,7 +13,7 @@
 <body>
   <form class="card" method="post" action="{{ $form['url'] }}" id="pf">
     @foreach ($form['fields'] as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
-    <div style="font-weight:800;color:#6b6b72">{{ config('platform.product_name') }}</div>
+    <div><img src="/assets/logo.png" alt="{{ config('platform.product_name') }}" style="height:38px;width:auto;display:inline-block"></div>
     <h1 style="font-size:22px;margin:10px 0 0">R {{ number_format($invoice->total_cents / 100, 2, '.', ' ') }}</h1>
     <p>Invoice {{ $invoice->number }} · {{ $invoice->tenant->name }}</p>
     <p>Taking you to PayFast to pay securely…</p>

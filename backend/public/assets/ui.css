@@ -123,7 +123,7 @@
   body.mnav-open::after { content: ''; position: fixed; inset: 0; background: rgba(28,26,25,.45); z-index: 940; }
   .mnav-btn { display: flex; position: fixed; top: 12px; left: 12px; z-index: 960; width: 40px; height: 40px; border-radius: 10px; border: 1px solid #e8e3e0;
     background: #fff; color: #1c1a19; align-items: center; justify-content: center; font-size: 19px; cursor: pointer; box-shadow: 0 2px 8px rgba(28,26,25,.08); }
-  body.mnav-open .mnav-btn { left: 216px; background: #1c1a19; color: #fff; border-color: #1c1a19; }
+  body.mnav-open .mnav-btn { left: 216px; background: var(--maroon); color: #fff; border-color: var(--maroon); }
 
   /* Header: room for the menu button, wrap actions */
   header[style] { padding: 10px 14px 10px 64px !important; height: auto !important; min-height: 64px; flex-wrap: wrap; gap: 8px; }
@@ -261,6 +261,10 @@ header.mx-hdr > :first-child { margin-right: auto; }
 
 /* Footer (system name + version), set in Settings */
 .app-footer { padding: 14px 32px 18px; font-size: 11.5px; color: var(--ash); border-top: 1px solid var(--line); background: var(--paper); text-align: center; letter-spacing: .01em; }
+.app-powered { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; vertical-align: middle; color: var(--ash); text-decoration: none; }
+.app-powered img { height: 18px; width: auto; display: block; }
+.app-powered:hover { color: var(--maroon); }
+@media (max-width: 600px) { .app-powered { display: flex; justify-content: center; margin: 8px 0 0; } }
 @media print { .app-footer { display: none !important; } }
 @media (max-width: 900px) { .app-footer { padding: 12px 16px 16px; } }
 
@@ -320,3 +324,21 @@ header.mx-hdr > :first-child { margin-right: auto; }
   .insp-item-extra .inp { flex-basis: 100%; }
   .insp-thumb { width: 76px; height: 60px; }
 }
+
+/* ============================================================================================
+   White sidebar: the logo shows in its own colours; links and icons take the brand colour.
+   ============================================================================================ */
+aside[style] nav a:hover { background: color-mix(in srgb, var(--maroon) 7%, #fff) !important; color: var(--maroon) !important; }
+aside[style] nav { scrollbar-width: thin; scrollbar-color: #e2dbd6 transparent; }
+
+/* In-page file viewer (records hub) */
+.fv { border: 1px solid #e8e3e0; border-radius: 10px; background: #f4f1ee; margin: 0 0 14px; overflow: hidden; scroll-margin-top: 16px; }
+.fv-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; background: #fff; border-bottom: 1px solid #e8e3e0; }
+.fv-bar .strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fv-body { max-height: 78vh; overflow: auto; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; -webkit-overflow-scrolling: touch; }
+.fv-page { display: block; max-width: 100%; height: auto; background: #fff; box-shadow: 0 1px 4px rgba(28, 26, 25, .14); }
+.fv-img { display: block; max-width: 100%; height: auto; border-radius: 6px; background: #fff; }
+.fv-frame { width: 100%; height: 72vh; border: 0; border-radius: 6px; background: #fff; }
+.fv-text { width: 100%; box-sizing: border-box; margin: 0; padding: 16px; background: #fff; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.55 ui-monospace, Consolas, monospace; }
+.fv-msg { padding: 32px 16px; color: #6b6660; text-align: center; font-size: 14px; }
+@media (max-width: 900px) { .fv { scroll-margin-top: 72px; } .fv-body { padding: 8px; max-height: 70vh; } .fv-frame { height: 64vh; } }

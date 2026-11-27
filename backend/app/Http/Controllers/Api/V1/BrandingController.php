@@ -94,7 +94,9 @@ class BrandingController extends Controller
      */
     private static function etag(Setting $s): string
     {
-        return '"'.md5(implode('|', [$s->brand_color, $s->logo_path, $s->icon_path, $s->company_name, $s->system_name, (int) config('platform.enabled'), config('morena.version')])).'"';
+        return '"'.md5(implode('|', [$s->brand_color, $s->logo_path, $s->icon_path, $s->company_name, $s->system_name, (int) config('platform.enabled'), config('morena.version'),
+            // a new logo or icon file on the server shows straight away
+            @filemtime(public_path('assets/logo.png')), @filemtime(public_path('assets/icons/icon-192.png'))])).'"';
     }
 
     private static function unchanged(Setting $s): bool

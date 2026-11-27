@@ -5,7 +5,8 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f4f1">
   <tr><td align="center" style="padding:28px 12px">
     <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#fff;border-radius:12px;border:1px solid #e7e5e0">
-      <tr><td style="padding:24px 32px 6px;font-size:15px;font-weight:800;color:#7a1528;border-top:4px solid #7a1528;border-radius:12px 12px 0 0">{{ config('platform.product_name') }}</td></tr>
+      @php($logo = is_file(public_path('assets/logo.png')) ? (isset($message) ? $message->embed(public_path('assets/logo.png')) : url('/assets/logo.png')) : null)
+      <tr><td style="padding:24px 32px 10px;font-size:15px;font-weight:800;color:#7a1528;border-top:4px solid #7a1528;border-radius:12px 12px 0 0">@if ($logo)<img src="{{ $logo }}" alt="{{ config('platform.product_name') }}" width="190" style="display:block;width:190px;max-width:60%;height:auto;border:0">@else{{ config('platform.product_name') }}@endif</td></tr>
       <tr><td style="padding:6px 32px 8px">
         <h1 style="margin:0 0 14px;font-size:20px;line-height:1.3">{{ $heading }}</h1>
         @foreach ($lines as $line)

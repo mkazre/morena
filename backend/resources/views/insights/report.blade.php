@@ -62,7 +62,7 @@
     .hero { background:linear-gradient(135deg,var(--ink) 0%,{{ $bp['dark'] }} 55%,var(--brand) 100%); color:#fff; padding:28px 0 84px; position:relative; overflow:hidden; }
     .hero::after { content:''; position:absolute; right:-120px; top:-120px; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%); }
     .hero .top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-    .hero img.logo { height:38px; filter:brightness(0) invert(1); }
+    .hero img.logo { height:30px; background:#fff; padding:8px 14px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.2); } /* its own white tile on the dark header */
     .pill { display:inline-flex; gap:6px; align-items:center; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.12); font-size:12px; font-weight:600; letter-spacing:.02em; }
     .hero h1 { font-size:clamp(26px,4.4vw,40px); line-height:1.12; margin:26px 0 8px; letter-spacing:-.02em; }
     .hero .sub { opacity:.78; font-size:14px; }

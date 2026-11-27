@@ -20,28 +20,28 @@
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
-  <aside style="width:240px;flex-shrink:0;background:#1c1a19;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.08)"><img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto;filter:brightness(0) invert(1)" /></div>
+  <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
+    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="/branding/logo" alt="Company logo" style="width:170px;max-width:100%;height:auto" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
-          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:rgba(255,255,255,0.38);padding:0 10px 6px">{{ section.title }}</div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:color-mix(in srgb,var(--maroon) 45%,#a39a95);padding:0 10px 6px">{{ section.title }}</div>
           <sc-for list="{{ section.items }}" as="item" hint-placeholder-count="3">
             <a href="{{ item.href }}" style="{{ item.rowStyle }}"><span style="{{ item.iconStyle }}">{{ item.icon }}</span>{{ item.label }}</a>
           </sc-for>
         </div>
       </sc-for>
     </nav>
-    <div style="padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:10px">
+    <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
       <div style="width:34px;height:34px;border-radius:50%;background:var(--maroon);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
-      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#fff;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:rgba(255,255,255,0.5)">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:rgba(255,255,255,0.5);text-decoration:underline">Sign out</a></div></div>
+      <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#1c1a19;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
   <div style="flex:1;display:flex;flex-direction:column;min-width:0">
     <header style="height:68px;flex-shrink:0;border-bottom:1px solid #e8e3e0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;background:#fff">
       <div style="font-size:13px;color:#6b6660;font-weight:500">Documents / <span style="color:#1c1a19;font-weight:700">Records Hub</span></div>
       <div class="btn-row"><sc-if value="{{ canManage }}"><button class="btn" onClick="{{ onNewFolder }}">+ New folder</button></sc-if>
-<button class="btn btn-primary" onClick="{{ onUpload }}">+ Upload</button></div>
+<sc-if value="{{ canEdit }}"><button class="btn btn-primary" onClick="{{ onUpload }}">+ Upload</button></sc-if></div>
     </header>
     <main style="flex:1;padding:28px 32px;min-width:0">
 <div class="page-head">
@@ -69,9 +69,11 @@
     </div>
 
     <sc-if value="{{ selected }}">
-      <div class="card" style="margin-bottom:14px">
+      <div class="card" id="recDetail" style="margin-bottom:14px;scroll-margin-top:72px">
         <div class="card-title"><span>{{ sel.name }} <span class="badge">v{{ sel.version }}</span></span>
-          <span class="btn-row"><a class="btn btn-sm btn-primary" href="{{ sel.download }}">Download</a><button class="btn btn-sm" onClick="{{ onNewVersion }}">Upload new version</button><button class="btn btn-sm" onClick="{{ onEditDoc }}">Edit details</button><button class="btn btn-sm" onClick="{{ onCloseDoc }}">Close</button></span></div>
+          <span class="btn-row"><sc-if value="{{ sel.canView }}"><button class="btn btn-sm btn-primary" onClick="{{ sel.onView }}"><span class="i i-eye"></span> {{ sel.viewLabel }}</button></sc-if><sc-if value="{{ canDownload }}"><a class="btn btn-sm" href="{{ sel.download }}">Download</a></sc-if><sc-if value="{{ canEdit }}"><button class="btn btn-sm" onClick="{{ onNewVersion }}">Upload new version</button><button class="btn btn-sm" onClick="{{ onEditDoc }}">Edit details</button></sc-if><button class="btn btn-sm" onClick="{{ onCloseDoc }}">Close</button></span></div>
+        <sc-if value="{{ viewing }}"><div class="fv" id="recViewerBox"><div class="fv-bar"><span class="small strong">{{ viewingLabel }}</span><button class="btn btn-sm" onClick="{{ onHideView }}">Hide</button></div><div id="recViewer" class="fv-body"></div></div></sc-if>
+        <sc-if value="{{ viewOnlyNote }}"><div class="muted small" style="margin:-4px 0 10px">You can read records here. To add or change one, ask an administrator.</div></sc-if>
         <div class="grid grid-2">
           <div class="small" style="line-height:1.9">
             <div><span class="muted">Folder:</span> {{ sel.folder }}</div>
@@ -86,7 +88,7 @@
             <sc-for list="{{ sel.versions }}" as="v">
               <div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #f1ede9;font-size:12.5px">
                 <span><b>v{{ v.version }}</b> · {{ v.when }} · {{ v.by }}<sc-if value="{{ v.note }}"> · <span class="muted">{{ v.note }}</span></sc-if></span>
-                <span style="white-space:nowrap"><a class="link small" href="{{ v.download }}">Open</a><sc-if value="{{ v.canRestore }}"> · <a class="link small" onClick="{{ v.onRestore }}">Restore</a></sc-if><sc-if value="{{ v.current }}"> <span class="badge b-ok">current</span></sc-if></span>
+                <span style="white-space:nowrap"><sc-if value="{{ v.canView }}"><a class="link small" onClick="{{ v.onView }}">View</a></sc-if><sc-if value="{{ v.canDownload }}"><sc-if value="{{ v.canView }}"> · </sc-if><a class="link small" href="{{ v.download }}">Download</a></sc-if><sc-if value="{{ v.canRestore }}"> · <a class="link small" onClick="{{ v.onRestore }}">Restore</a></sc-if><sc-if value="{{ v.current }}"> <span class="badge b-ok">current</span></sc-if></span>
               </div>
             </sc-for>
           </div>
@@ -108,7 +110,7 @@
             <td class="muted small">{{ d.folder }}</td>
             <td><sc-for list="{{ d.tags }}" as="t"><span class="badge b-brand" style="margin:0 4px 2px 0">{{ t }}</span></sc-for></td>
             <td>v{{ d.version }}</td><td class="muted" style="white-space:nowrap">{{ d.updated }}</td>
-            <td><a class="link small" href="{{ d.download }}" onClick="{{ d.stop }}">Download</a></td>
+            <td style="white-space:nowrap"><sc-if value="{{ d.canView }}"><a class="link small" onClick="{{ d.onView }}">View</a></sc-if><sc-if value="{{ d.canDownload }}"><sc-if value="{{ d.canView }}"> · </sc-if><a class="link small" href="{{ d.download }}" onClick="{{ d.stop }}">Download</a></sc-if></td>
           </tr>
         </sc-for>
       </tbody>
@@ -122,7 +124,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { navSections: [], folders: [], unfiled: 0, folderId: null, open: {}, docs: [], meta: null, page: 1, search: '', selected: null, loaded: false, agents: [] };
+  state = { navSections: [], folders: [], unfiled: 0, folderId: null, open: {}, docs: [], meta: null, page: 1, search: '', selected: null, viewing: null, loaded: false, agents: [] };
   ROLE_NAMES = { admin: 'Admin', branch_manager: 'Managers', hr: 'HR', finance: 'Finance', agent: 'Agents' };
 
   async componentDidMount() {
@@ -184,9 +186,14 @@ class Component extends DCLogic {
     history.replaceState(null, '', id ? '?folder=' + id : location.pathname);
   };
 
-  openDoc = async (id) => {
+  openDoc = async (id, andView = false) => {
     const selected = await this.app.run(() => this.app.api('/records/documents/' + id));
-    if (selected) this.setState({ selected });
+    if (!selected) return;
+    this.setState({ selected, viewing: null }, () => {
+      const card = document.getElementById('recDetail');
+      if (!andView && card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    if (andView && selected.view_kind !== 'none') this.view({ url: selected.view_url, kind: selected.view_kind, name: selected.name, label: selected.name + ' · v' + selected.version });
   };
 
   tagFields(tags = {}) {
@@ -288,13 +295,31 @@ class Component extends DCLogic {
   onSearch = (e) => { this.setState({ search: e.target.value, selected: null }); clearTimeout(this.t); this.t = setTimeout(() => this.loadDocs(), 250); };
   onAll = () => this.select(null);
   onMore = () => this.loadDocs(true);
-  onCloseDoc = () => this.setState({ selected: null });
+  onCloseDoc = () => this.setState({ selected: null, viewing: null });
+
+  // ---- reading a file in the page (no download) ----
+  view = (v) => this.setState({ viewing: v }, () => {
+    const box = document.getElementById('recViewerBox');
+    if (box && box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  onHideView = () => this.setState({ viewing: null });
+  async componentDidUpdate() {
+    const v = this.state.viewing;
+    const key = v ? v.url : '';
+    if (key === this.shownKey) return;
+    this.shownKey = key;
+    if (!this.viewer) this.viewer = await import('../assets/viewer.js');
+    const el = document.getElementById('recViewer');
+    if (v) this.viewer.show(el, v); else this.viewer.clear(el);
+  }
 
   renderVals() {
     const { app } = this;
     const s = this.state;
     const me = s.me || {};
     const canManage = me.role === 'admin';
+    const canEdit = !!me.role && me.role !== 'agent'; // agents read records; they don't add or change them
+    const canDownload = canEdit;
     const rowStyle = (active, depth) => ({ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer',
       padding: '7px 8px 7px ' + (8 + depth * 14) + 'px', borderRadius: 8, fontWeight: active ? 700 : 500, background: active ? '#f1ede9' : 'transparent', color: active ? 'var(--maroon)' : '#1c1a19' });
     const accessText = (f) => (f.roles ? 'Open to: Admin, ' + f.roles.filter((r) => r !== 'admin').map((r) => this.ROLE_NAMES[r]).join(', ') : 'Open to all staff') + (f.shared_with_agents ? ' · shared with all agents' : '');
@@ -311,9 +336,10 @@ class Component extends DCLogic {
       return out;
     };
     const d = s.selected;
-    const actions = { uploaded: 'uploaded', new_version: 'uploaded a new version', downloaded: 'downloaded', renamed: 'renamed', moved: 'moved', tagged: 'updated tags', restored: 'restored a version' };
+    const actions = { viewed: 'viewed', uploaded: 'uploaded', new_version: 'uploaded a new version', downloaded: 'downloaded', renamed: 'renamed', moved: 'moved', tagged: 'updated tags', restored: 'restored a version' };
     return {
-      ...(app ? app.shellVals(s) : {}), canManage, onUpload: this.onUpload, onNewFolder: this.onNewFolder, onEditFolder: this.onEditFolder,
+      ...(app ? app.shellVals(s) : {}), canManage, canEdit, canDownload, viewOnlyNote: !!d && !canEdit,
+      viewing: !!s.viewing, viewingLabel: s.viewing ? s.viewing.label : '', onHideView: this.onHideView, onUpload: this.onUpload, onNewFolder: this.onNewFolder, onEditFolder: this.onEditFolder,
       onAll: this.onAll, onSearch: this.onSearch, onMore: this.onMore, onNewVersion: this.onNewVersion, onEditDoc: this.onEditDoc,
       onCloseDoc: this.onCloseDoc, onApplyName: this.onApplyName, search: s.search,
       allStyle: rowStyle(!s.folderId, 0), allCount: total,
@@ -327,19 +353,23 @@ class Component extends DCLogic {
       folderName: hit ? hit.folder.name : 'All documents', folderAccess: hit ? accessText(hit.folder) : 'Everything you have access to',
       folderEditable: canManage && !!hit,
       resultCount: s.meta ? s.meta.total + ' document' + (s.meta.total === 1 ? '' : 's') : '',
-      empty: s.loaded && !s.docs.length, emptyText: s.search ? 'No documents match "' + s.search + '".' : 'This folder is empty — use Upload to add documents.',
+      empty: s.loaded && !s.docs.length, emptyText: s.search ? 'No documents match "' + s.search + '".' : canEdit ? 'This folder is empty — use Upload to add documents.' : 'This folder is empty.',
       more: s.meta && s.docs.length < s.meta.total ? 'Showing ' + s.docs.length + ' of ' + s.meta.total : null,
       docs: app ? s.docs.map((x) => ({
         name: x.name, type: x.type, folder: x.folder, linked: x.linked_to !== '—' ? x.linked_to : '', tags: tagList(x.tags), version: x.version,
-        updated: app.ago(x.updated_at), download: x.download_url, stop: (e) => e.stopPropagation(), onOpen: () => this.openDoc(x.id),
+        updated: app.ago(x.updated_at), download: x.download_url, stop: (e) => e.stopPropagation(), onOpen: () => this.openDoc(x.id, !canEdit && x.view_kind !== 'none'),
+        canView: x.view_kind !== 'none', canDownload, onView: (e) => { e.stopPropagation(); this.openDoc(x.id, true); },
       })) : [],
       selected: !!d,
       sel: d && app ? {
         name: d.name, version: d.version, folder: d.folder, category: d.category || '—', retention: app.date(d.retention_expires_at), linked: d.linked_to,
         tags: tagList(d.tags), noTags: !tagList(d.tags).length, description: d.description, download: d.download_url,
+        canView: d.view_kind !== 'none', viewLabel: s.viewing && s.viewing.url === d.view_url ? 'Viewing' : 'View',
+        onView: () => this.view({ url: d.view_url, kind: d.view_kind, name: d.name, label: d.name + ' · v' + d.version }),
         suggested: d.suggested_name, renameHint: d.suggested_name && d.suggested_name !== d.name,
         versions: d.versions.map((v) => ({
-          version: v.version, when: app.when(v.at), by: v.by || 'system', note: v.note, download: v.download_url, current: v.current, canRestore: !v.current,
+          version: v.version, when: app.when(v.at), by: v.by || 'system', note: v.note, download: v.download_url, current: v.current, canRestore: canEdit && !v.current,
+          canView: v.view_kind !== 'none', canDownload, onView: () => this.view({ url: v.view_url, kind: v.view_kind, name: d.name, label: d.name + ' · v' + v.version }),
           onRestore: async () => {
             if (!confirm('Make v' + v.version + ' the current version? (Saved as a new version — nothing is lost.)')) return;
             const res = await app.run(() => app.api('/records/versions/' + v.id + '/restore', { method: 'POST' }), 'Restored v' + v.version);

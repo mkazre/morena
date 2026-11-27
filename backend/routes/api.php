@@ -340,12 +340,18 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         Route::prefix('records')->middleware('role:admin|branch_manager|hr|finance|agent')->group(function () {
             Route::get('folders', [V1\RecordsController::class, 'folders']);
             Route::get('documents', [V1\RecordsController::class, 'index']);
-            Route::post('documents', [V1\RecordsController::class, 'store']);
             Route::get('documents/{document}', [V1\RecordsController::class, 'show']);
-            Route::put('documents/{document}', [V1\RecordsController::class, 'update']);
-            Route::post('documents/{document}/versions', [V1\RecordsController::class, 'newVersion']);
+            Route::get('documents/{document}/view', [V1\RecordsController::class, 'view']);
+            Route::get('versions/{version}/view', [V1\RecordsController::class, 'viewVersion']);
             Route::get('versions/{version}/download', [V1\RecordsController::class, 'downloadVersion']);
-            Route::post('versions/{version}/restore', [V1\RecordsController::class, 'restore']);
+            // Agents may replace a deal or rental document from that deal or rental (checked in the controller).
+            Route::post('documents/{document}/versions', [V1\RecordsController::class, 'newVersion']);
+            // Agents can look at records but not add or change them.
+            Route::middleware('role:admin|branch_manager|hr|finance')->group(function () {
+                Route::post('documents', [V1\RecordsController::class, 'store']);
+                Route::put('documents/{document}', [V1\RecordsController::class, 'update']);
+                Route::post('versions/{version}/restore', [V1\RecordsController::class, 'restore']);
+            });
             Route::middleware('role:admin')->group(function () {
                 Route::post('folders', [V1\RecordsController::class, 'storeFolder']);
                 Route::put('folders/{folder}', [V1\RecordsController::class, 'updateFolder']);

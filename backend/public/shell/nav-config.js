@@ -204,12 +204,15 @@ export function decorateNav(role, activeKey) {
         // drawn by iconStyle's mask, so no emoji/glyph text
         rowStyle: {
           display: 'flex', alignItems: 'center', gap: 10, padding: '9px 10px',
-          borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 500,
+          borderRadius: 8, textDecoration: 'none', fontSize: 14,
           marginBottom: 2,
-          background: active ? 'rgba(255,255,255,0.1)' : 'transparent',
-          color: active ? '#ffffff' : 'rgba(255,255,255,0.72)',
+          // white sidebar: brand-coloured links, the open page tinted with a bar on its left
+          background: active ? 'color-mix(in srgb, var(--maroon) 9%, #fff)' : 'transparent',
+          color: active ? 'var(--maroon)' : '#3d3835',
+          fontWeight: active ? 700 : 500,
+          boxShadow: active ? 'inset 3px 0 0 var(--maroon)' : 'none',
         },
-        iconStyle: { width: 18, height: 18, flexShrink: 0, display: 'inline-block', backgroundColor: active ? 'color-mix(in srgb, var(--maroon-light) 70%, #fff)' : 'var(--maroon-light)',
+        iconStyle: { width: 18, height: 18, flexShrink: 0, display: 'inline-block', backgroundColor: active ? 'var(--maroon)' : 'color-mix(in srgb, var(--maroon) 72%, #fff)',
           WebkitMask: mask, mask },
       };
     }),

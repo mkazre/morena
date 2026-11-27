@@ -20,7 +20,7 @@
 <body>
 <div class="doc">
   <div class="row">
-    <div><h1>Tax invoice</h1><div class="muted">{{ $invoice->number }} · {{ $invoice->created_at->format('j F Y') }}</div></div>
+    <div><img src="/assets/logo.png" alt="{{ config('platform.product_name') }}" style="height:42px;width:auto;display:block;margin-bottom:16px"><h1>Tax invoice</h1><div class="muted">{{ $invoice->number }} · {{ $invoice->created_at->format('j F Y') }}</div></div>
     <div class="muted" style="text-align:right"><strong style="color:#18181b">{{ $b['legal_name'] }}</strong><br>{{ $b['address'] }}@if($b['vat_number'])<br>VAT {{ $b['vat_number'] }}@endif<br>{{ $b['email'] }}</div>
   </div>
   <div class="muted" style="margin-top:22px"><strong style="color:#18181b">Billed to</strong><br>{{ $tenant->name }}<br>{{ $tenant->host() }}@if($tenant->vat_number)<br>VAT {{ $tenant->vat_number }}@endif @if($tenant->billing_address)<br>{{ $tenant->billing_address }}@endif</div>

@@ -43,7 +43,7 @@ function SignIn() {
         <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
           {workspace
             ? <Image source={{ uri: workspace.logo_url }} style={s.logo} resizeMode="contain" accessibilityLabel={workspace.name} />
-            : <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" accessibilityLabel="Morena Properties" />}
+            : <Image source={require('../../assets/logo.png')} style={s.logo} resizeMode="contain" accessibilityLabel="Morena CRM" />}
           <Text style={s.eyebrow}>{needsCode ? 'Two-step verification' : 'Welcome back'}</Text>
           <Text style={s.title}>{needsCode ? 'Enter your code' : 'Sign in to your workspace'}</Text>
 

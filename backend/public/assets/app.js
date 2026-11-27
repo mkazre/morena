@@ -280,6 +280,14 @@ function mountFooter(settings) {
   const f = document.createElement('footer');
   f.className = 'app-footer';
   f.textContent = footerText(settings);
+  // The agency's logo is in the sidebar; the platform's own mark sits quietly here.
+  const by = document.createElement('a');
+  by.className = 'app-powered';
+  by.href = 'https://morenacrm.co.za';
+  by.target = '_blank';
+  by.rel = 'noopener';
+  by.innerHTML = '<span>Powered by</span><img src="/assets/logo.png" alt="Morena CRM">';
+  f.appendChild(by);
   main.parentElement.appendChild(f);
 }
 
