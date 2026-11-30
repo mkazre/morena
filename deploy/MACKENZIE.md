@@ -44,7 +44,7 @@ cd backend && php artisan test
 5. Upload the release zip into a folder **next to** `public_html`, e.g. `/home/USER/mackenzie-crm`, extract, and point the
    subdomain's document root at `/home/USER/mackenzie-crm/public`.
 6. Create `.env` in `mackenzie-crm` (permissions `600`) from `deploy/mackenzie.env.example`, filling in the database,
-   mail password and a new `APP_KEY` (the installer makes one if it is blank).
+   mail password; leave `APP_KEY` blank and create it with a one-off cron: `php artisan key:generate --force`.
 7. Run the installer once with a cron job (then delete the cron):
    ```
    cd /home/USER/mackenzie-crm && /opt/cpanel/ea-php82/root/usr/bin/php artisan morena:deploy --admin-email=lesedil@mackenziebonds.com --admin-name="Lesedi Legong" >> storage/logs/deploy.log 2>&1
