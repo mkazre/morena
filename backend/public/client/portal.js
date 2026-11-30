@@ -1,7 +1,7 @@
 // Mackenzie Bonds client portal: apply for a service (no account needed to start), then sign in or register to
 // submit and follow the application — progress, documents, bank offers and messages with the consultant.
 // Plain JavaScript; every action happens in the page (no browser pop-ups).
-import * as I from './intake.js';
+import * as I from '/client/intake.js';
 
 const API = '/api/v1';
 const app = document.getElementById('app');
@@ -337,7 +337,7 @@ function groupDocs(docs) {
 function docCard(d, { canUpload = true } = {}) {
   const tone = { outstanding: 'grey', uploaded: 'info', accepted: 'ok', rejected: 'bad', waived: 'grey' }[d.status] || 'grey';
   return `<div class="doc" data-doc="${d.id}"><div class="top-line"><div class="grow"><div class="name">${esc(d.name)}${d.required ? '' : ' <span class="tiny muted">(if you have it)</span>'}</div>
-      ${d.description ? `<div class="desc">${esc(d.description)}</div>` : ''}${d.max_age_days ? `<div class="desc">Not older than ${d.max_age_days >= 85 && d.max_age_days <= 100 ? '3 months' : d.max_age_days + ' days'}.</div>` : ''}
+      ${d.description ? `<div class="desc">${esc(d.description)}</div>` : ''}${d.max_age_days && !/month|days/i.test(d.description || '') ? `<div class="desc">Not older than ${d.max_age_days >= 85 && d.max_age_days <= 100 ? '3 months' : d.max_age_days + ' days'}.</div>` : ''}
       ${d.status === 'rejected' && d.review_note ? `<div class="err">${esc(d.review_note)}</div>` : ''}${d.due_on ? `<div class="desc strong">Please upload by ${date(d.due_on)}</div>` : ''}</div>
       <span class="pill ${tone}">${esc(d.status_label)}</span></div>
     ${d.files.length ? `<div class="files">${d.files.map((f) => `<div class="file">${icon('file', 16)}<span class="grow">${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.name)}</a>` : esc(f.name)}</span><span class="tiny muted">${size(f.size)}</span>

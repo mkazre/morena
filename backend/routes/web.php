@@ -5,8 +5,7 @@ use Illuminate\Support\Facades\Route;
 // The UI is the static page set in public/ (admin/, sales/, hr/ …). Laravel only serves the API
 // plus these two entry points.
 // Mackenzie Bonds: the address opens the client portal (apply, track); staff sign in at /auth/Login.html.
-Route::redirect('/', '/client/');
-Route::redirect('/client', '/client/');
+Route::get('/', fn () => response('', 302, ['Location' => '/client/'])); // exact path (url() would drop the slash)
 
 // Public client upload link (handover §7): https://app.mackenziebonds.com/u/{token}
 // Private iCal feed (token in the URL) for phone / Outlook / Google calendars.
