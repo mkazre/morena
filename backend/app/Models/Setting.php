@@ -17,8 +17,9 @@ class Setting extends Model
 
     /** The sign-in panel design used when nothing has been customised (the original charcoal → maroon). */
     public const DEFAULT_GRADIENT = ['type' => 'linear', 'angle' => 160, 'stops' => [
-        ['color' => '#1c1a19', 'opacity' => 100, 'position' => 0],
-        ['color' => '#3a2d08', 'opacity' => 100, 'position' => 70],
+        ['color' => '#ffffff', 'opacity' => 100, 'position' => 0],
+        ['color' => '#fbf5e6', 'opacity' => 100, 'position' => 55],
+        ['color' => '#f1dfa9', 'opacity' => 100, 'position' => 100],
     ]];
 
     /** Public branding: footer, sign-in page and email header. Safe to expose without signing in. */

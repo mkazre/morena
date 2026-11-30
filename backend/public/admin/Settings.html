@@ -104,6 +104,16 @@
         <div style="margin-top:16px"><button class="btn btn-primary" onClick="{{ onSaveBranding }}">Save system name &amp; sign-in page</button></div>
       </div>
       <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;margin-bottom:16px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">Modules</div>
+        <div style="font-size:12.5px;color:#6b6660;margin-bottom:10px">Switch off what Mackenzie Bonds doesn't use — it disappears from everyone's menu. Nothing is deleted; switch it back on at any time.</div>
+        <sc-for list="{{ modules }}" as="m" hint-placeholder-count="4">
+          <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f1ede9;cursor:pointer">
+            <div><div style="font-size:13.5px;font-weight:700">{{ m.name }}</div><div style="font-size:12px;color:#6b6660;margin-top:2px">{{ m.desc }}</div></div>
+            <span style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:#6b6660">{{ m.state }}<input type="checkbox" checked="{{ m.on }}" onChange="{{ m.onToggle }}" style="width:20px;height:20px;accent-color:#86660f" /></span>
+          </label>
+        </sc-for>
+      </div>
+      <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;margin-bottom:16px">
         <div style="font-size:14px;font-weight:700;margin-bottom:16px">Integrations</div>
         <div style="display:flex;flex-direction:column;gap:12px">
           <sc-for list="{{ integrations }}" as="i" hint-placeholder-count="2">
@@ -178,8 +188,14 @@ class Component extends DCLogic {
     const s = await this.app.api('/settings');
     this.setState({
       f: { company_name: s.company_name || '', vat_number: s.vat_number || '', branches: s.branches.join(', ') },
-      logoWidth: s.sidebar_logo_width, integrations: s.integrations,
+      logoWidth: s.sidebar_logo_width, integrations: s.integrations, modules: s.modules || [],
     });
+  };
+
+  // Mackenzie: switch a module on or off for everyone (the menu reloads to show it).
+  toggleModule = async (key, on) => {
+    const off = (this.state.modules || []).filter((m) => (m.key === key ? !on : !m.on)).map((m) => m.key);
+    if (await this.app.run(() => this.app.api('/settings', { method: 'PUT', body: { modules_off: off } }), on ? 'Switched on' : 'Switched off')) location.reload();
   };
 
   onField = (e) => this.setState({ f: { ...this.state.f, [e.target.name]: e.target.value } });
@@ -238,6 +254,7 @@ class Component extends DCLogic {
       ...(app ? app.shellVals(s) : {}), f: s.f, logoWidth: s.logoWidth,
       onField: this.onField, onLogoWidthChange: this.onLogoWidthChange, onSave: this.onSave,
       ...this.brandingVals(),
+      modules: (s.modules || []).map((m) => ({ name: m.name, desc: m.desc, on: m.on, state: m.on ? 'On' : 'Off', onToggle: (e) => this.toggleModule(m.key, e.target.checked) })),
       integrations: app ? s.integrations.map((i) => ({
         name: i.name, desc: i.desc, status: i.connected ? 'Connected' : 'Not connected', badge: app.badge(i.connected ? 'ok' : 'muted'),
       })) : [],

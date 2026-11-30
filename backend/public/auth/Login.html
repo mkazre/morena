@@ -64,14 +64,16 @@
           <div style="font-size:13px"><a href="#" onClick="{{ onBack }}" style="text-decoration:none;font-weight:600">← Back to sign in</a></div>
         </sc-if>
         <button type="submit" disabled="{{ busy }}" style="margin-top:8px;padding:13px;border:none;border-radius:10px;background:#86660f;color:#fff;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;opacity:{{ buttonOpacity }}">{{ buttonLabel }}</button>
-        <div style="text-align:center;font-size:12px;color:#6b6660;margin-top:8px">Accounts are created by your administrator. Contact HR if you need access.</div>
+        <div style="text-align:center;font-size:12px;color:#6b6660;margin-top:8px">Staff accounts are created by your administrator.</div>
+        <a href="/client/" style="display:block;text-align:center;margin-top:14px;padding:12px;border:1px solid #ece6dc;border-radius:10px;font-size:13.5px;font-weight:700;text-decoration:none;background:#fbf5e6">Are you a client? Apply or track your bond →</a>
       </form>
       <div style="text-align:center;font-size:11.5px;color:#9a948e;margin-top:36px">{{ footer }}</div>
     </div>
   </div>
   <div class="login-panel" style="{{ panelStyle }}">
-    <div style="color:#fff;max-width:420px">
-      <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#e0b84f;margin-bottom:14px">People · Property · Passion</div>
+    <div style="color:#1c1a19;max-width:440px">
+      <img src="/assets/logo-mark.png" alt="" style="width:120px;height:auto;margin-bottom:18px" />
+      <div style="font-size:12px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#86660f;margin-bottom:14px">Your partner in property finance</div>
       <div style="font-size:26px;font-weight:600;line-height:1.4">{{ headline }}</div>
     </div>
   </div>
@@ -155,8 +157,8 @@ class Component extends DCLogic {
       twofa: ['Two-step verification', 'Enter your code', 'Verify', ''],
     }[s.mode];
     return {
-      panelStyle: this.app ? this.app.loginPanelStyle(s.branding && s.branding.login) : { flex: 1, background: '#1c1a19' },
-      headline: (s.branding && s.branding.login.headline) || 'One system for sales, people, documents and training — everything your team needs, nothing on WhatsApp.',
+      panelStyle: this.app ? this.app.loginPanelStyle(s.branding && s.branding.login) : { flex: 1, background: '#fbf5e6' },
+      headline: (s.branding && s.branding.login.headline) || 'Every bond application in one place — from the first call, through the banks, to registration.',
       footer: this.app && s.branding ? this.app.footerText(s.branding) : '',
       eyebrow: copy[0], heading: copy[1], buttonLabel: s.busy ? 'Please wait…' : copy[2], passwordLabel: copy[3],
       passwordAutocomplete: s.mode === 'login' ? 'current-password' : 'new-password',

@@ -1,0 +1,24 @@
+@@crumb
+Bond Origination / Services & Intake
+@@actions
+<a class="btn" href="/client/" target="_blank" rel="noopener">Open the client portal ↗</a>
+@@body
+<div class="page-head">
+  <div><h1>Services &amp; intake</h1><p>What clients can apply for on the portal, the questions each one asks and the documents it needs. Questions and documents can depend on an earlier answer or on the kind of client — the preview shows exactly what a client will see.</p></div>
+</div>
+<div id="intakeAdmin"><div class="card empty">Loading…</div></div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [] };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell(location.hash === '#banks' ? 'banks' : 'services', ['admin', 'branch_manager']));
+    const b = await import('../assets/bonds-admin.js');
+    b.mountServices(document.getElementById('intakeAdmin'), this.app);
+  }
+
+  renderVals() {
+    return { ...(this.app ? this.app.shellVals(this.state) : {}) };
+  }
+}

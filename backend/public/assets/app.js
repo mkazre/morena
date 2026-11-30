@@ -217,7 +217,8 @@ export function loginPanelStyle(login) {
   return {
     flex: 1, position: 'relative', display: 'flex', alignItems: 'flex-end', padding: 56, boxSizing: 'border-box',
     background: login && login.image_url ? `${grad}, url("${login.image_url}") center / cover no-repeat` : grad,
-    backgroundColor: '#1c1a19',
+    backgroundColor: '#fbf5e6',
+    borderLeft: '1px solid #ece6dc',
   };
 }
 

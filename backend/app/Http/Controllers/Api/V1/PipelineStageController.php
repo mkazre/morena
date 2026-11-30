@@ -32,7 +32,7 @@ class PipelineStageController extends Controller
     public function update(Request $request, PipelineStage $stage)
     {
         $data = $this->validated($request, partial: true);
-        $stage->update(collect($data)->only(['name', 'color_hex'])->all());
+        $stage->update(collect($data)->only(['name', 'color_hex', 'client_label', 'client_description', 'client_visible', 'notify_client'])->all());
         if (array_key_exists('documents', $data)) {
             $this->syncDocuments($stage, $data['documents'] ?? []);
         }
@@ -82,6 +82,7 @@ class PipelineStageController extends Controller
                 $extra->delete();
             }
         });
+        \Database\Seeders\MackenzieSeeder::stageLabels(); // client-facing names for the default stages
 
         return $this->index();
     }
@@ -102,6 +103,9 @@ class PipelineStageController extends Controller
             'color_hex' => ['sometimes', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'documents' => ['sometimes', 'array'],
             'documents.*' => ['string', 'max:100'],
+            // Mackenzie client portal: what the client sees at this stage, and whether reaching it emails them
+            'client_label' => ['sometimes', 'nullable', 'string', 'max:100'], 'client_description' => ['sometimes', 'nullable', 'string', 'max:500'],
+            'client_visible' => ['sometimes', 'boolean'], 'notify_client' => ['sometimes', 'boolean'],
         ]);
     }
 
@@ -114,6 +118,8 @@ class PipelineStageController extends Controller
             'color_hex' => $s->color_hex,
             'documents' => $s->documentTemplates->pluck('name')->values(),
             'deals_count' => $s->deals_count ?? null,
+            'client_label' => $s->client_label, 'client_description' => $s->client_description,
+            'client_visible' => (bool) ($s->client_visible ?? true), 'notify_client' => (bool) ($s->notify_client ?? true),
         ];
     }
 }

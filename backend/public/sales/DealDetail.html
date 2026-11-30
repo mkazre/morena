@@ -156,6 +156,7 @@
         </div>
       </div>
 
+      <div id="bondPanel"></div>
       <div class="grid grid-2" style="margin-bottom:16px">
         <div class="card">
           <div class="card-title">Conveyancing <span><button class="btn btn-sm" onClick="{{ onEdit }}"><span class="i i-pen"></span> Edit</button></span></div>
@@ -216,6 +217,10 @@ class Component extends DCLogic {
     if (shell.me.role === 'agent') shell.navSections = (await import('../shell/nav-config.js')).decorateNav('agent', 'deals');
     this.setState(shell);
     this.load();
+    // Mackenzie Bonds: the client's portal application and the bank submissions, once the deal has drawn.
+    const bonds = await import('../assets/bonds-admin.js');
+    for (let i = 0; i < 60 && !document.getElementById('bondPanel'); i++) await new Promise((r) => setTimeout(r, 100));
+    if (document.getElementById('bondPanel')) bonds.mountDealPanel(document.getElementById('bondPanel'), this.app, this.app.param('id'));
   }
 
   load = async () => {

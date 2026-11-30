@@ -66,6 +66,7 @@
                 </sc-for>
                 <span onClick="{{ stage.onAddDoc }}" style="font-size:11.5px;border:1px dashed #d8d2cd;color:#6b6660;padding:4px 10px;border-radius:999px;cursor:pointer">+ add</span>
               </div>
+              <div style="font-size:12px;color:#6b6660;margin-top:10px">Client portal: <strong style="color:#1c1a19">{{ stage.clientLabel }}</strong> · {{ stage.clientNote }} · <a class="link small" onClick="{{ stage.onClient }}">Edit what clients see</a></div>
             </div>
             <div style="display:flex;gap:8px;padding-top:2px">
               <span onClick="{{ stage.onUp }}" style="font-size:13px;color:#6b6660;cursor:pointer">↑</span>
@@ -159,8 +160,20 @@ class Component extends DCLogic {
   };
 
   onReset = async () => {
-    if (!confirm('Restore the default 10-stage pipeline? Custom stages are removed and their deals move to "Lead".')) return;
+    if (!(await this.app.form({ title: 'Restore the default pipeline?', intro: 'The 11 Mackenzie bond stages come back. Custom stages are removed and their deals move to "New application".', fields: [], submitLabel: 'Restore', onSubmit: async () => true }))) return;
     if (await this.app.run(() => this.app.api('/pipeline-stages/reset', { method: 'POST' }), 'Pipeline reset to default')) this.load();
+  };
+
+  // Mackenzie client portal: the name and explanation clients see in their progress tracker at this stage.
+  editClient = async (i) => {
+    const st = this.state.stages[i];
+    const out = await this.app.form({ title: 'What clients see at "' + st.name + '"', intro: 'Shown in the client portal progress tracker and in the update email.',
+      fields: [{ name: 'client_label', label: 'Step name for the client', value: st.client_label || st.name, required: true },
+        { name: 'client_description', label: 'What it means for them', type: 'textarea', rows: 3, value: st.client_description },
+        { name: 'client_visible', label: 'Show this step in the client\'s tracker', type: 'checkbox', value: st.client_visible !== false },
+        { name: 'notify_client', label: 'Email the client when their application reaches it', type: 'checkbox', value: st.notify_client !== false }],
+      onSubmit: (v) => this.app.api('/pipeline-stages/' + st.id, { method: 'PUT', body: v }) });
+    if (out) { this.app.toast('Saved'); this.load(); }
   };
 
   renderVals() {
@@ -172,6 +185,8 @@ class Component extends DCLogic {
       docs: st.documents.map((d, k) => ({ name: d, onRemove: () => this.update(i, { documents: st.documents.filter((_, x) => x !== k) }) })),
       onRename: (e) => this.update(i, { name: e.target.value }),
       onUp: () => this.move(i, -1), onDown: () => this.move(i, 1), onDelete: () => this.remove(i), onAddDoc: () => this.addDoc(i),
+      clientLabel: st.client_visible === false ? 'not shown to clients' : (st.client_label || st.name),
+      clientNote: st.notify_client === false ? 'no email' : 'emails the client', onClient: () => this.editClient(i),
     }));
     return { ...(app ? app.shellVals(s) : {}), stages, onAddStage: this.onAddStage, onSave: this.onSave, onReset: this.onReset };
   }

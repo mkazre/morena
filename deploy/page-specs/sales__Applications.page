@@ -1,0 +1,24 @@
+@@crumb
+Bond Origination / Client Applications
+@@actions
+<a class="btn" href="/client/" target="_blank" rel="noopener">Open the client portal ↗</a>
+@@body
+<div class="page-head">
+  <div><h1>Client applications</h1><p>Everything clients submit on the portal. Open one to check documents, message the client and record the banks' answers.</p></div>
+</div>
+<div id="appsInbox"><div class="card empty">Loading…</div></div>
+@@script
+class Component extends DCLogic {
+  state = { navSections: [] };
+
+  async componentDidMount() {
+    this.app = await import('../assets/app.js');
+    this.setState(await this.app.shell('applications', ['admin', 'branch_manager', 'agent']));
+    const b = await import('../assets/bonds-admin.js');
+    b.mountApplications(document.getElementById('appsInbox'), this.app);
+  }
+
+  renderVals() {
+    return { ...(this.app ? this.app.shellVals(this.state) : {}) };
+  }
+}
