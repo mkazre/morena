@@ -69,10 +69,10 @@ class DemoSeeder extends Seeder
         mt_srand(2026);
         $this->stages = PipelineStage::ordered()->get()->values();
         $this->categories = DocumentCategory::pluck('id', 'name');
-        Storage::put(self::PLACEHOLDER, self::pdf('Morena Properties — sample document'));
+        Storage::put(self::PLACEHOLDER, self::pdf('Mackenzie Bonds — sample document'));
 
         Setting::current()->update([
-            'company_name' => 'Morena Properties', 'vat_number' => '4230198765',
+            'company_name' => 'Mackenzie Bonds', 'vat_number' => '4230198765',
             'whatsapp_connected' => true, 'support_whatsapp' => '082 334 1120',
         ]);
 
@@ -99,17 +99,17 @@ class DemoSeeder extends Seeder
 
         // key, name, email, phone, role, title, dept, branch, employment, start, ffc, ffc expiry, status, last login
         $people = [
-            ['thandiwe', 'Thandiwe Morena', 'thandiwe@morenaproperties.co.za', '082 100 2000', 'admin', 'Managing Director', 'admin', 'Sandton', 'permanent', '2015-03-01', null, null, 'active', '08:12'],
-            ['kagiso', 'Kagiso Molefe', 'kagiso.m@morenaproperties.co.za', '083 455 1290', 'branch_manager', 'Branch Manager', 'admin', 'Pretoria', 'permanent', '2022-01-14', null, null, 'on_leave', '07:50'],
-            ['busisiwe', 'Busisiwe Nkosi', 'busisiwe.n@morenaproperties.co.za', '072 118 4432', 'hr', 'HR Manager', 'hr', 'Sandton', 'permanent', '2020-02-01', null, null, 'active', '-1 day'],
-            ['anita', 'Anita Singh', 'anita.s@morenaproperties.co.za', '076 901 2245', 'finance', 'Finance Administrator', 'finance', 'Sandton', 'permanent', '2018-06-09', null, null, 'active', '-3 days'],
-            ['naledi', 'Naledi Mokoena', 'naledi.m@morenaproperties.co.za', '082 334 1120', 'agent', 'Senior Sales Agent', 'sales', 'Sandton', 'independent_contractor', '2021-03-03', 'FFC2021038812', '2026-12-31', 'active', '09:02'],
-            ['sipho', 'Sipho Khumalo', 'sipho.k@morenaproperties.co.za', '071 556 8890', 'agent', 'Senior Sales Agent', 'sales', 'Sandton', 'independent_contractor', '2019-07-18', 'FFC2019027741', '2026-12-31', 'active', '-2 days'],
-            ['riaan', 'Riaan Pretorius', 'riaan.p@morenaproperties.co.za', '083 772 0041', 'agent', 'Senior Sales Agent', 'sales', 'Pretoria', 'independent_contractor', '2018-04-02', 'FFC2018019203', '2026-12-31', 'active', '-1 day'],
-            ['lerato', 'Lerato Dlamini', 'lerato.d@morenaproperties.co.za', '079 230 6612', 'agent', 'Sales Agent', 'sales', 'Sandton', 'independent_contractor', '2022-05-16', 'FFC2022044190', '2026-12-31', 'active', '-4 days'],
-            ['johan', 'Johan van der Merwe', 'johan.v@morenaproperties.co.za', '084 610 7753', 'agent', 'Junior Sales Agent', 'sales', 'Pretoria', 'independent_contractor', '2026-09-02', null, null, 'active', '-1 day'],
-            ['palesa', 'Palesa Mahlangu', 'palesa.m@morenaproperties.co.za', '061 448 9021', 'agent', 'Sales Agent', 'sales', 'Pretoria', 'independent_contractor', '2026-10-13', null, null, 'active', null],
-            ['thabo', 'Thabo Nkosi', 'thabo.n@morenaproperties.co.za', '065 330 1187', 'agent', 'Admin Assistant', 'admin', 'Pretoria', 'permanent', '2026-10-20', null, null, 'active', null],
+            ['thandiwe', 'Thandiwe Morena', 'thandiwe@mackenziebonds.com', '082 100 2000', 'admin', 'Managing Director', 'admin', 'Sandton', 'permanent', '2015-03-01', null, null, 'active', '08:12'],
+            ['kagiso', 'Kagiso Molefe', 'kagiso.m@mackenziebonds.com', '083 455 1290', 'branch_manager', 'Branch Manager', 'admin', 'Pretoria', 'permanent', '2022-01-14', null, null, 'on_leave', '07:50'],
+            ['busisiwe', 'Busisiwe Nkosi', 'busisiwe.n@mackenziebonds.com', '072 118 4432', 'hr', 'HR Manager', 'hr', 'Sandton', 'permanent', '2020-02-01', null, null, 'active', '-1 day'],
+            ['anita', 'Anita Singh', 'anita.s@mackenziebonds.com', '076 901 2245', 'finance', 'Finance Administrator', 'finance', 'Sandton', 'permanent', '2018-06-09', null, null, 'active', '-3 days'],
+            ['naledi', 'Naledi Mokoena', 'naledi.m@mackenziebonds.com', '082 334 1120', 'agent', 'Senior Sales Agent', 'sales', 'Sandton', 'independent_contractor', '2021-03-03', 'FFC2021038812', '2026-12-31', 'active', '09:02'],
+            ['sipho', 'Sipho Khumalo', 'sipho.k@mackenziebonds.com', '071 556 8890', 'agent', 'Senior Sales Agent', 'sales', 'Sandton', 'independent_contractor', '2019-07-18', 'FFC2019027741', '2026-12-31', 'active', '-2 days'],
+            ['riaan', 'Riaan Pretorius', 'riaan.p@mackenziebonds.com', '083 772 0041', 'agent', 'Senior Sales Agent', 'sales', 'Pretoria', 'independent_contractor', '2018-04-02', 'FFC2018019203', '2026-12-31', 'active', '-1 day'],
+            ['lerato', 'Lerato Dlamini', 'lerato.d@mackenziebonds.com', '079 230 6612', 'agent', 'Sales Agent', 'sales', 'Sandton', 'independent_contractor', '2022-05-16', 'FFC2022044190', '2026-12-31', 'active', '-4 days'],
+            ['johan', 'Johan van der Merwe', 'johan.v@mackenziebonds.com', '084 610 7753', 'agent', 'Junior Sales Agent', 'sales', 'Pretoria', 'independent_contractor', '2026-09-02', null, null, 'active', '-1 day'],
+            ['palesa', 'Palesa Mahlangu', 'palesa.m@mackenziebonds.com', '061 448 9021', 'agent', 'Sales Agent', 'sales', 'Pretoria', 'independent_contractor', '2026-10-13', null, null, 'active', null],
+            ['thabo', 'Thabo Nkosi', 'thabo.n@mackenziebonds.com', '065 330 1187', 'agent', 'Admin Assistant', 'admin', 'Pretoria', 'permanent', '2026-10-20', null, null, 'active', null],
         ];
 
         foreach ($people as [$key, $name, $email, $phone, $role, $title, $dept, $branch, $emp, $start, $ffc, $ffcExp, $status, $login]) {
@@ -280,22 +280,22 @@ class DemoSeeder extends Seeder
     {
         // title, selling, listing, stage, value, expected close, days in stage, suburb, beds, baths
         $deals = [
-            ['14 Rivonia Views', 'naledi', 'naledi', 'Offer Accepted', 2_450_000, '2026-10-30', 1, 'Rivonia, Sandton', 3, 2],
-            ['Unit 6, Oakfield Estate', 'sipho', 'sipho', 'Bond Approved', 1_890_000, '2026-11-12', 3, 'Oakfield, Midrand', 2, 1],
-            ['22 Sandton Heights', 'riaan', 'naledi', 'Registration (Transfer)', 5_200_000, '2026-10-18', 14, 'Sandton CBD', 4, 3],
-            ['8 Melrose Close', 'lerato', 'lerato', 'Viewing Scheduled', 990_000, '2026-12-05', 4, 'Melrose, Johannesburg', 2, 1],
-            ['41 Bryanston Road', 'sipho', 'sipho', 'Offer Made', 3_400_000, '2026-11-22', 1, 'Bryanston', 4, 3],
-            ['12 Umhlanga Ridge', 'riaan', 'riaan', 'FICA / Due Diligence', 4_100_000, '2026-11-08', 9, 'Umhlanga Ridge', 3, 2],
-            ['19 Parkview Lane', 'naledi', 'naledi', 'Viewing Scheduled', 2_100_000, '2026-12-01', 5, 'Parkview', 3, 2],
-            ['3 Fourways Gardens', 'johan', 'johan', 'Lead', 1_350_000, null, 2, 'Fourways', 3, 2],
-            ['5 Bramley Gardens', 'naledi', 'naledi', 'Lead', 1_680_000, null, 6, 'Bramley', 3, 2],
+            ['14 Rivonia Views', 'naledi', 'naledi', 'Submitted to banks', 2_450_000, '2026-10-30', 1, 'Rivonia, Sandton', 3, 2],
+            ['Unit 6, Oakfield Estate', 'sipho', 'sipho', 'Loan amount approved', 1_890_000, '2026-11-12', 3, 'Oakfield, Midrand', 2, 1],
+            ['22 Sandton Heights', 'riaan', 'naledi', 'Lodged at the Deeds Office', 5_200_000, '2026-10-18', 14, 'Sandton CBD', 4, 3],
+            ['8 Melrose Close', 'lerato', 'lerato', 'FICA documents requested', 990_000, '2026-12-05', 4, 'Melrose, Johannesburg', 2, 1],
+            ['41 Bryanston Road', 'sipho', 'sipho', 'Intake captured', 3_400_000, '2026-11-22', 1, 'Bryanston', 4, 3],
+            ['12 Umhlanga Ridge', 'riaan', 'riaan', 'Bank decision', 4_100_000, '2026-11-08', 9, 'Umhlanga Ridge', 3, 2],
+            ['19 Parkview Lane', 'naledi', 'naledi', 'FICA documents requested', 2_100_000, '2026-12-01', 5, 'Parkview', 3, 2],
+            ['3 Fourways Gardens', 'johan', 'johan', 'New application', 1_350_000, null, 2, 'Fourways', 3, 2],
+            ['5 Bramley Gardens', 'naledi', 'naledi', 'New application', 1_680_000, null, 6, 'Bramley', 3, 2],
         ];
         $stageIdx = $this->stages->pluck('name')->flip();
 
         foreach ($deals as [$title, $sell, $list, $stage, $value, $close, $days, $suburb, $beds, $baths]) {
             $idx = $stageIdx[$stage];
             $listedAt = now()->subDays(23 + $idx * 4);
-            $status = $idx >= $stageIdx['Offer Made'] ? 'under_offer' : 'active';
+            $status = $idx >= $stageIdx['Intake captured'] ? 'under_offer' : 'active';
             $listing = $this->listing($title, $this->staff[$list], $value, $status, $title === '14 Rivonia Views' ? Carbon::parse('2026-09-14') : $listedAt, $suburb, $beds, $baths);
             $createdAt = now()->subDays($days + $idx * 4);
 
@@ -534,7 +534,7 @@ class DemoSeeder extends Seeder
         $courses = [
             ['Compliance', 'FICA & POPIA for Estate Agents', [['Introduction to FICA', 12], ['Client due-diligence requirements', 15], ['POPIA and data handling', 14], ['Record keeping & 5-year retention', 10], ['Reporting suspicious transactions', 9], ['Assessment quiz', 20]]],
             ['Sales Skills', 'Mastering the Offer to Purchase', [['Anatomy of an OTP', 10], ['Suspensive conditions', 12], ['Common drafting mistakes', 11], ['Presenting offers to sellers', 12]]],
-            ['Onboarding', 'New Agent Induction', [['Welcome to Morena Properties', 10], ['Our brand & service standards', 15], ['The PPRA and your FFC', 15], ['Mandates explained', 15], ['Using the CRM', 20], ['Commission & payouts', 15], ['Compliance basics', 15], ['Your first 90 days', 15]]],
+            ['Onboarding', 'New Agent Induction', [['Welcome to Mackenzie Bonds', 10], ['Our brand & service standards', 15], ['The PPRA and your FFC', 15], ['Mandates explained', 15], ['Using the CRM', 20], ['Commission & payouts', 15], ['Compliance basics', 15], ['Your first 90 days', 15]]],
             ['Systems', 'Using the CRM Pipeline', [['Navigating your dashboard', 8], ['Leads and deals', 12], ['Moving deals through stages', 10], ['Documents and upload links', 12], ['Commission statements', 8]]],
             ['Compliance', 'PPRA Code of Conduct Refresher', [['Duties to clients', 14], ['Advertising rules', 12], ['Trust accounts', 14]]],
             ['Sales Skills', 'Negotiation & Closing Techniques', [['Preparing to negotiate', 10], ['Anchoring and concessions', 10], ['Handling objections', 10], ['Multiple-offer situations', 10], ['Closing with confidence', 10], ['After the deal', 11], ['Role-play assessment', 11]]],
@@ -572,9 +572,9 @@ class DemoSeeder extends Seeder
         $by = $this->staff['thandiwe']->user_id;
         $files = [
             ['Corporate/Policies & Procedures', 'POPIA Privacy Policy 2026.pdf', 'FICA / Compliance'],
-            ['Compliance/POPIA Policies', 'PAIA Manual — Morena Properties.pdf', 'FICA / Compliance'],
-            ['Compliance/PPRA Certificates', 'Morena Properties FFC 2026 (firm).pdf', 'FICA / Compliance'],
-            ['Corporate/Morena Group Branding', 'Morena Brand Guidelines v3.pdf', 'Staff / HR'],
+            ['Compliance/POPIA Policies', 'PAIA Manual — Mackenzie Bonds.pdf', 'FICA / Compliance'],
+            ['Compliance/PPRA Certificates', 'Mackenzie Bonds FFC 2026 (firm).pdf', 'FICA / Compliance'],
+            ['Corporate/Mackenzie Bonds Branding', 'Morena Brand Guidelines v3.pdf', 'Staff / HR'],
             ['Corporate/Board Resolutions', 'Board Resolution — Mackenzie Bonds launch.pdf', 'Staff / HR'],
             ['Training & Resources/Agent Guides', 'Agent Sales Script — Listing Presentation.pdf', 'Staff / HR'],
             ['Training & Resources/Agent Guides', 'FICA Compliance Checklist.pdf', 'FICA / Compliance'],
@@ -736,7 +736,7 @@ class DemoSeeder extends Seeder
             BankTransaction::create(['bank_account_id' => $bank->id, 'date' => now()->subDays(6 - $i)->toDateString(), 'description' => $desc,
                 'amount' => $amount, 'import_hash' => hash('sha256', 'demo-unmatched-'.$i)]);
         }
-        AccountingSetting::current()->update(['invoice_footer' => "Banking details: FNB · Morena Properties (Pty) Ltd · Acc 62000000001 · Branch 250655\nPlease use the invoice number as your payment reference."]);
+        AccountingSetting::current()->update(['invoice_footer' => "Banking details: FNB · Mackenzie Bonds (Pty) Ltd · Acc 62000000001 · Branch 250655\nPlease use the invoice number as your payment reference."]);
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -770,7 +770,7 @@ class DemoSeeder extends Seeder
     public static function pdf(string $title): string
     {
         $text = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], preg_replace('/[^\x20-\x7E]/', '-', $title));
-        $stream = "BT /F1 20 Tf 72 760 Td ({$text}) Tj 0 -28 Td /F1 11 Tf (Morena Properties - sample file generated by DemoSeeder) Tj ET";
+        $stream = "BT /F1 20 Tf 72 760 Td ({$text}) Tj 0 -28 Td /F1 11 Tf (Mackenzie Bonds - sample file generated by DemoSeeder) Tj ET";
         $objects = [
             '<< /Type /Catalog /Pages 2 0 R >>',
             '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',

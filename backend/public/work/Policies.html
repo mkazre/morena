@@ -12,15 +12,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <style>body{margin:0} a{color:#86660f;text-decoration:none} a:hover{color:#6e520c}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Morena CRM" style="width:170px;max-width:100%;height:auto" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Mackenzie Bonds CRM" style="width:170px;max-width:100%;height:auto" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +32,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:#86660f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#1c1a19;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -51,7 +51,7 @@
     <div class="card-title">Policies &amp; procedures</div>
     <sc-if value="{{ noDocs }}"><div class="empty">No policies uploaded yet. Admins add them under Documents → Policies (or in the Records Hub policy folders).</div></sc-if>
     <sc-for list="{{ docs }}" as="d">
-      <div class="list-row"><span class="i i-documents" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ d.name }}</div><div class="muted small">{{ d.folder }} · v{{ d.version }} · updated {{ d.updated }}</div><sc-if value="{{ d.description }}"><div class="small muted">{{ d.description }}</div></sc-if></div><a class="btn btn-sm" href="{{ d.url }}"><span class="i i-download"></span> {{ d.type }}</a></div>
+      <div class="list-row"><span class="i i-documents" style="color:#86660f"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ d.name }}</div><div class="muted small">{{ d.folder }} · v{{ d.version }} · updated {{ d.updated }}</div><sc-if value="{{ d.description }}"><div class="small muted">{{ d.description }}</div></sc-if></div><a class="btn btn-sm" href="{{ d.url }}"><span class="i i-download"></span> {{ d.type }}</a></div>
     </sc-for>
   </div>
   <div class="card">
@@ -59,7 +59,7 @@
     <div class="toolbar" style="margin-bottom:6px"><sc-for list="{{ groups }}" as="g"><span class="{{ g.cls }}" onClick="{{ g.onClick }}">{{ g.label }}</span></sc-for></div>
     <sc-if value="{{ noTemplates }}"><div class="empty">No templates in this group yet.</div></sc-if>
     <sc-for list="{{ templates }}" as="t">
-      <div class="list-row"><span class="i i-templates" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ t.name }}</div><div class="muted small">{{ t.usedFor }} · v{{ t.version }} · {{ t.updated }}</div></div><a class="btn btn-sm" href="{{ t.url }}"><span class="i i-download"></span> Download</a></div>
+      <div class="list-row"><span class="i i-templates" style="color:#86660f"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ t.name }}</div><div class="muted small">{{ t.usedFor }} · v{{ t.version }} · {{ t.updated }}</div></div><a class="btn btn-sm" href="{{ t.url }}"><span class="i i-download"></span> Download</a></div>
     </sc-for>
   </div>
 </div>

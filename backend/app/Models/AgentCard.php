@@ -90,7 +90,7 @@ class AgentCard extends Model
             'first_name' => Str::before($user?->name ?? 'Agent', ' '),
             'initials' => $user?->initials() ?? 'A',
             'job_title' => $this->job_title ?: ($this->staff?->role_title ?: 'Property Practitioner'),
-            'company' => $s->company_name ?: 'Morena Properties',
+            'company' => $s->company_name ?: 'Mackenzie Bonds',
             'branch' => $this->staff?->branch?->name,
             'headline' => $this->headline,
             'bio' => $this->bio,

@@ -58,7 +58,7 @@ Insights / Explore
     <div class="card">
       <div class="card-title">Recent sales</div>
       <sc-if value="{{ noSales }}"><div class="muted small">No sales recorded yet — they appear as deals register, valuation rolls are imported and deeds data is connected.</div></sc-if>
-      <sc-for list="{{ sales }}" as="s"><a class="list-row" href="{{ s.href }}" style="padding:8px 0;text-decoration:none;color:inherit"><div class="grow"><div class="small strong">{{ s.property }}</div><div class="muted small">{{ s.when }}</div></div><div class="strong small" style="color:#7a1528">{{ s.price }}</div></a></sc-for>
+      <sc-for list="{{ sales }}" as="s"><a class="list-row" href="{{ s.href }}" style="padding:8px 0;text-decoration:none;color:inherit"><div class="grow"><div class="small strong">{{ s.property }}</div><div class="muted small">{{ s.when }}</div></div><div class="strong small" style="color:#86660f">{{ s.price }}</div></a></sc-for>
     </div>
     <div class="card">
       <div class="card-title">Busiest suburbs · 12 months</div>
@@ -85,7 +85,7 @@ Insights / Explore
 </div>
 
 <style>
-  .ix-hero { position:relative; border-radius:20px; overflow:visible; background:linear-gradient(135deg,#1c1a19 0%,#3a1018 55%,#7a1528 100%); color:#fff; padding:30px 28px; }
+  .ix-hero { position:relative; border-radius:20px; overflow:visible; background:linear-gradient(135deg,#1c1a19 0%,#3a2d08 55%,#86660f 100%); color:#fff; padding:30px 28px; }
   .ix-hero::after { content:''; position:absolute; inset:0; border-radius:20px; background:radial-gradient(600px 240px at 90% 0%,rgba(255,255,255,.12),transparent 70%); pointer-events:none; }
   .ix-hero-in { position:relative; z-index:2; max-width:760px; }
   .ix-eyebrow { font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; opacity:.7; }
@@ -93,7 +93,7 @@ Insights / Explore
   .ix-hero p { margin:0 0 18px; opacity:.8; font-size:14.5px; }
   .ix-search { display:flex; align-items:center; gap:10px; background:#fff; border-radius:14px; padding:4px 14px; box-shadow:0 16px 40px rgba(0,0,0,.25); color:#1c1a19; }
   .ix-search input { flex:1; border:0; outline:0; font:inherit; font-size:16px; padding:12px 0; background:transparent; min-width:0; }
-  .ix-spin { width:16px; height:16px; border-radius:50%; border:2px solid #e8e3e0; border-top-color:#7a1528; animation:ixs .8s linear infinite; } @keyframes ixs { to { transform:rotate(360deg); } }
+  .ix-spin { width:16px; height:16px; border-radius:50%; border:2px solid #e8e3e0; border-top-color:#86660f; animation:ixs .8s linear infinite; } @keyframes ixs { to { transform:rotate(360deg); } }
   .ix-results { position:absolute; left:0; right:0; margin-top:8px; background:#fff; color:#1c1a19; border-radius:14px; box-shadow:0 20px 50px rgba(0,0,0,.25); padding:8px; z-index:20; max-height:420px; overflow:auto; }
   .ix-rgroup { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6b6660; padding:8px 10px 4px; }
   .ix-ritem { display:flex; gap:10px; align-items:center; padding:9px 10px; border-radius:10px; color:inherit; text-decoration:none; font-size:14px; }
@@ -137,10 +137,10 @@ class Component extends DCLogic {
       this.map.addSource('pts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       this.map.addLayer({ id: 'heat', type: 'heatmap', source: 'pts', layout: { visibility: 'none' }, paint: {
         'heatmap-weight': ['interpolate', ['linear'], ['get', 'price'], 0, 0, 5000000, 1], 'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 10, 12, 16, 40],
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(122,21,40,0)', 0.3, '#f3c4cf', 0.6, '#e2607e', 1, '#7a1528'] } });
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(134, 102, 15,0)', 0.3, '#f1dfa9', 0.6, '#e0b84f', 1, '#86660f'] } });
       this.map.addLayer({ id: 'dots', type: 'circle', source: 'pts', paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 16, 9],
-        'circle-color': ['case', ['==', ['get', 'mine'], true], '#1c1a19', ['interpolate', ['linear'], ['coalesce', ['get', 'price'], 0], 0, '#f1b6c2', 1500000, '#e2607e', 3500000, '#a3203b', 8000000, '#561020']],
+        'circle-color': ['case', ['==', ['get', 'mine'], true], '#1c1a19', ['interpolate', ['linear'], ['coalesce', ['get', 'price'], 0], 0, '#ebd28f', 1500000, '#e0b84f', 3500000, '#9c7a1a', 8000000, '#6e520c']],
         'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5, 'circle-opacity': 0.92 } });
       this.map.on('click', 'dots', (e) => {
         const p = e.features[0].properties;
@@ -149,7 +149,7 @@ class Component extends DCLogic {
         const box = document.createElement('div');
         const t = document.createElement('div'); t.style.cssText = 'font-weight:700;margin-bottom:2px'; t.textContent = p.label;
         const m = document.createElement('div'); m.style.cssText = 'color:#6b6660;font-size:12px;margin-bottom:8px'; m.textContent = [price, extra].filter(Boolean).join(' · ');
-        const a = document.createElement('a'); a.href = './Property.html?id=' + Number(p.id); a.textContent = 'Open property →'; a.style.cssText = 'font-weight:700;color:#7a1528';
+        const a = document.createElement('a'); a.href = './Property.html?id=' + Number(p.id); a.textContent = 'Open property →'; a.style.cssText = 'font-weight:700;color:#86660f';
         box.append(t, m, a);
         new maplibregl.Popup({ offset: 10 }).setLngLat(e.lngLat).setDOMContent(box).addTo(this.map);
       });

@@ -37,9 +37,9 @@
 
   // ---- theme ---------------------------------------------------------------------------------------
   $themes = [
-    'classic' => ['bg' => '#f4efeb', 'surface' => '#ffffff', 'soft' => '#f8f4f1', 'text' => '#1c1a19', 'muted' => '#6b6660', 'line' => '#ece5e0', 'accent' => '#7a1528', 'hero1' => '#1c1a19', 'hero2' => '#7a1528', 'heroText' => '#ffffff', 'logoInvert' => true],
+    'classic' => ['bg' => '#f4efeb', 'surface' => '#ffffff', 'soft' => '#f8f4f1', 'text' => '#1c1a19', 'muted' => '#6b6660', 'line' => '#ece5e0', 'accent' => '#86660f', 'hero1' => '#1c1a19', 'hero2' => '#86660f', 'heroText' => '#ffffff', 'logoInvert' => true],
     'midnight' => ['bg' => '#0d0f13', 'surface' => '#171a21', 'soft' => '#1e222b', 'text' => '#f3f0ea', 'muted' => '#a29d95', 'line' => '#2a2f3a', 'accent' => '#c9a45c', 'hero1' => '#0d0f13', 'hero2' => '#2b2f3b', 'heroText' => '#ffffff', 'logoInvert' => true],
-    'pearl' => ['bg' => '#fbfaf8', 'surface' => '#ffffff', 'soft' => '#f6f2ee', 'text' => '#1c1a19', 'muted' => '#6b6660', 'line' => '#eee8e2', 'accent' => '#7a1528', 'hero1' => '#f6ede6', 'hero2' => '#ead8cc', 'heroText' => '#1c1a19', 'logoInvert' => false],
+    'pearl' => ['bg' => '#fbfaf8', 'surface' => '#ffffff', 'soft' => '#f6f2ee', 'text' => '#1c1a19', 'muted' => '#6b6660', 'line' => '#eee8e2', 'accent' => '#86660f', 'hero1' => '#f6ede6', 'hero2' => '#ead8cc', 'heroText' => '#1c1a19', 'logoInvert' => false],
     'emerald' => ['bg' => '#eff4f1', 'surface' => '#ffffff', 'soft' => '#f3f8f5', 'text' => '#13201b', 'muted' => '#5d6b65', 'line' => '#dfe8e3', 'accent' => '#1f6b52', 'hero1' => '#0c241d', 'hero2' => '#1f6b52', 'heroText' => '#ffffff', 'logoInvert' => true],
   ];
   $t = $themes[$r['theme']] ?? $themes['classic'];

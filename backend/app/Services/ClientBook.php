@@ -197,7 +197,7 @@ class ClientBook
     {
         $day ??= now()->startOfDay();
         $m = self::messages();
-        $company = Setting::current()->company_name ?: 'Morena Properties';
+        $company = Setting::current()->company_name ?: 'Mackenzie Bonds';
         $out = ['birthdays' => [], 'anniversaries' => [], 'emailed' => 0];
 
         foreach ($this->birthdays($day) as $c) {
@@ -267,7 +267,7 @@ class ClientBook
     public function sendBatch(int $limit = 40): int
     {
         $sent = 0;
-        $company = Setting::current()->company_name ?: 'Morena Properties';
+        $company = Setting::current()->company_name ?: 'Mackenzie Bonds';
         foreach (Campaign::where('status', 'sending')->orderBy('id')->get() as $c) {
             $isImage = $c->attachment_path && preg_match('/\.(png|jpe?g|gif|webp)$/i', $c->attachment_path);
             foreach ($c->recipients()->with('client')->where('status', 'pending')->limit($limit - $sent)->get() as $r) {

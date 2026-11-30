@@ -13,15 +13,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <style>body{margin:0} a{color:#86660f;text-decoration:none} a:hover{color:#6e520c}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Morena CRM" style="width:170px;max-width:100%;height:auto" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Mackenzie Bonds CRM" style="width:170px;max-width:100%;height:auto" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -33,7 +33,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:#86660f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#1c1a19;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -62,8 +62,8 @@
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px">
             <div style="font-size:15px;font-weight:700">Monthly sales volume &amp; deal count</div>
             <div style="display:flex;gap:14px;font-size:12px;color:#6b6660">
-              <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#7a1528;margin-right:5px"></span>Value (Rm)</span>
-              <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#c23552;margin-right:5px"></span>Deals</span>
+              <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#86660f;margin-right:5px"></span>Value (Rm)</span>
+              <span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#c9a13b;margin-right:5px"></span>Deals</span>
             </div>
           </div>
           <div style="display:flex;align-items:flex-end;gap:8px;height:170px;margin-bottom:8px">
@@ -147,7 +147,7 @@
                   <td style="padding:10px 0;text-align:right;color:#6b6660">{{ ag.deals }}</td>
                   <td style="padding:10px 0;text-align:right">R{{ ag.value }}</td>
                   <td style="padding:10px 0;text-align:right;color:#6b6660">{{ ag.avgDays }}</td>
-                  <td style="padding:10px 0;text-align:right;font-weight:700;color:#7a1528">R{{ ag.commission }}</td>
+                  <td style="padding:10px 0;text-align:right;font-weight:700;color:#86660f">R{{ ag.commission }}</td>
                 </tr>
               </sc-for>
             </tbody>
@@ -238,7 +238,7 @@ class Component extends DCLogic {
 
     const rangeSuffix = { ytd: ' (YTD)', quarter: ' (QTD)', month: ' (MTD)', '12m': ' (12m)' }[s.range];
     const vbar = (pct, color) => ({ width: '55%', height: Math.max(pct, 1) + '%', borderRadius: '3px 3px 0 0', background: color });
-    const hbar = (pct, color) => ({ width: Math.max(pct, 0) + '%', height: '100%', borderRadius: 4, background: color || '#7a1528' });
+    const hbar = (pct, color) => ({ width: Math.max(pct, 0) + '%', height: '100%', borderRadius: 4, background: color || '#86660f' });
     const pctOf = (v, max) => (max > 0 ? Math.round((v / max) * 100) : 0);
     const fmt = (k) => (k.format === 'rand_short' ? app.randShort(k.value, false) : k.format === 'pct' ? k.value + '%' : String(k.value));
 
@@ -256,7 +256,7 @@ class Component extends DCLogic {
     return {
       ...base,
       kpis: d.kpis.map((k) => ({ label: k.label + (k.label.startsWith('Avg') || k.label.startsWith('Conv') ? '' : rangeSuffix), value: fmt(k), delta: k.delta, deltaColor: app.TONE_TEXT[k.tone] })),
-      months: d.months.map((m) => ({ label: m.label, valueLabel: app.randShort(m.value, false), barStyle: vbar(pctOf(m.value, maxV) * 0.9, '#7a1528'), countBarStyle: vbar(pctOf(m.count, maxC) * 0.9, '#c23552') })),
+      months: d.months.map((m) => ({ label: m.label, valueLabel: app.randShort(m.value, false), barStyle: vbar(pctOf(m.value, maxV) * 0.9, '#86660f'), countBarStyle: vbar(pctOf(m.count, maxC) * 0.9, '#c9a13b') })),
       funnel: funnel.map((f) => ({ name: f.name, count: f.count, barStyle: hbar(pctOf(f.count, funnelMax)) })),
       conversion: (funnelMax > 1 && closed ? ((closed.count / funnelMax) * 100).toFixed(1) : '0.0') + '%',
       branches: d.branches.map((b) => ({ name: b.name, count: b.count, value: app.short(b.value), barStyle: hbar(pctOf(b.value, branchMax)) })),
@@ -264,7 +264,7 @@ class Component extends DCLogic {
       propTypes: d.prop_types.map((x) => ({ name: x.name, pct: x.pct, barStyle: hbar(pctOf(x.pct, typeMax)) })),
       leaderboard: d.leaderboard.map((a) => ({ name: a.name, deals: a.deals, value: app.short(a.value), avgDays: a.avg_days, commission: app.money(a.commission) })),
       velocity: d.velocity.map((v) => ({ name: v.name, days: v.days ?? '—' })),
-      commissionHist: d.commission_hist.map((c) => ({ label: c.label, valueLabel: app.short(c.value), barStyle: { width: '60%', height: Math.max(pctOf(c.value, commMax) * 0.85, 1) + '%', borderRadius: '4px 4px 0 0', background: '#7a1528' } })),
+      commissionHist: d.commission_hist.map((c) => ({ label: c.label, valueLabel: app.short(c.value), barStyle: { width: '60%', height: Math.max(pctOf(c.value, commMax) * 0.85, 1) + '%', borderRadius: '4px 4px 0 0', background: '#86660f' } })),
       inventory: d.inventory.map((i) => ({ label: i.label, sub: i.sub, value: i.value, color: app.TONE_TEXT[i.tone] === '#6b6660' ? '#1c1a19' : app.TONE_TEXT[i.tone] })),
       lostReasons: d.lost_reasons,
     };

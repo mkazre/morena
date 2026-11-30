@@ -11,7 +11,7 @@ return [
     'connection' => env('INSIGHTS_DB_CONNECTION'),
 
     // Sent to free public services (OpenStreetMap etc.) as their usage policies require. Generic on purpose.
-    'user_agent' => env('INSIGHTS_USER_AGENT', 'PropertyInsights/1.0 (+https://app.morenagroup.co.za)'),
+    'user_agent' => env('INSIGHTS_USER_AGENT', 'PropertyInsights/1.0 (+https://app.mackenziebonds.com)'),
 
     // Free map style (no key). Swap for a Google / MapTiler style if a key is added.
     'map_style' => env('INSIGHTS_MAP_STYLE', 'https://tiles.openfreemap.org/styles/liberty'),

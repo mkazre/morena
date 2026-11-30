@@ -31,16 +31,16 @@ class TopAgentsTest extends TestCase
         $mk = fn ($agent, $value, $rate, $stage) => tap($deals->create(['property_title' => "House $value", 'sale_value' => $value, 'commission_rate_percent' => $rate,
             'selling_agent_id' => $agent->id, 'listing_agent_id' => $lister->id], null), fn ($d) => $this->moveTo($d, $stage));
 
-        $mk($a, 2_000_000, 7.5, 'Bond Approved');        // R150 000 — in progress, past approval: counts
-        $mk($b, 3_000_000, 5, 'Registration (Transfer)'); // R150 000 … tie broken by order, then B's second deal
-        $mk($b, 1_000_000, 6, 'Bond Approved');           // + R60 000 → B R210 000
-        $mk($c, 9_000_000, 6, 'Offer Accepted');          // not approved yet: doesn't count
-        $lost = $mk($c, 1_000_000, 6, 'Bond Approved');
+        $mk($a, 2_000_000, 7.5, 'Loan amount approved');        // R150 000 — in progress, past approval: counts
+        $mk($b, 3_000_000, 5, 'Lodged at the Deeds Office'); // R150 000 … tie broken by order, then B's second deal
+        $mk($b, 1_000_000, 6, 'Loan amount approved');           // + R60 000 → B R210 000
+        $mk($c, 9_000_000, 6, 'Submitted to banks');          // not approved yet: doesn't count
+        $lost = $mk($c, 1_000_000, 6, 'Loan amount approved');
         $deals->update($lost->fresh(), ['status' => 'lost', 'lost_reason' => 'bond_declined'], null);
 
         $this->actingAs($this->makeUser('admin'));
         $r = $this->getJson('/api/v1/top-agents?month='.now()->format('Y-m'))->assertOk()->json();
-        $this->assertSame('Bond Approved', $r['stage']['name']);
+        $this->assertSame('Loan amount approved', $r['stage']['name']);
         $this->assertSame(['Agent B', 'Agent A'], array_column($r['top_selling'], 'name'));
         $this->assertEquals(210000, $r['top_selling'][0]['gross_commission']);
         $this->assertSame(['Lister L'], array_column($r['top_listing'], 'name'));
@@ -48,8 +48,8 @@ class TopAgentsTest extends TestCase
         $this->assertSame(3, $r['totals']['deals']);
         $this->assertCount(0, $this->getJson('/api/v1/top-agents?month='.now()->subMonth()->format('Y-m'))->json('selling'));
 
-        // Admin changes the rule to count from Offer Accepted → C's R540 000 deal now leads.
-        $this->putJson('/api/v1/top-agents/settings', ['stage_id' => PipelineStage::where('name', 'Offer Accepted')->value('id')])->assertOk();
+        // Admin changes the rule to count from Submitted to banks → C's R540 000 deal now leads.
+        $this->putJson('/api/v1/top-agents/settings', ['stage_id' => PipelineStage::where('name', 'Submitted to banks')->value('id')])->assertOk();
         $this->assertSame('Agent C', $this->getJson('/api/v1/top-agents')->json('top_selling.0.name'));
 
         $this->actingAs($a->user);

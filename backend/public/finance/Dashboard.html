@@ -12,15 +12,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <style>body{margin:0} a{color:#86660f;text-decoration:none} a:hover{color:#6e520c}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Morena CRM" style="width:170px;max-width:100%;height:auto" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Mackenzie Bonds CRM" style="width:170px;max-width:100%;height:auto" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +32,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:#86660f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#1c1a19;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -129,7 +129,7 @@ class Component extends DCLogic {
   componentWillUnmount() { Object.values(this.charts).forEach((ch) => ch.destroy()); }
 
   // Brand palette: maroon family first, then warm neutrals and the status colours.
-  PALETTE = ['#7a1528', '#c23552', '#e2607e', '#c07c1e', '#2f7d5a', '#3b4cca', '#9a948e', '#561020'];
+  PALETTE = ['#86660f', '#c9a13b', '#e0b84f', '#c07c1e', '#2f7d5a', '#3b4cca', '#9a948e', '#6e520c'];
 
   draw = async () => {
     const c = this.state.c;
@@ -161,7 +161,7 @@ class Component extends DCLogic {
       data: {
         labels: c.months.map((m) => m.short),
         datasets: [
-          { type: 'bar', label: 'Income', data: c.months.map((m) => m.income), backgroundColor: '#7a1528', borderRadius: 4, maxBarThickness: 22, order: 2 },
+          { type: 'bar', label: 'Income', data: c.months.map((m) => m.income), backgroundColor: '#86660f', borderRadius: 4, maxBarThickness: 22, order: 2 },
           { type: 'bar', label: 'Expenses', data: c.months.map((m) => m.expenses), backgroundColor: '#d8d2cd', borderRadius: 4, maxBarThickness: 22, order: 3 },
           { type: 'line', label: 'Net profit', data: c.months.map((m) => m.net), borderColor: '#2f7d5a', backgroundColor: '#2f7d5a', tension: 0.35, pointRadius: 3, borderWidth: 2.5, order: 1 },
         ],
@@ -171,7 +171,7 @@ class Component extends DCLogic {
     });
     make('ch-cash', {
       type: 'line',
-      data: { labels: c.months.map((m) => m.short), datasets: [{ label: 'Cash', data: c.months.map((m) => m.cash), borderColor: '#7a1528', backgroundColor: 'rgba(122, 21, 40, 0.10)', fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2 }] },
+      data: { labels: c.months.map((m) => m.short), datasets: [{ label: 'Cash', data: c.months.map((m) => m.cash), borderColor: '#86660f', backgroundColor: 'rgba(134, 102, 15, 0.10)', fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2 }] },
       options: { plugins: { legend: { display: false }, tooltip: tip }, scales: { x: { grid: { display: false } }, y: { grid, ticks: { callback: short, maxTicksLimit: 4 } } } },
     });
     const aging = (items) => items.filter((x) => x.value > 0);
@@ -180,12 +180,12 @@ class Component extends DCLogic {
     doughnut('ch-inc', c.income_ytd, 'No income yet');
     make('ch-cust', {
       type: 'bar',
-      data: { labels: c.top_customers.map((x) => x.label), datasets: [{ label: 'Invoiced', data: c.top_customers.map((x) => x.value), backgroundColor: c.top_customers.map((_, i) => (i === 0 ? '#7a1528' : '#c23552')), borderRadius: 4, maxBarThickness: 18 }] },
+      data: { labels: c.top_customers.map((x) => x.label), datasets: [{ label: 'Invoiced', data: c.top_customers.map((x) => x.value), backgroundColor: c.top_customers.map((_, i) => (i === 0 ? '#86660f' : '#c9a13b')), borderRadius: 4, maxBarThickness: 18 }] },
       options: { indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => ' ' + R(ctx.parsed.x) } } }, scales: { x: { grid, ticks: { callback: short } }, y: { grid: { display: false } } } },
     });
     make('ch-ap', {
       type: 'bar',
-      data: { labels: c.payables_aging.map((x) => x.label), datasets: [{ label: 'Owed', data: c.payables_aging.map((x) => x.value), backgroundColor: ['#2f7d5a', '#c07c1e', '#e2607e', '#c23552', '#7a1528'], borderRadius: 4, maxBarThickness: 28 }] },
+      data: { labels: c.payables_aging.map((x) => x.label), datasets: [{ label: 'Owed', data: c.payables_aging.map((x) => x.value), backgroundColor: ['#2f7d5a', '#c07c1e', '#e0b84f', '#c9a13b', '#86660f'], borderRadius: 4, maxBarThickness: 28 }] },
       options: { plugins: { legend: { display: false }, tooltip: tip }, scales: { x: { grid: { display: false } }, y: { grid, ticks: { callback: short, maxTicksLimit: 4 } } } },
     });
 

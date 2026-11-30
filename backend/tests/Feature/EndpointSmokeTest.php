@@ -23,7 +23,7 @@ class EndpointSmokeTest extends TestCase
         $naledi = Staff::whereHas('user', fn ($u) => $u->where('name', 'Naledi Mokoena'))->first();
 
         $byRole = [
-            'thandiwe@morenaproperties.co.za' => [
+            'thandiwe@mackenziebonds.com' => [
                 '/api/v1/dashboard/admin', '/api/v1/dashboard/admin?period=last_month', '/api/v1/dashboard/admin?period=quarter',
                 '/api/v1/dashboard/admin?period=ytd', '/api/v1/analytics?range=ytd', '/api/v1/analytics?range=quarter', '/api/v1/analytics?range=month', '/api/v1/analytics?range=12m&format=csv',
                 '/api/v1/pipeline-stages', '/api/v1/deals', '/api/v1/deals?status=open&per_page=200', "/api/v1/deals/{$deal->id}",
@@ -46,14 +46,14 @@ class EndpointSmokeTest extends TestCase
                 '/api/v1/finance/payroll/runs/'.\App\Models\Accounting\PayrollRun::value('id'),
                 '/api/v1/finance/payroll/payslips/'.\App\Models\Accounting\Payslip::value('id'),
             ],
-            'naledi.m@morenaproperties.co.za' => [
+            'naledi.m@mackenziebonds.com' => [
                 '/api/v1/dashboard/agent', '/api/v1/deals', '/api/v1/leads', '/api/v1/commissions', '/api/v1/documents',
                 '/api/v1/document-templates', '/api/v1/upload-links', '/api/v1/courses', "/api/v1/staff/{$naledi->id}",
             ],
-            'kagiso.m@morenaproperties.co.za' => ['/api/v1/dashboard/manager', '/api/v1/leave-requests?status=pending', '/api/v1/deals?status=open'],
-            'busisiwe.n@morenaproperties.co.za' => ['/api/v1/staff', '/api/v1/contracts', '/api/v1/leave-balances', '/api/v1/onboarding', '/api/v1/courses'],
+            'kagiso.m@mackenziebonds.com' => ['/api/v1/dashboard/manager', '/api/v1/leave-requests?status=pending', '/api/v1/deals?status=open'],
+            'busisiwe.n@mackenziebonds.com' => ['/api/v1/staff', '/api/v1/contracts', '/api/v1/leave-balances', '/api/v1/onboarding', '/api/v1/courses'],
             'abrahams@example.co.za' => ['/api/v1/dashboard/landlord', '/api/v1/documents'],
-            'anita.s@morenaproperties.co.za' => ['/api/v1/finance/dashboard', '/api/v1/finance/reports/profit-loss', '/api/v1/finance/payroll/runs'],
+            'anita.s@mackenziebonds.com' => ['/api/v1/finance/dashboard', '/api/v1/finance/reports/profit-loss', '/api/v1/finance/payroll/runs'],
             'r.dube@example.co.za' => ['/api/v1/dashboard/tenant', '/api/v1/documents'],
         ];
 
@@ -66,7 +66,7 @@ class EndpointSmokeTest extends TestCase
         }
 
         // Finance is admin/finance only.
-        $this->actingAs(User::where('email', 'naledi.m@morenaproperties.co.za')->first());
+        $this->actingAs(User::where('email', 'naledi.m@mackenziebonds.com')->first());
         $this->getJson('/api/v1/finance/dashboard')->assertForbidden();
 
         // Portal scoping on real data.

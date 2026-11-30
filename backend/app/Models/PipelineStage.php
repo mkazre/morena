@@ -14,21 +14,22 @@ class PipelineStage extends Model
 
     protected function casts(): array
     {
-        return ['is_default_seed' => 'boolean'];
+        return ['is_default_seed' => 'boolean', 'client_visible' => 'boolean', 'notify_client' => 'boolean'];
     }
 
-    /** Default seed from CLAUDE.md "Sales pipeline". [name, colour, required template names] */
+    /** Mackenzie Bonds' bond process (the CRM process flow). [name, colour, required template names] */
     public const DEFAULTS = [
-        ['Lead', '#e8c3cc', []],
-        ['Qualified', '#dba9b6', ['FICA Declaration Form']],
-        ['Viewing Scheduled', '#d79aab', []],
-        ['Offer Made', '#c23552', ['Offer to Purchase']],
-        ['Offer Accepted', '#b22c47', ['Signed OTP']],
-        ['FICA / Due Diligence', '#a3233f', ['ID copy', 'Proof of address', 'Proof of funds']],
-        ['Bond Approved', '#7a1528', ['Bond grant letter']],
-        ['Deed of Sale Signed', '#6a1222', ['Deed of Sale']],
-        ['Registration (Transfer)', '#561020', ['Transfer documents']],
-        ['Deal Closed', '#3d0b17', ['Commission invoice']],
+        ['New application', '#eddcb0', []],
+        ['Intake captured', '#e2cb8c', []],
+        ['FICA documents requested', '#d9bd6e', ['Certified copy of ID', 'Proof of residence']],
+        ['FICA verified', '#c9a13b', []],
+        ['Submitted to banks', '#a88420', []],
+        ['Bank decision', '#9c7a1a', []],
+        ['Loan amount approved', '#86660f', ['Bank grant / approval letter']],
+        ['Grant accepted', '#6e520c', ['Signed grant acceptance']],
+        ['Attorneys instructed', '#5c440a', []],
+        ['Lodged at the Deeds Office', '#4a3708', []],
+        ['Registered', '#3a2d08', ['Registration confirmation']],
     ];
 
     public function deals(): HasMany

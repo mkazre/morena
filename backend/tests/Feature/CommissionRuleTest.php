@@ -31,28 +31,28 @@ class CommissionRuleTest extends TestCase
         $deal = $deals->create(['property_title' => '1 Rule Rd', 'sale_value' => 3_000_000, 'commission_rate_percent' => 6, 'selling_agent_id' => $agent->id], null);
 
         $this->actingAs($agent->user);
-        $this->postJson("/api/v1/deals/{$deal->id}/commission-rules", ['pipeline_stage_id' => $this->stage('Offer Accepted'), 'type' => 'amount', 'value' => 150000])->assertForbidden();
+        $this->postJson("/api/v1/deals/{$deal->id}/commission-rules", ['pipeline_stage_id' => $this->stage('Submitted to banks'), 'type' => 'amount', 'value' => 150000])->assertForbidden();
 
         $this->actingAs($this->makeUser('admin'));
-        $r = $this->postJson("/api/v1/deals/{$deal->id}/commission-rules", ['pipeline_stage_id' => $this->stage('Offer Accepted'), 'type' => 'amount', 'value' => 150000,
+        $r = $this->postJson("/api/v1/deals/{$deal->id}/commission-rules", ['pipeline_stage_id' => $this->stage('Submitted to banks'), 'type' => 'amount', 'value' => 150000,
             'agent_split_percent' => 60, 'note' => 'Seller negotiated a fixed fee'])->assertOk()->json();
         // Not reached yet → still 6%.
         $this->assertEquals(180000, $r['commission']['commission_amount']);
         $this->assertFalse($r['commission_rules'][0]['reached']);
 
-        // Reaching Offer Accepted applies it: R150 000, agent 60%.
-        $deals->update($deal->fresh(), ['pipeline_stage_id' => $this->stage('Offer Accepted')], null);
+        // Reaching Submitted to banks applies it: R150 000, agent 60%.
+        $deals->update($deal->fresh(), ['pipeline_stage_id' => $this->stage('Submitted to banks')], null);
         $show = $this->getJson("/api/v1/deals/{$deal->id}")->json();
         $this->assertEquals(150000, $show['commission']['commission_amount']);
         $this->assertEquals(90000, $show['commission']['agent_share']);
         $this->assertEquals(60, $show['commission']['agent_split_percent']);
         $this->assertTrue($show['commission_rules'][0]['active']);
-        $this->assertStringContainsString('Custom commission applied from Offer Accepted', implode(' | ', array_column($show['activity'], 'text')));
+        $this->assertStringContainsString('Custom commission applied from Submitted to banks', implode(' | ', array_column($show['activity'], 'text')));
 
         // A later-stage % rule takes over once reached.
-        $this->postJson("/api/v1/deals/{$deal->id}/commission-rules", ['pipeline_stage_id' => $this->stage('Registration (Transfer)'), 'type' => 'percent', 'value' => 5])->assertOk();
+        $this->postJson("/api/v1/deals/{$deal->id}/commission-rules", ['pipeline_stage_id' => $this->stage('Lodged at the Deeds Office'), 'type' => 'percent', 'value' => 5])->assertOk();
         $this->assertEquals(150000, $this->getJson("/api/v1/deals/{$deal->id}")->json('commission.commission_amount'));
-        $deals->update($deal->fresh(), ['pipeline_stage_id' => $this->stage('Registration (Transfer)')], null);
+        $deals->update($deal->fresh(), ['pipeline_stage_id' => $this->stage('Lodged at the Deeds Office')], null);
         $show = $this->getJson("/api/v1/deals/{$deal->id}")->json();
         $this->assertEquals(150000, $show['commission']['commission_amount']); // 5% of R3m
         $this->assertSame(['Superseded', 'Applied'], array_map(fn ($x) => $x['active'] ? 'Applied' : 'Superseded', $show['commission_rules']));

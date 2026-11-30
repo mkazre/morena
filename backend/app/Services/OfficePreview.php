@@ -42,7 +42,7 @@ class OfficePreview
             .'h1,h2,h3{line-height:1.3;margin:1.1em 0 .5em}h1{font-size:1.5em}h2{font-size:1.25em}h3{font-size:1.1em}p{margin:0 0 .7em}'
             .'.c{text-align:center}.r{text-align:right}.j{text-align:justify}img{max-width:100%;height:auto}'
             .'table{border-collapse:collapse;margin:0 0 1em;font-size:13.5px}td,th{border:1px solid #ddd6d1;padding:5px 8px;vertical-align:top}'
-            .'.wrap{overflow-x:auto;max-width:100%}.sheet h2{font-size:15px;margin:0 0 8px;color:#7a1528}.sheet{margin-bottom:28px}'
+            .'.wrap{overflow-x:auto;max-width:100%}.sheet h2{font-size:15px;margin:0 0 8px;color:#86660f}.sheet{margin-bottom:28px}'
             .'.sheet th{background:#f6f2ef;color:#6b6660;font-weight:600;position:sticky;top:0}.sheet td{white-space:nowrap}.n{text-align:right;font-variant-numeric:tabular-nums}'
             .'.none{color:#6b6660;text-align:center;padding:30px 0}.note{color:#6b6660;font-size:12.5px}</style></head><body><div class="paper">'
             .$body.'</div></body></html>';

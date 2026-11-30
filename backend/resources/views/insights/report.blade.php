@@ -54,12 +54,12 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
   @endif
   <style>
-    :root { --brand:#7a1528; --brand-d:#561020; --ink:#1c1a19; --muted:#6b6660; --line:#ece5e0; --soft:#f8f4f1; --bg:#f4efeb; --ok:#2f7d5a; --warn:#c07c1e; --bad:#b42318; }
+    :root { --brand:#86660f; --brand-d:#6e520c; --ink:#1c1a19; --muted:#6b6660; --line:#ece5e0; --soft:#f8f4f1; --bg:#f4efeb; --ok:#2f7d5a; --warn:#c07c1e; --bad:#b42318; }
     * { box-sizing: border-box; }
     body { margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif; background:var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased; }
     a { color:var(--brand); }
     .wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
-    .hero { background:linear-gradient(135deg,var(--ink) 0%,#3a1018 55%,var(--brand) 100%); color:#fff; padding:28px 0 84px; position:relative; overflow:hidden; }
+    .hero { background:linear-gradient(135deg,var(--ink) 0%,#3a2d08 55%,var(--brand) 100%); color:#fff; padding:28px 0 84px; position:relative; overflow:hidden; }
     .hero::after { content:''; position:absolute; right:-120px; top:-120px; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%); }
     .hero .top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
     .hero img.logo { height:30px; background:#fff; padding:8px 14px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.2); } /* its own white tile on the dark header */
@@ -78,7 +78,7 @@
     .value { display:grid; grid-template-columns:1.2fr 1fr; gap:22px; align-items:center; }
     @media (max-width:820px) { .value { grid-template-columns:1fr; } }
     .value .big { font-size:clamp(34px,6vw,48px); font-weight:800; letter-spacing:-.03em; color:var(--brand); line-height:1; }
-    .band { position:relative; height:12px; border-radius:999px; background:linear-gradient(90deg,#f3d9de,var(--brand),#f3d9de); margin:18px 0 8px; }
+    .band { position:relative; height:12px; border-radius:999px; background:linear-gradient(90deg,#f3e6c4,var(--brand),#f3e6c4); margin:18px 0 8px; }
     .band i { position:absolute; top:-5px; width:22px; height:22px; border-radius:50%; background:#fff; border:4px solid var(--brand); left:calc(50% - 11px); box-shadow:0 2px 8px rgba(0,0,0,.2); }
     .band-l { display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); font-weight:600; }
     .conf { display:inline-flex; gap:8px; align-items:center; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700; }
@@ -181,11 +181,11 @@
     <div class="card">
       <h2>Price trend</h2><p class="lede">Median sale price per quarter.</p>
       <svg viewBox="0 0 {{ $chart['W'] }} {{ $chart['H'] }}" width="100%" role="img" aria-label="Median price trend">
-        <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7a1528" stop-opacity=".25"/><stop offset="1" stop-color="#7a1528" stop-opacity="0"/></linearGradient></defs>
+        <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#86660f" stop-opacity=".25"/><stop offset="1" stop-color="#86660f" stop-opacity="0"/></linearGradient></defs>
         <polygon points="{{ $chart['area'] }}" fill="url(#g)"/>
-        <polyline points="{{ $chart['pts'] }}" fill="none" stroke="#7a1528" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        <polyline points="{{ $chart['pts'] }}" fill="none" stroke="#86660f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
         @foreach ($trend as $i => $t)
-          <circle cx="{{ $chart['xs']($i) }}" cy="{{ $chart['ys']($t['median']) }}" r="4" fill="#fff" stroke="#7a1528" stroke-width="2"><title>{{ $t['period'] }}: {{ $money($t['median']) }} ({{ $t['count'] }} sales)</title></circle>
+          <circle cx="{{ $chart['xs']($i) }}" cy="{{ $chart['ys']($t['median']) }}" r="4" fill="#fff" stroke="#86660f" stroke-width="2"><title>{{ $t['period'] }}: {{ $money($t['median']) }} ({{ $t['count'] }} sales)</title></circle>
           @if ($i === 0 || $i === $trend->count() - 1 || $trend->count() <= 8)
           <text x="{{ $chart['xs']($i) }}" y="{{ $chart['H'] - 4 }}" font-size="11" text-anchor="middle" fill="#6b6660">{{ $t['period'] }}</text>
           @endif
@@ -353,13 +353,13 @@
     map.on('load', function () {
       if (geom) {
         map.addSource('area', { type: 'geojson', data: { type: 'Feature', geometry: geom } });
-        map.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': '#7a1528', 'fill-opacity': 0.08 } });
-        map.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': '#7a1528', 'line-width': 2 } });
+        map.addLayer({ id: 'area-fill', type: 'fill', source: 'area', paint: { 'fill-color': '#86660f', 'fill-opacity': 0.08 } });
+        map.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': '#86660f', 'line-width': 2 } });
       }
       var fmt = function (n) { return n >= 1e6 ? 'R' + (n / 1e6).toFixed(2) + 'm' : 'R' + Math.round(n / 1e3) + 'k'; };
       pts.forEach(function (p) {
         var el = document.createElement('div');
-        el.style.cssText = 'padding:3px 7px;border-radius:999px;background:#fff;border:2px solid #7a1528;font:700 11px Plus Jakarta Sans,sans-serif;color:#7a1528;box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap';
+        el.style.cssText = 'padding:3px 7px;border-radius:999px;background:#fff;border:2px solid #86660f;font:700 11px Plus Jakarta Sans,sans-serif;color:#86660f;box-shadow:0 2px 6px rgba(0,0,0,.18);white-space:nowrap';
         el.textContent = fmt(p.price);
         new maplibregl.Marker({ element: el }).setLngLat([p.lng, p.lat]).setPopup(new maplibregl.Popup({ offset: 14 }).setText(p.label + (p.date ? ' — ' + p.date : ''))).addTo(map);
         bounds.extend([p.lng, p.lat]);

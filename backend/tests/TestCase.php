@@ -14,6 +14,8 @@ abstract class TestCase extends BaseTestCase
     protected function seedReference(): void
     {
         $this->seed(ReferenceDataSeeder::class);
+        // Mackenzie installs default to the bank's 0.5% origination fee; the commission maths tests use the 6% sales rate.
+        \App\Models\CommissionSetting::current()->update(['base_rate_percent' => 6.0]);
     }
 
     protected function makeUser(string $role, ?Branch $branch = null, array $attrs = []): User

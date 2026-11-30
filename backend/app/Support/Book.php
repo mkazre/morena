@@ -7,7 +7,7 @@ use Closure;
 /**
  * Which set of books the accounting engine is working in. Every accounting record (chart, journals, invoices, bills,
  * payments, bank, budgets, settings) belongs to exactly one book and is only ever seen from that book:
- *  - sales:   Morena Properties (sales) — the main company books
+ *  - sales:   Mackenzie Bonds (sales) — the main company books
  *  - rentals: the rentals agency's own books (letting & management fees, its own VAT, bank and expenses)
  *  - trust:   the rentals trust account (Property Practitioners Act s.54) — tenants' rent and deposits held for landlords
  * The page sends X-Book; anything else (deal automation, jobs, console) runs in the sales book unless it switches.

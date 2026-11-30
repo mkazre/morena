@@ -10,7 +10,7 @@ Sales / Agent Business Cards
 <div class="grid grid-4" style="margin-bottom:16px">
   <div class="kpi"><div class="kpi-label">Cards live</div><div class="kpi-value">{{ k.live }}</div><div class="kpi-sub">of {{ k.staff }} staff</div></div>
   <div class="kpi"><div class="kpi-label">Card views · 30 days</div><div class="kpi-value">{{ k.views }}</div></div>
-  <div class="kpi"><div class="kpi-label">Leads from cards · 30 days</div><div class="kpi-value" style="color:#7a1528">{{ k.leads }}</div></div>
+  <div class="kpi"><div class="kpi-label">Leads from cards · 30 days</div><div class="kpi-value" style="color:#86660f">{{ k.leads }}</div></div>
   <div class="kpi"><div class="kpi-label">Saved to phones · 30 days</div><div class="kpi-value">{{ k.saves }}</div></div>
 </div>
 
@@ -33,9 +33,9 @@ Sales / Agent Business Cards
   <div class="stack">
     <div class="card">
       <div class="card-title">Company details on every card</div>
-      <div class="field"><label>Company website</label><input class="inp" name="company_website" value="{{ c.company_website }}" placeholder="https://morenaproperties.co.za" onChange="{{ onField }}" /></div>
+      <div class="field"><label>Company website</label><input class="inp" name="company_website" value="{{ c.company_website }}" placeholder="https://mackenziebonds.com" onChange="{{ onField }}" /></div>
       <div class="field"><label>Office number</label><input class="inp" name="company_phone" value="{{ c.company_phone }}" placeholder="011 000 0000" onChange="{{ onField }}" /></div>
-      <div class="field"><label>General email</label><input class="inp" name="company_email" value="{{ c.company_email }}" placeholder="info@morenaproperties.co.za" onChange="{{ onField }}" /></div>
+      <div class="field"><label>General email</label><input class="inp" name="company_email" value="{{ c.company_email }}" placeholder="info@mackenziebonds.com" onChange="{{ onField }}" /></div>
       <div class="field"><label>Office address</label><input class="inp" name="company_address" value="{{ c.company_address }}" placeholder="Street, suburb, city" onChange="{{ onField }}" /></div>
       <p class="muted small" style="margin:6px 0 12px">Used when an agent hasn't set their own website or office number. The address adds a "Directions to our office" button.</p>
       <button class="btn btn-primary" onClick="{{ onSaveCompany }}">Save company details</button>
@@ -85,7 +85,7 @@ class Component extends DCLogic {
         name: r.name, sub: [r.title, r.branch].filter(Boolean).join(' · '),
         initials: r.photo_url ? '' : r.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(),
         avatar: { width: 36, height: 36, borderRadius: '50%', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700, color: '#fff',
-          background: r.photo_url ? 'center/cover no-repeat url("' + r.photo_url + '")' : '#7a1528' },
+          background: r.photo_url ? 'center/cover no-repeat url("' + r.photo_url + '")' : '#86660f' },
         status: !r.has_card ? 'Not set up' : r.published ? 'Live' : 'Hidden',
         badge: app ? app.badge(!r.has_card ? 'muted' : r.published ? 'ok' : 'warn') : {},
         complete: r.has_card ? r.complete + '%' : '—', views: r.views, leads: r.leads, saves: r.saves,

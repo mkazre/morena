@@ -4,9 +4,11 @@ use Illuminate\Support\Facades\Route;
 
 // The UI is the static page set in public/ (admin/, sales/, hr/ …). Laravel only serves the API
 // plus these two entry points.
-Route::redirect('/', '/auth/Login.html');
+// Mackenzie Bonds: the address opens the client portal (apply, track); staff sign in at /auth/Login.html.
+Route::redirect('/', '/client/');
+Route::redirect('/client', '/client/');
 
-// Public client upload link (handover §7): https://app.morenaproperties.co.za/u/{token}
+// Public client upload link (handover §7): https://app.mackenziebonds.com/u/{token}
 // Private iCal feed (token in the URL) for phone / Outlook / Google calendars.
 Route::get('/calendar/{token}.ics', [\App\Http\Controllers\Api\V1\AppointmentController::class, 'feed'])->where('token', '[A-Za-z0-9]{40}');
 

@@ -19,12 +19,21 @@ class SettingsController extends Controller
             'vat_number' => $s->vat_number,
             'branches' => Branch::orderBy('name')->pluck('name'),
             'sidebar_logo_width' => $s->sidebar_logo_width,
+            'modules' => collect(self::MODULES)->map(fn ($m, $k) => ['key' => $k, 'on' => ! in_array($k, $s->modules_off ?? [], true)] + $m)->values(),
             'integrations' => [
                 ['key' => 'payprop', 'name' => 'PayProp', 'desc' => 'Rental collections & landlord statements', 'connected' => $s->payprop_connected],
                 ['key' => 'whatsapp', 'name' => 'WhatsApp Business API', 'desc' => 'Send upload links and reminders', 'connected' => $s->whatsapp_connected],
             ],
         ];
     }
+
+    /** Modules an admin can switch off (they disappear from everyone's menu; nothing is deleted). */
+    public const MODULES = [
+        'listings' => ['name' => 'Listings', 'desc' => 'Property listings and mandates (estate-agency work).'],
+        'rentals' => ['name' => 'Rentals & trust accounting', 'desc' => 'Rentals pipeline, rentals books and the rental trust account.'],
+        'inspections' => ['name' => 'Inspections', 'desc' => 'Ingoing and outgoing property inspections.'],
+        'insights' => ['name' => 'Property Insights', 'desc' => 'Area sales, valuations and property reports.'],
+    ];
 
     public function update(Request $request)
     {
@@ -34,6 +43,7 @@ class SettingsController extends Controller
             'sidebar_logo_width' => ['sometimes', 'integer', 'between:100,200'],
             'branches' => ['sometimes', 'array', 'min:1'],
             'branches.*' => ['string', 'max:100'],
+            'modules_off' => ['sometimes', 'array'], 'modules_off.*' => ['string', \Illuminate\Validation\Rule::in(array_keys(self::MODULES))],
         ]);
 
         DB::transaction(function () use ($data) {

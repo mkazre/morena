@@ -12,15 +12,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <style>body{margin:0} a{color:#86660f;text-decoration:none} a:hover{color:#6e520c}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Morena CRM" style="width:170px;max-width:100%;height:auto" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Mackenzie Bonds CRM" style="width:170px;max-width:100%;height:auto" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +32,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:#86660f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#1c1a19;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -238,13 +238,13 @@ class Component extends DCLogic {
     const kind = this.scheme ? (x && x.subject.kind === 'estate' ? 'Estate' : 'Sectional title scheme') : p.street ? 'Street' : p.suburb ? 'Suburb' : this.watch ? 'Farming area' : 'Area';
     const prospects = (s.prospects ? s.prospects.data : []).map((q) => ({ label: q.label, href: './Property.html?id=' + q.id, owner: [q.suburb, q.owner_type && 'owner: ' + q.owner_type].filter(Boolean).join(' · '),
       years: q.years ? q.years + ' yrs' : '—', bought: app.date(q.bought), paid: ix.short(q.paid), mv: ix.short(q.municipal_value), score: q.score,
-      badge: q.score >= 70 ? { background: '#7a1528', color: '#fff' } : q.score >= 45 ? { background: '#fbf3e3', color: '#c07c1e' } : { background: '#f1ede9', color: '#6b6660' } }));
+      badge: q.score >= 70 ? { background: '#86660f', color: '#fff' } : q.score >= 45 ? { background: '#fbf3e3', color: '#c07c1e' } : { background: '#f1ede9', color: '#6b6660' } }));
     const sh = s.share;
-    const shRows = (rows) => (rows || []).slice(0, 10).map((a) => ({ name: a.agency === 'You' ? 'Your agency' : a.agency, pct: a.percent + '%', nameStyle: a.agency === 'You' ? { fontWeight: 800, color: '#7a1528' } : {},
-      bar: { width: a.percent + '%', height: '100%', background: a.agency === 'You' ? '#7a1528' : '#c9b8b0', borderRadius: 6 } }));
+    const shRows = (rows) => (rows || []).slice(0, 10).map((a) => ({ name: a.agency === 'You' ? 'Your agency' : a.agency, pct: a.percent + '%', nameStyle: a.agency === 'You' ? { fontWeight: 800, color: '#86660f' } : {},
+      bar: { width: a.percent + '%', height: '100%', background: a.agency === 'You' ? '#86660f' : '#c9b8b0', borderRadius: 6 } }));
     const shareV = sh ? { salesTitle: 'Share of sales · last ' + sh.months + ' months (' + sh.sales_total + ')', listingsTitle: 'Share of listings (' + sh.listings_total + ')', none: !sh.sales.length, sales: shRows(sh.sales), listings: shRows(sh.listings),
       monthly: sh.monthly.map((m) => { const max = Math.max(...sh.monthly.map((q) => q.count), 1); return { month: m.month, text: m.own + ' of ' + m.count,
-        own: { width: (m.own / max * 100) + '%', background: '#7a1528' }, other: { width: ((m.count - m.own) / max * 100) + '%', background: '#d8cbc5' } }; }) } : { sales: [], listings: [], monthly: [] };
+        own: { width: (m.own / max * 100) + '%', background: '#86660f' }, other: { width: ((m.count - m.own) / max * 100) + '%', background: '#d8cbc5' } }; }) } : { sales: [], listings: [], monthly: [] };
     if (!x || !ix) return { ...base, title, kind, sub: '', ag: { rows: [] }, loomRows: [], kpis: [], ownership: [], units: [], sales: [], facts: [], safety: { groups: [] }, am: { cats: [] }, mix: [], share: shareV, prospects, noProspects: !!s.prospects && !prospects.length };
     const st = x.stats;
     const sf = x.safety;
@@ -263,7 +263,7 @@ class Component extends DCLogic {
         { l: 'Turnover', v: st.turnover_percent != null ? st.turnover_percent + '%' : '—', s: 'of homes sold in the last year' },
       ],
       noTrend: (st.trend || []).filter((t) => t.median).length < 2,
-      ownership: own.map((o) => ({ band: o.band, count: o.count, bar: { width: (o.count / omax * 100) + '%', height: '100%', background: '#7a1528', borderRadius: 6 } })),
+      ownership: own.map((o) => ({ band: o.band, count: o.count, bar: { width: (o.count / omax * 100) + '%', height: '100%', background: '#86660f', borderRadius: 6 } })),
       ownNote: st.avg_years_owned ? 'Average ' + st.avg_years_owned + ' years since the last sale.' : '',
       hasUnits: !!(x.units && x.units.length),
       units: (x.units || []).map((u) => ({ unit: u.unit || '—', href: './Property.html?id=' + u.property_id, size: u.floor_m2 ? u.floor_m2 + ' m²' : '—', sold: app.date(u.last_sale), price: ix.short(u.price), mv: ix.short(u.municipal_value), owned: u.owned_years ? u.owned_years + ' yrs' : '—' })),

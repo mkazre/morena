@@ -2,6 +2,8 @@
 // display formatters, status badge tones, and a small modal form used by the "+ New …" buttons.
 // Pages load it with:  const app = await import('../assets/app.js');
 
+import './vocab.js'; // Mackenzie Bonds: 'consultant' wherever the pages say 'agent'
+
 const API = '/api/v1';
 
 // ---- Sets of books ---------------------------------------------------------------------------
@@ -119,7 +121,7 @@ export async function shell(activeKey, roles) {
   mountFooter(session.settings);
   setTimeout(() => mountFooter(session.settings), 1500); // in case <main> rendered after this
   const key = BOOK && /^fin-/.test(activeKey) ? (BOOK === 'rentals' ? 'r' : 't') + activeKey : activeKey;
-  const navSections = nav.decorateNav(u.nav_role, key);
+  const navSections = nav.decorateNav(u.nav_role, key, session.settings.modules_off || []);
   if (BOOK) bookBanner();
   import('./extras.js').then((x) => x.install(session, navSections)).catch(() => {});
   return {
@@ -200,7 +202,7 @@ const hexToRgba = (hex, opacity) => {
 
 /** {type, angle, stops:[{color, opacity, position}]} → CSS gradient. Stops without a position are spread evenly. */
 export function gradientCss(g) {
-  const stops = (g && g.stops && g.stops.length ? g.stops : [{ color: '#1c1a19', opacity: 100 }, { color: '#3a1420', opacity: 100 }]);
+  const stops = (g && g.stops && g.stops.length ? g.stops : [{ color: '#1c1a19', opacity: 100 }, { color: '#3a2d08', opacity: 100 }]);
   const list = stops.map((s, i) => {
     const pos = s.position ?? (stops.length > 1 ? Math.round((i / (stops.length - 1)) * 100) : 0);
     return hexToRgba(s.color, s.opacity) + ' ' + pos + '%';
@@ -219,7 +221,7 @@ export function loginPanelStyle(login) {
   };
 }
 
-/** "Morena CRM · v1.5.0 (build 20261009-1200) · © 2026 Morena Properties" */
+/** "Mackenzie Bonds CRM · v1.5.0 (build 20261009-1200) · © 2026 Mackenzie Bonds" */
 export function footerText(b) {
   if (!b) return '';
   const v = b.version || {};
@@ -338,10 +340,10 @@ export const TONES = {
   warn: ['#fbf3e3', '#c07c1e'],
   danger: ['#f5e9e9', '#b42318'],
   info: ['#eef0fb', '#3b4cca'],
-  brand: ['#f1ede9', '#7a1528'],
+  brand: ['#f1ede9', '#86660f'],
   muted: ['#f1ede9', '#6b6660'],
 };
-export const TONE_TEXT = { up: '#2f7d5a', down: '#b42318', neutral: '#6b6660', warn: '#c07c1e', ok: '#2f7d5a', danger: '#b42318', brand: '#7a1528' };
+export const TONE_TEXT = { up: '#2f7d5a', down: '#b42318', neutral: '#6b6660', warn: '#c07c1e', ok: '#2f7d5a', danger: '#b42318', brand: '#86660f' };
 
 export function badge(tone, extra = {}) {
   const [bg, color] = TONES[tone] || TONES.muted;
@@ -383,7 +385,7 @@ export const ROLE_LABELS = {
   landlord: 'Landlord (portal)', tenant: 'Tenant (portal)',
 };
 
-export const bar = (pct, color = '#7a1528', extra = {}) => ({ width: Math.max(0, Math.min(100, pct)) + '%', height: '100%', borderRadius: 4, background: color, ...extra });
+export const bar = (pct, color = '#86660f', extra = {}) => ({ width: Math.max(0, Math.min(100, pct)) + '%', height: '100%', borderRadius: 4, background: color, ...extra });
 
 // ---- Toast ----------------------------------------------------------------------------------
 
@@ -437,7 +439,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
       wrap.style.cssText = 'margin-bottom:14px;min-width:0;flex:' + (f.half ? '1 1 190px' : '1 1 100%');
       const type = f.type || 'text';
       if (type === 'heading') {
-        wrap.style.cssText = 'flex:1 1 100%;margin:6px 0 10px;padding-top:12px;border-top:1px solid #f1ede9;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#7a1528';
+        wrap.style.cssText = 'flex:1 1 100%;margin:6px 0 10px;padding-top:12px;border-top:1px solid #f1ede9;font-size:12px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#86660f';
         if (!grid.children.length) { wrap.style.borderTop = 'none'; wrap.style.paddingTop = '0'; wrap.style.marginTop = '0'; }
         wrap.textContent = f.label;
         grid.appendChild(wrap);
@@ -502,7 +504,7 @@ export function form({ title, intro, fields, submitLabel = 'Save', onSubmit, wid
     actions.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;margin-top:6px';
     actions.innerHTML =
       '<button type="button" style="padding:10px 18px;border:1px solid #e8e3e0;border-radius:10px;background:#fff;color:#1c1a19;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer">Cancel</button>' +
-      '<button type="submit" style="padding:10px 18px;border:none;border-radius:10px;background:#7a1528;color:#fff;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer"></button>';
+      '<button type="submit" style="padding:10px 18px;border:none;border-radius:10px;background:#86660f;color:#fff;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer"></button>';
     actions.lastChild.textContent = submitLabel;
     box.appendChild(actions);
     overlay.appendChild(box);

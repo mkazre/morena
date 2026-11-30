@@ -195,13 +195,13 @@ class Component extends DCLogic {
     const kind = this.scheme ? (x && x.subject.kind === 'estate' ? 'Estate' : 'Sectional title scheme') : p.street ? 'Street' : p.suburb ? 'Suburb' : this.watch ? 'Farming area' : 'Area';
     const prospects = (s.prospects ? s.prospects.data : []).map((q) => ({ label: q.label, href: './Property.html?id=' + q.id, owner: [q.suburb, q.owner_type && 'owner: ' + q.owner_type].filter(Boolean).join(' · '),
       years: q.years ? q.years + ' yrs' : '—', bought: app.date(q.bought), paid: ix.short(q.paid), mv: ix.short(q.municipal_value), score: q.score,
-      badge: q.score >= 70 ? { background: '#7a1528', color: '#fff' } : q.score >= 45 ? { background: '#fbf3e3', color: '#c07c1e' } : { background: '#f1ede9', color: '#6b6660' } }));
+      badge: q.score >= 70 ? { background: '#86660f', color: '#fff' } : q.score >= 45 ? { background: '#fbf3e3', color: '#c07c1e' } : { background: '#f1ede9', color: '#6b6660' } }));
     const sh = s.share;
-    const shRows = (rows) => (rows || []).slice(0, 10).map((a) => ({ name: a.agency === 'You' ? 'Your agency' : a.agency, pct: a.percent + '%', nameStyle: a.agency === 'You' ? { fontWeight: 800, color: '#7a1528' } : {},
-      bar: { width: a.percent + '%', height: '100%', background: a.agency === 'You' ? '#7a1528' : '#c9b8b0', borderRadius: 6 } }));
+    const shRows = (rows) => (rows || []).slice(0, 10).map((a) => ({ name: a.agency === 'You' ? 'Your agency' : a.agency, pct: a.percent + '%', nameStyle: a.agency === 'You' ? { fontWeight: 800, color: '#86660f' } : {},
+      bar: { width: a.percent + '%', height: '100%', background: a.agency === 'You' ? '#86660f' : '#c9b8b0', borderRadius: 6 } }));
     const shareV = sh ? { salesTitle: 'Share of sales · last ' + sh.months + ' months (' + sh.sales_total + ')', listingsTitle: 'Share of listings (' + sh.listings_total + ')', none: !sh.sales.length, sales: shRows(sh.sales), listings: shRows(sh.listings),
       monthly: sh.monthly.map((m) => { const max = Math.max(...sh.monthly.map((q) => q.count), 1); return { month: m.month, text: m.own + ' of ' + m.count,
-        own: { width: (m.own / max * 100) + '%', background: '#7a1528' }, other: { width: ((m.count - m.own) / max * 100) + '%', background: '#d8cbc5' } }; }) } : { sales: [], listings: [], monthly: [] };
+        own: { width: (m.own / max * 100) + '%', background: '#86660f' }, other: { width: ((m.count - m.own) / max * 100) + '%', background: '#d8cbc5' } }; }) } : { sales: [], listings: [], monthly: [] };
     if (!x || !ix) return { ...base, title, kind, sub: '', ag: { rows: [] }, loomRows: [], kpis: [], ownership: [], units: [], sales: [], facts: [], safety: { groups: [] }, am: { cats: [] }, mix: [], share: shareV, prospects, noProspects: !!s.prospects && !prospects.length };
     const st = x.stats;
     const sf = x.safety;
@@ -220,7 +220,7 @@ class Component extends DCLogic {
         { l: 'Turnover', v: st.turnover_percent != null ? st.turnover_percent + '%' : '—', s: 'of homes sold in the last year' },
       ],
       noTrend: (st.trend || []).filter((t) => t.median).length < 2,
-      ownership: own.map((o) => ({ band: o.band, count: o.count, bar: { width: (o.count / omax * 100) + '%', height: '100%', background: '#7a1528', borderRadius: 6 } })),
+      ownership: own.map((o) => ({ band: o.band, count: o.count, bar: { width: (o.count / omax * 100) + '%', height: '100%', background: '#86660f', borderRadius: 6 } })),
       ownNote: st.avg_years_owned ? 'Average ' + st.avg_years_owned + ' years since the last sale.' : '',
       hasUnits: !!(x.units && x.units.length),
       units: (x.units || []).map((u) => ({ unit: u.unit || '—', href: './Property.html?id=' + u.property_id, size: u.floor_m2 ? u.floor_m2 + ' m²' : '—', sold: app.date(u.last_sale), price: ix.short(u.price), mv: ix.short(u.municipal_value), owned: u.owned_years ? u.owned_years + ' yrs' : '—' })),

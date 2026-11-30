@@ -12,7 +12,7 @@ Workspace / Policies & Templates
     <div class="card-title">Policies &amp; procedures</div>
     <sc-if value="{{ noDocs }}"><div class="empty">No policies uploaded yet. Admins add them under Documents → Policies (or in the Records Hub policy folders).</div></sc-if>
     <sc-for list="{{ docs }}" as="d">
-      <div class="list-row"><span class="i i-documents" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ d.name }}</div><div class="muted small">{{ d.folder }} · v{{ d.version }} · updated {{ d.updated }}</div><sc-if value="{{ d.description }}"><div class="small muted">{{ d.description }}</div></sc-if></div><a class="btn btn-sm" href="{{ d.url }}"><span class="i i-download"></span> {{ d.type }}</a></div>
+      <div class="list-row"><span class="i i-documents" style="color:#86660f"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ d.name }}</div><div class="muted small">{{ d.folder }} · v{{ d.version }} · updated {{ d.updated }}</div><sc-if value="{{ d.description }}"><div class="small muted">{{ d.description }}</div></sc-if></div><a class="btn btn-sm" href="{{ d.url }}"><span class="i i-download"></span> {{ d.type }}</a></div>
     </sc-for>
   </div>
   <div class="card">
@@ -20,7 +20,7 @@ Workspace / Policies & Templates
     <div class="toolbar" style="margin-bottom:6px"><sc-for list="{{ groups }}" as="g"><span class="{{ g.cls }}" onClick="{{ g.onClick }}">{{ g.label }}</span></sc-for></div>
     <sc-if value="{{ noTemplates }}"><div class="empty">No templates in this group yet.</div></sc-if>
     <sc-for list="{{ templates }}" as="t">
-      <div class="list-row"><span class="i i-templates" style="color:#7a1528"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ t.name }}</div><div class="muted small">{{ t.usedFor }} · v{{ t.version }} · {{ t.updated }}</div></div><a class="btn btn-sm" href="{{ t.url }}"><span class="i i-download"></span> Download</a></div>
+      <div class="list-row"><span class="i i-templates" style="color:#86660f"></span><div class="grow"><div style="font-size:13.5px;font-weight:600">{{ t.name }}</div><div class="muted small">{{ t.usedFor }} · v{{ t.version }} · {{ t.updated }}</div></div><a class="btn btn-sm" href="{{ t.url }}"><span class="i i-download"></span> Download</a></div>
     </sc-for>
   </div>
 </div>

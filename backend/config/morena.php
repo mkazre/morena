@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Morena CRM configuration that isn't per-organisation data.
+| Mackenzie Bonds CRM configuration that isn't per-organisation data.
 | Message templates use {placeholders}: {client} {agent} {agent_phone} {property} {link} {company} {amount} {due}.
 */
 return [

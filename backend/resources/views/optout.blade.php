@@ -14,7 +14,7 @@
   h1 { font-size: 20px; margin: 0 0 10px; }
   p { font-size: 14.5px; line-height: 1.6; color: #3f3b38; margin: 0 0 14px; }
   textarea { width: 100%; box-sizing: border-box; border: 1px solid #e8e3e0; border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 14px; min-height: 80px; }
-  button { margin-top: 14px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #7a1528; color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+  button { margin-top: 14px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: #86660f; color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
   .muted { font-size: 12.5px; color: #6b6660; margin-top: 16px; }
 </style>
 </head>

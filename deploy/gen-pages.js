@@ -36,10 +36,10 @@ for (const f of fs.readdirSync(specDir).filter((x) => x.endsWith('.page'))) {
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <style>body{margin:0} a{color:#86660f;text-decoration:none} a:hover{color:#6e520c}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">

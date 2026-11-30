@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('settings', function (Blueprint $table) {
-            $table->string('system_name', 80)->default('Morena CRM')->after('company_name');
+            $table->string('system_name', 80)->default('Mackenzie Bonds CRM')->after('company_name');
             $table->string('login_bg_image')->nullable()->after('sidebar_logo_width');
             // {type: linear|radial, angle: 0-360, stops: [{color: "#1c1a19", opacity: 0-100, position: 0-100}]}
             $table->json('login_gradient')->nullable()->after('login_bg_image');

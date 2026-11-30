@@ -4,7 +4,7 @@ use App\Http\Controllers\Api\V1;
 use Illuminate\Support\Facades\Route;
 
 /*
-| Morena CRM API — handover §4. All routes are prefixed /api/v1.
+| Mackenzie Bonds CRM API — handover §4. All routes are prefixed /api/v1.
 | Role groups map to Spatie roles: admin, branch_manager, hr, agent, landlord, tenant.
 */
 
@@ -469,4 +469,6 @@ Route::prefix('v1')->group(function () use ($sales, $staffRoles, $hr) {
         Route::get('settings', [V1\SettingsController::class, 'show']);
         Route::get('branches', [V1\SettingsController::class, 'branches']);
     });
+
+    require __DIR__.'/mackenzie.php'; // Mackenzie Bonds: client portal, applications, banks, intake admin
 });

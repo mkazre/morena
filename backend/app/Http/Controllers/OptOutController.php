@@ -14,7 +14,7 @@ class OptOutController extends Controller
     {
         $client = Client::where('optout_token', $token)->first();
 
-        return view('optout', ['client' => $client, 'done' => (bool) $client?->opted_out_at, 'test' => $token === 'test', 'company' => Setting::current()->company_name ?: 'Morena Properties']);
+        return view('optout', ['client' => $client, 'done' => (bool) $client?->opted_out_at, 'test' => $token === 'test', 'company' => Setting::current()->company_name ?: 'Mackenzie Bonds']);
     }
 
     public function store(Request $request, string $token, ClientBook $book)
@@ -25,6 +25,6 @@ class OptOutController extends Controller
             $book->optOut($client, $reason);
         }
 
-        return view('optout', ['client' => $client, 'done' => true, 'test' => $token === 'test', 'company' => Setting::current()->company_name ?: 'Morena Properties']);
+        return view('optout', ['client' => $client, 'done' => true, 'test' => $token === 'test', 'company' => Setting::current()->company_name ?: 'Mackenzie Bonds']);
     }
 }

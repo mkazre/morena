@@ -9,7 +9,7 @@ Sales / Top agents
 </div>
 <div class="grid grid-3" style="margin-bottom:18px">
   <div class="kpi"><div class="kpi-label">Qualifying deals</div><div class="kpi-value">{{ kDeals }}</div></div>
-  <div class="kpi"><div class="kpi-label">Gross commission</div><div class="kpi-value" style="color:#7a1528">{{ kGross }}</div></div>
+  <div class="kpi"><div class="kpi-label">Gross commission</div><div class="kpi-value" style="color:#86660f">{{ kGross }}</div></div>
   <div class="kpi"><div class="kpi-label">Sales volume</div><div class="kpi-value">{{ kVolume }}</div></div>
 </div>
 <sc-for list="{{ boards }}" as="b">
@@ -22,7 +22,7 @@ Sales / Top agents
           <div style="{{ p.medalStyle }}">{{ p.medal }}</div>
           <div style="font-size:15px;font-weight:700;margin-top:8px">{{ p.name }}</div>
           <div class="muted small">{{ p.branch }}</div>
-          <div style="font-size:20px;font-weight:800;color:#7a1528;margin-top:8px">{{ p.gross }}</div>
+          <div style="font-size:20px;font-weight:800;color:#86660f;margin-top:8px">{{ p.gross }}</div>
           <div class="muted small">{{ p.meta }}</div>
         </div>
       </sc-for>

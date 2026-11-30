@@ -486,7 +486,7 @@ export async function mountMyDay() {
     r.append(sc, g);
     if (waNumber(l.phone)) {
       const w = el('a', 'wa-btn', 'WhatsApp');
-      w.href = waUrl(l.phone, 'Hi ' + l.name.split(' ')[0] + ', ' + session.user.name.split(' ')[0] + ' from Morena Properties here — are you still looking?');
+      w.href = waUrl(l.phone, 'Hi ' + l.name.split(' ')[0] + ', ' + session.user.name.split(' ')[0] + ' from Mackenzie Bonds here — are you still looking?');
       w.target = '_blank'; w.rel = 'noopener';
       w.onclick = () => api('/leads/' + l.id, { method: 'PUT', body: { contacted: true } }).catch(() => {});
       r.appendChild(w);

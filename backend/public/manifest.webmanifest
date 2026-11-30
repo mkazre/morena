@@ -1,13 +1,13 @@
 {
-  "name": "Morena Properties CRM",
-  "short_name": "Morena",
-  "description": "Sales, people, documents, training and finance for Morena Properties.",
+  "name": "Mackenzie Bonds CRM",
+  "short_name": "Mackenzie",
+  "description": "Sales, people, documents, training and finance for Mackenzie Bonds.",
   "start_url": "/auth/Login.html?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#faf8f6",
-  "theme_color": "#7a1528",
+  "theme_color": "#86660f",
   "icons": [
     { "src": "/assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },

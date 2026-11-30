@@ -15,7 +15,7 @@
     <img src="{{ asset('assets/logo.png') }}" alt="{{ $s->company_name }}">
     <h1>This report isn’t available</h1>
     <p>The link may have been mistyped or the report removed. Please ask your agent at {{ $s->company_name }} to send it again.</p>
-    @if ($s->company_website)<p><a href="{{ $s->company_website }}" style="color:#7a1528;font-weight:700">Visit {{ $s->company_name }}</a></p>@endif
+    @if ($s->company_website)<p><a href="{{ $s->company_website }}" style="color:#86660f;font-weight:700">Visit {{ $s->company_name }}</a></p>@endif
   </div>
 </body>
 </html>

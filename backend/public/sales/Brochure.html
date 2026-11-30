@@ -12,15 +12,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <style>body{margin:0} a{color:#86660f;text-decoration:none} a:hover{color:#6e520c}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Morena CRM" style="width:170px;max-width:100%;height:auto" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Mackenzie Bonds CRM" style="width:170px;max-width:100%;height:auto" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +32,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:#86660f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#1c1a19;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -49,17 +49,17 @@
 <div class="sheet" style="padding:0;overflow:hidden;margin:0 auto">
   <div style="{{ heroStyle }}">
     <sc-if value="{{ noPhoto }}"><span class="i i-home" style="font-size:72px;color:rgba(255,255,255,0.35)"></span></sc-if>
-    <span class="badge" style="position:absolute;top:18px;left:18px;background:#fff;color:#7a1528">{{ statusLabel }}</span>
+    <span class="badge" style="position:absolute;top:18px;left:18px;background:#fff;color:#86660f">{{ statusLabel }}</span>
   </div>
   <div style="padding:30px 36px 34px">
     <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start">
       <div>
-        <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c23552">{{ suburb }}</div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#c9a13b">{{ suburb }}</div>
         <h2 style="margin:6px 0 0;font-size:26px">{{ title }}</h2>
       </div>
       <div style="text-align:right">
         <div style="font-size:12px;color:#6b6660;font-weight:600">Asking price</div>
-        <div style="font-size:28px;font-weight:800;color:#7a1528">{{ price }}</div>
+        <div style="font-size:28px;font-weight:800;color:#86660f">{{ price }}</div>
       </div>
     </div>
     <div class="grid grid-4" style="margin:24px 0">
@@ -107,7 +107,7 @@ class Component extends DCLogic {
     const msg = 'Hi ' + (l.agent_contact ? l.agent_contact.name.split(' ')[0] : '') + ", I'm interested in " + l.title + ' (' + l.suburb + ').';
     const wa = l.agent_contact && this.x.waUrl(l.agent_contact.phone, msg);
     this.setState({ l, prime: rules ? rules.prime_rate : 10.5, qr: await this.x.qrDataUrl(wa || location.href, 4) });
-    document.title = l.title + ' — Morena Properties';
+    document.title = l.title + ' — Mackenzie Bonds';
   }
 
   onPrint = () => window.print();
@@ -121,7 +121,7 @@ class Component extends DCLogic {
     const statuses = { active: 'For sale', under_offer: 'Under offer', sold: 'Sold', withdrawn: 'Withdrawn' };
     let bond = '—';
     if (l) { const r = s.prime / 1200, n = 240, loan = l.price * 0.9; bond = R(loan * r / (1 - Math.pow(1 + r, -n))); }
-    const share = l ? ('https://wa.me/?text=' + encodeURIComponent(l.title + ', ' + l.suburb + ' — ' + R(l.price) + ' · ' + (l.beds || 0) + ' bed, ' + (l.baths || 0) + ' bath. Contact ' + (l.agent_contact ? l.agent_contact.name + ' ' + (l.agent_contact.phone || '') : 'Morena Properties'))) : '#';
+    const share = l ? ('https://wa.me/?text=' + encodeURIComponent(l.title + ', ' + l.suburb + ' — ' + R(l.price) + ' · ' + (l.beds || 0) + ' bed, ' + (l.baths || 0) + ' bath. Contact ' + (l.agent_contact ? l.agent_contact.name + ' ' + (l.agent_contact.phone || '') : 'Mackenzie Bonds'))) : '#';
     return {
       ...(app ? app.shellVals(s) : {}), loading: !l, ready: !!l, onPrint: this.onPrint,
       title: l ? l.title : '', suburb: l ? l.suburb : '', price: l ? R(l.price) : '', beds: l ? l.beds ?? '—' : '', baths: l ? l.baths ?? '—' : '',
@@ -129,9 +129,9 @@ class Component extends DCLogic {
       bond, bondNote: 'at ' + s.prime + '% prime',
       noPhoto: !!l && !l.photo_url,
       heroStyle: { height: 300, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: l && l.photo_url ? `center / cover no-repeat url("${l.photo_url}")` : 'linear-gradient(160deg, #1c1a19, #7a1528)' },
+        background: l && l.photo_url ? `center / cover no-repeat url("${l.photo_url}")` : 'linear-gradient(160deg, #1c1a19, #86660f)' },
       qrStyle: { width: 120, height: 120, flexShrink: 0, background: s.qr ? `center / contain no-repeat url("${s.qr}")` : "#faf8f6" },
-      agentName: l && l.agent_contact ? l.agent_contact.name : 'Morena Properties', agentPhone: l && l.agent_contact ? l.agent_contact.phone || '' : '',
+      agentName: l && l.agent_contact ? l.agent_contact.name : 'Mackenzie Bonds', agentPhone: l && l.agent_contact ? l.agent_contact.phone || '' : '',
       agentEmail: l && l.agent_contact ? l.agent_contact.email : '', agentFfc: l && l.agent_contact ? l.agent_contact.ffc || '' : '',
       company: l && l.company ? l.company.company_name : '',
       shareHref: share,

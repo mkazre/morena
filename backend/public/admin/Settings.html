@@ -12,15 +12,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <style>body{margin:0} a{color:#86660f;text-decoration:none} a:hover{color:#6e520c}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Morena CRM" style="width:170px;max-width:100%;height:auto" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Mackenzie Bonds CRM" style="width:170px;max-width:100%;height:auto" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +32,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:#86660f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#1c1a19;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -94,7 +94,7 @@
             <label style="display:block;font-size:12px;font-weight:600;color:#6b6660;margin-bottom:6px">Live preview</label>
             <div style="{{ previewStyle }}">
               <div style="color:#fff;max-width:85%">
-                <div style="font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e2607e;margin-bottom:6px">People · Property · Passion</div>
+                <div style="font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e0b84f;margin-bottom:6px">People · Property · Passion</div>
                 <div style="font-size:14px;font-weight:600;line-height:1.35">{{ previewHeadline }}</div>
               </div>
             </div>
@@ -115,7 +115,7 @@
         </div>
       </div>
       <div style="display:flex;gap:12px">
-        <button onClick="{{ onSave }}" style="padding:12px 22px;border:none;border-radius:10px;background:#7a1528;color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">Save settings</button>
+        <button onClick="{{ onSave }}" style="padding:12px 22px;border:none;border-radius:10px;background:#86660f;color:#fff;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer">Save settings</button>
       </div>
     </main>
   </div>
@@ -133,7 +133,7 @@ class Component extends DCLogic {
   }
 
   // ---- System name & sign-in page -------------------------------------------------------
-  DEFAULT_GRADIENT = { type: 'linear', angle: 160, stops: [{ color: '#1c1a19', opacity: 100, position: 0 }, { color: '#3a1420', opacity: 100, position: 70 }] };
+  DEFAULT_GRADIENT = { type: 'linear', angle: 160, stops: [{ color: '#1c1a19', opacity: 100, position: 0 }, { color: '#3a2d08', opacity: 100, position: 70 }] };
   loadBranding = async () => {
     const br = await this.app.run(() => this.app.api('/branding'));
     if (br) this.applyBranding(br);
@@ -150,12 +150,12 @@ class Component extends DCLogic {
   onAddStop = () => {
     const stops = this.state.g.stops;
     if (stops.length >= 10) { this.app.toast('Up to 10 colours', 'warn'); return; }
-    this.setGrad({ stops: [...stops, { color: '#7a1528', opacity: 60, position: 100 }] });
+    this.setGrad({ stops: [...stops, { color: '#86660f', opacity: 60, position: 100 }] });
   };
   onResetGrad = () => this.setState({ g: JSON.parse(JSON.stringify(this.DEFAULT_GRADIENT)) });
   onSaveBranding = async () => {
     const s = this.state;
-    const body = { system_name: (s.b.system_name || '').trim() || 'Morena CRM', login_headline: (s.b.login_headline || '').trim() || null, login_gradient: s.g };
+    const body = { system_name: (s.b.system_name || '').trim() || 'Mackenzie Bonds CRM', login_headline: (s.b.login_headline || '').trim() || null, login_gradient: s.g };
     const br = await this.app.run(() => this.app.api('/settings/branding', { method: 'PUT', body }), 'Saved — the sign-in page and footer now use this design');
     if (br) this.applyBranding(br);
   };

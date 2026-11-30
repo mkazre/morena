@@ -26,7 +26,7 @@ class BrandingTest extends TestCase
     public function test_branding_is_public_and_only_admins_change_it(): void
     {
         $this->getJson('/api/v1/branding')->assertOk()
-            ->assertJsonPath('system_name', 'Morena CRM')
+            ->assertJsonPath('system_name', 'Mackenzie Bonds CRM')
             ->assertJsonPath('version.number', config('morena.version'))
             ->assertJsonPath('login.gradient.type', 'linear');
 
@@ -72,7 +72,7 @@ class BrandingTest extends TestCase
         // Render the same views the Mailer sends.
         $html = view('emails.branded', ['body' => "Hi Thabo,\nSee https://example.com/x", 'heading' => 'Weekly summary', 'actionUrl' => 'https://app.test/a', 'actionText' => 'Open'])->render();
         $this->assertStringContainsString('assets/logo.png', $html);
-        $this->assertStringContainsString('#7a1528', $html);
+        $this->assertStringContainsString('#86660f', $html);
         $this->assertStringContainsString('<a href="https://example.com/x"', $html);
         $this->assertStringContainsString('Hi Thabo,<br', $html);
         $this->assertStringContainsString(Setting::current()->company_name, $html);

@@ -12,7 +12,7 @@ Insights / My Reports
   <div class="kpi"><div class="kpi-label">Reports shared</div><div class="kpi-value">{{ k.total }}</div></div>
   <div class="kpi"><div class="kpi-label">Opened</div><div class="kpi-value">{{ k.opened }}</div><div class="kpi-sub">{{ k.rate }} open rate</div></div>
   <div class="kpi"><div class="kpi-label">Total opens</div><div class="kpi-value">{{ k.views }}</div></div>
-  <div class="kpi"><div class="kpi-label">Hot (opened 3+ times)</div><div class="kpi-value" style="color:#7a1528">{{ k.hot }}</div></div>
+  <div class="kpi"><div class="kpi-label">Hot (opened 3+ times)</div><div class="kpi-value" style="color:#86660f">{{ k.hot }}</div></div>
 </div>
 
 <div class="card flush">
@@ -56,7 +56,7 @@ class Component extends DCLogic {
       empty: !!s.data && !rows.length,
       rows: rows.map((r) => ({
         title: r.title, url: r.url + '?preview=1', type: r.type_label, created: app.date(r.created_at), views: r.views, last: r.last_viewed_at ? app.ago(r.last_viewed_at) : 'Not opened yet',
-        viewsStyle: r.views >= 3 ? { background: '#7a1528', color: '#fff' } : r.views ? { background: '#eaf3ee', color: '#2f7d5a' } : { background: '#f1ede9', color: '#9b958f' },
+        viewsStyle: r.views >= 3 ? { background: '#86660f', color: '#fff' } : r.views ? { background: '#eaf3ee', color: '#2f7d5a' } : { background: '#f1ede9', color: '#9b958f' },
         wa: 'https://wa.me/?text=' + encodeURIComponent('Here is the ' + r.title + ' report: ' + r.url),
         onCopy: async () => { try { await navigator.clipboard.writeText(r.url); app.toast('Link copied'); } catch (e) { prompt('Report link', r.url); } },
         onDelete: async () => { if (confirm('Delete this report? The link will stop working.') && (await app.run(() => app.api('/insights/reports/' + r.id, { method: 'DELETE' }), 'Deleted')) !== undefined) this.load(); },

@@ -81,7 +81,7 @@ class Component extends DCLogic {
       .filter((x) => x.share - x.done > 0.01);
     return {
       ...base, ready: true, presets,
-      company: 'Morena Properties', name: (s.slips.staff || {}).name || '', period: app.date(s.from) + ' – ' + app.date(s.to),
+      company: 'Mackenzie Bonds', name: (s.slips.staff || {}).name || '', period: app.date(s.from) + ' – ' + app.date(s.to),
       tGross: fin.rand(sum('gross')), tTax: fin.rand(sum('tax')), tNet: fin.rand(sum('net')), tOwed: fin.rand(owed.reduce((n, x) => n + x.share - x.done, 0)),
       noPaid: !paid.length, noOwed: !owed.length,
       paid: paid.map((r) => ({ date: app.date(r.paid_on), number: r.number, property: r.property || '', kind: r.kind_label, gross: fin.amt(r.gross), tax: fin.amt(r.tax), net: fin.amt(r.net) })),

@@ -161,13 +161,13 @@ class ClientController extends Controller
             foreach ($this->book->birthdays($day) as $c) {
                 $age = $c->type === 'individual' ? $day->year - $c->date_of_birth->year : null;
                 $out[] = ['type' => 'birthday', 'date' => $day->toDateString(), 'days' => $i, 'client' => $this->row($c), 'label' => 'Birthday'.($age && $age < 120 ? ' ('.$age.')' : ''),
-                    'greeted' => $c->birthday_greeted_year === $day->year, 'whatsapp_text' => 'Happy birthday '.$c->firstName().'! Warm wishes from all of us at '.(Setting::current()->company_name ?: 'Morena Properties').'.'];
+                    'greeted' => $c->birthday_greeted_year === $day->year, 'whatsapp_text' => 'Happy birthday '.$c->firstName().'! Warm wishes from all of us at '.(Setting::current()->company_name ?: 'Mackenzie Bonds').'.'];
             }
             foreach ($this->book->anniversaries($day) as $p) {
                 $y = $day->year - $p->registered_on->year;
                 $out[] = ['type' => 'anniversary', 'date' => $day->toDateString(), 'days' => $i, 'client' => $this->row($p->client),
                     'label' => $y.' year'.($y === 1 ? '' : 's').' since '.$p->property.' registered', 'greeted' => $p->anniversary_greeted_year === $day->year,
-                    'whatsapp_text' => 'Hi '.$p->client->firstName().', happy '.$y.'-year anniversary in '.$p->property.'! Thinking of what it is worth today? We would love to do a free valuation. — '.(Setting::current()->company_name ?: 'Morena Properties')];
+                    'whatsapp_text' => 'Hi '.$p->client->firstName().', happy '.$y.'-year anniversary in '.$p->property.'! Thinking of what it is worth today? We would love to do a free valuation. — '.(Setting::current()->company_name ?: 'Mackenzie Bonds')];
             }
         }
 
@@ -195,7 +195,7 @@ class ClientController extends Controller
     {
         $kind = $request->validate(['kind' => ['required', Rule::in(['birthday', 'anniversary'])]])['kind'];
         $m = ClientBook::messages();
-        $vals = ['first_name' => strtok($request->user()->name, ' '), 'name' => $request->user()->name, 'company' => Setting::current()->company_name ?: 'Morena Properties',
+        $vals = ['first_name' => strtok($request->user()->name, ' '), 'name' => $request->user()->name, 'company' => Setting::current()->company_name ?: 'Mackenzie Bonds',
             'property' => '12 Example Street, Akasia', 'years' => '3 years'];
         $log = $mailer->send($request->user()->email, '[Test] '.Mailer::fill($m[$kind.'_subject'], $vals), Mailer::fill($m[$kind.'_body'], $vals), null, null, null, ['optOutUrl' => url('/optout/test')]);
         abort_if($log->status === 'failed', 502, 'Could not send: '.$log->error);

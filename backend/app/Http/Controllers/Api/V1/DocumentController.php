@@ -39,6 +39,9 @@ class DocumentController extends Controller
         if ($user->hasRole('admin')) {
             return $q;
         }
+        if ($user->hasRole('client')) {
+            return $q->whereRaw('1 = 0'); // portal clients see their files in the portal, never the records hub
+        }
 
         // Records hub permissions: a folder the role can't open hides its documents, whoever they belong to.
         $access = DocumentFolder::accessFor($user);

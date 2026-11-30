@@ -24,6 +24,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Mackenzie client portal: each kind of action has its own allowance per visitor.
+        $by = fn ($r) => ($r->user()?->id ?: $r->ip()).'|'.substr((string) $r->header('X-Draft-Token'), 0, 16);
+        \Illuminate\Support\Facades\RateLimiter::for('portal-read', fn ($r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(120)->by('pr|'.$by($r)));
+        \Illuminate\Support\Facades\RateLimiter::for('portal-save', fn ($r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(40)->by('ps|'.$by($r)));
+        \Illuminate\Support\Facades\RateLimiter::for('portal-upload', fn ($r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(40)->by('pu|'.$by($r)));
+        \Illuminate\Support\Facades\RateLimiter::for('client-register', fn ($r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(6)->by('cr|'.$r->ip()));
+        \Illuminate\Support\Facades\RateLimiter::for('client-verify', fn ($r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(10)->by('cv|'.$r->ip()));
+        \Illuminate\Support\Facades\RateLimiter::for('client-resend', fn ($r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(3)->by('cs|'.$r->ip()));
+        \Illuminate\Support\Facades\RateLimiter::for('client-write', fn ($r) => \Illuminate\Cache\RateLimiting\Limit::perMinute(30)->by('cw|'.($r->user()?->id ?: $r->ip())));
+
         // Uploaded documents, photos and signatures on Bunny.net Storage (FILESYSTEM_DISK=bunny).
         \Illuminate\Support\Facades\Storage::extend('bunny', function ($app, array $config) {
             $adapter = new \App\Support\BunnyStorageAdapter((string) $config['zone'], (string) $config['key'], (string) ($config['region'] ?? ''),
@@ -44,7 +54,9 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Reset / invite emails point at the static login page, which switches to "set password" mode.
-        ResetPassword::createUrlUsing(fn ($user, string $token) => url('/auth/Login.html?token='.$token.'&email='.urlencode($user->email)));
+        ResetPassword::createUrlUsing(fn ($user, string $token) => $user->hasRole('client') // Mackenzie: clients reset in the portal
+            ? url('/client/#/reset?token='.$token.'&email='.urlencode($user->email))
+            : url('/auth/Login.html?token='.$token.'&email='.urlencode($user->email)));
 
         // Same branded layout as every other system email. New (invited) users get a welcome, others a reset.
         ResetPassword::toMailUsing(function ($user, string $token) {
@@ -55,7 +67,7 @@ class AppServiceProvider extends ServiceProvider
             $first = strtok((string) $user->name, ' ');
 
             return (new \Illuminate\Notifications\Messages\MailMessage)
-                ->subject($invited ? 'Welcome to '.$s->company_name.' — set your password' : 'Reset your '.($s->system_name ?: 'Morena CRM').' password')
+                ->subject($invited ? 'Welcome to '.$s->company_name.' — set your password' : 'Reset your '.($s->system_name ?: 'Mackenzie Bonds CRM').' password')
                 ->view(['emails.branded', 'emails.branded-text'], $invited ? [
                     'heading' => 'Welcome, '.$first,
                     'body' => "An account has been created for you on {$s->system_name}, {$s->company_name}'s workspace for sales, people, documents and training.\n\nSet your password to sign in for the first time.",

@@ -14,6 +14,7 @@ export const NAV_ICONS = {
   'fin-journals': 'journal', 'fin-accounts': 'accounts', 'fin-contacts': 'contacts', 'fin-payroll': 'payroll', 'fin-reports': 'reports',
   'fin-planning': 'recurring', 'fin-settings': 'sliders', commission: 'wallet', documents: 'documents', training: 'courses',
   'rentals-board': 'pipeline', rentals: 'listings', 'rental-stages': 'settings', 'trust-overview': 'shield',
+  applications: 'inbox', services: 'templates', banks: 'bank', 'portal-link': 'link',
   insights: 'insights', 'insights-reports': 'reports', 'insights-sources': 'database', profile: 'profile', 'staff-docs': 'documents', 'staff-file': 'documents', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection', card: 'card', cards: 'card',
 };
 
@@ -72,7 +73,8 @@ export function getNavForRole(role) {
         { key: 'analytics', label: 'Analytics', href: '../admin/Analytics.html' },
       ]},
       WORK_SECTION,
-      { title: 'Sales', items: [
+      { title: 'Bond Origination', items: [
+        { key: 'applications', label: 'Client Applications', href: '../sales/Applications.html' },
         { key: 'pipeline', label: 'Pipeline Board', href: '../sales/Pipeline.html' },
         { key: 'deals', label: 'All Deals', href: '../sales/Deals.html' },
         { key: 'leads', label: 'Leads', href: '../sales/Leads.html' },
@@ -84,6 +86,8 @@ export function getNavForRole(role) {
         { key: 'targets', label: 'Targets', href: '../sales/Targets.html' },
         { key: 'cards', label: 'Agent Business Cards', href: '../sales/Cards.html' },
         { key: 'pipeline-settings', label: 'Pipeline Settings', href: '../sales/PipelineSettings.html' },
+        { key: 'services', label: 'Services & Intake', href: '../sales/Services.html' },
+        { key: 'banks', label: 'Banks & Client Types', href: '../sales/Services.html#banks' },
         { key: 'commission-settings', label: 'Commission Settings', href: '../sales/CommissionSettings.html' },
       ]},
       { ...INSIGHTS_SECTION, items: [...INSIGHTS_SECTION.items, { key: 'insights-sources', label: 'Data Sources', href: '../insights/Sources.html' }] },
@@ -123,6 +127,7 @@ export function getNavForRole(role) {
     agent: [
       { title: 'My Workspace', items: [
         { key: 'dashboard', label: 'My Dashboard', href: '../portal/Dashboard.html' },
+        { key: 'applications', label: 'My Client Applications', href: '../sales/Applications.html' },
         { key: 'deals', label: 'My Deals', href: '../portal/MyDeals.html' },
         { key: 'pipeline', label: 'My Pipeline', href: '../sales/Pipeline.html' },
         { key: 'rentals-board', label: 'My Rentals', href: '../rentals/Board.html' },
@@ -145,6 +150,7 @@ export function getNavForRole(role) {
         { key: 'team', label: 'Team Performance', href: '../manager/Team.html' },
         { key: 'top-agents', label: 'Top Agents', href: '../sales/TopAgents.html' },
         { key: 'clients', label: 'Client Database', href: '../sales/Clients.html' },
+        { key: 'applications', label: 'Client Applications', href: '../sales/Applications.html' },
         { key: 'pipeline', label: 'Pipeline Board', href: '../sales/Pipeline.html' },
         { key: 'rentals-board', label: 'Rentals Pipeline', href: '../rentals/Board.html' },
         { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },
@@ -187,8 +193,19 @@ export function getNavForRole(role) {
 
 // Returns ready-to-render nav sections with per-item inline style objects baked in
 // (active state depends on activeKey, which is only known at page-render time).
-export function decorateNav(role, activeKey) {
-  const sections = getNavForRole(role);
+// Mackenzie Bonds: modules an admin switched off in Settings disappear from every menu.
+const MODULE_KEYS = {
+  listings: (k) => k === 'listings',
+  rentals: (k) => /^rental|^rentals|^trust-|^[rt]fin-|doc-templates-rentals/.test(k),
+  inspections: (k) => k === 'inspections',
+  insights: (k) => /^insights/.test(k),
+};
+
+export function decorateNav(role, activeKey, modulesOff = []) {
+  const hidden = (k) => modulesOff.some((m) => MODULE_KEYS[m] && MODULE_KEYS[m](k));
+  const sections = getNavForRole(role)
+    .map((s) => ({ ...s, items: s.items.filter((i) => !hidden(i.key)) }))
+    .filter((s) => s.items.length);
   return sections.map(section => ({
     title: section.title,
     items: section.items.map(item => {

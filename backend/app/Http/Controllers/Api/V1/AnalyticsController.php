@@ -204,7 +204,7 @@ class AnalyticsController extends Controller
 
     private function csv(array $data)
     {
-        $lines = [['Morena Properties analytics', strtoupper($data['range']), now()->toDateString()], []];
+        $lines = [['Mackenzie Bonds analytics', strtoupper($data['range']), now()->toDateString()], []];
         $lines[] = ['KPI', 'Value', 'Change'];
         foreach ($data['kpis'] as $k) {
             $lines[] = [$k['label'], $k['value'], $k['delta']];

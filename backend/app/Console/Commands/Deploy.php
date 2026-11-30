@@ -14,7 +14,7 @@ use Throwable;
  * One-shot deploy/update for hosts without SSH (cPanel): run it from a temporary cron job.
  * Safe to run repeatedly — every step is idempotent.
  *
- *   php artisan morena:deploy --admin-email=you@morenagroup.co.za --admin-name="Your Name"
+ *   php artisan morena:deploy --admin-email=you@mackenziebonds.com --admin-name="Your Name"
  */
 class Deploy extends Command
 {

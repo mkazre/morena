@@ -28,8 +28,13 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
-        abort_unless($request->hasSession(), 400, 'Sign in from the Morena web app (first-party origin required).');
+        abort_unless($request->hasSession(), 400, 'Sign in from the web app (first-party origin required).');
         $user = $this->checkPassword($request, $credentials);
+        if ($user->hasRole('client') && ! $user->email_verified_at) { // Mackenzie client portal: confirm the email first
+            app(\App\Http\Controllers\Portal\ClientAuthController::class)->sendCode($user);
+
+            return ['verify_email' => true, 'email' => $user->email];
+        }
 
         if ($user->two_factor_confirmed_at) {
             $request->session()->put('two_factor', ['user_id' => $user->id, 'remember' => $request->boolean('remember'), 'at' => now()->timestamp]);
@@ -233,6 +238,7 @@ class AuthController extends Controller
             'settings' => [
                 'company_name' => $settings->company_name,
                 'sidebar_logo_width' => $settings->sidebar_logo_width,
+                'modules_off' => $settings->modules_off ?? [], // Mackenzie: modules switched off in Settings
             ] + collect($settings->branding())->only(['system_name', 'version'])->all(),
         ];
     }
@@ -297,6 +303,7 @@ class AuthController extends Controller
             'finance' => '/finance/Dashboard.html',
             'landlord' => '/landlord/Dashboard.html',
             'tenant' => '/tenant/Dashboard.html',
+            'client' => '/client/',
             default => '/portal/Dashboard.html',
         };
     }

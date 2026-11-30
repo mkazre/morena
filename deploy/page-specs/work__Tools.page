@@ -61,7 +61,7 @@ Workspace / Calculators &amp; CMA
     <div class="stack">
       <div class="kpi"><div class="kpi-label">Seller pays</div><div class="kpi-value">{{ grossIncl }}</div><div class="kpi-sub">{{ grossExcl }} + VAT {{ vatAmt }}</div></div>
       <div class="kpi"><div class="kpi-label">Agency share</div><div class="kpi-value">{{ agencyShare }}</div></div>
-      <div class="kpi" style="border-color:#7a1528"><div class="kpi-label">You earn (excl. VAT)</div><div class="kpi-value" style="color:#7a1528">{{ agentShare }}</div><div class="kpi-sub">{{ tierSplit }}</div></div>
+      <div class="kpi" style="border-color:#86660f"><div class="kpi-label">You earn (excl. VAT)</div><div class="kpi-value" style="color:#86660f">{{ agentShare }}</div><div class="kpi-sub">{{ tierSplit }}</div></div>
     </div>
   </div>
 </sc-if>
@@ -82,21 +82,21 @@ Workspace / Calculators &amp; CMA
       <div class="kpi"><div class="kpi-label">Avg. days on market</div><div class="kpi-value">{{ cma.days }}</div></div>
       <div class="kpi"><div class="kpi-label">Asking vs median</div><div class="kpi-value" style="{{ cma.vsStyle }}">{{ cma.vs }}</div><div class="kpi-sub">{{ cma.vsHint }}</div></div>
     </div>
-    <div class="card flush" style="margin-bottom:16px"><div class="card-title" style="padding:16px 20px 0">Sold by Morena</div><div class="tbl-wrap"><table class="tbl">
+    <div class="card flush" style="margin-bottom:16px"><div class="card-title" style="padding:16px 20px 0">Our closed sales</div><div class="tbl-wrap"><table class="tbl">
       <thead><tr><th>Property</th><th>Suburb</th><th>Type</th><th class="num">Beds</th><th class="num">Baths</th><th class="num">Sold for</th><th>Sold on</th></tr></thead>
       <tbody>
-        <sc-if value="{{ noComps }}"><tr><td colspan="7" class="empty">No closed Morena sales match yet.</td></tr></sc-if>
+        <sc-if value="{{ noComps }}"><tr><td colspan="7" class="empty">No closed sales match yet.</td></tr></sc-if>
         <sc-for list="{{ comps }}" as="c"><tr><td class="strong">{{ c.property }}</td><td>{{ c.suburb }}</td><td class="muted">{{ c.type }}</td><td class="num">{{ c.beds }}</td><td class="num">{{ c.baths }}</td><td class="num">{{ c.price }}</td><td class="muted">{{ c.sold }}</td></tr></sc-for>
       </tbody>
     </table></div></div>
     <div class="card flush"><div class="card-title" style="padding:16px 20px 0">Competing active listings</div><div class="tbl-wrap"><table class="tbl">
       <thead><tr><th>Listing</th><th class="num">Beds</th><th class="num">Baths</th><th class="num">Asking</th><th>Listed</th></tr></thead>
       <tbody>
-        <sc-if value="{{ noCompeting }}"><tr><td colspan="5" class="empty">No other active Morena listings in this suburb.</td></tr></sc-if>
+        <sc-if value="{{ noCompeting }}"><tr><td colspan="5" class="empty">No other active listings in this suburb.</td></tr></sc-if>
         <sc-for list="{{ competing }}" as="c"><tr><td class="strong">{{ c.title }}</td><td class="num">{{ c.beds }}</td><td class="num">{{ c.baths }}</td><td class="num">{{ c.price }}</td><td class="muted">{{ c.listed }}</td></tr></sc-for>
       </tbody>
     </table></div></div>
-    <p class="muted small" style="margin-top:12px">Based on Morena Properties' own sales history. Not a formal valuation — for that, use a bank or registered valuer.</p>
+    <p class="muted small" style="margin-top:12px">Based on Mackenzie Bonds' own sales history. Not a formal valuation — for that, use a bank or registered valuer.</p>
   </sc-if>
 </sc-if>
 @@script

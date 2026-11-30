@@ -21,7 +21,7 @@ class PipelineStageController extends Controller
         $data = $this->validated($request);
         $stage = PipelineStage::create([
             'name' => $data['name'],
-            'color_hex' => $data['color_hex'] ?? '#c23552',
+            'color_hex' => $data['color_hex'] ?? '#c9a13b',
             'position' => (PipelineStage::max('position') ?? -1) + 1,
         ]);
         $this->syncDocuments($stage, $data['documents'] ?? []);

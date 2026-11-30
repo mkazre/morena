@@ -23,7 +23,7 @@ class TopAgentsController extends Controller
         $id = Setting::current()->top_agents_stage_id;
 
         return ($id ? PipelineStage::find($id) : null)
-            ?? PipelineStage::where('name', 'like', '%bond approved%')->first()
+            ?? PipelineStage::where('name', 'like', '%bond approved%')->orWhere('name', 'like', '%amount approved%')->first()
             ?? PipelineStage::where('name', 'like', '%offer accepted%')->first()
             ?? PipelineStage::ordered()->get()->last();
     }

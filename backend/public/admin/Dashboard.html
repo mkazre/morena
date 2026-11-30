@@ -12,19 +12,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
   <style>
     body{margin:0}
-    a{color:#7a1528;text-decoration:none}
-    a:hover{color:#561020}
+    a{color:#86660f;text-decoration:none}
+    a:hover{color:#6e520c}
   </style>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
     <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7">
-      <img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Morena CRM" style="width:170px;max-width:100%;height:auto" />
+      <img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Mackenzie Bonds CRM" style="width:170px;max-width:100%;height:auto" />
     </div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
@@ -40,7 +40,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:#86660f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0">
         <div style="font-size:13px;font-weight:600;color:#1c1a19;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ userName }}</div>
         <div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div>
@@ -107,7 +107,7 @@
           <div style="display:flex;flex-direction:column;gap:14px">
             <sc-for list="{{ topAgents }}" as="agent" hint-placeholder-count="5">
               <div style="display:flex;align-items:center;gap:12px">
-                <div style="width:30px;height:30px;border-radius:50%;background:#f1ede9;color:#7a1528;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">{{ agent.initials }}</div>
+                <div style="width:30px;height:30px;border-radius:50%;background:#f1ede9;color:#86660f;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">{{ agent.initials }}</div>
                 <div style="flex:1;min-width:0">
                   <div style="font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ agent.name }}</div>
                   <div style="font-size:12px;color:#6b6660">{{ agent.deals }} deals · R{{ agent.commission }}</div>
@@ -206,7 +206,7 @@ class Component extends DCLogic {
     if (!app || !d) return { ...base, kpis: [], pipelineStages: [], topAgents: [], recentDeals: [], alerts: [], noAlerts: false };
 
     const fmt = (k) => (k.format === 'rand_short' ? app.randShort(k.value) : String(k.value));
-    const dot = (tone) => ({ width: 8, height: 8, borderRadius: '50%', background: { warn: '#c07c1e', brand: '#7a1528', ok: '#2f7d5a', danger: '#b42318' }[tone] || '#6b6660', marginTop: 5, flexShrink: 0 });
+    const dot = (tone) => ({ width: 8, height: 8, borderRadius: '50%', background: { warn: '#c07c1e', brand: '#86660f', ok: '#2f7d5a', danger: '#b42318' }[tone] || '#6b6660', marginTop: 5, flexShrink: 0 });
     return {
       ...base,
       kpis: d.kpis.map((k) => ({ label: k.label, value: fmt(k), delta: k.delta, deltaColor: app.TONE_TEXT[k.tone] })),

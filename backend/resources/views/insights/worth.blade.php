@@ -12,13 +12,13 @@
   <meta property="og:description" content="Instant estimate from recent sales near you — free, no obligation.">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --brand:#7a1528; --ink:#1c1a19; --muted:#6b6660; --line:#ece5e0; --soft:#f8f4f1; }
-    * { box-sizing:border-box; } body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; color:var(--ink); background:linear-gradient(160deg,#1c1a19,#3a1018 50%,#7a1528); min-height:100vh; padding:24px 16px; }
+    :root { --brand:#86660f; --ink:#1c1a19; --muted:#6b6660; --line:#ece5e0; --soft:#f8f4f1; }
+    * { box-sizing:border-box; } body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; color:var(--ink); background:linear-gradient(160deg,#1c1a19,#3a2d08 50%,#86660f); min-height:100vh; padding:24px 16px; }
     .box { max-width:520px; margin:0 auto; background:#fff; border-radius:22px; padding:26px; box-shadow:0 30px 60px rgba(0,0,0,.25); }
     img.logo { height:34px; } h1 { font-size:26px; margin:16px 0 6px; letter-spacing:-.02em; } .lede { color:var(--muted); font-size:14px; margin:0 0 18px; line-height:1.55; }
     label { display:block; font-size:12px; font-weight:700; color:var(--muted); margin:12px 0 5px; }
     input, select { width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:12px; font:inherit; font-size:15px; background:#fff; }
-    input:focus, select:focus { outline:2px solid rgba(122,21,40,.25); border-color:var(--brand); }
+    input:focus, select:focus { outline:2px solid rgba(134, 102, 15,.25); border-color:var(--brand); }
     .two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .chips { display:flex; flex-wrap:wrap; gap:8px; } .chips label { margin:0; padding:9px 13px; border-radius:999px; border:1px solid var(--line); font-size:13px; color:var(--ink); cursor:pointer; font-weight:600; }
     .chips input { display:none; } .chips input:checked + span { color:#fff; } .chips label:has(input:checked) { background:var(--brand); border-color:var(--brand); color:#fff; }

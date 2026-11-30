@@ -17,6 +17,7 @@ class User extends Authenticatable
 
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
+    use \App\Models\Concerns\PortalClient; // Mackenzie Bonds: client portal accounts
 
     /** Spatie role name => nav-config.js role key / display label. */
     public const ROLE_NAV_KEYS = [
@@ -27,6 +28,7 @@ class User extends Authenticatable
         'agent' => 'agent',
         'landlord' => 'landlord',
         'tenant' => 'tenant',
+        'client' => 'client',
     ];
 
     protected $fillable = [

@@ -77,7 +77,7 @@ class AppointmentController extends Controller
         $user = User::where('calendar_token', $token)->where('status', 'active')->firstOrFail();
         $esc = fn ($s) => str_replace(["\\", ';', ',', "\n"], ['\\\\', '\;', '\,', '\n'], (string) $s);
         $fmt = fn (Carbon $d) => $d->copy()->utc()->format('Ymd\THis\Z');
-        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Morena Properties//CRM//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Morena — '.$esc($user->name)];
+        $lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mackenzie Bonds//CRM//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Mackenzie Bonds — '.$esc($user->name)];
         foreach (Appointment::where('user_id', $user->id)->where('starts_at', '>=', now()->subMonths(2))->where('status', '!=', 'cancelled')->get() as $a) {
             $lines = array_merge($lines, ['BEGIN:VEVENT', 'UID:appt-'.$a->id.'@morena-crm', 'DTSTAMP:'.$fmt($a->updated_at), 'DTSTART:'.$fmt($a->starts_at),
                 'DTEND:'.$fmt($a->ends_at), 'SUMMARY:'.$esc(ucfirst($a->type).': '.$a->title), 'LOCATION:'.$esc($a->location),

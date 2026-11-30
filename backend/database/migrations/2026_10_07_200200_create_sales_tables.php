@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->unsignedSmallInteger('position');
-            $table->string('color_hex', 7)->default('#c23552');
+            $table->string('color_hex', 7)->default('#c9a13b');
             $table->boolean('is_default_seed')->default(false);
             $table->timestamps();
         });

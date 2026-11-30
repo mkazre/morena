@@ -155,11 +155,11 @@ class AgentCardTest extends TestCase
         $admin = $this->makeUser('admin');
         $this->actingAs($admin);
         $this->putJson('/api/v1/cards/'.$b->id, ['published' => true, 'headline' => 'Set by admin'])->assertOk()->assertJsonPath('card.headline', 'Set by admin');
-        $this->putJson('/api/v1/cards-company', ['company_website' => 'morenaproperties.co.za', 'company_phone' => '011 000 0000'])
-            ->assertOk()->assertJsonPath('company_website', 'https://morenaproperties.co.za');
+        $this->putJson('/api/v1/cards-company', ['company_website' => 'mackenziebonds.com', 'company_phone' => '011 000 0000'])
+            ->assertOk()->assertJsonPath('company_website', 'https://mackenziebonds.com');
         $list = $this->getJson('/api/v1/cards')->assertOk()->json('cards');
         $this->assertCount(1, $list, 'terminated staff are left out');
         $this->app['auth']->forgetGuards();
-        $this->get('/card/jane-sandton')->assertOk()->assertSee('morenaproperties.co.za');
+        $this->get('/card/jane-sandton')->assertOk()->assertSee('mackenziebonds.com');
     }
 }

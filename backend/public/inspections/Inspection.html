@@ -12,15 +12,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <style>body{margin:0} a{color:#86660f;text-decoration:none} a:hover{color:#6e520c}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Morena CRM" style="width:170px;max-width:100%;height:auto" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Mackenzie Bonds CRM" style="width:170px;max-width:100%;height:auto" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +32,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:#86660f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#1c1a19;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -82,7 +82,7 @@
     <div class="card"><div class="card-title">Rooms in this property <span class="muted small" style="font-weight:500">Rename to match the property (e.g. “Main bedroom”, “En-suite”).</span></div>
       <sc-for list="{{ roomList }}" as="rm">
         <div class="list-row">
-          <span class="i i-home" style="color:#c23552"></span>
+          <span class="i i-home" style="color:#c9a13b"></span>
           <input class="inp" value="{{ rm.name }}" onChange="{{ rm.onRename }}" style="max-width:320px" />
           <span class="muted small grow">{{ rm.typeLabel }} · {{ rm.count }} items</span>
           <sc-if value="{{ rm.canRemove }}"><button class="btn btn-sm btn-danger" onClick="{{ rm.onRemove }}"><span class="i i-trash"></span></button></sc-if>
@@ -182,7 +182,7 @@
         <div class="card"><div class="card-title">Deposit summary</div>
           <sc-if value="{{ noWorse }}"><div class="muted">Nothing is in a worse condition than at move-in.</div></sc-if>
           <sc-for list="{{ worse }}" as="w"><div class="list-row"><div class="grow"><div class="strong small">{{ w.room }} — {{ w.item }}</div><div class="muted small">{{ w.change }}{{ w.notes }}</div></div><span class="num strong">{{ w.cost }}</span></div></sc-for>
-          <sc-if value="{{ hasWorse }}"><div class="list-row"><div class="grow strong">Estimated repairs</div><span class="num strong" style="color:#7a1528">{{ worseTotal }}</span></div></sc-if>
+          <sc-if value="{{ hasWorse }}"><div class="list-row"><div class="grow strong">Estimated repairs</div><span class="num strong" style="color:#86660f">{{ worseTotal }}</span></div></sc-if>
         </div>
       </sc-if>
     </div>
@@ -197,7 +197,7 @@
 <sc-if value="{{ isReport }}">
   <div class="sheet insp-report" style="max-width:980px">
     <div class="sheet-head">
-      <div><img src="../assets/logo.png" alt="Morena Properties" style="height:52px" /><div class="muted small" style="margin-top:6px">Addendum Annexure A</div></div>
+      <div><img src="../assets/logo.png" alt="Mackenzie Bonds" style="height:52px" /><div class="muted small" style="margin-top:6px">Addendum Annexure A</div></div>
       <div style="text-align:right"><h2 style="font-size:19px">PROPERTY CONDITION REPORT</h2><div class="muted">{{ r.reference }} · {{ r.typeLabel }} inspection</div><div><span class="{{ r.statusCls }}">{{ r.statusLabel }}</span></div></div>
     </div>
     <table class="tbl insp-kv"><tbody>
@@ -449,7 +449,7 @@ class Component extends DCLogic {
     const vals = {
       ...base, loading: false, isForm: s.mode === 'form', isReport: s.mode === 'report', canEdit, canReopen: x.can_reopen, canEditNow: canEdit,
       title: x.reference + ' · ' + (x.type === 'incoming' ? 'Incoming' : 'Outgoing') + ' inspection', subtitle: (s.f.property_address || 'No address yet') + (x.agent ? ' · ' + x.agent : ''),
-      saveState: s.uploads ? s.saveState : s.saveState, progressLabel: progress.d + ' of ' + progress.t + ' items rated', progressBar: { width: progress.p + '%', background: progress.p === 100 ? '#2f7d5a' : '#7a1528' },
+      saveState: s.uploads ? s.saveState : s.saveState, progressLabel: progress.d + ' of ' + progress.t + ' items rated', progressBar: { width: progress.p + '%', background: progress.p === 100 ? '#2f7d5a' : '#86660f' },
       steps: steps.map((st, i) => ({ n: i + 1, label: st.label + (st.key.startsWith('room:') ? roomStatus(s.rooms.find((r) => 'room:' + r.key === st.key)) : ''), cls: 'insp-step' + (i === s.step ? ' on' : ''), onClick: () => this.go(i) })),
       isDetails: cur.key === 'details', isRooms: cur.key === 'rooms', isRoom: !!room, isKeys: cur.key === 'keys', isComments: cur.key === 'comments', isSign: cur.key === 'sign', isReview: cur.key === 'review',
       atStart: s.step === 0, atEnd: s.step === steps.length - 1, nextLabel: s.step === steps.length - 2 ? 'Review' : 'Next', onPrev: this.onPrev, onNext: this.onNext,

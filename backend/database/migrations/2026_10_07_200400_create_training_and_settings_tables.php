@@ -57,7 +57,7 @@ return new class extends Migration
         // Singleton row (id = 1) — organisation-wide settings for admin/Settings.
         Schema::create('settings', function (Blueprint $table) {
             $table->id();
-            $table->string('company_name')->default('Morena Properties');
+            $table->string('company_name')->default('Mackenzie Bonds');
             $table->string('vat_number')->nullable();
             $table->unsignedSmallInteger('sidebar_logo_width')->default(170);
             $table->boolean('payprop_connected')->default(false);

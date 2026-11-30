@@ -96,7 +96,7 @@ class Component extends DCLogic {
     const e = x.employee || {};
     const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const common = {
-      company: (x.company || {}).company_name || 'Morena Properties', vat: (x.company || {}).vat_number || '',
+      company: (x.company || {}).company_name || 'Mackenzie Bonds', vat: (x.company || {}).vat_number || '',
       name: e.name, role: e.role || '', branch: e.branch ? ' · ' + e.branch : '', employment: e.employment || '',
       taxNo: e.tax_number || '—', idNo: e.id_number || '—', bank: [e.bank, e.account].filter(Boolean).join(' ') || '', workings: this.workings(x),
     };

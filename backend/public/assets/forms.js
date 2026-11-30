@@ -193,7 +193,7 @@ function dialog(title, build, actions) {
       b.type = 'button';
       b.textContent = a.label;
       b.style.cssText = a.primary
-        ? 'padding:10px 18px;border:none;border-radius:10px;background:#7a1528;color:#fff;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer'
+        ? 'padding:10px 18px;border:none;border-radius:10px;background:#86660f;color:#fff;font-weight:700;font-size:13.5px;font-family:inherit;cursor:pointer'
         : 'padding:10px 18px;border:1px solid #e8e3e0;border-radius:10px;background:#fff;color:#1c1a19;font-weight:600;font-size:13.5px;font-family:inherit;cursor:pointer';
       b.onclick = async () => {
         b.disabled = true;
@@ -241,7 +241,7 @@ export async function linkAction(link) {
         const a = document.createElement('a');
         a.href = i.download_url;
         a.textContent = 'Open';
-        a.style.cssText = 'font-weight:600;font-size:12.5px;color:#7a1528;text-decoration:none';
+        a.style.cssText = 'font-weight:600;font-size:12.5px;color:#86660f;text-decoration:none';
         r.appendChild(a);
       } else {
         const m = document.createElement('span');

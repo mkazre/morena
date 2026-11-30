@@ -15,7 +15,7 @@ class Totp
         return self::base32(random_bytes($bytes));
     }
 
-    public static function uri(string $secret, string $account, string $issuer = 'Morena CRM'): string
+    public static function uri(string $secret, string $account, string $issuer = 'Mackenzie Bonds CRM'): string
     {
         return 'otpauth://totp/'.rawurlencode($issuer.':'.$account).'?secret='.$secret.'&issuer='.rawurlencode($issuer).'&algorithm=SHA1&digits=6&period=30';
     }

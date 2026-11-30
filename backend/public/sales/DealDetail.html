@@ -12,15 +12,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/ui.css">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#7a1528">
+  <meta name="theme-color" content="#86660f">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" href="/assets/icons/icon-192.png">
-  <style>body{margin:0} a{color:#7a1528;text-decoration:none} a:hover{color:#561020}</style>
+  <style>body{margin:0} a{color:#86660f;text-decoration:none} a:hover{color:#6e520c}</style>
   <script src="../assets/logo-scale.js"></script>
 </helmet>
 <div style="display:flex;min-height:100vh;font-family:'Plus Jakarta Sans',sans-serif;background:#faf8f6;color:#1c1a19">
   <aside style="width:240px;flex-shrink:0;background:#ffffff;border-right:1px solid #ece6e2;display:flex;flex-direction:column;position:sticky;top:0;height:100vh">
-    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Morena CRM" style="width:170px;max-width:100%;height:auto" /></div>
+    <div style="padding:22px 20px 18px;border-bottom:1px solid #f0ebe7"><img id="sidebarLogo" src="../assets/logo.png?v=2" alt="Mackenzie Bonds CRM" style="width:170px;max-width:100%;height:auto" /></div>
     <nav style="flex:1;padding:16px 12px;overflow-y:auto">
       <sc-for list="{{ navSections }}" as="section" hint-placeholder-count="5">
         <div style="margin-bottom:18px">
@@ -32,7 +32,7 @@
       </sc-for>
     </nav>
     <div style="padding:14px 20px 20px;border-top:1px solid #f0ebe7;display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:50%;background:#7a1528;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
+      <div style="width:34px;height:34px;border-radius:50%;background:#86660f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0">{{ userInitials }}</div>
       <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:#1c1a19;white-space:nowrap">{{ userName }}</div><div style="font-size:11px;color:#8a817c">{{ roleLabel }} · <a href="#" onClick="{{ onSignOut }}" style="color:var(--maroon);text-decoration:underline">Sign out</a></div></div>
     </div>
   </aside>
@@ -42,7 +42,7 @@
       <div style="display:flex;gap:10px">
         <sc-if value="{{ isAdmin }}"><button onClick="{{ onDeleteDeal }}" style="padding:9px 16px;border:1px solid #e8e3e0;border-radius:8px;background:#fff;color:#b42318;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">Delete</button></sc-if>
         <button onClick="{{ onEdit }}" style="padding:9px 16px;border:1px solid #e8e3e0;border-radius:8px;background:#fff;color:#1c1a19;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer">Edit deal</button>
-        <sc-if value="{{ canAdvance }}"><button onClick="{{ onAdvance }}" style="padding:9px 16px;border:none;border-radius:8px;background:#7a1528;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">Advance stage →</button></sc-if>
+        <sc-if value="{{ canAdvance }}"><button onClick="{{ onAdvance }}" style="padding:9px 16px;border:none;border-radius:8px;background:#86660f;color:#fff;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer">Advance stage →</button></sc-if>
       </div>
     </header>
     <main style="flex:1;padding:28px 32px">
@@ -52,7 +52,7 @@
           <div style="font-size:13.5px;color:#6b6660">{{ subtitle }}</div>
         </div>
         <div style="text-align:right">
-          <div style="font-size:26px;font-weight:700;color:#7a1528">R{{ value }}</div>
+          <div style="font-size:26px;font-weight:700;color:#86660f">R{{ value }}</div>
           <div style="font-size:12.5px;color:#6b6660">{{ closeLabel }}</div>
         </div>
       </div>
@@ -86,7 +86,7 @@
           <div style="display:flex;flex-direction:column;gap:12px">
             <sc-for list="{{ activity }}" as="log" hint-placeholder-count="4">
               <div style="display:flex;gap:10px;font-size:13px">
-                <div style="width:6px;height:6px;border-radius:50%;background:#7a1528;margin-top:6px;flex-shrink:0"></div>
+                <div style="width:6px;height:6px;border-radius:50%;background:#86660f;margin-top:6px;flex-shrink:0"></div>
                 <div><span style="font-weight:600">{{ log.text }}</span><div style="font-size:11.5px;color:#6b6660;margin-top:2px">{{ log.when }}</div></div>
               </div>
             </sc-for>
@@ -100,7 +100,7 @@
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Sale price</span><span style="font-weight:600">R{{ c.sale }}</span></div>
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Your role</span><span style="font-weight:600">{{ c.role }}</span></div>
               <div style="height:1px;background:#f1ede9;margin:6px 0"></div>
-              <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="color:#6b6660">Your commission{{ c.splitNote }}</span><span style="font-weight:700;font-size:18px;color:#7a1528">R{{ c.agentShare }}</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="color:#6b6660">Your commission{{ c.splitNote }}</span><span style="font-weight:700;font-size:18px;color:#86660f">R{{ c.agentShare }}</span></div>
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Paid to you so far</span><span style="font-weight:600;color:#2f7d5a">R{{ c.paid }}</span></div>
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Still due to you</span><span style="font-weight:700">R{{ c.outstanding }}</span></div>
               <div class="muted small" style="margin-top:4px">Paid once the transfer registers (advances may be paid earlier). Before tax.</div>
@@ -110,7 +110,7 @@
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Commission ({{ c.rate }}%) <a href="#" onClick="{{ onEditRate }}" style="font-size:12px;font-weight:600">Change</a></span><span style="font-weight:600">R{{ c.amount }}</span></div>
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">VAT ({{ c.vatRate }}%)</span><span style="font-weight:600">R{{ c.vat }}</span></div>
               <div style="height:1px;background:#f1ede9;margin:6px 0"></div>
-              <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Agent split ({{ c.tierLabel }})</span><span style="font-weight:700;color:#7a1528">R{{ c.agentShare }}</span></div>
+              <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Agent split ({{ c.tierLabel }})</span><span style="font-weight:700;color:#86660f">R{{ c.agentShare }}</span></div>
               <div style="display:flex;justify-content:space-between"><span style="color:#6b6660">Agency share ({{ c.agencyPct }}%)</span><span style="font-weight:600">R{{ c.agencyShare }}</span></div>
               <sc-if value="{{ c.hasPaid }}">
                 <div style="height:1px;background:#f1ede9;margin:6px 0"></div>
@@ -149,7 +149,7 @@
               <div style="font-size:13px;font-weight:700;margin-bottom:8px">All files on this deal <span class="muted small" style="font-weight:500">{{ fileCount }}</span></div>
               <sc-if value="{{ noFiles }}"><div class="muted small">Nothing uploaded yet. Use + Upload, or send the client an upload link.</div></sc-if>
               <sc-for list="{{ files }}" as="f">
-                <div class="list-row" style="padding:6px 0"><span class="i i-documents" style="color:#7a1528"></span><div class="grow"><div class="small strong">{{ f.name }}</div><div class="muted small">{{ f.meta }}</div></div><a class="link small" href="{{ f.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ f.download }}">Download</a><a class="link small" href="#" onClick="{{ f.onReplace }}">Replace</a></div>
+                <div class="list-row" style="padding:6px 0"><span class="i i-documents" style="color:#86660f"></span><div class="grow"><div class="small strong">{{ f.name }}</div><div class="muted small">{{ f.meta }}</div></div><a class="link small" href="{{ f.view }}" target="_blank" rel="noopener">View</a><a class="link small" href="{{ f.download }}">Download</a><a class="link small" href="#" onClick="{{ f.onReplace }}">Replace</a></div>
               </sc-for>
             </div>
           </div>
@@ -168,7 +168,7 @@
           <div class="card-title">Client communication <span class="muted small" style="font-weight:500">Emails sent from the system on this deal</span></div>
           <sc-if value="{{ noEmails }}"><div class="empty">No emails yet. Use Message below — everything sent is kept here with the deal.</div></sc-if>
           <sc-for list="{{ emails }}" as="em">
-            <div class="list-row" style="align-items:flex-start"><span class="i i-mail" style="margin-top:3px;color:#7a1528"></span><div class="grow"><div style="font-size:13px;font-weight:600">{{ em.subject }}</div><div class="muted small">To {{ em.to }} · {{ em.by }} · {{ em.at }}</div><sc-if value="{{ em.hasBody }}"><div class="small" style="white-space:pre-wrap;margin-top:4px;color:#3f3b38">{{ em.body }}</div></sc-if></div><span class="{{ em.cls }}">{{ em.status }}</span></div>
+            <div class="list-row" style="align-items:flex-start"><span class="i i-mail" style="margin-top:3px;color:#86660f"></span><div class="grow"><div style="font-size:13px;font-weight:600">{{ em.subject }}</div><div class="muted small">To {{ em.to }} · {{ em.by }} · {{ em.at }}</div><sc-if value="{{ em.hasBody }}"><div class="small" style="white-space:pre-wrap;margin-top:4px;color:#3f3b38">{{ em.body }}</div></sc-if></div><span class="{{ em.cls }}">{{ em.status }}</span></div>
           </sc-for>
         </div>
       </div>
@@ -352,7 +352,7 @@ class Component extends DCLogic {
     const circle = (done, active) => ({
       width: 30, height: 30, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
       fontSize: 13, fontWeight: 700, color: done || active ? '#fff' : '#6b6660',
-      background: active ? '#7a1528' : done ? '#c23552' : '#f1ede9',
+      background: active ? '#86660f' : done ? '#c9a13b' : '#f1ede9',
     });
     const docBadge = (ok) => ({ fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: ok ? '#eaf3ee' : '#fbf3e3', color: ok ? '#2f7d5a' : '#c07c1e' });
     const l = x.listing;

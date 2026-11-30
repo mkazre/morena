@@ -342,7 +342,7 @@ export async function exportPage(format, session) {
   const title = pageTitle();
   const s = (session && session.settings) || {};
   const rows = sets.reduce((n, d) => n + d.rows.length, 0);
-  const meta = `${s.company_name || 'Morena Properties'} · exported ${new Date().toLocaleString('en-ZA', { dateStyle: 'medium', timeStyle: 'short' })} · ${rows} row${rows === 1 ? '' : 's'}`;
+  const meta = `${s.company_name || 'Mackenzie Bonds'} · exported ${new Date().toLocaleString('en-ZA', { dateStyle: 'medium', timeStyle: 'short' })} · ${rows} row${rows === 1 ? '' : 's'}`;
   if (format === 'csv') toCsv(sets, title);
   else if (format === 'xlsx') toXlsx(sets, title, meta);
   else await toPdf(sets, { title, meta, company: s.company_name, system: s.system_name, images: typeof window.__morenaExportImages === 'function' ? window.__morenaExportImages() : [] });

@@ -21,7 +21,7 @@ Finance / Settings
         <div class="field"><label>Number prefix</label><input class="inp" name="invoice_prefix" value="{{ f.invoice_prefix }}" onChange="{{ onField }}" /></div>
         <div class="field"><label>Payment terms (days)</label><input class="inp" type="number" name="invoice_due_days" value="{{ f.invoice_due_days }}" onChange="{{ onField }}" /></div>
       </div>
-      <div class="field"><label>Invoice footer (banking details, terms)</label><textarea class="txt" rows="4" name="invoice_footer" value="{{ f.invoice_footer }}" onChange="{{ onField }}" placeholder="Bank: FNB · Account: Morena Properties · Acc no: … · Branch: 250655 · Use the invoice number as reference"></textarea></div>
+      <div class="field"><label>Invoice footer (banking details, terms)</label><textarea class="txt" rows="4" name="invoice_footer" value="{{ f.invoice_footer }}" onChange="{{ onField }}" placeholder="Bank: FNB · Account: Mackenzie Bonds · Acc no: … · Branch: 250655 · Use the invoice number as reference"></textarea></div>
     </div>
   </div>
   <div class="card">

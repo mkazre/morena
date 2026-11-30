@@ -12,13 +12,13 @@ class Setting extends Model
 
     protected function casts(): array
     {
-        return ['payprop_connected' => 'boolean', 'whatsapp_connected' => 'boolean', 'login_gradient' => 'array', 'client_messages' => 'array'];
+        return ['payprop_connected' => 'boolean', 'whatsapp_connected' => 'boolean', 'login_gradient' => 'array', 'client_messages' => 'array', 'modules_off' => 'array'];
     }
 
     /** The sign-in panel design used when nothing has been customised (the original charcoal → maroon). */
     public const DEFAULT_GRADIENT = ['type' => 'linear', 'angle' => 160, 'stops' => [
         ['color' => '#1c1a19', 'opacity' => 100, 'position' => 0],
-        ['color' => '#3a1420', 'opacity' => 100, 'position' => 70],
+        ['color' => '#3a2d08', 'opacity' => 100, 'position' => 70],
     ]];
 
     /** Public branding: footer, sign-in page and email header. Safe to expose without signing in. */
@@ -26,7 +26,7 @@ class Setting extends Model
     {
         return [
             'company_name' => $this->company_name,
-            'system_name' => $this->system_name ?: 'Morena CRM',
+            'system_name' => $this->system_name ?: 'Mackenzie Bonds CRM',
             'version' => self::version(),
             'login' => [
                 'gradient' => $this->login_gradient ?: self::DEFAULT_GRADIENT,

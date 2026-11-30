@@ -8,7 +8,7 @@ use App\Models\DocumentFolder;
 use Illuminate\Database\Seeder;
 
 /**
- * Records hub folder tree (Morena's SharePoint structure). Idempotent: creates missing folders only, never
+ * Records hub folder tree (Company sharePoint structure). Idempotent: creates missing folders only, never
  * renames or deletes, then files any unfiled documents by category. Permissions per the brief:
  * Finance for directors (admin + finance), HR for management (admin + hr + branch managers).
  */
@@ -48,7 +48,7 @@ class RecordsFolderSeeder extends Seeder
             'Management Reports' => [null, false, 'Commission Invoices'],
         ]],
         'Corporate' => [self::ALL_STAFF, true, null, [
-            'Morena Group Branding' => [null, true, null], 'Policies & Procedures' => [null, true, null],
+            'Mackenzie Bonds Branding' => [null, true, null], 'Policies & Procedures' => [null, true, null],
             'Board Resolutions' => [['admin'], false, null], 'Strategic Plans' => [['admin'], false, null],
         ]],
         'Training & Resources' => [self::ALL_STAFF, true, null, [

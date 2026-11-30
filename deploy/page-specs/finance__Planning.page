@@ -153,7 +153,7 @@ class Component extends DCLogic {
         const p = r.percent;
         bvaList.push({ rowCls: 'indent', name: r.code + ' · ' + r.name, budget: A(r.budget), actual: A(r.actual), variance: (r.variance > 0 ? '+' : '') + A(r.variance),
           varCls: 'num ' + (r.budget ? (good ? 'strong' : 'neg strong') : 'muted'), hasPct: p != null, pct: p + '%',
-          bar: { width: Math.min(100, p || 0) + '%', background: type === 'expense' ? (p > 100 ? '#b42318' : p > 90 ? '#c07c1e' : '#2f7d5a') : (p >= 100 ? '#2f7d5a' : '#7a1528') },
+          bar: { width: Math.min(100, p || 0) + '%', background: type === 'expense' ? (p > 100 ? '#b42318' : p > 90 ? '#c07c1e' : '#2f7d5a') : (p >= 100 ? '#2f7d5a' : '#86660f') },
           full: A(r.full_year_budget) });
       }
     }

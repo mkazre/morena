@@ -30,7 +30,7 @@ class BrandingController extends Controller
             'login_gradient.stops.*.color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'login_gradient.stops.*.opacity' => ['required', 'integer', 'between:0,100'],
             'login_gradient.stops.*.position' => ['nullable', 'integer', 'between:0,100'],
-        ], ['login_gradient.stops.*.color.regex' => 'Colours must look like #7a1528.']);
+        ], ['login_gradient.stops.*.color.regex' => 'Colours must look like #86660f.']);
         if (array_key_exists('login_gradient', $data) && $data['login_gradient']) {
             $g = $data['login_gradient'];
             $data['login_gradient'] = [

@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Sanctum's cookie/session auth (SPA mode) rather than bearer tokens.
         $middleware->statefulApi();
         $middleware->appendToGroup('api', \App\Http\Middleware\UseBook::class);
+        $middleware->appendToGroup('api', \App\Http\Middleware\PortalClientsOnly::class); // Mackenzie: client accounts stay in the portal API
         // Choose the set of books before records in the URL are looked up (otherwise {payment}, {journal}… are always
         // searched for in the sales books), but only once the user is signed in.
         $middleware->prependToPriorityList(\Illuminate\Routing\Middleware\SubstituteBindings::class, \App\Http\Middleware\UseBook::class);

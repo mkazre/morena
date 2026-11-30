@@ -209,7 +209,7 @@ class FeaturesTest extends TestCase
 
         $this->putJson('/api/v1/settings', ['company_name' => 'Morena Group'])->assertOk();
         $log = AuditLog::where('subject_type', \App\Models\Setting::class)->latest('id')->first();
-        $this->assertSame(['Morena Properties', 'Morena Group'], $log->changes['company_name']);
+        $this->assertSame(['Mackenzie Bonds', 'Morena Group'], $log->changes['company_name']);
         $this->getJson('/api/v1/audit')->assertOk()->assertJsonFragment(['event' => 'updated']);
     }
 

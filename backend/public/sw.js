@@ -1,4 +1,4 @@
-// Morena CRM service worker: makes the portal installable and quick to open on phones.
+// Mackenzie Bonds CRM service worker: makes the portal installable and quick to open on phones.
 // Static files (pages, scripts, styles, icons) are served from cache and refreshed in the background.
 // The API (/api, /sanctum) and file downloads are NEVER cached — client data stays on the server (POPIA).
 const VERSION = 'morena-v2';
