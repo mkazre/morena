@@ -123,7 +123,7 @@
   body.mnav-open::after { content: ''; position: fixed; inset: 0; background: rgba(28,26,25,.45); z-index: 940; }
   .mnav-btn { display: flex; position: fixed; top: 12px; left: 12px; z-index: 960; width: 40px; height: 40px; border-radius: 10px; border: 1px solid #e8e3e0;
     background: #fff; color: #1c1a19; align-items: center; justify-content: center; font-size: 19px; cursor: pointer; box-shadow: 0 2px 8px rgba(28,26,25,.08); }
-  body.mnav-open .mnav-btn { left: 216px; background: var(--maroon); color: #fff; border-color: var(--maroon); }
+  body.mnav-open .mnav-btn { left: 216px; background: #1c1a19; color: #fff; border-color: #1c1a19; }
 
   /* Header: room for the menu button, wrap actions */
   header[style] { padding: 10px 14px 10px 64px !important; height: auto !important; min-height: 64px; flex-wrap: wrap; gap: 8px; }
@@ -320,12 +320,6 @@ header.mx-hdr > :first-child { margin-right: auto; }
   .insp-item-extra .inp { flex-basis: 100%; }
   .insp-thumb { width: 76px; height: 60px; }
 }
-
-/* ============================================================================================
-   White sidebar: the logo shows in its own colours; links and icons take the brand colour.
-   ============================================================================================ */
-aside[style] nav a:hover { background: color-mix(in srgb, var(--maroon) 7%, #fff) !important; color: var(--maroon) !important; }
-aside[style] nav { scrollbar-width: thin; scrollbar-color: #e2dbd6 transparent; }
 
 /* In-page file viewer (records hub) */
 .fv { border: 1px solid #e8e3e0; border-radius: 10px; background: #f4f1ee; margin: 0 0 14px; overflow: hidden; scroll-margin-top: 16px; }

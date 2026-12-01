@@ -115,8 +115,7 @@
   .hero::before { content: ''; position: absolute; width: 420px; height: 420px; right: -160px; top: -200px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.16), transparent 65%); }
   .hero::after { content: ''; position: absolute; inset: auto -10% -1px -10%; height: 60px; background: var(--bg); border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
   .topbar { position: relative; display: flex; align-items: center; justify-content: space-between; z-index: 2; }
-  /* On a dark header the logo sits on its own white tile, so it keeps its colours. */
-  .topbar img { height: 34px; width: auto; display: block; {{ $t['logoInvert'] ? 'height: 28px; background: #fff; padding: 7px 12px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.18);' : '' }} }
+  .topbar img { height: 34px; width: auto; {{ $t['logoInvert'] ? 'filter: brightness(0) invert(1);' : '' }} }
   .round { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: {{ $t['logoInvert'] ? 'rgba(255,255,255,.14)' : 'rgba(0,0,0,.06)' }}; backdrop-filter: blur(8px); transition: transform .15s, background .15s; }
   .round:hover { transform: scale(1.06); }
   .who { position: relative; z-index: 2; text-align: center; margin-top: 18px; }
@@ -243,7 +242,7 @@
   .qrbox .qr svg { width: 100%; height: 100%; display: block; }
 
   footer { text-align: center; padding: 26px 20px 10px; color: var(--muted); font-size: 12.5px; }
-  footer img { height: 26px; margin-bottom: 8px; {{ $dark ? 'background: #fff; padding: 6px 10px; border-radius: 10px;' : 'opacity: .9;' }} }
+  footer img { height: 26px; opacity: .9; margin-bottom: 8px; {{ $dark ? 'filter: brightness(0) invert(1);' : '' }} }
   footer a { color: var(--accent); font-weight: 700; }
 
   /* dock */

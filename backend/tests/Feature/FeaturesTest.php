@@ -220,7 +220,7 @@ class FeaturesTest extends TestCase
         foreach ([1_500_000, 1_800_000, 2_100_000] as $i => $price) {
             $l = \App\Models\Listing::create(['title' => "$i Oak Rd", 'suburb' => 'Fourways', 'price' => $price, 'beds' => 3, 'agent_id' => $agent->id, 'status' => 'sold', 'listed_at' => now()->subDays(60)]);
             Deal::create(['property_title' => $l->title, 'listing_id' => $l->id, 'sale_value' => $price, 'pipeline_stage_id' => $stage, 'selling_agent_id' => $agent->id,
-                'status' => 'closed', 'closed_at' => now()->subDays(5)]);
+                'status' => 'closed', 'closed_at' => now()->subMinutes(5)]);
         }
         $this->actingAs($agent->user);
         $cma = $this->getJson('/api/v1/cma?suburb=Fourways&beds=3&asking_price=2000000')->assertOk()->json();
