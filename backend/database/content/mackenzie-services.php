@@ -205,9 +205,9 @@ return [
             ]),
         ],
         [
-            'name' => 'First-home subsidy (FLISP)', 'slug' => 'flisp', 'icon' => 'shield', 'turnaround' => 'We guide you step by step', 'client_types' => ['individual', 'couple'],
+            'name' => 'First Home Finance', 'slug' => 'flisp', 'icon' => 'shield', 'turnaround' => 'We guide you step by step', 'client_types' => ['individual', 'couple'],
             'summary' => 'Earn between R3 501 and R22 000 a month? Government may help with your deposit.',
-            'description' => 'The First Home Finance subsidy (FLISP) helps first-time buyers with a once-off amount towards the deposit. We check whether you qualify and apply for it together with your bond.',
+            'description' => 'The First Home Finance subsidy helps first-time buyers with a once-off amount towards the deposit. We check whether you qualify and apply for it together with your bond.',
             'fields' => array_merge(array_slice($applicant, 0, 7), [
                 ['household_income', 'Gross household income a month', 'money', null, true, ['section' => 'Qualifying', 'width' => 'half', 'help' => 'Combined income of you and your spouse/partner.']],
                 ['owned_before', 'Have you or your spouse owned property before?', 'yesno', $yes, true, ['section' => 'Qualifying', 'width' => 'half']],
