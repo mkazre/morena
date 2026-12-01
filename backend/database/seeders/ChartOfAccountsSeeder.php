@@ -37,6 +37,7 @@ class ChartOfAccountsSeeder extends Seeder
         ['2310', 'UIF Payable', 'liability', 'current_liability', 'uif_payable'],
         ['2320', 'SDL Payable', 'liability', 'current_liability', 'sdl_payable'],
         ['2330', 'Net Salaries Payable', 'liability', 'current_liability', 'salaries_payable'],
+        ['2340', 'Provident Fund Payable', 'liability', 'current_liability', null],
         ['2400', 'Accrued Expenses', 'liability', 'current_liability', null],
         ['2500', 'Credit Card', 'liability', 'current_liability', null],
         ['2700', 'Long-term Loan', 'liability', 'long_term_liability', null],
@@ -61,13 +62,17 @@ class ChartOfAccountsSeeder extends Seeder
         ['6010', 'Bank Charges', 'expense', 'operating_expense', 'bank_charges'],
         ['6020', 'Salaries & Wages', 'expense', 'operating_expense', 'salaries'],
         ['6025', 'Employer UIF & SDL', 'expense', 'operating_expense', 'employer_contributions'],
+        ['6027', 'Provident Fund Contributions', 'expense', 'operating_expense', null],
         ['6030', 'Rent', 'expense', 'operating_expense', null],
         ['6040', 'Telephone & Internet', 'expense', 'operating_expense', null],
         ['6050', 'Electricity & Water', 'expense', 'operating_expense', null],
         ['6060', 'Fuel & Travel', 'expense', 'operating_expense', null],
+        ['6065', 'Accommodation', 'expense', 'operating_expense', null],
         ['6070', 'Insurance', 'expense', 'operating_expense', null],
         ['6080', 'PPRA, FFC & Professional Body Fees', 'expense', 'operating_expense', null],
+        ['6085', 'Annual Returns (CIPC)', 'expense', 'operating_expense', null],
         ['6090', 'Accounting, Audit & Legal Fees', 'expense', 'operating_expense', null],
+        ['6095', 'Payroll & Accounting Fees', 'expense', 'operating_expense', null],
         ['6100', 'Office Supplies & Stationery', 'expense', 'operating_expense', null],
         ['6110', 'Software & Subscriptions', 'expense', 'operating_expense', null],
         ['6120', 'Repairs & Maintenance', 'expense', 'operating_expense', null],
@@ -98,6 +103,7 @@ class ChartOfAccountsSeeder extends Seeder
         ['2310', 'UIF Payable', 'liability', 'current_liability', 'uif_payable'],
         ['2320', 'SDL Payable', 'liability', 'current_liability', 'sdl_payable'],
         ['2330', 'Net Salaries Payable', 'liability', 'current_liability', 'salaries_payable'],
+        ['2340', 'Provident Fund Payable', 'liability', 'current_liability', null],
         ['2400', 'Accrued Expenses', 'liability', 'current_liability', null],
 
         ['3100', 'Retained Earnings', 'equity', 'retained_earnings', 'retained_earnings'],
@@ -118,11 +124,15 @@ class ChartOfAccountsSeeder extends Seeder
         ['6010', 'Bank Charges', 'expense', 'operating_expense', 'bank_charges'],
         ['6020', 'Salaries & Wages', 'expense', 'operating_expense', 'salaries'],
         ['6025', 'Employer UIF & SDL', 'expense', 'operating_expense', 'employer_contributions'],
+        ['6027', 'Provident Fund Contributions', 'expense', 'operating_expense', null],
         ['6030', 'Rent & Office Costs', 'expense', 'operating_expense', null],
         ['6040', 'Telephone & Internet', 'expense', 'operating_expense', null],
         ['6060', 'Fuel & Travel', 'expense', 'operating_expense', null],
+        ['6065', 'Accommodation', 'expense', 'operating_expense', null],
         ['6080', 'PPRA, FFC & Trust Audit Fees', 'expense', 'operating_expense', null],
+        ['6085', 'Annual Returns (CIPC)', 'expense', 'operating_expense', null],
         ['6090', 'Accounting & Legal Fees', 'expense', 'operating_expense', null],
+        ['6095', 'Payroll & Accounting Fees', 'expense', 'operating_expense', null],
         ['6110', 'Software & Subscriptions', 'expense', 'operating_expense', null],
         ['6900', 'Sundry Expenses', 'expense', 'operating_expense', null],
     ];
@@ -182,6 +192,12 @@ class ChartOfAccountsSeeder extends Seeder
         }
 
         self::seedAccounts(self::ACCOUNTS);
+        // Rentals books in use get accounts added to the default chart since (e.g. Accommodation, Provident Fund).
+        \App\Support\Book::run('rentals', function () {
+            if (Account::exists()) {
+                self::seedAccounts(self::RENTALS_ACCOUNTS);
+            }
+        });
 
         // SARS 2025/26 tables (1 Mar 2025 – 28 Feb 2026). Add each new year from the Budget tables via Payroll → Tax tables.
         PayrollTaxTable::firstOrCreate(['label' => '2025/26'], [
