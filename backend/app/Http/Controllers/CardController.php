@@ -22,8 +22,12 @@ use Illuminate\Validation\Rule;
  */
 class CardController extends Controller
 {
-    public const INTENTS = ['buy' => 'Buy a property', 'sell' => 'Sell my property', 'rent' => 'Rent a place', 'let' => 'Let out my property',
-        'valuation' => 'Free valuation', 'other' => 'Something else'];
+    /** Mackenzie Bonds: the card's "I'd like to…" choices are the services clients can apply for (Services & Intake), plus "Something else". */
+    public static function intents(): array
+    {
+        return \App\Models\Service::ordered()->where('active', true)->where('public', true)->pluck('name', 'slug')
+            ->mapWithKeys(fn ($name, $slug) => ['svc-'.$slug => $name])->all() + ['other' => 'Something else'];
+    }
 
     private function find(string $slug): ?AgentCard
     {
@@ -60,7 +64,7 @@ class CardController extends Controller
         $years = $staff->start_date ? (int) floor($staff->start_date->diffInYears(now())) : null;
 
         return response()->view('card.show', [
-            'card' => $card, 'r' => $card->resolved(), 'listings' => $listings, 'intents' => self::INTENTS, 'preview' => $preview,
+            'card' => $card, 'r' => $card->resolved(), 'listings' => $listings, 'intents' => self::intents(), 'preview' => $preview,
             'stats' => array_filter(['listings' => $listings->count() ?: null, 'sold' => $sold ?: null, 'years' => $years ?: null]),
             'formToken' => Crypt::encryptString((string) time()),
             'types' => Listing::PROPERTY_TYPES,
@@ -150,7 +154,7 @@ class CardController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['nullable', 'required_without:email', 'string', 'max:30', 'regex:/^[0-9 +()\-]{7,30}$/'],
             'email' => ['nullable', 'required_without:phone', 'email', 'max:255'],
-            'intent' => ['required', Rule::in(array_keys(self::INTENTS))],
+            'intent' => ['required', Rule::in(array_keys(self::intents()))],
             'area' => ['nullable', 'string', 'max:120'],
             'budget' => ['nullable', 'string', 'max:60'],
             'message' => ['nullable', 'string', 'max:2000'],
@@ -166,11 +170,11 @@ class CardController extends Controller
         $listing = isset($data['listing_id']) ? Listing::where('agent_id', $staff->id)->find($data['listing_id']) : null;
         $summary = $listing
             ? 'Interested in: '.$listing->title.' ('.$listing->suburb.', R '.number_format((float) $listing->price, 0, '.', ' ').')'
-            : implode(' · ', array_filter([self::INTENTS[$data['intent']], $data['area'] ?? null, isset($data['budget']) && $data['budget'] !== '' ? 'Budget '.$data['budget'] : null]));
+            : implode(' · ', array_filter([self::intents()[$data['intent']], $data['area'] ?? null, isset($data['budget']) && $data['budget'] !== '' ? 'Budget '.$data['budget'] : null]));
         $contactBy = ['call' => 'a phone call', 'whatsapp' => 'WhatsApp', 'email' => 'email'][$data['contact_by'] ?? ''] ?? null;
         $enquiry = trim(implode("\n", array_filter([
             'Enquiry from '.$card->resolved()['name'].'’s digital business card on '.now()->format('j M Y H:i').'.',
-            'Looking to: '.self::INTENTS[$data['intent']],
+            'Interested in: '.self::intents()[$data['intent']],
             $listing ? 'Listing: '.$listing->title.' — '.$listing->suburb : null,
             filled($data['area'] ?? null) ? 'Area: '.$data['area'] : null,
             filled($data['budget'] ?? null) ? 'Budget: '.$data['budget'] : null,

@@ -95,13 +95,13 @@ class AgentCardTest extends TestCase
         $listing = Listing::create(['title' => 'Garden cottage', 'suburb' => 'Lonehill', 'price' => 1200000, 'agent_id' => $staff->id]);
 
         $this->postJson('/card/thandi-mokoena/lead', ['t' => $this->token(), 'name' => 'Pieter Botha', 'phone' => '083 555 1234', 'email' => 'pieter@example.com',
-            'intent' => 'buy', 'area' => 'Fourways', 'budget' => 'R2m', 'message' => 'Looking for 3 beds near schools', 'contact_by' => 'whatsapp', 'marketing' => '1'])
+            'intent' => 'svc-bond-application', 'area' => 'Fourways', 'budget' => 'R2m', 'message' => 'Looking for 3 beds near schools', 'contact_by' => 'whatsapp', 'marketing' => '1'])
             ->assertOk()->assertJsonPath('ok', true);
 
         $lead = Lead::sole();
         $this->assertSame('business_card', $lead->source);
         $this->assertSame($staff->id, $lead->assigned_agent_id);
-        $this->assertSame('Buy a property · Fourways · Budget R2m', $lead->interest_description);
+        $this->assertSame('Bond application · Fourways · Budget R2m', $lead->interest_description);
         $this->assertStringContainsString('Looking for 3 beds near schools', $lead->enquiry);
         $this->assertTrue($lead->marketing_consent);
         $this->assertSame(1, AppNotification::where('user_id', $staff->user_id)->count());
@@ -109,7 +109,7 @@ class AgentCardTest extends TestCase
         $this->assertDatabaseHas('email_log', ['to' => 'pieter@example.com', 'status' => 'sent']);
 
         // Same person again (about a listing) → the lead is updated, not duplicated.
-        $this->postJson('/card/thandi-mokoena/lead', ['t' => $this->token(), 'name' => 'Pieter', 'phone' => '+27 83 555 1234', 'intent' => 'buy', 'listing_id' => $listing->id])->assertOk();
+        $this->postJson('/card/thandi-mokoena/lead', ['t' => $this->token(), 'name' => 'Pieter', 'phone' => '+27 83 555 1234', 'intent' => 'svc-bond-application', 'listing_id' => $listing->id])->assertOk();
         $this->assertSame(1, Lead::count());
         $this->assertStringStartsWith('Interested in: Garden cottage', Lead::sole()->interest_description);
         $this->assertStringContainsString('— Earlier —', Lead::sole()->enquiry);
@@ -121,11 +121,11 @@ class AgentCardTest extends TestCase
         $this->app['auth']->forgetGuards();
 
         // Validation: needs a way to reply.
-        $this->postJson('/card/thandi-mokoena/lead', ['t' => $this->token(), 'name' => 'No Contact', 'intent' => 'sell'])->assertStatus(422);
+        $this->postJson('/card/thandi-mokoena/lead', ['t' => $this->token(), 'name' => 'No Contact', 'intent' => 'svc-pre-approval'])->assertStatus(422);
         // Bots: honeypot filled, or sent instantly — looks fine, but nothing is saved.
-        $this->postJson('/card/thandi-mokoena/lead', ['t' => $this->token(), 'name' => 'Bot', 'phone' => '0821111111', 'intent' => 'buy', 'company_url' => 'http://spam'])->assertOk();
-        $this->postJson('/card/thandi-mokoena/lead', ['t' => $this->token(0), 'name' => 'Bot', 'phone' => '0821111112', 'intent' => 'buy'])->assertOk();
-        $this->postJson('/card/thandi-mokoena/lead', ['name' => 'Bot', 'phone' => '0821111113', 'intent' => 'buy'])->assertOk();
+        $this->postJson('/card/thandi-mokoena/lead', ['t' => $this->token(), 'name' => 'Bot', 'phone' => '0821111111', 'intent' => 'svc-bond-application', 'company_url' => 'http://spam'])->assertOk();
+        $this->postJson('/card/thandi-mokoena/lead', ['t' => $this->token(0), 'name' => 'Bot', 'phone' => '0821111112', 'intent' => 'svc-bond-application'])->assertOk();
+        $this->postJson('/card/thandi-mokoena/lead', ['name' => 'Bot', 'phone' => '0821111113', 'intent' => 'svc-bond-application'])->assertOk();
         $this->assertSame(1, Lead::count());
     }
 
@@ -147,7 +147,7 @@ class AgentCardTest extends TestCase
         $this->putJson('/api/v1/cards/me', ['published' => false])->assertOk();
         $this->app['auth']->forgetGuards();
         $this->get('/card/jane-sandton')->assertNotFound()->assertSee('business card isn');
-        $this->postJson('/card/jane-sandton/lead', ['t' => $this->token(), 'name' => 'X', 'phone' => '0820000000', 'intent' => 'buy'])->assertNotFound();
+        $this->postJson('/card/jane-sandton/lead', ['t' => $this->token(), 'name' => 'X', 'phone' => '0820000000', 'intent' => 'svc-bond-application'])->assertNotFound();
         $a->update(['status' => 'terminated']);
         $this->get('/card/jane-doe')->assertNotFound();
         $this->get('/card/nobody-here')->assertNotFound();

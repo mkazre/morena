@@ -605,7 +605,7 @@
       $('#listingId').value = b.getAttribute('data-listing');
       $('#aboutTitle').textContent = 'About: ' + b.getAttribute('data-title');
       $('#aboutListing').classList.add('on');
-      var buy = $('input[name="intent"][value="buy"]'); if (buy) buy.checked = true;
+      var buy = $('input[name="intent"]'); if (buy) buy.checked = true;
       $('#areaBudget').style.display = 'none';
       $('#enquire').scrollIntoView({ behavior: 'smooth' });
       setTimeout(function () { $('#fName').focus({ preventScroll: true }); }, 500);
