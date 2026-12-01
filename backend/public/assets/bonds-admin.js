@@ -274,48 +274,113 @@ export async function mountServices(el, app) {
 // Client Applications inbox
 // =====================================================================================================================
 export async function mountApplications(el, app) {
-  const S = { rows: [], statuses: {}, status: '', search: '', attention: false };
+  const S = { rows: [], statuses: {}, status: '', search: '', attention: false, late: {}, links: null };
+  const me = (await app.me()).user;
+  const boss = ['admin', 'branch_manager'].includes(me.role);
   async function load() {
     const q = new URLSearchParams();
     if (S.status) q.set('status', S.status);
     if (S.search) q.set('search', S.search);
     if (S.attention) q.set('attention', '1');
-    const r = await app.run(() => app.api('/applications?' + q));
+    const [r, sla] = await Promise.all([app.run(() => app.api('/applications?' + q)), app.api('/sla').catch(() => null)]);
+    S.late = {};
+    (sla ? sla.breaches : []).forEach((b) => { (S.late[b.application_id] = S.late[b.application_id] || []).push(b); });
+    S.unassigned = sla ? sla.totals.unassigned : 0;
+    S.mode = sla ? sla.assignment_mode : 'auto';
     if (r) { S.rows = r.data; S.statuses = r.statuses; render(); }
   }
   function render() {
     const counts = { todo: S.rows.reduce((t, r) => t + r.to_check, 0), unread: S.rows.reduce((t, r) => t + r.unread, 0) };
-    el.innerHTML = `<div class="grid grid-4" style="margin-bottom:16px">
-        <div class="card"><div class="muted small">Applications</div><div style="font-size:24px;font-weight:800">${S.rows.length}</div></div>
+    const overdue = Object.values(S.late).reduce((t, x) => t + x.length, 0);
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px"><button class="btn btn-primary" data-act="invite">+ Send a client an application link</button><button class="btn" data-act="links">${S.links ? 'Hide' : 'My'} application links</button><a class="btn" href="./Performance.html">Service levels</a></div>
+      ${S.links ? linksHtml() : ''}
+      <div class="grid grid-4" style="margin-bottom:16px">
+        <div class="card"><div class="muted small">Applications</div><div style="font-size:24px;font-weight:800">${S.rows.length}</div><div class="muted small">${S.unassigned ? `<span style="color:#b42318;font-weight:700">${S.unassigned} unassigned</span> · ` : ''}assignment: ${S.mode === 'manual' ? 'manual' : 'round robin'}</div></div>
         <div class="card"><div class="muted small">Documents to check</div><div style="font-size:24px;font-weight:800;color:var(--maroon)">${counts.todo}</div></div>
         <div class="card"><div class="muted small">Unread client messages</div><div style="font-size:24px;font-weight:800">${counts.unread}</div></div>
-        <div class="card"><div class="muted small">Client portal</div><a class="link small" href="/client/" target="_blank" rel="noopener">Open the portal ↗</a></div></div>
+        <div class="card"><div class="muted small">Overdue (service levels)</div><div style="font-size:24px;font-weight:800;color:${overdue ? '#b42318' : 'inherit'}">${overdue}</div></div></div>
       <div class="toolbar"><input class="inp" style="max-width:300px" placeholder="Search reference, name or email…" value="${esc(S.search)}" data-f="search">
         <select class="sel" data-f="status"><option value="">Every status</option>${Object.entries(S.statuses).filter(([k]) => k !== 'draft').map(([k, l]) => `<option value="${k}" ${S.status === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
         <label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-f="attention" ${S.attention ? 'checked' : ''}> Needs my attention</label></div>
       <div class="card flush"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Reference</th><th>Applicant</th><th>Service</th><th>Stage</th><th>Consultant</th><th>To do</th><th>Received</th></tr></thead><tbody>
         ${S.rows.length ? S.rows.map((r) => `<tr class="click" data-deal="${r.deal_id || ''}"><td class="strong">${esc(r.reference)}</td>
           <td><span class="strong">${esc(r.applicant)}</span><div class="muted small">${esc(r.client_type || '')}${r.via ? ' · via ' + esc(r.via) : ''}</div></td><td>${esc(r.service)}</td>
-          <td>${pill(r.status_label, STATUS_TONE[r.status])}<div class="muted small">${esc(r.stage || '')}</div></td><td class="small">${esc(r.consultant || 'Unassigned')}</td>
-          <td style="white-space:nowrap">${r.to_check ? pill(r.to_check + ' to check', 'info') + ' ' : ''}${r.unread ? pill(r.unread + ' new message' + (r.unread === 1 ? '' : 's'), 'warn') + ' ' : ''}${r.outstanding ? `<span class="muted small">${r.outstanding} outstanding</span>` : ''}</td>
+          <td>${pill(r.status_label, STATUS_TONE[r.status])}<div class="muted small">${esc(r.stage || '')}</div></td><td class="small">${r.consultant ? esc(r.consultant) : '<span style="color:#b42318;font-weight:700">Unassigned</span>'}${boss ? `<div><a class="link small" data-assign="${r.id}">${r.consultant ? 'Reassign' : 'Assign'}</a></div>` : ''}</td>
+          <td style="white-space:nowrap">${r.to_check ? pill(r.to_check + ' to check', 'info') + ' ' : ''}${r.unread ? pill(r.unread + ' new message' + (r.unread === 1 ? '' : 's'), 'warn') + ' ' : ''}${r.outstanding ? `<span class="muted small">${r.outstanding} outstanding</span>` : ''}${(S.late[r.id] || []).map((b) => `<div class="small" style="color:#b42318;font-weight:600">⏱ ${esc(b.what)} · ${b.overdue_hours}h late</div>`).join('')}</td>
           <td class="muted small" style="white-space:nowrap">${day(r.submitted_at)}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">No applications yet. They appear here as soon as a client submits on the portal.</td></tr>'}
       </tbody></table></div></div>`;
   }
   let t;
   el.addEventListener('input', (e) => { if (e.target.dataset.f === 'search') { clearTimeout(t); t = setTimeout(() => { S.search = e.target.value.trim(); load(); }, 300); } });
   el.addEventListener('change', (e) => { const f = e.target.dataset.f; if (f === 'status') { S.status = e.target.value; load(); } if (f === 'attention') { S.attention = e.target.checked; load(); } });
-  el.addEventListener('click', (e) => { const tr = e.target.closest('tr[data-deal]'); if (tr && tr.dataset.deal) location.href = '/sales/DealDetail.html?id=' + tr.dataset.deal + '#application'; });
+  function linksHtml() {
+    return `<div class="card flush" style="margin-bottom:16px"><div class="card-title" style="padding:16px 20px 0"><span>Application links ${boss ? '(everyone)' : '(mine)'}</span></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Client</th><th>Service</th><th>Consultant</th><th>Status</th><th></th></tr></thead><tbody>
+      ${S.links.data.length ? S.links.data.map((l) => `<tr><td><span class="strong">${esc(l.client_name || '—')}</span><div class="muted small">${esc(l.client_email || '')} ${esc(l.client_phone || '')}</div></td><td>${esc(l.service)}</td><td class="small">${esc(l.consultant || '')}</td>
+        <td class="small">${l.application ? pill('Applied · ' + l.application, 'ok') : l.expired ? pill('Expired') : l.opened ? pill('Opened ' + l.opened + '×', 'info') : pill('Not opened yet')}${l.emailed_at ? `<div class="muted small">emailed ${day(l.emailed_at)}</div>` : ''}</td>
+        <td style="white-space:nowrap"><a class="link small" data-copy="${esc(l.url)}">Copy link</a>${l.client_phone ? ` · <a class="link small" target="_blank" rel="noopener" href="https://wa.me/${esc(String(l.client_phone).replace(/\D/g, '').replace(/^0/, '27'))}?text=${encodeURIComponent('Here is your personal link to start your ' + l.service + ' application: ' + l.url)}">WhatsApp</a>` : ''}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">No links yet.</td></tr>'}</tbody></table></div></div>`;
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); app.toast('Link copied — paste it into WhatsApp, SMS or email'); } catch (e) { app.toast('Copy this link: ' + text); }
+  }
+  el.addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-act],[data-assign],[data-copy]');
+    if (t) {
+      e.stopPropagation();
+      if (t.dataset.copy) return copy(t.dataset.copy);
+      if (t.dataset.act === 'links') { S.links = S.links ? null : await app.api('/invites'); return render(); }
+      if (t.dataset.act === 'invite') return invite(app, async (res) => { S.links = await app.api('/invites'); render(); return res; });
+      if (t.dataset.assign) { const row = S.rows.find((x) => x.id === +t.dataset.assign); if (await assign(app, row.id, row.consultant)) load(); return; }
+    }
+    const tr = e.target.closest('tr[data-deal]');
+    if (tr && tr.dataset.deal) location.href = '/sales/DealDetail.html?id=' + tr.dataset.deal + '#application';
+  });
   await load();
+}
+
+/** Give an application to a consultant (or take it away); both are notified. */
+export async function assign(app, applicationId, current) {
+  const people = (await app.api('/workload/consultants')).data;
+  const out = await app.form({ title: current ? 'Reassign this application' : 'Assign this application', intro: current ? 'Now with ' + current + '. Both consultants are notified.' : 'The consultant is notified straight away.',
+    fields: [{ name: 'staff_id', label: 'Consultant', type: 'select', required: true, value: '', options: [{ value: '', label: 'Choose…' }, ...people.map((p) => ({ value: p.id, label: p.name + ' — ' + p.open + ' open' + (p.available ? '' : ' (on leave)') }))] },
+      { name: 'reason', label: 'Reason (optional, they see it)', value: current ? 'Out of office' : '' }],
+    onSubmit: (v) => app.api('/applications/' + applicationId + '/assign', { method: 'POST', body: v }) });
+  if (out) app.toast(out.consultant ? 'Now with ' + out.consultant : 'Saved');
+  return out;
+}
+
+/** A personal application link for one client: emailed by the system and/or copied for WhatsApp. */
+export async function invite(app, after) {
+  const [{ services }, me] = await Promise.all([app.api('/invites'), app.me()]);
+  const boss = ['admin', 'branch_manager'].includes(me.user.role);
+  const people = boss ? (await app.api('/workload/consultants')).data : [];
+  const res = await app.form({ title: 'Send a client an application link', wide: true,
+    intro: 'The client gets a branded email with a button that opens this service. When they submit, the application comes straight to ' + (boss ? 'the consultant you choose' : 'you') + '. You can also copy the link for WhatsApp.',
+    fields: [{ name: 'service_id', label: 'Service', type: 'select', required: true, value: services[0] && services[0].id, options: services.map((s) => ({ value: s.id, label: s.name })) },
+      ...(boss ? [{ name: 'staff_id', label: 'Comes back to', type: 'select', value: me.user.staff_id || '', options: [{ value: '', label: 'Me' }, ...people.map((p) => ({ value: p.id, label: p.name }))] }] : []),
+      { name: 'client_name', label: 'Client name', half: true }, { name: 'client_phone', label: 'Client cell (for WhatsApp)', half: true },
+      { name: 'client_email', label: 'Client email', type: 'email' },
+      { name: 'note', label: 'Personal note in the email (optional)', type: 'textarea', rows: 2 },
+      { name: 'send', label: 'Email the link to the client now', type: 'checkbox', value: true }],
+    onSubmit: (v) => app.api('/invites', { method: 'POST', body: { ...v, staff_id: v.staff_id || null } }) });
+  if (!res) return null;
+  const wa = res.client_phone ? 'https://wa.me/' + String(res.client_phone).replace(/\D/g, '').replace(/^0/, '27') + '?text=' + encodeURIComponent('Hi ' + (res.client_name || '').split(' ')[0] + ', here is your personal link to start your ' + res.service + ' application: ' + res.url) : null;
+  await app.form({ title: res.emailed_at ? 'Sent to ' + res.client_email : 'Link ready', intro: 'Copy it into WhatsApp, SMS or your own email. It stays valid for 60 days.',
+    fields: [{ name: 'url', label: 'Personal application link', value: res.url }], submitLabel: 'Copy link',
+    onSubmit: async () => { try { await navigator.clipboard.writeText(res.url); app.toast('Link copied'); } catch (e) { /* the field can be copied by hand */ } return true; } });
+  if (wa) app.toast('WhatsApp it from "My application links"');
+  return after ? after(res) : res;
 }
 
 // =====================================================================================================================
 // On a deal: the client's application and the bank submissions
 // =====================================================================================================================
 export async function mountDealPanel(el, app, dealId) {
-  const S = { app: null, subs: null };
+  const S = { app: null, subs: null, late: [] };
+  const boss = ['admin', 'branch_manager'].includes((await app.me()).user.role);
   async function load() {
-    const [a, s] = await Promise.all([app.api('/deals/' + dealId + '/application').catch(() => null), app.api('/deals/' + dealId + '/submissions').catch(() => null)]);
-    S.app = a; S.subs = s;
+    const [a, s, sla] = await Promise.all([app.api('/deals/' + dealId + '/application').catch(() => null), app.api('/deals/' + dealId + '/submissions').catch(() => null), app.api('/sla').catch(() => null)]);
+    S.app = a; S.subs = s; S.late = sla ? sla.breaches.filter((b) => String(b.deal_id) === String(dealId)) : [];
     render();
     if (location.hash === '#application' && !S.scrolled) { S.scrolled = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
@@ -326,7 +391,9 @@ export async function mountDealPanel(el, app, dealId) {
     const todo = a.documents.filter((d) => d.status === 'uploaded').length;
     const c = a.client;
     return `<div class="card" style="margin-bottom:16px" id="application"><div class="card-title"><span>Client application <span class="muted small">${esc(a.reference)} · ${esc(a.service)}</span> ${pill(a.status_label, STATUS_TONE[a.status])}</span>
-        <span class="btn-row"><button class="btn btn-sm" data-act="request">Ask for a document</button></span></div>
+        <span class="btn-row">${boss ? `<button class="btn btn-sm" data-act="reassign">${a.consultant ? 'Reassign' : 'Assign'}</button>` : ''}<button class="btn btn-sm" data-act="request">Ask for a document</button></span></div>
+      <div class="small" style="margin-bottom:8px">Consultant: ${a.consultant ? '<span class="strong">' + esc(a.consultant) + '</span>' : '<span style="color:#b42318;font-weight:700">Unassigned</span>'}${a.invited ? ' · came from their personal link' : ''}</div>
+      ${S.late.map((b) => `<div class="small" style="color:#b42318;font-weight:600;margin-bottom:4px">⏱ Overdue: ${esc(b.what)} (${b.overdue_hours}h past the target)</div>`).join('')}
       ${c ? `<div class="small" style="margin-bottom:12px">${c.partner ? `Sent by <span class="strong">${esc(c.organisation || c.name)}</span> (${esc(c.type || '')}) for <span class="strong">${esc(a.answers.find((x) => x.label.startsWith("Your client's full")) ? a.answers.find((x) => x.label.startsWith("Your client's full")).value : 'their client')}</span>` : `<span class="strong">${esc(c.name)}</span> · ${esc(c.type || '')}`} · <a class="link" href="mailto:${esc(c.email)}">${esc(c.email)}</a>${c.phone ? ' · ' + esc(c.phone) : ''}
         <span class="muted"> · consents: ${['popia', 'declaration', 'credit_check'].filter((k) => a.consents && a.consents[k]).map((k) => ({ popia: 'POPIA', declaration: 'declaration', credit_check: 'credit check' }[k])).join(', ') || '—'}${a.consents && a.consents.at ? ' (' + when(a.consents.at) + ')' : ''}</span></div>` : ''}
       <div class="grid grid-2" style="align-items:start;gap:18px">
@@ -366,6 +433,7 @@ export async function mountDealPanel(el, app, dealId) {
     const t = e.target.closest('[data-act],[data-doc],[data-undoc],[data-sub],[data-accept],[data-subdel]');
     if (!t) return;
     const d = t.dataset;
+    if (d.act === 'reassign') { if (await assign(app, S.app.id, S.app.consultant)) load(); return; }
     if (d.act === 'request') {
       const r = await app.form({ title: 'Ask the client for a document', intro: 'They are emailed and see it in their portal.', fields: [{ name: 'name', label: 'Document', required: true }, { name: 'description', label: 'Details (what exactly)', type: 'textarea', rows: 2 }, { name: 'due_on', label: 'Needed by', type: 'date' }],
         onSubmit: (v) => app.api('/applications/' + S.app.id + '/documents', { method: 'POST', body: v }) });
@@ -425,6 +493,54 @@ export async function mountDealPanel(el, app, dealId) {
     if (d.subdel) {
       if (!(await sure(app, 'Remove this submission?', 'Use this for a line added by mistake.', 'Remove'))) return;
       if (await app.run(() => app.api('/submissions/' + d.subdel, { method: 'DELETE' }), 'Removed')) load();
+    }
+  });
+  await load();
+}
+
+// =====================================================================================================================
+// Service levels: targets, overdue work, consultants' scorecard
+// =====================================================================================================================
+export async function mountSla(el, app) {
+  const isAdmin = (await app.me()).user.role === 'admin';
+  let S = null;
+  const load = async () => { S = await app.run(() => app.api('/sla')); if (S) render(); };
+  const unit = (k) => (k.endsWith('_days') ? 'days' : 'hours');
+  function render() {
+    const kinds = S.totals.by_kind || {};
+    el.innerHTML = `<div class="grid grid-4" style="margin-bottom:16px">
+        <div class="card"><div class="muted small">Overdue right now</div><div style="font-size:26px;font-weight:800;color:${S.totals.overdue ? '#b42318' : 'inherit'}">${S.totals.overdue}</div></div>
+        <div class="card"><div class="muted small">Unassigned applications</div><div style="font-size:26px;font-weight:800">${S.totals.unassigned}</div></div>
+        <div class="card"><div class="muted small">New portal applications go to</div><div style="font-size:15px;font-weight:800;margin-top:6px">${S.assignment_mode === 'manual' ? 'Nobody — admins assign them' : 'The next consultant in turn (round robin)'}</div>${isAdmin ? '<a class="link small" data-act="mode">Change</a>' : ''}</div>
+        <div class="card"><div class="muted small">Most common</div><div style="font-size:14px;font-weight:700;margin-top:6px">${Object.keys(kinds).length ? esc((S.labels[Object.entries(kinds).sort((a, b) => b[1] - a[1])[0][0]] || 'Time at a stage')) : 'Nothing overdue'}</div></div></div>
+      <div class="card flush" style="margin-bottom:16px"><div class="card-title" style="padding:16px 20px 0"><span>Overdue work</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Application</th><th>What</th><th>Consultant</th><th class="num">Late by</th></tr></thead><tbody>
+        ${S.breaches.length ? S.breaches.map((b) => `<tr class="click" data-deal="${b.deal_id || ''}"><td><span class="strong">${esc(b.reference)}</span><div class="muted small">${esc(b.applicant)}</div></td><td>${esc(b.what)}</td><td class="small">${esc(b.consultant || 'Unassigned')}</td><td class="num" style="color:#b42318;font-weight:700">${b.overdue_hours >= 48 ? Math.round(b.overdue_hours / 24) + ' days' : b.overdue_hours + 'h'}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">Everything is on time.</td></tr>'}</tbody></table></div></div>
+      <div class="card flush" style="margin-bottom:16px"><div class="card-title" style="padding:16px 20px 0"><span>Consultants — last 30 days</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Consultant</th><th class="num">Open</th><th class="num">Overdue</th><th class="num">New</th><th class="num">Avg first response</th><th class="num">Responded on time</th><th class="num">Approved</th><th class="num">Registered</th></tr></thead><tbody>
+        ${S.scorecard.map((p) => `<tr><td class="strong">${esc(p.name)}</td><td class="num">${p.open}</td><td class="num" style="${p.overdue ? 'color:#b42318;font-weight:700' : ''}">${p.overdue}</td><td class="num">${p.new_30d}</td><td class="num">${p.avg_first_response_hours === null ? '—' : p.avg_first_response_hours + 'h'}</td><td class="num">${p.on_time_percent === null ? '—' : p.on_time_percent + '%'}</td><td class="num">${p.approved_30d}</td><td class="num">${p.registered_30d}</td></tr>`).join('') || '<tr><td colspan="8" class="empty">No consultants yet.</td></tr>'}</tbody></table></div></div>
+      <div class="card"><div class="card-title"><span>Targets</span>${isAdmin ? '<button class="btn btn-sm btn-primary" data-act="targets">Edit targets</button>' : ''}</div>
+        <div class="grid grid-2" style="gap:8px 24px">${Object.entries(S.targets).map(([k, v]) => `<div class="small" style="padding:6px 0;border-top:1px solid #f1ede9;display:flex;justify-content:space-between;gap:10px"><span>${esc(S.labels[k] || k)}</span><span class="strong">${v} ${unit(k)}</span></div>`).join('')}
+        ${S.stages.filter((s) => s.sla_days).map((s) => `<div class="small" style="padding:6px 0;border-top:1px solid #f1ede9;display:flex;justify-content:space-between;gap:10px"><span>At most at "${esc(s.name)}"</span><span class="strong">${s.sla_days} days</span></div>`).join('')}</div></div>`;
+  }
+  el.addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-act],tr[data-deal]');
+    if (!t) return;
+    if (t.dataset.deal) { location.href = '/sales/DealDetail.html?id=' + t.dataset.deal + '#application'; return; }
+    if (t.dataset.act === 'mode') {
+      const r = await app.form({ title: 'Who gets new portal applications?', fields: [{ name: 'assignment_mode', label: 'Assignment', type: 'select', value: S.assignment_mode, options: [{ value: 'auto', label: 'Automatic — round robin among consultants (skipping anyone on leave)' }, { value: 'manual', label: 'Manual — they arrive unassigned and an admin assigns them' }] }],
+        onSubmit: (v) => app.api('/sla', { method: 'PUT', body: v }) });
+      if (r) { S = r; render(); app.toast('Saved'); }
+    }
+    if (t.dataset.act === 'targets') {
+      const r = await app.form({ title: 'Service level targets', wide: true, intro: 'Work past these targets is flagged on the applications and the consultant (or the admins, for unassigned work) is notified once.',
+        fields: [...Object.entries(S.targets).map(([k, v]) => ({ name: 't_' + k, label: (S.labels[k] || k) + ' (' + unit(k) + ')', type: 'number', value: v, half: true })),
+          { type: 'heading', label: 'Longest time at a stage (days — blank means no limit)' }, ...S.stages.map((s) => ({ name: 's_' + s.id, label: s.name, type: 'number', value: s.sla_days, half: true }))],
+        onSubmit: (v) => {
+          const targets = {}, stages = {};
+          Object.keys(S.targets).forEach((k) => { if (v['t_' + k]) targets[k] = v['t_' + k]; });
+          S.stages.forEach((s) => { stages[s.id] = v['s_' + s.id] || null; });
+          return app.api('/sla', { method: 'PUT', body: { targets, stages } });
+        } });
+      if (r) { S = r; render(); app.toast('Targets saved'); }
     }
   });
   await load();

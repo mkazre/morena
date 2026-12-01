@@ -12,7 +12,7 @@ class Setting extends Model
 
     protected function casts(): array
     {
-        return ['payprop_connected' => 'boolean', 'whatsapp_connected' => 'boolean', 'login_gradient' => 'array', 'client_messages' => 'array', 'modules_off' => 'array'];
+        return ['payprop_connected' => 'boolean', 'whatsapp_connected' => 'boolean', 'login_gradient' => 'array', 'client_messages' => 'array', 'modules_off' => 'array', 'sla' => 'array'];
     }
 
     /** The sign-in panel design used when nothing has been customised (the original charcoal → maroon). */

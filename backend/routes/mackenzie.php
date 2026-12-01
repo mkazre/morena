@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\ApplicationStaffController as Staff;
 use App\Http\Controllers\Api\V1\IntakeAdminController as Intake;
+use App\Http\Controllers\Api\V1\WorkloadController as Work;
 use App\Http\Controllers\Portal\ClientAuthController as ClientAuth;
 use App\Http\Controllers\Portal\ClientController as Client;
 use App\Http\Controllers\Portal\PortalController as Portal;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('portal')->middleware('throttle:portal-read')->group(function () {
     Route::get('info', [Portal::class, 'info']);
     Route::get('services/{slug}', [Portal::class, 'service'])->where('slug', '[a-z0-9-]+');
+    Route::get('invites/{token}', [Portal::class, 'invite'])->where('token', '[A-Za-z0-9]{20,64}');
     Route::post('drafts', [Portal::class, 'save'])->middleware('throttle:portal-save');
     Route::get('drafts/{id}', [Portal::class, 'show'])->whereNumber('id');
     Route::put('drafts/{id}', [Portal::class, 'save'])->whereNumber('id')->middleware('throttle:portal-save');
@@ -59,7 +61,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('submissions/{submission}', [Staff::class, 'updateSubmission']);
         Route::post('submissions/{submission}/accept', [Staff::class, 'accept']);
         Route::delete('submissions/{submission}', [Staff::class, 'destroySubmission']);
+        Route::get('invites', [Work::class, 'invites']);
+        Route::post('invites', [Work::class, 'invite']);
+        Route::get('sla', [Work::class, 'sla']);
+        Route::get('workload/consultants', [Work::class, 'consultants']);
     });
+    Route::post('applications/{application}/assign', [Work::class, 'assign'])->middleware('role:admin|branch_manager');
+    Route::put('sla', [Work::class, 'saveSla'])->middleware('role:admin');
 
     // ---- Admin: services, intake forms, client types, banks ---------------------------------------------------------
     Route::prefix('intake')->group(function () {

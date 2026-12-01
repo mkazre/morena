@@ -102,7 +102,8 @@ class ApplicationStaffController extends Controller
 
         return [
             'id' => $a->id, 'reference' => $a->reference, 'service' => $a->service->name, 'status' => $view['status'], 'status_label' => $view['status_label'],
-            'submitted_at' => $view['submitted_at'], 'answers' => $view['answers'], 'messages' => $view['messages'], 'consents' => $a->consents,
+            'submitted_at' => $view['submitted_at'], 'answers' => $view['answers'],
+            'consultant' => $a->consultant?->user?->name, 'invited' => (bool) $a->invite_id, 'messages' => $view['messages'], 'consents' => $a->consents,
             'client' => $a->user ? ['name' => $a->user->name, 'email' => $a->user->email, 'phone' => $a->user->clientProfile?->phone, 'type' => $a->user->clientProfile?->type?->name,
                 'organisation' => $a->user->clientProfile?->organisation, 'partner' => (bool) $a->user->clientProfile?->type?->is_partner] : null,
             'documents' => $a->documents->map(fn ($d) => PortalController::docView($d, true))->values(),
@@ -145,6 +146,7 @@ class ApplicationStaffController extends Controller
             $this->deals->log($a->deal, $request->user(), $doc->name.': '.(ApplicationDocument::STATUSES[$data['status']] ?? $data['status']).(! empty($data['note']) ? ' — '.$data['note'] : ''));
         }
         $this->apps->documentReviewed($doc->fresh('application'));
+        \App\Services\Bonds\Workload::responded($a);
 
         return $this->panel($a->fresh());
     }
@@ -156,6 +158,7 @@ class ApplicationStaffController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'max:160'], 'description' => ['nullable', 'string', 'max:500'], 'due_on' => ['nullable', 'date', 'after_or_equal:today'], 'required' => ['sometimes', 'boolean']]);
         $doc = $a->documents()->create($data + ['requested_by' => $request->user()->id, 'required' => $data['required'] ?? true, 'position' => (int) $a->documents()->max('position') + 1]);
         $this->apps->documentRequested($doc->fresh('application'));
+        \App\Services\Bonds\Workload::responded($a);
         if ($a->deal) {
             $this->deals->log($a->deal, $request->user(), 'Asked the client for: '.$doc->name);
         }
@@ -180,6 +183,7 @@ class ApplicationStaffController extends Controller
         $body = $request->validate(['body' => ['required', 'string', 'max:3000']])['body'];
         $a->messages()->create(['user_id' => $request->user()->id, 'from_client' => false, 'body' => $body, 'created_at' => now()]);
         $this->apps->consultantMessage($a, $body, $request->user());
+        \App\Services\Bonds\Workload::responded($a);
 
         return $this->panel($a->fresh());
     }
@@ -221,6 +225,7 @@ class ApplicationStaffController extends Controller
             $this->deals->log($deal, $request->user(), 'Submitted to '.$names);
             $this->moveAtLeast($deal, 'Submitted to banks', $request);
         });
+        \App\Services\Bonds\Workload::responded($deal->application);
 
         return $this->listSubmissions($request, $deal->fresh());
     }

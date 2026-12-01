@@ -68,7 +68,10 @@ class Applications
             $app->assignReference();
             $app->syncDocuments();
 
-            $consultant = $this->pickConsultant(isset($answers['consultant']) ? (int) $answers['consultant'] : null);
+            // A personal link from a consultant comes back to them; otherwise round robin, or unassigned when assignment is manual.
+            $invite = $app->invite_id ? \App\Models\ApplicationInvite::with('staff')->find($app->invite_id) : null;
+            $consultant = $invite?->staff && $invite->staff->status !== 'terminated' ? $invite->staff : app(Workload::class)->next();
+            $invite?->forceFill(['used_at' => now()])->save();
             $partner = $client->clientProfile?->type?->is_partner;
             $lead = Lead::create(['name' => $app->applicant_name, 'phone' => $app->applicant_phone, 'email' => $app->applicant_email,
                 'interest_description' => $service->name.' — '.$app->reference, 'source' => 'portal',
@@ -80,10 +83,11 @@ class Applications
                 'buyer_name' => $app->applicant_name, 'selling_agent_id' => $consultant?->id, 'bond_required' => true,
                 'service_id' => $service->id, 'client_user_id' => $partner ? null : $client->id, 'referrer_user_id' => $partner ? $client->id : null,
             ], fn ($v) => $v !== null) + $this->dealFields($service, $answers), $client);
-            $app->forceFill(['deal_id' => $deal->id, 'consultant_id' => $consultant?->id])->save();
+            $app->forceFill(['deal_id' => $deal->id, 'consultant_id' => $consultant?->id, 'assigned_at' => $consultant ? now() : null])->save();
             $this->deals->log($deal, $client, 'Application '.$app->reference.' received from the client portal ('.$service->name.')');
 
-            $this->notifyStaff($app, $consultant, 'New application '.$app->reference.' — '.$service->name, $app->applicantLabel().' applied in the client portal.');
+            $this->notifyStaff($app, $consultant, ($consultant ? 'New application ' : 'Unassigned application ').$app->reference.' — '.$service->name,
+                $app->applicantLabel().' applied in the client portal.'.($consultant ? '' : ' Assign a consultant in Client Applications.'));
             $this->toClient($app, 'We have your application ('.$app->reference.')',
                 "Thank you — we have your {$service->name} application.\n\nYour reference is {$app->reference}. "
                 .($consultant ? "Your consultant is {$consultant->user?->name}" : 'A consultant will be assigned to you shortly')
@@ -133,6 +137,9 @@ class Applications
             return;
         }
         $app->refreshStatus();
+        if ($moved) {
+            Workload::responded($app);
+        }
         if (! $moved || $deal->status === 'lost') {
             return; // a decline or withdrawal is explained by the consultant personally
         }

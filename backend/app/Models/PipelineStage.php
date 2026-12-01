@@ -14,7 +14,7 @@ class PipelineStage extends Model
 
     protected function casts(): array
     {
-        return ['is_default_seed' => 'boolean', 'client_visible' => 'boolean', 'notify_client' => 'boolean'];
+        return ['is_default_seed' => 'boolean', 'client_visible' => 'boolean', 'notify_client' => 'boolean', 'sla_days' => 'integer'];
     }
 
     /** Mackenzie Bonds' bond process (the CRM process flow). [name, colour, required template names] */

@@ -20,3 +20,6 @@ Artisan::command('bonds:tidy', function () {
     $this->info('Removed '.$old->count().' abandoned draft(s).');
 })->purpose('Delete portal drafts nobody submitted within 14 days');
 Schedule::command('bonds:tidy')->dailyAt('03:15')->withoutOverlapping();
+// Mackenzie Bonds: tell consultants (and admins, for unassigned work) about newly overdue work, once per item.
+Artisan::command('bonds:sla', fn () => $this->info('Alerts: '.app(\App\Services\Bonds\Workload::class)->alert()))->purpose('Notify overdue work (service levels)');
+Schedule::command('bonds:sla')->hourlyAt(5)->withoutOverlapping();

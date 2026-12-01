@@ -81,7 +81,11 @@ class StaffController extends Controller
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'unique:users,email'],
+            'email' => ['required', 'email', function ($a, $v, $fail) {
+                if (User::where('email', $v)->whereHas('staff')->exists()) {
+                    $fail('Someone on the staff list already uses this email.');
+                }
+            }],
             'phone' => ['nullable', 'string', 'max:30'],
             'role_title' => ['required', 'string', 'max:255'],
             'department' => ['required', Rule::in(['sales', 'hr', 'admin', 'finance'])],
@@ -95,11 +99,13 @@ class StaffController extends Controller
             'id_number' => ['nullable', 'string', 'max:20'],
         ]);
 
-        $staff = DB::transaction(function () use ($data) {
-            $user = User::create([
+        $existing = User::where('email', $data['email'])->first(); // e.g. the administrator adding their own staff profile
+        $staff = DB::transaction(function () use ($data, $existing) {
+            $user = $existing ?? User::create([
                 'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'] ?? null,
                 'branch_id' => $data['branch_id'] ?? null, 'status' => 'invited',
             ]);
+            // One login can hold several roles (admin and consultant): the new role is added, nothing is taken away.
             $user->assignRole($data['system_role'] ?? ($data['department'] === 'hr' ? 'hr' : 'agent'));
             $staff = $user->staff()->create(collect($data)->except(['name', 'email', 'phone', 'system_role'])->all());
             LeaveBalance::create(['staff_id' => $staff->id, 'year' => now()->year]);
@@ -111,7 +117,9 @@ class StaffController extends Controller
 
             return $staff;
         });
-        Password::broker()->sendResetLink(['email' => $data['email']]); // set-password invite
+        if (! $existing) {
+            Password::broker()->sendResetLink(['email' => $data['email']]); // set-password invite
+        }
 
         return new StaffResource($staff->load(['user', 'branch']));
     }
@@ -126,7 +134,11 @@ class StaffController extends Controller
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'email' => ['sometimes', 'email', Rule::unique('users', 'email')->ignore($staff->user_id)],
+            'email' => ['sometimes', 'email', function ($a, $v, $fail) use ($staff) {
+                if (User::where('email', $v)->where('id', '!=', $staff->user_id)->whereHas('staff')->exists()) {
+                    $fail('Someone else on the staff list already uses this email.');
+                }
+            }],
             'role_title' => ['sometimes', 'string', 'max:255'],
             'department' => ['sometimes', Rule::in(['sales', 'hr', 'admin', 'finance'])],
             'branch_id' => ['nullable', 'exists:branches,id'],
@@ -156,6 +168,19 @@ class StaffController extends Controller
                 if ($data['status'] === 'terminated') {
                     $staff->user->tokens()->delete(); // sign the mobile app out too
                 }
+            }
+            // The email belongs to a login without a staff profile (e.g. the admin's): the profile moves to that login,
+            // which keeps its roles and gains this profile's (admin + consultant). The spare login is removed or suspended.
+            $target = isset($data['email']) ? User::where('email', $data['email'])->where('id', '!=', $staff->user_id)->first() : null;
+            if ($target) {
+                $spare = $staff->user;
+                foreach ($spare->getRoleNames() as $role) {
+                    $target->assignRole($role);
+                }
+                $staff->update(['user_id' => $target->id]);
+                $staff->setRelation('user', $target);
+                $spare->last_login_at ? $spare->update(['status' => 'suspended', 'email' => 'merged-'.$spare->id.'-'.$spare->email]) : rescue(fn () => $spare->delete());
+                unset($data['email']);
             }
             $userFields = collect($data)->only(['name', 'phone', 'email'])->all();
             if (array_key_exists('branch_id', $data)) {

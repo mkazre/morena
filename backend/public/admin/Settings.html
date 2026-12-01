@@ -104,6 +104,12 @@
         <div style="margin-top:16px"><button class="btn btn-primary" onClick="{{ onSaveBranding }}">Save system name &amp; sign-in page</button></div>
       </div>
       <div style="background:#fff;border:1px solid #e8e3e0;border-radius:14px;padding:22px;margin-bottom:16px">
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">New applications from the client portal</div>
+        <div style="font-size:12.5px;color:#6b6660;margin-bottom:10px">Applications that come through a consultant's personal link always go to that consultant.</div>
+        <select class="sel" value="{{ assignMode }}" onChange="{{ onAssignMode }}" style="width:100%;max-width:520px;margin-bottom:22px">
+          <option value="auto">Automatic — round robin among consultants (skipping anyone on leave)</option>
+          <option value="manual">Manual — they arrive unassigned and an admin assigns them</option>
+        </select>
         <div style="font-size:14px;font-weight:700;margin-bottom:4px">Modules</div>
         <div style="font-size:12.5px;color:#6b6660;margin-bottom:10px">Switch off what Mackenzie Bonds doesn't use — it disappears from everyone's menu. Nothing is deleted; switch it back on at any time.</div>
         <sc-for list="{{ modules }}" as="m" hint-placeholder-count="4">
@@ -190,6 +196,7 @@ class Component extends DCLogic {
       f: { company_name: s.company_name || '', vat_number: s.vat_number || '', branches: s.branches.join(', ') },
       logoWidth: s.sidebar_logo_width, integrations: s.integrations, modules: s.modules || [],
     });
+    this.app.api('/sla').then((x) => this.setState({ assignMode: x.assignment_mode })).catch(() => {});
   };
 
   // Mackenzie: switch a module on or off for everyone (the menu reloads to show it).
@@ -254,6 +261,8 @@ class Component extends DCLogic {
       ...(app ? app.shellVals(s) : {}), f: s.f, logoWidth: s.logoWidth,
       onField: this.onField, onLogoWidthChange: this.onLogoWidthChange, onSave: this.onSave,
       ...this.brandingVals(),
+      assignMode: s.assignMode || 'auto',
+      onAssignMode: (e) => { const v = e.target.value; this.setState({ assignMode: v }); this.app.run(() => this.app.api('/sla', { method: 'PUT', body: { assignment_mode: v } }), v === 'manual' ? 'New applications now arrive unassigned' : 'New applications now go round robin'); },
       modules: (s.modules || []).map((m) => ({ name: m.name, desc: m.desc, on: m.on, state: m.on ? 'On' : 'Off', onToggle: (e) => this.toggleModule(m.key, e.target.checked) })),
       integrations: app ? s.integrations.map((i) => ({
         name: i.name, desc: i.desc, status: i.connected ? 'Connected' : 'Not connected', badge: app.badge(i.connected ? 'ok' : 'muted'),

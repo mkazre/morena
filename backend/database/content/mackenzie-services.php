@@ -25,7 +25,6 @@ $forClient = [
     ['client_phone', "Your client's cell number", 'phone', null, true, ['section' => 'Your client', 'client_types' => $partners, 'width' => 'half']],
 ];
 $applicant = [
-    ['consultant', 'Your Mackenzie consultant (if you have one)', 'consultant', null, false, ['section' => 'Applicant details', 'help' => 'Leave blank and we will assign one within 30 minutes on business days.']],
     ['full_name', 'Applicant name & surname', 'text', null, true, ['section' => 'Applicant details', 'width' => 'half']],
     ['id_number', 'SA ID number (or passport number)', 'id_number', null, true, ['section' => 'Applicant details', 'width' => 'half', 'maps_to' => 'applicant_id_number']],
     ['cell', 'Cell number', 'phone', null, true, ['section' => 'Applicant details', 'width' => 'half']],
@@ -148,7 +147,7 @@ return [
             'name' => 'Credit check', 'slug' => 'credit-check', 'icon' => 'shield', 'turnaround' => 'Same day', 'goes_to_banks' => false, 'needs_credit_consent' => true,
             'summary' => 'Your credit report and score, explained by a consultant.',
             'description' => 'With your consent we pull your credit report, explain what lenders will see and what to fix before you apply.',
-            'fields' => array_merge($forClient, array_slice($applicant, 1, 4), [
+            'fields' => array_merge($forClient, array_slice($applicant, 0, 4), [
                 ['concerns', 'Anything you are worried about on your record?', 'textarea', null, false, ['section' => 'About your credit']],
             ]),
             'documents' => [$fica[0]],
@@ -174,7 +173,7 @@ return [
             'name' => 'Further loan / access equity', 'slug' => 'further-loan', 'icon' => 'wallet', 'turnaround' => 'Within 5 working days', 'needs_credit_consent' => true,
             'summary' => 'Borrow against the value you have built up in your home.',
             'description' => 'Renovations, studies or consolidating expensive debt — we apply for a further loan or re-advance on your existing bond.',
-            'fields' => array_merge(array_slice($applicant, 0, 7), array_slice($income, 0, 8), [
+            'fields' => array_merge(array_slice($applicant, 0, 6), array_slice($income, 0, 8), [
                 ['current_lender', 'Bank that holds your bond', 'select', array_slice($banks, 0, 6) + [6 => 'Other'], true, ['section' => 'The loan', 'width' => 'half']],
                 ['amount_needed', 'Amount you need', 'money', null, true, ['section' => 'The loan', 'width' => 'half', 'maps_to' => 'loan_amount']],
                 ['purpose', 'What is it for?', 'select', ['Renovations / extensions', 'Debt consolidation', 'Education', 'Business', 'Other'], true, ['section' => 'The loan']],
@@ -189,7 +188,7 @@ return [
             'name' => 'Building loan', 'slug' => 'building-loan', 'icon' => 'building', 'turnaround' => 'Within 10 working days', 'needs_credit_consent' => true,
             'summary' => 'Finance to build your home on a plot — paid out as the build progresses.',
             'description' => 'We arrange a plot-and-plan or building loan, check your builder is NHBRC registered and help with the progress payments.',
-            'fields' => array_merge(array_slice($applicant, 0, 7), array_slice($income, 0, 8), array_slice($income, 8), [
+            'fields' => array_merge(array_slice($applicant, 0, 6), array_slice($income, 0, 8), array_slice($income, 8), [
                 ['own_plot', 'Do you already own the plot?', 'yesno', $yes, true, ['section' => 'The build']],
                 ['plot_price', 'Price of the plot', 'money', null, true, ['section' => 'The build', 'width' => 'half', 'show_if' => [['own_plot', 'is', 'No']], 'maps_to' => 'purchase_price']],
                 ['build_cost', 'Building contract amount', 'money', null, true, ['section' => 'The build', 'width' => 'half', 'maps_to' => 'loan_amount']],
@@ -209,7 +208,7 @@ return [
             'name' => 'First-home subsidy (FLISP)', 'slug' => 'flisp', 'icon' => 'shield', 'turnaround' => 'We guide you step by step', 'client_types' => ['individual', 'couple'],
             'summary' => 'Earn between R3 501 and R22 000 a month? Government may help with your deposit.',
             'description' => 'The First Home Finance subsidy (FLISP) helps first-time buyers with a once-off amount towards the deposit. We check whether you qualify and apply for it together with your bond.',
-            'fields' => array_merge(array_slice($applicant, 1, 7), [
+            'fields' => array_merge(array_slice($applicant, 0, 7), [
                 ['household_income', 'Gross household income a month', 'money', null, true, ['section' => 'Qualifying', 'width' => 'half', 'help' => 'Combined income of you and your spouse/partner.']],
                 ['owned_before', 'Have you or your spouse owned property before?', 'yesno', $yes, true, ['section' => 'Qualifying', 'width' => 'half']],
                 ['had_subsidy', 'Have you received a housing subsidy before?', 'yesno', $yes, true, ['section' => 'Qualifying', 'width' => 'half']],
@@ -224,7 +223,7 @@ return [
             'name' => 'Credit coaching', 'slug' => 'credit-coaching', 'icon' => 'courses', 'turnaround' => 'A consultant calls you', 'goes_to_banks' => false,
             'summary' => 'Not ready yet? We build a plan to get you bond-ready.',
             'description' => 'We look at your credit profile and budget and give you a clear plan — what to pay off, what to avoid and when to apply.',
-            'fields' => array_merge(array_slice($applicant, 1, 4), [
+            'fields' => array_merge(array_slice($applicant, 0, 4), [
                 ['goal', 'When would you like to buy?', 'select', ['Within 6 months', 'In 6–12 months', 'In 1–2 years', 'Not sure yet'], true, ['section' => 'Your goal', 'width' => 'half']],
                 ['budget', 'Price you are aiming for', 'money', null, false, ['section' => 'Your goal', 'width' => 'half']],
                 ['concerns', 'What is holding you back today?', 'textarea', null, false, ['section' => 'Your goal']],

@@ -57,13 +57,24 @@ class PortalController extends Controller
             ->with('user:id,name')->get()->sortBy('user.name')->map(fn ($s) => ['id' => $s->id, 'name' => $s->user->name])->values()->all();
     }
 
+    /** GET portal/invites/{token} — a consultant's personal link: which service, who sent it, the client's details. */
+    public function invite(string $token)
+    {
+        $i = \App\Models\ApplicationInvite::where('token', $token)->with(['service', 'staff.user'])->firstOrFail();
+        abort_unless($i->usable() && $i->service->active, 410, 'This link has expired. Please ask your consultant for a new one.');
+        $i->increment('opened');
+
+        return ['service' => $i->service->slug, 'consultant' => $i->staff?->user?->name, 'client_name' => $i->client_name, 'client_email' => $i->client_email,
+            'client_phone' => $i->client_phone, 'note' => $i->note];
+    }
+
     /** GET portal/services/{slug} — the whole form: questions and documents with their rules (the browser shows what applies). */
     public function service(string $slug)
     {
         $s = Service::where('slug', $slug)->where('active', true)->with(['fields', 'documents'])->firstOrFail();
 
         return self::serviceCard($s) + [
-            'fields' => $s->fields->map(fn ($f) => $f->only(['key', 'label', 'type', 'options', 'required', 'placeholder', 'help', 'width', 'section', 'show_if', 'client_types']))->values(),
+            'fields' => $s->fields->where('type', '!=', 'consultant')->values()->map(fn ($f) => $f->only(['key', 'label', 'type', 'options', 'required', 'placeholder', 'help', 'width', 'section', 'show_if', 'client_types']))->values(),
             'documents' => $s->documents->map(fn ($d) => $d->only(['id', 'name', 'description', 'category', 'required', 'multiple', 'max_age_days', 'show_if', 'client_types']))->values(),
         ];
     }
@@ -89,6 +100,7 @@ class PortalController extends Controller
             'service' => [$id ? 'sometimes' : 'required', 'string', Rule::exists('services', 'slug')->where('active', true)],
             'client_type' => ['nullable', 'string', Rule::exists('client_types', 'key')->where('active', true)],
             'answers' => ['present', 'array'],
+            'invite' => ['nullable', 'string', 'max:64'],
         ]);
         $user = $request->user('web');
         if ($user && ! $user->isPortalClient()) {
@@ -105,8 +117,10 @@ class PortalController extends Controller
             abort_if(! $user && strlen($token) < 32, 422, 'Your browser did not send a draft key. Please reload the page.');
             $service = Service::where('slug', $data['service'])->firstOrFail();
             abort_unless($service->allows($type), 422, 'This service is not available for your kind of account.');
+            // A consultant's personal link (for this service) travels with the draft, so the application comes back to them.
+            $invite = ! empty($data['invite']) ? \App\Models\ApplicationInvite::where('token', $data['invite'])->where('service_id', $service->id)->first() : null;
             $app = Application::create(['service_id' => $service->id, 'user_id' => $user?->id, 'client_type' => $type, 'answers' => $answers,
-                'draft_token' => $user ? null : hash('sha256', $token), 'status' => 'draft']);
+                'draft_token' => $user ? null : hash('sha256', $token), 'status' => 'draft', 'invite_id' => $invite?->usable() ? $invite->id : null]);
         }
         $app->syncDocuments();
 

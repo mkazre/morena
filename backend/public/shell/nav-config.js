@@ -14,7 +14,7 @@ export const NAV_ICONS = {
   'fin-journals': 'journal', 'fin-accounts': 'accounts', 'fin-contacts': 'contacts', 'fin-payroll': 'payroll', 'fin-reports': 'reports',
   'fin-planning': 'recurring', 'fin-settings': 'sliders', commission: 'wallet', documents: 'documents', training: 'courses',
   'rentals-board': 'pipeline', rentals: 'listings', 'rental-stages': 'settings', 'trust-overview': 'shield',
-  applications: 'inbox', services: 'templates', banks: 'bank', 'portal-link': 'link',
+  applications: 'inbox', sla: 'clock', services: 'templates', banks: 'bank', 'portal-link': 'link',
   insights: 'insights', 'insights-reports': 'reports', 'insights-sources': 'database', profile: 'profile', 'staff-docs': 'documents', 'staff-file': 'documents', team: 'team', 'leave-approvals': 'calendar-check', inspections: 'inspection', card: 'card', cards: 'card',
 };
 
@@ -75,6 +75,7 @@ export function getNavForRole(role) {
       WORK_SECTION,
       { title: 'Bond Origination', items: [
         { key: 'applications', label: 'Client Applications', href: '../sales/Applications.html' },
+        { key: 'sla', label: 'Service Levels', href: '../sales/Performance.html' },
         { key: 'pipeline', label: 'Pipeline Board', href: '../sales/Pipeline.html' },
         { key: 'deals', label: 'All Deals', href: '../sales/Deals.html' },
         { key: 'leads', label: 'Leads', href: '../sales/Leads.html' },
@@ -128,6 +129,7 @@ export function getNavForRole(role) {
       { title: 'My Workspace', items: [
         { key: 'dashboard', label: 'My Dashboard', href: '../portal/Dashboard.html' },
         { key: 'applications', label: 'My Client Applications', href: '../sales/Applications.html' },
+        { key: 'sla', label: 'My Service Levels', href: '../sales/Performance.html' },
         { key: 'deals', label: 'My Deals', href: '../portal/MyDeals.html' },
         { key: 'pipeline', label: 'My Pipeline', href: '../sales/Pipeline.html' },
         { key: 'rentals-board', label: 'My Rentals', href: '../rentals/Board.html' },
@@ -151,6 +153,7 @@ export function getNavForRole(role) {
         { key: 'top-agents', label: 'Top Agents', href: '../sales/TopAgents.html' },
         { key: 'clients', label: 'Client Database', href: '../sales/Clients.html' },
         { key: 'applications', label: 'Client Applications', href: '../sales/Applications.html' },
+        { key: 'sla', label: 'Service Levels', href: '../sales/Performance.html' },
         { key: 'pipeline', label: 'Pipeline Board', href: '../sales/Pipeline.html' },
         { key: 'rentals-board', label: 'Rentals Pipeline', href: '../rentals/Board.html' },
         { key: 'inspections', label: 'Inspections', href: '../inspections/Inspections.html' },

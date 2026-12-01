@@ -186,7 +186,7 @@ function steps() {
   const w = S.wiz;
   const list = [];
   if (!S.me) list.push({ key: 'who', name: 'About you' });
-  const fs = I.fields(w.service, w.answers, clientType());
+  const fs = I.fields(w.service, w.answers, clientType()).filter((f) => f.type !== 'consultant');
   const secs = [];
   fs.forEach((f) => { const s = f.section || 'Details'; if (!secs.includes(s)) secs.push(s); });
   secs.forEach((s) => list.push({ key: 'sec:' + s, name: s, fields: fs.filter((f) => (f.section || 'Details') === s) }));
@@ -195,11 +195,16 @@ function steps() {
   return list;
 }
 
-async function apply(slug, draftId) {
+async function apply(slug, draftId, inviteToken) {
   loading();
+  // A consultant's personal link: remembered for this service, so the application comes back to them.
+  if (inviteToken) { try { sessionStorage.setItem('mb_invite_' + slug, inviteToken); } catch (e) { /* ignore */ } }
+  let token = inviteToken;
+  try { token = token || sessionStorage.getItem('mb_invite_' + slug); } catch (e) { /* ignore */ }
+  const invite = token ? await api('/portal/invites/' + token).catch(() => null) : null;
   const service = await api('/portal/services/' + slug).catch(() => null);
   if (!service) { shell('<div class="wrap page"><div class="empty"><h2>That service is not available</h2><p style="margin-top:10px"><a href="#/apply">See all services</a></p></div></div>'); return; }
-  const w = S.wiz = { service, answers: {}, clientType: S.me?.client_type || null, step: 0, draftId: draftId || drafts.get(slug), docs: [], errors: {}, consents: {} };
+  const w = S.wiz = { service, answers: {}, clientType: S.me?.client_type || null, step: 0, draftId: draftId || drafts.get(slug), docs: [], errors: {}, consents: {}, invite: invite ? { ...invite, token } : null };
   if (w.draftId) {
     try {
       const d = await api('/portal/drafts/' + w.draftId);
@@ -207,6 +212,12 @@ async function apply(slug, draftId) {
     } catch (e) { w.draftId = null; drafts.set(slug, null); }
   }
   if (S.me && !Object.keys(w.answers).length) prefill();
+  if (w.invite && !S.me?.is_partner) {
+    const has = (k) => service.fields.some((f) => f.key === k);
+    if (w.invite.client_name && has('full_name') && !w.answers.full_name) w.answers.full_name = w.invite.client_name;
+    if (w.invite.client_email && has('email') && !w.answers.email) w.answers.email = w.invite.client_email;
+    if (w.invite.client_phone && has('cell') && !w.answers.cell) w.answers.cell = w.invite.client_phone;
+  }
   if (w.draftId && Object.keys(w.answers).length) toast('Welcome back — we kept your answers.');
   renderWizard();
 }
@@ -280,6 +291,7 @@ function renderWizard() {
   }
   shell(`<div class="wrap narrow wiz">
     <div class="wiz-head"><a class="btn btn-ghost btn-sm" href="#/apply" aria-label="All services">${icon('back', 16)}</a><div class="grow"><div class="tiny muted strong" style="text-transform:uppercase;letter-spacing:.1em">${esc(w.service.name)}</div><div class="small muted">Step ${w.step + 1} of ${list.length}${w.draftId ? ' · <span class="saved">Saved</span>' : ''}</div></div></div>
+    ${w.invite && w.invite.consultant ? `<div class="notice ok" style="margin-bottom:14px">${icon('user')}<div><strong>${esc(w.invite.consultant)}</strong> sent you this link and will handle your application personally.${w.invite.note ? `<div class="small" style="margin-top:4px">${esc(w.invite.note)}</div>` : ''}</div></div>` : ''}
     <div class="progress" aria-hidden="true"><i style="width:${pct}%"></i></div>
     <div class="stepnames">${list.map((x, i) => `<span class="${i === w.step ? 'on' : i < w.step ? 'done' : ''}">${esc(x.name)}</span>`).join('')}</div>
     <form class="card" id="step" novalidate>${body}
@@ -301,7 +313,7 @@ function renderWizard() {
 
 async function saveDraft() {
   const w = S.wiz;
-  const body = { service: w.service.slug, client_type: clientType(), answers: w.answers };
+  const body = { service: w.service.slug, client_type: clientType(), answers: w.answers, invite: w.invite ? w.invite.token : null };
   const d = w.draftId ? await api('/portal/drafts/' + w.draftId, { method: 'PUT', body }) : await api('/portal/drafts', { method: 'POST', body });
   w.draftId = d.id; w.docs = d.documents;
   drafts.set(w.service.slug, d.id);
@@ -726,7 +738,7 @@ async function route() {
   try {
     if (!parts.length) return home();
     switch (parts[0]) {
-      case 'apply': return parts[1] ? apply(parts[1], params.get('draft') ? +params.get('draft') : null) : chooser();
+      case 'apply': return parts[1] ? apply(parts[1], params.get('draft') ? +params.get('draft') : null, params.get('invite')) : chooser();
       case 'login': return S.me ? (location.hash = '#/home') : authScreen('login');
       case 'register': return S.me ? (location.hash = '#/home') : authScreen('register');
       case 'forgot': return forgot();
