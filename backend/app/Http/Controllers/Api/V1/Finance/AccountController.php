@@ -101,7 +101,7 @@ class AccountController extends Controller
         $type = $request->input('type', $account?->type);
 
         return $request->validate([
-            'code' => [$partial ? 'sometimes' : 'required', 'string', 'max:20', Rule::unique('accounts', 'code')->ignore($account?->id)],
+            'code' => [$partial ? 'sometimes' : 'required', 'string', 'max:20', Rule::unique('accounts', 'code')->where('book', \App\Support\Book::current())->ignore($account?->id)],
             'name' => [$partial ? 'sometimes' : 'required', 'string', 'max:255'],
             'type' => [$partial ? 'sometimes' : 'required', Rule::in(array_keys(self::SUBTYPES))],
             'subtype' => [$partial ? 'sometimes' : 'required', Rule::in(self::SUBTYPES[$type] ?? [])],
