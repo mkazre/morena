@@ -296,8 +296,8 @@
       <h1>{{ $r['name'] }}</h1>
       <div class="role">{{ $r['job_title'] }} · {{ $r['company'] }}</div>
       <div class="pills">
-        @if ($r['ppra_number'])<span class="pill" title="Fidelity Fund Certificate {{ $r['ppra_number'] }}">{!! $ico('badge', 15) !!} PPRA registered · FFC {{ $r['ppra_number'] }}</span>
-        @else<span class="pill">{!! $ico('badge', 15) !!} PPRA registered</span>@endif
+        @if ($r['ppra_number'])<span class="pill" title="MORCSA membership {{ $r['ppra_number'] }}">{!! $ico('badge', 15) !!} MORCSA accredited · No. {{ $r['ppra_number'] }}</span>
+        @else<span class="pill">{!! $ico('badge', 15) !!} MORCSA accredited</span>@endif
         @if ($r['branch'])<span class="pill">{!! $ico('pin', 15) !!} {{ $r['branch'] }}</span>@endif
         <span class="pill"><span style="width:8px;height:8px;border-radius:50%;background:{{ $open ? '#3ddc97' : '#e3b55c' }}"></span>{{ $open ? 'Available now' : 'Leave a message' }}</span>
       </div>
@@ -477,7 +477,7 @@
       <div class="qr" id="qrSmall" aria-label="QR code for this card"></div>
       <div>
         <h2 style="margin-bottom:6px">Scan to save</h2>
-        <p class="small" style="margin:0 0 12px">Point a phone camera at the code to open this card, or send it to someone who needs a great agent.</p>
+        <p class="small" style="margin:0 0 12px">Point a phone camera at the code to open this card, or send it to someone who needs a great consultant.</p>
         <button class="btn btn-ghost" type="button" data-share style="padding:10px 14px;font-size:14px">{!! $ico('share', 17) !!} Share</button>
       </div>
     </div>
@@ -488,7 +488,7 @@
     @if ($r['company_address']){{ $r['company_address'] }}<br>@endif
     @if ($r['office_phone'])Office {{ $r['office_phone'] }} · @endif
     @if ($r['website'])<a href="{{ $r['website'] }}" target="_blank" rel="noopener">{{ preg_replace('#^https?://(www\.)?#', '', rtrim($r['website'], '/')) }}</a>@else{{ $r['company'] }}@endif
-    <div style="margin-top:8px;opacity:.75">Registered with the Property Practitioners Regulatory Authority.</div>
+    <div style="margin-top:8px;opacity:.75">Accredited with MORCSA and a member in good standing.</div>
   </footer>
 </div>
 </div>

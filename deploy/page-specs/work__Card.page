@@ -65,7 +65,7 @@ Workspace / My Business Card
       <div class="card-title">About you</div>
       <div class="grid grid-2">
         <div class="field"><label>Job title</label><input class="inp" name="job_title" value="{{ f.job_title }}" placeholder="{{ ph.job_title }}" onChange="{{ onField }}" /></div>
-        <div class="field"><label>PPRA / FFC number</label><input class="inp" name="ppra_number" value="{{ f.ppra_number }}" placeholder="{{ ph.ppra_number }}" onChange="{{ onField }}" /></div>
+        <div class="field"><label>MORCSA membership number</label><input class="inp" name="ppra_number" value="{{ f.ppra_number }}" placeholder="{{ ph.ppra_number }}" onChange="{{ onField }}" /></div>
       </div>
       <div class="field"><label>Headline <span class="muted">— one line clients remember ({{ headlineLeft }} left)</span></label><input class="inp" name="headline" maxlength="160" value="{{ f.headline }}" placeholder="e.g. Helping Fourways families buy and sell with confidence" onChange="{{ onField }}" /></div>
       <div class="field"><label>About me</label><textarea class="txt" rows="6" name="bio" maxlength="3000" value="{{ f.bio }}" placeholder="Your experience, what you love about the areas you work in, qualifications, and how you help clients…" onChange="{{ onField }}"></textarea></div>
@@ -263,7 +263,7 @@ class Component extends DCLogic {
       '<div style="font-size:16px;font-weight:700;color:#1c1a19">' + esc(r.name) + '</div>' +
       '<div style="font-size:13px;color:' + accent + ';font-weight:600;margin-bottom:6px">' + esc(r.job_title) + ' · ' + esc(r.company) + '</div>' +
       line('M', r.phone, 'tel:' + String(r.phone || '').replace(/[^0-9+]/g, '')) + line('E', r.email, 'mailto:' + r.email) + line('W', r.website ? r.website.replace(/^https?:\/\/(www\.)?/, '') : '', r.website) +
-      (r.ppra_number ? '<div style="font-size:11px;color:#6b6660;margin-top:4px">PPRA registered · FFC ' + esc(r.ppra_number) + '</div>' : '') +
+      (r.ppra_number ? '<div style="font-size:11px;color:#6b6660;margin-top:4px">MORCSA accredited · No. ' + esc(r.ppra_number) + '</div>' : '') +
       '<div style="margin-top:10px"><a href="' + esc(d.url) + '" style="display:inline-block;background:' + accent + ';color:#ffffff;text-decoration:none;font-size:12px;font-weight:700;padding:7px 14px;border-radius:6px">View my digital card</a></div>' +
       '</td></tr></table>';
     try {
